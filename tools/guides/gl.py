@@ -582,6 +582,7 @@ def G(cid, mod, slug, **kw):
 LMAP = json.load(open(os.path.join(HERE, "lessons-map.json")))
 
 
+STRIP_ACTIVITIES = True   # printed guides leave out the walkthrough, assignment, checklist, multiple-choice practice and the answer key (Randy, 2026-11-28)
 DIAGRAMS = {}   # (lesson id, section title) -> figure html appended to that LEARN section (see diag.py, units/ist_diagrams.py)
 
 
@@ -689,6 +690,14 @@ def chapter_html(ch, ctx, accent):
     head = ('<div class="chead"><div class="badge"><small>LESSON</small><b>%s</b></div><h2>%s</h2><p class="kick">%s</p></div>'
             % (esc(ch["id"]), title, md(kick)[3:-4] if kick and not kick.lstrip().startswith("<") else kick))
     out = '<section class="chapter"><span class="mk" style="font-size:1pt;color:#fff;position:absolute">ZZC%sZZ</span>%s%s</section>' % (esc(ch["id"]), head, body)
+    if STRIP_ACTIVITIES:
+        from bs4 import BeautifulSoup
+        sp = BeautifulSoup(out, "html.parser")
+        for d_ in sp.select("div.practice"): d_.decompose()
+        for d_ in sp.select("div.sec"):
+            tg = d_.find("h3").find("span", class_="tag") if d_.find("h3") else None
+            if tg is not None and tg.get_text().strip() in ("WALKTHROUGH", "ASSIGNMENT", "CHECKLIST"): d_.decompose()
+        out = str(sp)
     return label_figures(out, ctx), title
 
 
@@ -810,7 +819,7 @@ def build_html(unit, toc_pages=None, only=None):
            '<div class="lgrow"><span class="lgt t">TRACE IT</span><div><b>Play computer.</b> Step through code one line at a time and watch every variable change. There are several in every lesson.</div></div>'
            '<div class="lgrow"><span class="lgt w">WATCH OUT</span><div><b>The mistakes people really make,</b> why they happen, and how to fix them.</div></div>'
            '<div class="lgrow"><span class="lgt x">AP EXAM</span><div><b>What the exam asks</b> about the lesson.</div></div>'
-           '<div class="lgrow"><span class="lgt c">CHECK YOURSELF</span><div><b>Practice questions.</b> Cover the answers, try them, then read the reason in the answer key at the back.</div></div></div>')
+           + ('' if STRIP_ACTIVITIES else '<div class="lgrow"><span class="lgt c">CHECK YOURSELF</span><div><b>Practice questions.</b> Cover the answers, try them, then read the reason in the answer key at the back.</div></div>') + '</div>')
     B = unit.brand
     if B:   # a guide that is not AP CSP (the IST guides) swaps the AP wording for its own
         cover = cover.replace("AP® COMPUTER SCIENCE PRINCIPLES  ·  STUDY GUIDE", B["kicker"])
@@ -826,7 +835,7 @@ def build_html(unit, toc_pages=None, only=None):
     extras = []
     if unit.cheat and not only: extras.append(("cheat", "Quick Reference"))
     if glossary: extras.append(("gloss", "Glossary"))
-    if ctx.key: extras.append(("key", "Answer Key"))
+    if ctx.key and not STRIP_ACTIVITIES: extras.append(("key", "Answer Key"))
     for k, t in extras:
         toc_rows += '<li class="sub"><span class="n">&#9656;</span><span class="t">%s</span><span class="p">%s</span></li>' % (t, toc_pages.get(k, "00"))
     front = ('<section class="front"><h2>What You Will Learn</h2>%s%s<h2 style="margin-top:.3in">How to Use This Guide</h2>%s</section>' % (unit.front_extra, objectives, how))
@@ -838,7 +847,7 @@ def build_html(unit, toc_pages=None, only=None):
     if glossary:
         g = "".join('<div class="g"><b>%s</b>%s</div>' % (esc(t), (md(d)[3:-4] if unit.brand else d)) for t, d in sorted(glossary, key=lambda x: x[0].lower()))
         tail += '<section class="chapter"><span class="mk" style="font-size:1pt;color:#fff;position:absolute">ZZCglossZZ</span><div class="chead"><div class="badge"><small>UNIT</small><b>%d</b></div><h2>Glossary</h2><p class="kick">The vocabulary of this %s, in plain words.</p></div><div class="gloss">%s</div></section>' % (unit.n, "lesson" if only else "unit", g)
-    if ctx.key:
+    if ctx.key and not STRIP_ACTIVITIES:
         k = ""
         for cid, items in ctx.key:
             cm = [t for c, t in titles if c == cid][0]

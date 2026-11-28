@@ -99,7 +99,7 @@ def _split_sec(soup, sec):
             if h3 is not None: nh = BeautifulSoup(str(h3), "html.parser").find("h3"); nh.append(" (continued)"); new.append(nh)
             new.append(nxt.extract()); sec.insert_after(new); return True
         st = k.get("style") or ""; m = re.search(r"zoom:([\d.]+)", st); z = float(m.group(1)) if m else 1.0
-        if z > 0.55: k["style"] = (re.sub(r"zoom:[\d.]+;?", "", st) + ";zoom:%.2f" % (z * 0.88)).strip(";"); return True
+        if z > 0.42: k["style"] = (re.sub(r"zoom:[\d.]+;?", "", st) + ";zoom:%.2f" % (z * 0.88)).strip(";"); return True
     return False
 
 def apply_fix(html, bad, kinds, log=None):
@@ -113,7 +113,7 @@ def apply_fix(html, bad, kinds, log=None):
         elif kind == "tbl": ok = _split_table(soup, el)
         elif kind in ("fig", "hx", "trace"):
             z = float(re.search(r"zoom:([\d.]+)", el.get("style", "") or "").group(1)) if "zoom:" in (el.get("style") or "") else 1.0
-            if z > 0.55: el["style"] = (re.sub(r"zoom:[\d.]+;?", "", el.get("style") or "") + ";zoom:%.2f" % (z * 0.88)).strip(";"); ok = True
+            if z > 0.42: el["style"] = (re.sub(r"zoom:[\d.]+;?", "", el.get("style") or "") + ";zoom:%.2f" % (z * 0.88)).strip(";"); ok = True
         if not ok: unfixable.append((i, kind, (el.get_text()[:60] if el else "")))
     for z in soup.select("span.zz"): z.decompose()
     for el in soup.select("[data-zid]"): del el["data-zid"]

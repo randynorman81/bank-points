@@ -17,7 +17,7 @@ def make_more(cid, check, has_lab=True):
             out += sec("The assignment: %s" % a["company"], '<p class="lede">%s</p>%s<p class="lede">The assignment is worth %d points. It is a made-up job at a real company; nothing in it is a fact about the company.</p>' % (plain(a["tagline"]), tbl(["Task", "What you do"], [["%d" % i, plain(s["h"]) + ": " + plain(s.get("read", ""))] for i, s in enumerate(a["steps"], 1)]), a["pts"]), tag="ASSIGNMENT")
         if has_lab:
             wr = [it["q"] for st in L_["w"]["steps"] + L_["a"]["steps"] for it in st["items"] if it["type"] == "write"]
-            if wr: out += sec("On paper: explain it in your own words", '<p class="lede">Open-ended questions from the walkthrough and assignment. Write your answers in full sentences, then compare them with the notes. A good answer names the key idea, gives an example and says why it matters.</p><ol>%s</ol>' % "".join("<li>%s</li>" % plain(q) for q in wr), tag="WRITE")
+            if wr: out += sec("On paper: explain it in your own words", '<p class="lede">Open-ended questions to answer on paper. Write your answers in full sentences, then compare them with the notes. A good answer names the key idea, gives an example and says why it matters.</p><ol>%s</ol>' % "".join("<li>%s</li>" % plain(q) for q in wr), tag="WRITE")
         out += sec("I can...", chk(check), tag="CHECKLIST")
         return out
     return build
