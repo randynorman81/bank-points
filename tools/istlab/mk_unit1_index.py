@@ -7,16 +7,17 @@ tpl = open(os.path.join(ROOT, "ist", "unit-8", "index.html"), encoding="utf-8").
 head = tpl[:tpl.index('<div style="max-width:none;margin:0 auto;padding:24px')]
 head = head.replace("Unit 5: Intro to CSS | Intro to Software Technology", "Unit 1: Digital Footprint | Intro to Software Technology")
 LESSONS = [
- ("1.1", "The CIA Triad", "1-1-intro-to-ist-and-dig-footprint-cia-triad.html", "1-1-notes.html", "The CIA Triad", [("1-1-cia-sorter.html", "&#127919;", "Interactive", "CIA Sorter: name the pillar that failed", "play")], [1], "Spotify triage"),
- ("1.2", "OSINT: Open Source Intelligence", "1-2-1-23-1-25-osint.html", "1-2-osint-guide.html", "The OSINT Guide", [], [2], "Zillow trust team"),
- ("1.3", "Police and the 4th Amendment", "1-3-4th-amendment-rights.html", "1-3-notes.html", "Police and the 4th Amendment", [("1-3-interrogation-room.html", "&#127919;", "Interactive", "The Interrogation Room", "play")], [3], "Discord safety card"),
- ("1.4", "Your Phone's Invisible Footprint", "1-4-your-phones-invisible-footprint.html", "caught-by-their-data.html", "Caught by Their Own Data (8 case files)", [], [4, 5], "Apple privacy guide"),
- ("1.5", "How Strong Is Your Password?", "1-5-how-strong-is-your-password.html", "1-5-notes.html", "Password Security: every term you need", [("/tools/cipherlab/", "&#128273;", "Lab", "CipherLab: crack passwords", "play"), ("1-5-demobank-phish-demo.html", "&#127907;", "Interactive", "DemoBank phishing demo", "play")], [6], "Netflix accounts"),
- ("1.6", "How Hackers Track You Online", "1-6-how-hackers-track-you-online.html", "whos-watching-you.html", "Who's Watching You", [], [7], "Instagram map review"),
- ("1.7", "Copyright and Ethics", "1-7-copyright-and-ethics.html", "copyright-case-file.html", "The Copyright Case File", [], [8], "YouTube creator support"),
- ("1.8", "Hacking Ethics", "1-8-hacking-ethics.html", "hacking-ethics-briefing.html", "Rules of Engagement", [], [9], "Google security outreach"),
- ("1.9", "Common Security Problems", "1-9-common-security-problems.html", "the-front-door.html", "The Front Door", [], [10], "Ticketmaster inspection"),
+ ("1.1", "The CIA Triad", "1-1-intro-to-ist-and-dig-footprint-cia-triad.html", "1-1-notes.html", "The CIA Triad", [("1-1-cia-sorter.html", "&#127919;", "Interactive", "CIA Sorter: name the pillar that failed", "play")], [1], "Five Incidents, Three Pillars (Spotify)"),
+ ("1.2", "OSINT: Open Source Intelligence", "1-2-1-23-1-25-osint.html", "1-2-osint-guide.html", "The OSINT Guide", [], [2], "What Can a Stranger Learn About Jordan? (Zillow)"),
+ ("1.3", "Police and the 4th Amendment", "1-3-4th-amendment-rights.html", "1-3-notes.html", "Police and the 4th Amendment", [("1-3-interrogation-room.html", "&#127919;", "Interactive", "The Interrogation Room", "play")], [3], "The #know-your-rights Channel (Discord)"),
+ ("1.4", "Your Phone's Invisible Footprint", "1-4-your-phones-invisible-footprint.html", "caught-by-their-data.html", "Caught by Their Own Data (8 case files)", [], [4, 5], "Location, Habits, Hidden Data (Apple)"),
+ ("1.5", "How Strong Is Your Password?", "1-5-how-strong-is-your-password.html", "1-5-notes.html", "Password Security: every term you need", [("/tools/cipherlab/", "&#128273;", "Lab", "CipherLab: crack passwords", "play"), ("1-5-demobank-phish-demo.html", "&#127907;", "Interactive", "DemoBank phishing demo", "play")], [6], "Why Your Password Is Weaker Than You Think (Netflix)"),
+ ("1.6", "How Hackers Track You Online", "1-6-how-hackers-track-you-online.html", "whos-watching-you.html", "Who's Watching You", [], [7], "Three Layers of Tracking (Instagram)"),
+ ("1.7", "Copyright and Ethics", "1-7-copyright-and-ethics.html", "copyright-case-file.html", "The Copyright Case File", [], [8], "Four Creator Questions (YouTube)"),
+ ("1.8", "Hacking Ethics", "1-8-hacking-ethics.html", "hacking-ethics-briefing.html", "Rules of Engagement", [], [9], "Green, Amber, Red (Google)"),
+ ("1.9", "Common Security Problems", "1-9-common-security-problems.html", "the-front-door.html", "The Front Door", [], [10], "Inspect Before the On-Sale (Ticketmaster)"),
 ]
+PLAY = {'1.1': ('1-1-cia-sorter.html', 'CIA Triad Case Sorter'), '1.2': ('play-profile-jordan.html', 'Profile Jordan: Five Posts, Zero Hacking'), '1.3': ('1-3-interrogation-room.html', 'The Interrogation Room'), '1.4': ('play-evidence-board.html', 'The Evidence Board'), '1.5': ('play-crack-lab.html', 'The Crack Lab'), '1.6': ('play-ad-auction.html', 'The Ad Auction'), '1.7': ('play-fair-use-judge.html', 'Fair Use Judge'), '1.8': ('play-access-color.html', 'Green, Amber or Red?'), '1.9': ('play-inspect-building.html', 'Inspect the Building')}
 GAME = {1: "The CIA Triad", 2: "OSINT", 3: "Police and the 4th Amendment", 4: "Your Phone's Invisible Footprint", 5: "Caught by Their Own Data", 6: "Password Security", 7: "Online Tracking", 8: "Copyright and Ethics", 9: "Hacking Ethics", 10: "Common Security Problems"}
 def pdfinfo(cid):
     n = cid.split("."); f = sorted(glob.glob(os.path.join(ROOT, "ist", "downloads", "lessons", "IST-Lesson-%02d-%02d-*.pdf" % (int(n[0]), int(n[1])))))
@@ -25,13 +26,14 @@ def row(href, ic, kind, text, st, extra="", target=False, cls=""):
     a = ' href="%s"' % href if href else ""
     t = ' target="_blank" rel="noopener"' if target else ""
     return '<a class="lprow%s"%s%s%s><span class="ic">%s</span><span class="tx"><b>%s</b><span>%s</span></span><span class="st">%s</span></a>' % (cls, a, extra, t, ic, kind, text, st)
+INTER = "".join('<a class="resource-link" href="%s">&#127918; Lesson %s: %s</a><br>' % (PL[0], c, html.escape(PL[1])) for c, PL in PLAY.items())[:-4]
 cards = ""
 for cid, title, lesson, notes, ntitle, extras, games, comp in LESSONS:
     pdf, pages = pdfinfo(cid); unit_pdf = "../downloads/lessons/" + (pdf or "")
     c = '<div class="lpcard"><div class="lpch"><span class="ln">%s</span><span class="lt">%s</span></div>' % (cid, html.escape(title))
     if pdf: c += '<div class="lprow sg"><span class="ic">&#128196;</span><span class="tx"><b>Study guide</b><span>%d-page PDF</span></span><span class="st"><a href="%s" target="_blank" rel="noopener">Open</a> &nbsp;|&nbsp; <a href="%s" download>Download</a></span></div>' % (pages, unit_pdf, unit_pdf)
-    c += row(lesson, "&#128203;", "Lesson page", "Bell ringer and the class assignment", "open")
     c += row(notes, "&#128214;", "Notes", html.escape(ntitle), "read")
+    if cid in PLAY and PLAY[cid][0] not in [e[0] for e in extras]: c += row(PLAY[cid][0], "&#127918;", "Interactive", html.escape(PLAY[cid][1]), "play")
     for href, ic, kind, text, st in extras: c += row(href, ic, kind, text, st)
     c += row("../lab/lab.html?lab=%sw" % cid, "&#128187;", "Walkthrough", "Go through the notes step by step", "auto-scored", ' data-lab="%sw"' % cid, cls=" lab")
     c += row("../lab/lab.html?lab=%sa" % cid, "&#128221;", "Assignment", "Assignment %s: %s" % (cid, comp), "auto-scored", ' data-lab="%sa"' % cid, cls=" lab")
@@ -59,10 +61,10 @@ body = '''<div style="max-width:none;margin:0 auto;padding:24px clamp(16px,3vw,5
 
 ''' + pb + sg + '''
       <h2>Lessons</h2>
-      <p class="hint">Each lesson has its study guide, class page, notes, walkthrough, assignment and quiz game. The walkthrough makes you go through the notes, and you need 100% on it to open the assignment. They open when your teacher opens them.</p>
+      <p class="hint">Each lesson has its study guide, notes, walkthrough, assignment, interactive and quiz game. The walkthrough makes you go through the notes, and you need 100% on it to open the assignment. They open when your teacher opens them.</p>
       <div class="lpgrid">''' + cards + '''</div>
 
-      <h2>Review</h2><a class="resource-link" href="unit-1-practice-test.html">&#9989; Unit 1 Practice Test (60 questions, lessons 1.1&ndash;1.9)</a><br><a class="resource-link" href="unit-1-test.html">&#128221; Unit 1 Test</a><br><a class="resource-link" href="study-guide.html">&#128214; Unit 1 Study Guide, the web version</a><br><a class="resource-link" href="unit-1-study-guide.html">&#128203; Original Unit 1 study guide page</a>
+      <h2>Interactives</h2><p class="hint">One for every lesson, built from what that lesson teaches. Play them before the quiz.</p>''' + INTER + '''<h2>Review</h2><a class="resource-link" href="unit-1-practice-test.html">&#9989; Unit 1 Practice Test (60 questions, lessons 1.1&ndash;1.9)</a><br><a class="resource-link" href="unit-1-test.html">&#128221; Unit 1 Test</a><br><a class="resource-link" href="study-guide.html">&#128214; Unit 1 Study Guide, the web version</a><br><a class="resource-link" href="unit-1-study-guide.html">&#128203; Original Unit 1 study guide page</a>
     </article>
   </div>
 

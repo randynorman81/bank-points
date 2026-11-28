@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Crack Lab | Unit 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+.pw{width:100%;font:600 20px "JetBrains Mono",monospace;background:var(--bg);color:var(--ink);border:2px solid #2c3646;border-radius:10px;padding:14px;margin:8px 0}.try{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.try button{font:700 13px "JetBrains Mono",monospace;background:var(--card);color:var(--ink);border:1px solid #2c3646;border-radius:8px;padding:6px 10px;cursor:pointer}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 1: Digital Footprint</a><a href="1-5-notes.html">Notes: How Strong Is Your Password?</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 1.5 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Crack Lab</h1>
+  <p class="deck">Type a made-up password and see how an attacker would treat it. Then match each attack to the defense that stops it.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Use made-up passwords only</small>Never type a real password into any page. Try the examples or invent your own.</div><input class="pw" id="pw" placeholder="type a made-up password" autocomplete="off" spellcheck="false"><div class="try" id="try"></div><div class="mono2" id="bits"></div><div class="bar" id="bar"><i style="width:0"></i></div><div class="fb" id="pfb"></div>
+  </div>
+  <div class="panel" data-pane="def">
+<div id="def"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Crack lab" }, { id: "def", label: "2. Attack or defense?" }]);
+
+  var COMMON = ["password", "123456", "qwerty", "letmein", "iloveyou", "admin", "welcome", "monkey", "dragon", "football", "sunshine"], did = {};
+  function norm(s) { return s.toLowerCase().replace(/@/g, "a").replace(/0/g, "o").replace(/1/g, "l").replace(/3/g, "e").replace(/\$/g, "s").replace(/5/g, "s").replace(/!/g, "").replace(/[0-9]+$/, ""); }
+  function analyze(p) {
+    if (!p) return { bits: 0, msg: "Type something.", cls: "" };
+    var n = norm(p); if (COMMON.some(function (c) { return n.indexOf(c) > -1; })) return { bits: 8, msg: "Cracked instantly: a common word with simple tricks. Cracking tools check these swaps automatically.", cls: "bad" };
+    var words = p.split(/[-\s]+/).filter(Boolean);
+    if (words.length >= 3 && words.every(function (w) { return /^[a-z]{3,}$/i.test(w); })) { var b = words.length * 13; return { bits: b, msg: "A passphrase of " + words.length + " unrelated words: about " + b + " bits. Four random words are about as strong as 8 random characters.", cls: b >= 50 ? "ok" : "" }; }
+    var pool = 0; if (/[a-z]/.test(p)) pool += 26; if (/[A-Z]/.test(p)) pool += 26; if (/[0-9]/.test(p)) pool += 10; if (/[^A-Za-z0-9]/.test(p)) pool += 32;
+    var bits = Math.ceil(p.length * Math.log(pool || 1) / Math.log(2));
+    return { bits: bits, msg: bits >= 50 ? "About " + bits + " bits if every character is random. That is hard to guess, but a keylogger would still read it." : "About " + bits + " bits at best. Short passwords run out of guesses quickly.", cls: bits >= 50 ? "ok" : "bad" };
+  }
+  function upd() { var r = analyze(P.$("#pw").value), b = P.$("#bar"); P.$("#bits").textContent = P.$("#pw").value ? "Entropy estimate: " + r.bits + " bits" : ""; b.className = "bar " + r.cls; P.$("i", b).style.width = Math.min(100, r.bits / 70 * 100) + "%"; P.$("#pfb").className = "fb " + (r.cls === "ok" ? "ok" : r.cls === "bad" ? "no" : ""); P.$("#pfb").textContent = r.msg;
+    var v = P.$("#pw").value; if (v) { if (r.bits <= 8) did.weak = 1; if (/ok/.test(r.cls) && v.split(/[-\s]+/).length >= 3) did.pass = 1; if (/ok/.test(r.cls)) did.strong = 1; if (did.weak && did.pass) T.mark("lab"); } }
+  var EX = ["P@ssw0rd!", "Qx7#vLm2", "river-comet-anchor-maple", "abc123"];
+  P.$("#try").innerHTML = EX.map(function (x) { return '<button data-v="' + P.esc(x) + '">' + P.esc(x) + '</button>'; }).join("");
+  P.$("#try").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; P.$("#pw").value = b.getAttribute("data-v"); upd(); });
+  P.$("#pw").oninput = upd; upd();
+  P.rounds(P.$("#def"), [
+    { who: "Attack", prompt: "An attacker tries a leaked password from one site on many other sites.", options: ["Credential stuffing", "Brute force", "Keylogger", "Dictionary attack"], answer: 0, why: "The fix is a different password for every site: a password manager." },
+    { who: "Attack", prompt: "Malware records every key you press.", options: ["Keylogger", "Brute force", "Dictionary attack", "Credential stuffing"], answer: 0, why: "No password is strong enough: the attacker never has to guess." },
+    { who: "Defense", prompt: "Which defense solves the reuse problem that makes credential stuffing possible?", options: ["A password manager", "A longer username", "Leetspeak swaps", "Changing the password weekly"], answer: 0, why: "It creates and remembers a different password for every site." },
+    { who: "Defense", prompt: "Someone has your stolen password. Which defense still stops them from logging in?", options: ["MFA: a second proof beyond the password", "A passphrase", "Hashing", "A password hint"], answer: 0, why: "MFA asks for a code on your phone or key." },
+    { who: "Defense", prompt: "What do sites store instead of your actual password?", options: ["A scrambled version called a hash", "Nothing at all", "An encrypted copy anyone can read", "The first letter only"], answer: 0, why: "A hash is a scrambled version of your password." },
+    { who: "Think", prompt: "What beats trying to out-clever any single attack?", options: ["Layering a passphrase, a password manager and MFA", "One very long password reused everywhere", "Adding more symbols", "Hiding the sticky note"], answer: 0, why: "Layers beat cleverness." }
+  ], { onDone: function () { T.mark("def"); } });
+
+})();
+</script>
+</body>
+</html>

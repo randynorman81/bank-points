@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Be the Referee: Inside an Operating System | Unit 9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+.ramgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:10px 0}.cell{height:46px;border-radius:8px;border:2px dashed #2c3646;display:flex;align-items:center;justify-content:center;font:700 12px "JetBrains Mono",monospace;color:#082F49}.cell.on{border:2px solid #0b1d2c}
+.app{font:700 14px Manrope;background:var(--card);color:var(--ink);border:1px solid #2c3646;border-radius:9px;padding:8px 12px;cursor:pointer}.app.in{border-color:var(--ok)}.app.out{border-style:dashed;color:var(--soft)}
+.goal{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}.goal li{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;font-size:15px}.goal li.did{border-color:var(--ok);color:var(--ok)}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 9: Operating Systems and Software</a><a href="os-job-notes.html">Notes: What an OS Does</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 9.1 &nbsp;/&nbsp; Interactive</div>
+  <h1>Be the Referee: Inside an Operating System</h1>
+  <p class="deck">Every app wants the CPU, the memory, the camera and the internet at once. Name the OS job behind each problem, follow one tap, then fill up RAM and watch virtual memory kick in.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="jobs">
+<div id="jobs"></div>
+  </div>
+  <div class="panel" data-pane="tap">
+<div class="say"><small>The half-second</small>Put what the OS does after a tap on an app icon in order.</div><div id="tapgame"></div>
+  </div>
+  <div class="panel" data-pane="ram">
+<div class="say"><small>The mission</small>Open apps and watch RAM. The computer has 8 blocks of RAM. Do all three things on the list.</div><div class="opts" id="apps"></div>
+<div class="ramgrid" id="grid"></div><div class="mono2">Speed</div><div class="bar" id="spd"><i style="width:100%"></i></div><div class="fb" id="rfb"></div><p class="note">In storage (slower): <b id="stolist">nothing</b></p>
+<ul class="goal" id="goals"><li data-g="fill">1. Fill RAM completely (all 8 blocks).</li><li data-g="swap">2. Open one more app and watch the OS move the least-used app to storage (virtual memory).</li><li data-g="back">3. Click an app that was moved to storage and see what it costs.</li></ul>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "jobs", label: "1. Name the job" }, { id: "tap", label: "2. Follow one tap" }, { id: "ram", label: "3. RAM fills up" }]);
+
+  var J = ["Processes and CPU", "Memory (RAM)", "Files", "Devices (drivers)", "User interface", "Security and permissions"];
+  P.rounds(P.$("#jobs"), [
+    { who: "Bug report", prompt: "Music, a download and a game all run at the same time without freezing.", options: J, answer: 0, why: "A core runs one process at a time. The OS switches thousands of times a second: multitasking." },
+    { who: "Bug report", prompt: "Too many tabs are open and RAM is full, so the computer slows down.", options: J, answer: 1, why: "The OS manages memory. When RAM fills it moves the least-used data to storage: virtual memory." },
+    { who: "Bug report", prompt: "A pop-up asks: \"Allow this app to use your camera?\"", options: J, answer: 5, why: "Permissions and accounts come from the OS. It is the gatekeeper." },
+    { who: "Bug report", prompt: "You plug in a printer from a brand the OS has never seen, and printing just works.", options: J, answer: 3, why: "A driver translates for that one piece of hardware." },
+    { who: "Bug report", prompt: "Where did I save report.docx, and who is allowed to delete it?", options: J, answer: 2, why: "The OS keeps the index of every file and folder and controls who may open or delete it." },
+    { who: "Bug report", prompt: "An IT pro types <code>ls</code> instead of clicking a folder.", options: J, answer: 4, why: "That is a command-line interface (CLI). Most people use the GUI." },
+    { who: "Bug report", prompt: "Each app gets its own slice of RAM and cannot read another app's memory.", options: J, answer: 1, why: "Giving each program its own memory slice is part of the memory job." },
+    { who: "Bug report", prompt: "Admin accounts, passwords and standard users.", options: J, answer: 5, why: "Security and permissions: user accounts and passwords come from the OS." }
+  ], { onDone: function () { T.mark("jobs"); } });
+  P.order(P.$("#tapgame"), ["The OS reads the tap and works out which icon it was", "It copies the app from storage into a free chunk of RAM", "It gives the new process time slices on the CPU", "It checks whether the app may use the internet and speakers", "It draws the window and sends sound to the speakers"], { win: "Click, load, schedule, permission, draw. Apps ask, the OS decides.", onDone: function () { T.mark("tap"); } });
+  var APPS = [["Spotify", 2, "#38BDF8"], ["Chrome", 3, "#FBBF24"], ["Game", 4, "#F87171"], ["Docs", 1, "#34D399"], ["Zoom", 2, "#A78BFA"], ["Photos", 3, "#FB923C"]], CAP = 8, ram = [], sto = [], tick = 0, did = {}, swapped = 0;
+  P.$("#apps").innerHTML = APPS.map(function (a) { return '<button class="app" data-n="' + a[0] + '">' + a[0] + ' (' + a[1] + ' blocks)</button>'; }).join("");
+  function used() { return ram.reduce(function (s, a) { return s + a.size; }, 0); }
+  function mk(g) { did[g] = true; P.$('#goals li[data-g="' + g + '"]').classList.add("did"); if (did.fill && did.swap && did.back) T.mark("ram"); }
+  function draw(msg, cls) {
+    var cells = []; ram.forEach(function (a) { for (var i = 0; i < a.size; i++) cells.push(a); });
+    P.$("#grid").innerHTML = Array.apply(null, Array(CAP)).map(function (_, i) { var a = cells[i]; return a ? '<div class="cell on" style="background:' + a.col + '">' + a.n.slice(0, 3) + '</div>' : '<div class="cell"></div>'; }).join("");
+    P.$("#stolist").textContent = sto.length ? sto.map(function (a) { return a.n; }).join(", ") : "nothing";
+    var s = Math.max(20, 100 - sto.length * 25), b = P.$("#spd"); b.className = "bar " + (s > 70 ? "ok" : s > 45 ? "" : "bad"); P.$("i", b).style.width = s + "%";
+    P.$$(".app").forEach(function (b2) { var n = b2.getAttribute("data-n"); b2.className = "app" + (ram.some(function (a) { return a.n === n; }) ? " in" : sto.some(function (a) { return a.n === n; }) ? " out" : ""); });
+    var f = P.$("#rfb"); f.className = "fb " + (cls || ""); f.innerHTML = msg || "";
+    if (used() === CAP) mk("fill");
+  }
+  P.$("#apps").addEventListener("click", function (e) {
+    var b = e.target.closest(".app"); if (!b) return; var n = b.getAttribute("data-n"), def = APPS.filter(function (a) { return a[0] === n; })[0], msg = "", cls = "";
+    var cur = ram.filter(function (a) { return a.n === n; })[0]; if (cur) { cur.use = ++tick; draw(n + " is already open. Using it again makes it the most recently used.", ""); return; }
+    var wasStored = sto.some(function (a) { return a.n === n; }); sto = sto.filter(function (a) { return a.n !== n; });
+    var moved = [];
+    while (used() + def[1] > CAP && ram.length) { var lru = ram.reduce(function (m, a) { return a.use < m.use ? a : m; }, ram[0]); ram.splice(ram.indexOf(lru), 1); sto.push(lru); moved.push(lru.n); }
+    ram.push({ n: n, size: def[1], col: def[2], use: ++tick });
+    if (moved.length) { mk("swap"); msg = "RAM was full, so the OS moved the least-used app (" + moved.join(", ") + ") to storage. That is <b>virtual memory</b>, and it makes everything slower."; cls = "no"; }
+    if (wasStored) { mk("back"); msg = (msg ? msg + " " : "") + n + " had to be copied back from storage, which is slow. That is why a computer with too many apps crawls."; cls = "no"; }
+    draw(msg || "Opened " + n + ". Plenty of RAM left.", cls || "ok");
+  });
+  draw("Open some apps.", "");
+
+})();
+</script>
+</body>
+</html>

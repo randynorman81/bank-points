@@ -43,5 +43,23 @@ window.Play = (function () {
     }
     draw();
   }
-  return { $: $, $$: $$, shuffle: shuffle, esc: esc, tabs: tabs, rounds: rounds };
+  /* put-in-order: items = correct order of strings; arrows to move; o.onDone() when right */
+  function order(root, items, o) {
+    o = o || {}; var cur = shuffle(items), done = false;
+    function draw(res) {
+      root.innerHTML = '<ul class="tl">' + cur.map(function (t, i) { return '<li class="' + (res ? (items.indexOf(t) === i ? "ok" : "bad") : "") + '"><b>' + (i + 1) + '</b><span>' + esc(t) + '</span><button data-d="-1" data-i="' + i + '">&#9650;</button><button data-d="1" data-i="' + i + '">&#9660;</button></li>'; }).join("") + '</ul><div class="opts"><button class="btn" id="po_chk">Check my order</button></div><div class="fb" id="po_fb"></div>';
+    }
+    root.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.id === "po_chk") {
+        var right = cur.filter(function (t, i) { return items.indexOf(t) === i; }).length, fb = $("#po_fb", root); draw(true);
+        fb = $("#po_fb", root); if (right === items.length) { fb.className = "fb ok"; fb.textContent = o.win || "Perfect order."; if (!done) { done = true; if (o.onDone) o.onDone(); } } else { fb.className = "fb no"; fb.textContent = right + " of " + items.length + " are in the right place. Green are right, red are not. Fix the red ones and check again."; }
+        return;
+      }
+      var i = +b.getAttribute("data-i"), j = i + +b.getAttribute("data-d"); if (isNaN(i) || j < 0 || j >= cur.length) return;
+      var t = cur[i]; cur[i] = cur[j]; cur[j] = t; draw(false);
+    });
+    draw(false);
+  }
+  return { order: order, $: $, $$: $$, shuffle: shuffle, esc: esc, tabs: tabs, rounds: rounds };
 })();

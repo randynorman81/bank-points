@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inspect the Building | Unit 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+.idf{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}.idf input{font:600 16px "JetBrains Mono",monospace;background:var(--bg);color:var(--ink);border:2px solid #2c3646;border-radius:8px;padding:10px 12px;width:150px}.idf label{display:flex;gap:6px;align-items:center}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 1: Digital Footprint</a><a href="the-front-door.html">Notes: The Front Door</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 1.9 &nbsp;/&nbsp; Interactive</div>
+  <h1>Inspect the Building</h1>
+  <p class="deck">A website is a building with four locks. Decide which lock is missing, working or under attack in each scene, then rank the 2FA options and try changing a number in an address.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="locks">
+<div id="locks"></div>
+  </div>
+  <div class="panel" data-pane="rank">
+<div class="say"><small>Weakest to strongest</small>Put these ways to prove it is you in order.</div><div id="rank"></div>
+  </div>
+  <div class="panel" data-pane="demo">
+<div class="say"><small>The experiment</small>You are viewing order <b>5001</b>. Change the number at the end of the address and see whose order appears. Then turn the access check on.</div><div class="idf"><span class="mono">/order/</span><input id="oid" value="5001" inputmode="numeric"><button class="btn" id="go">Open</button><label><input type="checkbox" id="chk" style="width:18px;height:18px;accent-color:#38BDF8"> Site checks who is asking</label></div><div class="fb" id="ofb"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "locks", label: "1. Which lock?" }, { id: "rank", label: "2. Rank the 2FA" }, { id: "demo", label: "3. Change one number" }]);
+
+  var K = ["HTTPS", "CAPTCHA", "2FA", "OWASP"];
+  P.rounds(P.$("#locks"), [
+    { who: "Scene", prompt: "The checkout page uses http:// and asks for a credit card number.", options: K, answer: 0, why: "Plain HTTP sends everything you type as readable text, like a postcard." },
+    { who: "Scene", prompt: "A script tries ten thousand password guesses in a second with no slowdown.", options: K, answer: 1, why: "CAPTCHA is the doorman that slows down programs pretending to be a person." },
+    { who: "Scene", prompt: "A leaked password cannot log in because the account also asks for a phone code.", options: K, answer: 2, why: "2FA stops someone logging in with only your stolen password." },
+    { who: "Scene", prompt: "A search box runs whatever commands visitors type into it.", options: K, answer: 3, why: "That is injection, one of the OWASP Top 10." },
+    { who: "Scene", prompt: "A fan changes the number at the end of an order address and sees a stranger's tickets.", options: K, answer: 3, why: "Broken access control, #1 on the OWASP Top 10." },
+    { who: "Scene", prompt: "A page shows a padlock and https://, but the address is a near-perfect misspelling of a real ticket seller.", options: ["HTTPS is present but the site can still be fake", "The padlock proves the site is honest", "CAPTCHA is missing", "2FA is broken"], answer: 0, why: "The padlock only proves nobody in the middle can read the connection." }
+  ], { onDone: function () { T.mark("locks"); } });
+  P.order(P.$("#rank"), ["SMS text code", "Email verification code", "Authenticator app", "Push notification approval", "Security key or fingerprint"], { win: "SMS can be stolen with SIM-swapping. Security keys are extremely hard to steal remotely.", onDone: function () { T.mark("rank"); } });
+  var got = {};
+  P.$("#go").onclick = function () { var n = P.$("#oid").value.trim(), chk = P.$("#chk").checked, f = P.$("#ofb");
+    if (n === "5001") { f.className = "fb ok"; f.textContent = "Order 5001: your own tickets."; return; }
+    if (chk) { f.className = "fb ok"; f.textContent = "403 Not allowed. The site checked that order " + n + " is not yours."; got.on = 1; } else { f.className = "fb no"; f.textContent = "Order " + n + ": a stranger's tickets just appeared. Nothing checked who was asking. That is broken access control."; got.off = 1; }
+    if (got.on && got.off) T.mark("demo"); };
+
+})();
+</script>
+</body>
+</html>

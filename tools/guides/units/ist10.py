@@ -46,7 +46,7 @@ C101 = L("10.1", "Follow the physical path from a website to your house, and com
    ("Thinking satellite is always slow", "It can reach almost anywhere; the issue is latency.", "Say latency, not only speed."),
    ("Mixing up latency and bandwidth", "Latency is delay; bandwidth is capacity.", "Ask: is it delay or amount?")],
   [], QS(M, 37), title="How the Internet Reaches Your House", kick="A real, physical path: undersea cables, regional networks and the last mile.",
-  site="<b>Notes:</b> How the Internet Reaches Your House &nbsp;·&nbsp; <b>Walkthrough:</b> 10.1 &nbsp;·&nbsp; <b>Assignment:</b> Verizon network planning &nbsp;·&nbsp; <b>Quiz game:</b> 10.1", noonline=True)
+  site="<b>Notes:</b> How the Internet Reaches Your House &nbsp;·&nbsp; <b>Walkthrough:</b> 10.1 &nbsp;·&nbsp; <b>Assignment:</b> The Last-Mile Puzzle &nbsp;·&nbsp; <b>Interactive:</b> Follow the Wire &nbsp;·&nbsp; <b>Quiz game:</b> 10.1", noonline=True)
 
 C102 = L("10.2", "Tell a modem from a router, say what a gateway is, and diagnose which one failed.",
   [("modem", "translates the ISP's incoming signal into data your home network understands, and back again"), ("router", "creates your home network and directs traffic between your devices and the modem"), ("gateway", "one device that combines a modem and a router"), ("LAN", "Local Area Network: the private network of devices inside your house"), ("ONT", "the box that often plays the modem's role for fiber")],
@@ -84,7 +84,7 @@ Most ISPs now rent or sell a single **gateway** that combines both jobs. Some pe
    ("Blaming the router when the whole internet is gone", "If the modem fails, the internet itself is gone.", "Check which job stopped."),
    ("Thinking a gateway is a third device", "It is one box doing both jobs.", "Rent or buy it as one, or separately.")],
   [], QS(M, 38), title="Modems and Routers", kick="Two jobs, one box: the translator and the traffic director.",
-  site="<b>Notes:</b> Modems and Routers &nbsp;·&nbsp; <b>Walkthrough:</b> 10.2 &nbsp;·&nbsp; <b>Assignment:</b> Netgear support &nbsp;·&nbsp; <b>Quiz game:</b> 10.2", noonline=True)
+  site="<b>Notes:</b> Modems and Routers &nbsp;·&nbsp; <b>Walkthrough:</b> 10.2 &nbsp;·&nbsp; <b>Assignment:</b> Which Box Broke? &nbsp;·&nbsp; <b>Interactive:</b> Which Box Broke? &nbsp;·&nbsp; <b>Quiz game:</b> 10.2", noonline=True)
 
 C103 = L("10.3", "Explain public and private IP addresses, and follow a request through NAT.",
   [("IP address", "a device's numerical address on a network"), ("public IP", "the one address your ISP assigns to your router, visible to the whole internet"), ("private IP", "the address your router assigns to each device inside your house, visible only on your own network"), ("NAT", "Network Address Translation: how your router lets many private IPs share one public IP"), ("port number", "a number the router also uses to tell requests apart")],
@@ -127,7 +127,7 @@ This is why private IP addresses can repeat in every house on the planet. 192.16
    ("Thinking your private IP is visible online", "Only the public IP is visible.", "The router hides the private addresses."),
    ("Forgetting the translation table", "Without it replies could not reach the right device.", "NAT keeps track of which device asked.")],
   [], QS(M, 39), title="Public vs. Private IP Addresses and NAT", kick="One public face, many private rooms behind it.",
-  site="<b>Notes:</b> Public vs. Private IP Addresses + NAT &nbsp;·&nbsp; <b>Walkthrough:</b> 10.3 &nbsp;·&nbsp; <b>Assignment:</b> Cisco network design &nbsp;·&nbsp; <b>Quiz game:</b> 10.3", noonline=True)
+  site="<b>Notes:</b> Public vs. Private IP Addresses + NAT &nbsp;·&nbsp; <b>Walkthrough:</b> 10.3 &nbsp;·&nbsp; <b>Assignment:</b> One Address, Four Hundred Rooms &nbsp;·&nbsp; <b>Interactive:</b> The NAT Translator &nbsp;·&nbsp; <b>Quiz game:</b> 10.3", noonline=True)
 
 C104 = L("10.4", "Explain what DNS does, follow a lookup, and say why caching makes the second visit faster.",
   [("DNS", "Domain Name System: translates domain names into IP addresses"), ("domain name", "the human-readable website name, like google.com"), ("DNS lookup", "asking what IP address goes with a name and getting an answer"), ("caching", "temporarily remembering a recent lookup so it does not have to be repeated right away")],
@@ -158,7 +158,7 @@ You type words. DNS finds the numbers."""),
    ("Thinking an IP address is the same every time", "Answers can differ by location and change over time.", "The notes' numbers are examples."),
    ("Thinking caching keeps the answer forever", "It lasts only as long as the record allows, often minutes to hours.", "Old answers expire.")],
   [], QS(M, 40), title="DNS (Domain Name System)", kick="You type words. DNS finds the numbers.",
-  site="<b>Notes:</b> DNS &nbsp;·&nbsp; <b>Walkthrough:</b> 10.4 &nbsp;·&nbsp; <b>Assignment:</b> Cloudflare support &nbsp;·&nbsp; <b>Quiz game:</b> 10.4", noonline=True)
+  site="<b>Notes:</b> DNS &nbsp;·&nbsp; <b>Walkthrough:</b> 10.4 &nbsp;·&nbsp; <b>Assignment:</b> INCIDENT: The Phonebook Is Down &nbsp;·&nbsp; <b>Interactive:</b> The DNS Lookup Lab &nbsp;·&nbsp; <b>Quiz game:</b> 10.4", noonline=True)
 
 C105 = L("10.5", "Explain how DHCP hands out temporary addresses, and why leases keep addresses from running out.",
   [("DHCP", "Dynamic Host Configuration Protocol: automatically assigns private IP addresses to devices joining a network"), ("lease", "the temporary time a device may use an assigned IP address before it must renew or give it up"), ("DHCP server", "usually your router: the device that hands out and tracks leases"), ("address pool", "the set of addresses available to hand out")],
@@ -192,7 +192,7 @@ Automatic now. Returned to the pool later."""),
    ("Thinking your phone always gets the same address", "It may get a different one when it reconnects.", "That is normal."),
    ("Thinking the demo's lease times are real", "The demo is sped up; real leases last hours or days.", "Use it to see the idea.")],
   [], QS(M, 41), title="DHCP", kick="Automatic now, returned to the pool later.",
-  site="<b>Notes:</b> DHCP &nbsp;·&nbsp; <b>Walkthrough:</b> 10.5 &nbsp;·&nbsp; <b>Assignment:</b> Hilton Wi-Fi team &nbsp;·&nbsp; <b>Quiz game:</b> 10.5", noonline=True)
+  site="<b>Notes:</b> DHCP &nbsp;·&nbsp; <b>Walkthrough:</b> 10.5 &nbsp;·&nbsp; <b>Assignment:</b> Five Hundred Phones, Three Hundred Addresses &nbsp;·&nbsp; <b>Interactive:</b> The DHCP Pool &nbsp;·&nbsp; <b>Quiz game:</b> 10.5", noonline=True)
 
 C106 = L("10.6", "Explain bandwidth as the whole highway, tell bandwidth from real-world speed, and say why more devices slow everyone down.",
   [("bandwidth", "the total amount of data your connection can carry at once"), ("Mbps", "megabits per second"), ("Gbps", "gigabits per second; 1 Gbps is 1,000 Mbps"), ("congestion", "slowdown caused by too much traffic sharing the same limited connection"), ("real-world speed", "what one device actually experiences right now")],
@@ -224,7 +224,7 @@ More cars, same road, slower for everyone."""),
    ("Thinking more bandwidth means faster for one device only", "It raises capacity for everyone.", "Think highway lanes."),
    ("Thinking congestion shrinks the connection", "The connection is the same; it carries more traffic.", "More cars, same road.")],
   [], QS(M, 42), title="Bandwidth", kick="Your plan is the whole highway, and everyone in the house shares it.",
-  site="<b>Notes:</b> Bandwidth &nbsp;·&nbsp; <b>Walkthrough:</b> 10.6 &nbsp;·&nbsp; <b>Assignment:</b> Zoom performance team &nbsp;·&nbsp; <b>Quiz game:</b> 10.6", noonline=True)
+  site="<b>Notes:</b> Bandwidth &nbsp;·&nbsp; <b>Walkthrough:</b> 10.6 &nbsp;·&nbsp; <b>Assignment:</b> 'I Pay for 500 Mbps and My Call Still Freezes' &nbsp;·&nbsp; <b>Interactive:</b> The Bandwidth Highway &nbsp;·&nbsp; <b>Quiz game:</b> 10.6", noonline=True)
 
 CHECK = {
  "10.1": ["Follow the path from a website to my house", "Define ISP, backbone, last mile and latency", "Compare fiber, cable, DSL and satellite", "Say why the last mile is the hardest and most expensive part"],

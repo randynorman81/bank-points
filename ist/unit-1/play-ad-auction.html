@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ad Auction | Unit 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+.bids{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.bid{background:var(--card);border:2px solid var(--rule);border-radius:10px;padding:9px 12px;font:700 14px Manrope}.bid.win{border-color:var(--ok);color:var(--ok)}.bid small{display:block;color:var(--soft);font-weight:600}@media(max-width:560px){.bids{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 1: Digital Footprint</a><a href="whos-watching-you.html">Notes: Who's Watching You?</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 1.6 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Ad Auction</h1>
+  <p class="deck">Open one app and watch your location get sold to eight companies in a fraction of a second. Then match sensors to what they reveal, and the settings that shut each leak.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="auc">
+<div class="say"><small>The experiment</small>You open a free app that shows ads. Press the button and watch what happens to your data before the ad appears.</div><div class="opts"><button class="btn" id="open">Open the app</button></div><div class="bids" id="bids"></div><div class="fb" id="afb"></div>
+  </div>
+  <div class="panel" data-pane="sens">
+<div id="sens"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "auc", label: "1. The auction" }, { id: "sens", label: "2. Sensors and settings" }]);
+
+  var BID = ["ShopSignal", "AdWave", "PulseMedia", "TargetLoop", "BrightClick", "DataHarbor", "NorthStar Ads", "QuickBid"], done = false;
+  P.$("#open").onclick = function () {
+    P.$("#bids").innerHTML = BID.map(function (b, i) { return '<div class="bid" id="b' + i + '">' + b + '<small>received your location and ad ID</small></div>'; }).join("");
+    P.$("#afb").className = "fb no"; P.$("#afb").innerHTML = "<b>8 companies</b> just received your location and ad ID. One of them wins the slot.";
+    setTimeout(function () { P.$("#b0").classList.add("win"); P.$("#b0").querySelector("small").textContent = "won the ad slot"; P.$("#afb").innerHTML = "<b>ShopSignal</b> won. The 7 losing bidders may <b>keep the data</b> they received. That is how your data spreads. A 2022 study estimated a typical American's data is exposed this way about <b>747</b> times a day."; if (!done) { done = true; T.mark("auc"); } }, 900); };
+  P.rounds(P.$("#sens"), [
+    { who: "Sensor", prompt: "Scans the 3D layout and furniture of your bedroom.", options: ["LiDAR scanner", "Barometer", "TrueDepth camera", "Accelerometer"], answer: 0, why: "LiDAR measures the 3D layout around you." },
+    { who: "Sensor", prompt: "Tells 911 what floor you are on, and could estimate your family's income from the floor you live on.", options: ["Barometer", "LiDAR scanner", "TrueDepth camera", "Accelerometer"], answer: 0, why: "It is in the phone for emergencies, but the data can be used other ways." },
+    { who: "Sensor", prompt: "Lets a researcher identify a specific person from their walking pattern.", options: ["Accelerometer", "Barometer", "LiDAR scanner", "TrueDepth camera"], answer: 0, why: "Your walk is a fingerprint." },
+    { who: "Setting", prompt: "Which setting keeps apps from learning your exact room?", options: ["Precise Location off for social apps", "Motion and Fitness off", "Allow Apps to Request to Track off", "Airplane mode only at night"], answer: 0, why: "Precise location is what narrows you down to a room." },
+    { who: "Setting", prompt: "Which setting shuts down identifying you by your walk?", options: ["Motion and Fitness off for social apps", "Precise Location off", "Allow Apps to Request to Track off", "Dark mode"], answer: 0, why: "It blocks the accelerometer data." },
+    { who: "Think", prompt: "What was Incognito mode built to hide?", options: ["Your history from other people using your computer", "Everything from every website", "Your location from your ISP", "Your IP address"], answer: 0, why: "It hides history from anyone else on the same device, not from the sites you visit." },
+    { who: "Think", prompt: "\"If the app is free, the price is the map of your life.\" What does that mean?", options: ["Free apps earn money by selling data about you", "Free apps never collect anything", "Paid apps always collect more", "Maps are always free"], answer: 0, why: "Your data is the product." }
+  ], { onDone: function () { T.mark("sens"); } });
+
+})();
+</script>
+</body>
+</html>

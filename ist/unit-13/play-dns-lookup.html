@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The DNS Lookup Lab | Unit 10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+.sel{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.sel button{font:700 14px "JetBrains Mono",monospace;background:var(--card);color:var(--ink);border:1px solid #2c3646;border-radius:10px;padding:10px 14px;cursor:pointer}.sel button.on{border-color:var(--acc)}
+.hops{display:grid;gap:8px;margin:12px 0}.hop{display:flex;gap:10px;align-items:center;background:var(--card);border:2px solid var(--rule);border-radius:10px;padding:10px 12px}.hop.hit{border-color:var(--ok)}.hop.miss{border-color:var(--bad)}.hop .t{margin-left:auto;font:700 13px "JetBrains Mono",monospace;color:var(--soft)}
+.toggle{display:flex;gap:10px;align-items:center;margin:12px 0}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 10: Networking</a><a href="dns-notes.html">Notes: DNS</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 10.4 &nbsp;/&nbsp; Interactive</div>
+  <h1>The DNS Lookup Lab</h1>
+  <p class="deck">Look up a name, then look it up again and feel the cache save the trip. Then take DNS down and see why the whole internet feels broken while every server is fine.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="look">
+<div class="say"><small>The mission</small>Look up a site. Then look up the same site again. Then clear the cache and try once more.</div><div class="sel" id="sites"></div><div class="opts"><button class="btn" id="go">Look it up</button><button class="btn alt" id="clr">Clear my cache</button></div><div class="hops" id="hops"></div><div class="fb" id="lfb"></div>
+  </div>
+  <div class="panel" data-pane="out">
+<div class="say"><small>Incident</small>Every web server is running perfectly. Flip DNS off and try to reach a site by name, then by number.</div><div class="toggle"><label><input type="checkbox" id="dns" checked style="width:18px;height:18px;accent-color:#38BDF8"> DNS is working</label></div><div class="opts"><button class="btn" id="byname">Visit videos.example</button><button class="btn alt" id="byip">Visit 198.51.100.7</button></div><div class="fb" id="ofb"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "look", label: "1. Look it up" }, { id: "out", label: "2. DNS is down" }, { id: "q", label: "3. Check yourself" }]);
+
+  var SITES = [["videos.example", "198.51.100.7"], ["music.example", "198.51.100.20"], ["news.example", "198.51.100.33"]], pick = 0, cache = {}, did = {};
+  P.$("#sites").innerHTML = SITES.map(function (s, i) { return '<button data-i="' + i + '" class="' + (i ? "" : "on") + '">' + s[0] + '</button>'; }).join("");
+  P.$("#sites").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; pick = +b.getAttribute("data-i"); P.$$("#sites button").forEach(function (x) { x.classList.remove("on"); }); b.classList.add("on"); });
+  P.$("#go").onclick = function () {
+    var s = SITES[pick], hit = cache[s[0]], rows;
+    if (hit) rows = [["Your device's cache", "hit", "instant"]]; else rows = [["Your device's cache", "miss", "checked"], ["Your router's cache", "miss", "checked"], ["Your ISP's cache", "miss", "checked"], ["The DNS servers", "hit", "long trip"]];
+    P.$("#hops").innerHTML = rows.map(function (r) { return '<div class="hop ' + (r[1] === "hit" ? "hit" : "miss") + '"><b>' + r[0] + '</b>' + (r[1] === "hit" ? ' found the answer: ' + s[1] : ' does not know it') + '<span class="t">' + r[2] + '</span></div>'; }).join("");
+    var f = P.$("#lfb"); f.className = "fb ok"; f.textContent = hit ? "Cached! The lookup was skipped, so the second visit is faster." : "First visit: the question went all the way to DNS and back. Now it is remembered (cached).";
+    did[hit ? "cached" : "first"] = 1; cache[s[0]] = 1; if (did.cached && did.first && did.cleared) T.mark("look"); };
+  P.$("#clr").onclick = function () { cache = {}; did.cleared = 1; P.$("#hops").innerHTML = ""; P.$("#lfb").className = "fb"; P.$("#lfb").textContent = "Cache cleared. The next lookup takes the long trip again."; if (did.cached && did.first && did.cleared) T.mark("look"); };
+  var visited = false, od = {};
+  function out(msg, c) { var f = P.$("#ofb"); f.className = "fb " + c; f.textContent = msg; if (od.name && od.ip) T.mark("out"); }
+  P.$("#byname").onclick = function () { var up = P.$("#dns").checked; if (up) out("Works: DNS looked up the name and returned 198.51.100.7.", "ok"); else if (visited) { out("It still loads, because your device cached the answer earlier. That is why some people notice an outage later.", "ok"); } else { out("Failed: nothing can look up the address behind the name, so the site seems down. The servers are fine.", "no"); od.name = 1; } if (up) visited = true; };
+  P.$("#byip").onclick = function () { out("Works: you skipped DNS by using the number. The servers were never the problem.", "ok"); od.ip = 1; };
+  P.rounds(P.$("#q"), [
+    { who: "Question", prompt: "What does DNS do?", options: ["Translates a domain name into an IP address", "Stores copies of every website", "Gives your router its public IP", "Scrambles your data"], answer: 0, why: "Computers only understand numbers. DNS is the phonebook." },
+    { who: "Question", prompt: "Why is the second visit usually faster?", options: ["The lookup was cached", "The site got smaller", "DNS deleted the address", "The router upgraded itself"], answer: 0, why: "Your device, router and ISP keep a short-term memory of recent lookups: caching." },
+    { who: "Question", prompt: "If DNS goes down but all the servers are fine, what do users see?", options: ["The internet feels broken because nothing can look up names", "Every website is deleted", "Only pictures stop loading", "Wi-Fi turns off"], answer: 0, why: "Nobody can reach anything by typing a normal web address." },
+    { who: "Question", prompt: "Which is the domain name and which is the IP address in google.com and 142.250.80.46?", options: ["google.com is the name; 142.250.80.46 is the IP address", "142.250.80.46 is the name; google.com is the IP address", "Both are domain names", "Both are IP addresses"], answer: 0, why: "You type the name. DNS finds the number." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

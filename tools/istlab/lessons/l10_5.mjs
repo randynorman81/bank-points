@@ -10,7 +10,10 @@ export default {
    {
     "h": "Automatic and temporary",
     "links": [
-     { "label": "Open the DHCP notes", "href": "../unit-13/dhcp-notes.html" }
+     {
+      "label": "Open the DHCP notes",
+      "href": "../unit-13/dhcp-notes.html"
+     }
     ],
     "read": "<p>Open the notes and read <b>01: Automatic, and Temporary</b> and join a few devices in the demo.</p>",
     "items": [
@@ -52,7 +55,10 @@ export default {
    {
     "h": "Why leases matter",
     "links": [
-     { "label": "Open the DHCP notes", "href": "../unit-13/dhcp-notes.html" }
+     {
+      "label": "Open the DHCP notes",
+      "href": "../unit-13/dhcp-notes.html"
+     }
     ],
     "read": "<p>Read <b>02: Why Leases Matter</b>.</p>",
     "items": [
@@ -91,7 +97,10 @@ export default {
    {
     "h": "Vocabulary",
     "links": [
-     { "label": "Open the DHCP notes", "href": "../unit-13/dhcp-notes.html" }
+     {
+      "label": "Open the DHCP notes",
+      "href": "../unit-13/dhcp-notes.html"
+     }
     ],
     "read": "<p>Read <b>03: Vocab You Need</b>.</p>",
     "items": [
@@ -147,87 +156,113 @@ export default {
   "pts": 100,
   "company": "Hilton",
   "color": "#104C97",
-  "tagline": "You are a hotel Wi-Fi intern. Hundreds of guests join the network every day, and you explain how addresses are handled.",
-  "from": "Alex Romero, Guest Wi-Fi Team",
-  "subject": "Three questions about guest Wi-Fi addresses",
-  "email": "<p>Hi, answer these questions about how guest devices get addresses. This is a classroom simulation, so the hotel is made up.</p>",
+  "tagline": "You manage the Wi-Fi at a Hilton hotel. Five hundred guests, three hundred addresses, and a convention just checked in.",
+  "from": "Camille Rousseau, Hotel Technology Manager",
+  "subject": "Five hundred phones and only three hundred addresses?",
+  "email": "<p>A convention checked in this morning and every guest brought two or three devices. Our router only has a limited number of private addresses to hand out. If addresses never came back, we would run out by lunch.</p><p>DHCP is what saves us. Help me understand how. This is a classroom simulation, so the hotel is made up.</p>",
   "steps": [
    {
-    "h": "Trace a guest",
-    "read": "<p>Order the steps.</p>",
-    "items": [
-     {
-      "t": "order",
-      "q": "Put the steps in order for a guest's phone.",
-      "items": [
-       "The phone joins the network and asks for an address",
-       "The router (DHCP server) leases one from the pool",
-       "The phone uses the address for the lease time",
-       "The lease expires after the guest leaves",
-       "The address goes back into the pool"
-      ],
-      "why": "Ask, lease, use, expire, return."
-     }
-    ]
-   },
-   {
-    "h": "Answer the questions",
-    "read": "<p>Pick the best answers.</p>",
+    "h": "Automatic and temporary",
+    "read": "<p>Nobody types an IP address by hand.</p>",
     "items": [
      {
       "t": "mc",
-      "q": "A guest asks why their phone's address changed when they came back. What is the best answer?",
-      "c": "It may get a different address after reconnecting",
+      "q": "What does DHCP do?",
+      "c": "Automatically assigns private IP addresses to devices that join",
       "w": [
-       "Someone has hacked into the phone to change it",
-       "The hotel made a mistake",
-       "Phones never change addresses"
+       "Translates domain names into IP addresses",
+       "Swaps private addresses for the public one",
+       "Measures how fast your internet connection is"
       ],
-      "why": "Leases are temporary, so addresses can change."
+      "why": "DHCP is the router quietly handing out an address the moment a device joins."
      },
      {
-      "t": "mc",
-      "q": "A manager asks whether the hotel could run out of addresses. What is the best answer?",
-      "c": "Not as long as expired leases return addresses to the pool",
-      "w": [
-       "Yes, after exactly one hundred guests have joined",
-       "Yes, because leases never expire",
-       "No, because every guest keeps their address forever"
+      "t": "text",
+      "q": "What is the word for the temporary length of time a device may keep an address before it must renew? Type one word.",
+      "a": [
+       "lease"
       ],
-      "why": "Leases return addresses for reuse."
+      "ph": "One word",
+      "why": "An address is leased, like a hotel room for the length of the stay."
      }
     ]
    },
    {
-    "h": "Explain it",
-    "read": "<p>Write a short note.</p>",
+    "h": "The room-key comparison",
+    "read": "<p>Camille uses the hotel-room-key idea to explain it.</p>",
     "items": [
      {
+      "t": "mc",
+      "q": "In the hotel comparison, what would happen if every guest kept a key forever, even after checkout?",
+      "c": "There would be no rooms left to give out",
+      "w": [
+       "Every guest would get a faster connection",
+       "The hotel would never need a front desk",
+       "The keys would automatically stop working"
+      ],
+      "why": "That is exactly the problem a lease solves. Addresses return to the pool when a lease ends."
+     },
+     {
+      "t": "order",
+      "q": "Put a device's DHCP story in order.",
+      "items": [
+       "A phone joins the Wi-Fi",
+       "The router offers it a private address on a lease",
+       "The phone uses the address while it stays",
+       "The lease expires or the phone leaves and the address returns to the pool"
+      ],
+      "why": "Join, lease, use, return to the pool."
+     }
+    ]
+   },
+   {
+    "h": "Why leases matter",
+    "read": "<p>Camille wants three reasons for leases.</p>",
+    "items": [
+     {
+      "t": "multi",
+      "q": "Which of these are real reasons leases matter? Pick all that apply.",
+      "c": [
+       "Nobody has to type a private address for each new device",
+       "Addresses return to the pool so they do not run out",
+       "A device may get a different address when it reconnects"
+      ],
+      "w": [
+       "Every device keeps the same address forever",
+       "Leases make the connection faster than the plan allows"
+      ],
+      "why": "Leases give automatic setup, stop addresses from running out, and let addresses change, which is completely normal."
+     },
+     {
       "t": "write",
-      "q": "Explain why the hotel uses DHCP instead of typing an address into each guest's phone. (2 to 3 sentences)",
-      "min": 30,
+      "q": "Explain to a hotel manager how a coffee shop or hotel can serve hundreds of laptops a day without running out of addresses. Use the word lease.",
+      "min": 50,
       "kw": [
        [
-        "automatic",
-        "automatically",
-        "no manual",
-        "type"
-       ],
-       [
         "lease",
-        "pool",
-        "expire",
-        "reuse"
+        "leased"
        ],
        [
-        "guests",
-        "devices",
-        "hundreds",
-        "setup"
+        "expire",
+        "expires",
+        "leave",
+        "leaves",
+        "return",
+        "returns",
+        "free",
+        "frees",
+        "pool"
+       ],
+       [
+        "address",
+        "addresses",
+        "ip",
+        "next",
+        "new"
        ]
       ],
       "need": 3,
-      "why": "DHCP assigns addresses automatically and recycles them as leases expire."
+      "why": "A strong answer says that each laptop leases an address, and when it leaves or the lease expires the address returns to the pool for the next customer."
      }
     ]
    }

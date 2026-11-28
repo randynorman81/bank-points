@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software Court | Unit 9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+.spec{width:100%;accent-color:#38BDF8;margin:10px 0}.tkz{display:flex;justify-content:space-between;font:600 11.5px "JetBrains Mono",monospace;color:var(--soft);text-align:center}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 9: Operating Systems and Software</a><a href="licenses-notes.html">Notes: Who Owns Software?</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 9.4 &nbsp;/&nbsp; Interactive</div>
+  <h1>Software Court</h1>
+  <p class="deck">Rule on real software cases, slide along the license spectrum from locked-down to free for all, and find out what a license really lets you do.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="court">
+<div id="court"></div>
+  </div>
+  <div class="panel" data-pane="spec">
+<div class="say"><small>Slide it</small>Slide from the most restricted license to the least restricted. Watch what you are allowed to do.</div><input type="range" class="spec" id="sp" min="0" max="4" step="1" value="0"><div class="tkz"><span>Proprietary</span><span>Freemium</span><span>Freeware</span><span>Open source</span><span>Public domain</span></div><div id="sptab"></div><div class="fb" id="spfb"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "court", label: "1. The court" }, { id: "spec", label: "2. License spectrum" }]);
+
+  var V = ["Legal / OK", "Not OK", "It depends on the license"];
+  P.rounds(P.$("#court"), [
+    { who: "The case", prompt: "Installing your one-device license on five friends' computers.", options: V, answer: 1, why: "It violates the license terms: licensing infringement." },
+    { who: "The case", prompt: "Downloading Linux and giving copies to your whole class.", options: V, answer: 0, why: "Open source explicitly allows sharing." },
+    { who: "The case", prompt: "Using a cracked copy of Photoshop \"just for school.\"", options: V, answer: 1, why: "Still piracy. Free alternatives exist (GIMP, Photopea, student plans)." },
+    { who: "The case", prompt: "Copying open-source code into your project and keeping the credit line.", options: V, answer: 2, why: "MIT allows it if you keep the notice. GPL requires your project to stay open too. Read the license." },
+    { who: "The case", prompt: "Using a 30-day free trial and then uninstalling it.", options: V, answer: 0, why: "That is exactly what a trial is for." },
+    { who: "The case", prompt: "Submitting a classmate's code as your own.", options: V, answer: 1, why: "That is plagiarism, a cousin of piracy." },
+    { who: "The case", prompt: "A customer says: \"I bought it, so I own the software.\" True?", options: ["Yes, they own the code", "No, they own a license to use it", "Only if they paid in full", "Only for the first year"], answer: 1, why: "With software you own a license, not the software." }
+  ], { onDone: function () { T.mark("court"); } });
+  var L = [["Proprietary", "Pay for the right to use it", "No", "No", "No", "Microsoft Office, Adobe Photoshop"], ["Shareware / freemium", "Free to try, then pay", "No", "No", "No", "A 30-day trial, a free game with paid upgrades"], ["Freeware", "Costs nothing", "No", "No", "No (cannot resell)", "Adobe Acrobat Reader, Google Chrome"], ["Open source", "Usually free", "Yes", "Yes, under the license's conditions", "Yes, under the license's conditions", "Linux, Firefox, Python (MIT and GPL are two famous licenses)"], ["Public domain", "No owner", "Yes", "Yes", "Yes, no rules", "The rarest category for modern software"]], visited = {};
+  function sp() { var i = +P.$("#sp").value, r = L[i]; visited[i] = 1;
+    P.$("#sptab").innerHTML = '<table class="t"><tr><th>License</th><th>Cost</th><th>See the code?</th><th>Change it?</th><th>Share it?</th></tr><tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td><td class="' + (r[2] === "Yes" ? "y" : "n") + '">' + r[2] + '</td><td class="' + (r[3].indexOf("Yes") === 0 ? "y" : "n") + '">' + r[3] + '</td><td class="' + (r[4].indexOf("Yes") === 0 ? "y" : "n") + '">' + r[4] + '</td></tr></table><p class="note">Examples: ' + r[5] + '</p>';
+    P.$("#spfb").textContent = i === 3 ? "Open source is free as in freedom, not always free as in price." : ""; if (Object.keys(visited).length === 5) T.mark("spec"); }
+  P.$("#sp").oninput = sp; sp();
+
+})();
+</script>
+</body>
+</html>

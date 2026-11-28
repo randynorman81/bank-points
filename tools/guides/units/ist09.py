@@ -60,7 +60,7 @@ The OS is why a program you have never seen can run on hardware its author never
    ("Confusing a driver with an app", "A driver translates for one piece of hardware.", "Ask: is it controlling hardware?"),
    ("Thinking permission prompts come from the app", "They come from the OS.", "The OS is the gatekeeper.")],
   [], QS(M, 33), title="What Does an Operating System Do?", kick="One manager, six jobs: apps ask and the OS decides.",
-  site="<b>Notes:</b> What Does an Operating System Actually Do? &nbsp;·&nbsp; <b>Walkthrough:</b> 9.1 &nbsp;·&nbsp; <b>Assignment:</b> Samsung help desk &nbsp;·&nbsp; <b>Quiz game:</b> 9.1", noonline=True)
+  site="<b>Notes:</b> What Does an Operating System Actually Do? &nbsp;·&nbsp; <b>Walkthrough:</b> 9.1 &nbsp;·&nbsp; <b>Assignment:</b> Launch Week: The OS Is the Referee &nbsp;·&nbsp; <b>Interactive:</b> Be the Referee: Inside an Operating System &nbsp;·&nbsp; <b>Quiz game:</b> 9.1", noonline=True)
 
 C92 = L("9.2", "Compare Windows, macOS and Linux by maker, strengths and tradeoffs, and recommend the best fit for a client.",
   [("Windows", "Microsoft's OS (first released 1985); runs on almost any brand of PC"), ("macOS", "Apple's OS; runs only on Apple's own computers"), ("Linux", "a free, open-source kernel built by a worldwide community"), ("open source", "the source code is public: anyone can read, change and share it"),
@@ -106,7 +106,7 @@ C92 = L("9.2", "Compare Windows, macOS and Linux by maker, strengths and tradeof
    ("Thinking free means open source", "Free is a price; open source means public code.", "They are different questions."),
    ("Forgetting ChromeOS", "It is a fourth option built on Linux.", "Consider browser-based needs.")],
   [], QS(M, 34), title="Windows vs. macOS vs. Linux", kick="Three operating systems, one job, and three answers to who it is for.",
-  site="<b>Notes:</b> Windows vs. macOS vs. Linux &nbsp;·&nbsp; <b>Walkthrough:</b> 9.2 &nbsp;·&nbsp; <b>Assignment:</b> Dell consulting &nbsp;·&nbsp; <b>Quiz game:</b> 9.2", noonline=True)
+  site="<b>Notes:</b> Windows vs. macOS vs. Linux &nbsp;·&nbsp; <b>Walkthrough:</b> 9.2 &nbsp;·&nbsp; <b>Assignment:</b> The Consultant's Showdown &nbsp;·&nbsp; <b>Interactive:</b> The Consultant's Desk &nbsp;·&nbsp; <b>Quiz game:</b> 9.2", noonline=True)
 
 C93 = L("9.3", "Name the operating systems on phones, tablets, consoles and other devices, and describe where operating systems are headed.",
   [("iOS", "Apple's phone OS, on iPhone only, with the same Unix roots as macOS"), ("Android", "Google's phone OS: an open-source core on the Linux kernel, on many brands"), ("ChromeOS", "Google's browser-first OS on Chromebooks, built on the Linux kernel"), ("watchOS", "a trimmed-down cousin of iOS for the Apple Watch"),
@@ -162,7 +162,7 @@ Worldwide, roughly 7 out of every 10 smartphones run Android. In the U.S. the sp
    ("Mixing up Android and Linux", "Android is built on the Linux kernel but is its own OS.", "Same kernel, different system."),
    ("Thinking the OS disappeared with the cloud", "It multiplied.", "The OS is a doorway to cloud services.")],
   [], QS(M, 35), title="Operating Systems Beyond the Desktop", kick="The most-used operating system on Earth is the one in your pocket.",
-  site="<b>Notes:</b> Operating Systems Beyond the Desktop &nbsp;·&nbsp; <b>Walkthrough:</b> 9.3 &nbsp;·&nbsp; <b>Assignment:</b> Roku platform team &nbsp;·&nbsp; <b>Quiz game:</b> 9.3", noonline=True)
+  site="<b>Notes:</b> Operating Systems Beyond the Desktop &nbsp;·&nbsp; <b>Walkthrough:</b> 9.3 &nbsp;·&nbsp; <b>Assignment:</b> What Is Running in There? &nbsp;·&nbsp; <b>Interactive:</b> What Is Running in There? &nbsp;·&nbsp; <b>Quiz game:</b> 9.3", noonline=True)
 
 C94 = L("9.4", "Explain what a software license is, sort licenses from proprietary to public domain, and judge whether a use is allowed.",
   [("software license", "the rulebook that says who may use software, on how many devices, for how long and what they may do"), ("proprietary", "you pay for the right to use it; the source code is secret"), ("shareware / freemium", "free to try, then pay to keep using it or unlock more"), ("freeware", "costs nothing but the code is owned and closed"),
@@ -214,7 +214,7 @@ Laws about software keep changing: AI training data, right to repair, app store 
    ("Thinking a cracked copy is harmless", "It risks malware, no updates and legal trouble.", "Use trials, student plans or free alternatives."),
    ("Mixing up piracy and plagiarism", "Piracy is unlicensed use; plagiarism is claiming someone else's work.", "They are cousins, both inappropriate use.")],
   [], QS(M, 36), title="Software Licenses and Piracy", kick="You never buy most software. You buy permission, and the fine print decides.",
-  site="<b>Notes:</b> Who Owns Software? Licenses, Piracy and Open Source &nbsp;·&nbsp; <b>Walkthrough:</b> 9.4 &nbsp;·&nbsp; <b>Assignment:</b> Adobe licensing &nbsp;·&nbsp; <b>Quiz game:</b> 9.4", noonline=True)
+  site="<b>Notes:</b> Who Owns Software? Licenses, Piracy and Open Source &nbsp;·&nbsp; <b>Walkthrough:</b> 9.4 &nbsp;·&nbsp; <b>Assignment:</b> Software Court Is in Session &nbsp;·&nbsp; <b>Interactive:</b> Software Court &nbsp;·&nbsp; <b>Quiz game:</b> 9.4", noonline=True)
 
 CHECK = {
  "9.1": ["Define an operating system and say apps ask while the OS decides", "Name the six jobs of every OS", "Explain multitasking, virtual memory and drivers", "Tell GUI from CLI", "Follow what happens when I open an app"],

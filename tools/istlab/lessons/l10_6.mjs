@@ -10,7 +10,10 @@ export default {
    {
     "h": "The highway, not the car",
     "links": [
-     { "label": "Open the Bandwidth notes", "href": "../unit-13/bandwidth-notes.html" }
+     {
+      "label": "Open the Bandwidth notes",
+      "href": "../unit-13/bandwidth-notes.html"
+     }
     ],
     "read": "<p>Open the notes and read <b>01: The Highway, Not the Car</b> and use the device slider.</p>",
     "items": [
@@ -52,7 +55,10 @@ export default {
    {
     "h": "Bandwidth vs. speed",
     "links": [
-     { "label": "Open the Bandwidth notes", "href": "../unit-13/bandwidth-notes.html" }
+     {
+      "label": "Open the Bandwidth notes",
+      "href": "../unit-13/bandwidth-notes.html"
+     }
     ],
     "read": "<p>Read <b>02: Bandwidth vs. Speed</b>.</p>",
     "items": [
@@ -99,7 +105,10 @@ export default {
    {
     "h": "Vocabulary",
     "links": [
-     { "label": "Open the Bandwidth notes", "href": "../unit-13/bandwidth-notes.html" }
+     {
+      "label": "Open the Bandwidth notes",
+      "href": "../unit-13/bandwidth-notes.html"
+     }
     ],
     "read": "<p>Read <b>03: Vocab You Need</b>.</p>",
     "items": [
@@ -157,89 +166,115 @@ export default {
  "a": {
   "pts": 100,
   "company": "Zoom",
-  "color": "#0B5CFF",
-  "tagline": "You are a performance intern. Video calls lag when too many people use the same connection, and you explain why.",
-  "from": "Noor Haddad, Performance Team",
-  "subject": "Three bandwidth questions",
-  "email": "<p>Hi, answer these customer questions about calls that lag. This is a classroom simulation, so the customers are made up.</p>",
+  "color": "#2D8CFF",
+  "tagline": "You are on the Zoom performance team. A family says their video calls freeze, and their internet plan says 500 Mbps.",
+  "from": "Sofia Navarro, Performance Engineer",
+  "subject": "\"I pay for 500 Mbps and my call still freezes.\" Explain it.",
+  "email": "<p>This is our most common complaint. A family of five pays for a big internet plan and still gets frozen calls. The answer is almost never that they were cheated. It is that bandwidth and real-world speed are two different things.</p><p>Help me explain it. This is a classroom simulation, so the family is made up.</p>",
   "steps": [
    {
-    "h": "Bandwidth or speed?",
-    "read": "<p>Sort the statements.</p>",
-    "items": [
-     {
-      "t": "match",
-      "q": "Match each statement to bandwidth or real-world speed.",
-      "pairs": [
-       [
-        "A plan advertised as up to 500 Mbps",
-        "Bandwidth"
-       ],
-       [
-        "My laptop's call looks choppy while everyone streams",
-        "Real-world speed"
-       ]
-      ],
-      "why": "Bandwidth is the whole highway; speed is what one device gets now."
-     },
-     {
-      "t": "num",
-      "q": "A plan is 1 Gbps. How many Mbps is that?",
-      "a": 1000,
-      "why": "1 Gbps is 1,000 Mbps."
-     }
-    ]
-   },
-   {
-    "h": "Explain the lag",
-    "read": "<p>Answer the customers.</p>",
+    "h": "The highway",
+    "read": "<p>Start with the highway comparison.</p>",
     "items": [
      {
       "t": "mc",
-      "q": "A customer says \"my plan is 500 Mbps so my call should never lag.\" What is the best answer?",
-      "c": "500 Mbps is shared by every active device",
+      "q": "In the highway comparison, what is bandwidth?",
+      "c": "The total number of lanes, the capacity of the whole road",
       "w": [
-       "They are right: it can never lag",
-       "The call is lagging because of the cable color",
-       "The plan is only for gaming"
+       "The speed of one single car on the road",
+       "The number of cars the road has ever carried",
+       "The distance from the house to the ISP"
       ],
-      "why": "More cars, same road, slower for everyone."
+      "why": "Your plan is a promise of total road space that the whole household shares."
+     },
+     {
+      "t": "match",
+      "q": "Match each term to its meaning.",
+      "pairs": [
+       [
+        "Bandwidth",
+        "The total capacity of your connection"
+       ],
+       [
+        "Real-world speed",
+        "What one device experiences right now"
+       ],
+       [
+        "Mbps",
+        "Megabits per second"
+       ]
+      ],
+      "why": "Bandwidth is the size of the highway. Real-world speed is what one device gets at that moment."
      }
     ]
    },
    {
-    "h": "Write the advice",
-    "read": "<p>Write a short note.</p>",
+    "h": "Do the math",
+    "read": "<p>Sofia wants numbers.</p>",
     "items": [
      {
+      "t": "num",
+      "q": "How many megabits per second equal 1 gigabit per second?",
+      "a": 1000,
+      "tol": 0,
+      "why": "1 Gbps is 1,000 Mbps."
+     },
+     {
+      "t": "num",
+      "q": "A plan says 500 Mbps. Five devices are all streaming at the same moment and share it equally. About how many Mbps does each one get?",
+      "a": 100,
+      "tol": 0,
+      "why": "500 divided by five devices is 100 Mbps each, and that is before any congestion."
+     }
+    ]
+   },
+   {
+    "h": "Why the call froze",
+    "read": "<p>Time to answer the family.</p>",
+    "items": [
+     {
+      "t": "mc",
+      "q": "\"Up to 500 Mbps\" was never a promise of what, exactly?",
+      "c": "That one device would get all 500",
+      "w": [
+       "That the plan costs less than other plans",
+       "That the connection would never go down",
+       "That the router would use Wi-Fi 6"
+      ],
+      "why": "That number describes the whole household's shared road, not one device's speed."
+     },
+     {
       "t": "write",
-      "q": "Give a customer two ways to help a lagging call and explain why they work. (2 to 3 sentences)",
-      "min": 30,
+      "q": "Write the reply to the family. Explain why their video call can freeze even though their plan is 500 Mbps. Use the highway comparison.",
+      "min": 55,
       "kw": [
        [
-        "fewer",
-        "stop",
-        "pause",
-        "close",
-        "turn off",
-        "reduce"
-       ],
-       [
-        "devices",
-        "streaming",
-        "downloads",
-        "traffic"
-       ],
-       [
         "bandwidth",
+        "plan",
+        "500",
+        "highway",
+        "road",
+        "lanes"
+       ],
+       [
         "share",
         "shared",
+        "split",
+        "everyone",
+        "devices",
+        "households"
+       ],
+       [
+        "slow",
+        "freeze",
+        "freezes",
         "congestion",
-        "capacity"
+        "traffic",
+        "less"
        ]
       ],
       "need": 3,
-      "why": "Fewer active devices leave more of the shared road for the call."
+      "why": "A strong reply says the plan is the whole road, every active device shares it, and so one call can get less than the full amount when others are using it."
      }
     ]
    }

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The NAT Translator | Unit 10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+.dv{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.dv button{font:700 14px Manrope;background:var(--card);color:var(--ink);border:1px solid #2c3646;border-radius:10px;padding:10px 14px;cursor:pointer}.dv button.on{border-color:var(--acc)}
+.logs{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}.logs li{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--rule);border-radius:9px;padding:9px 12px;font-size:15px}.logs li.now{border-left-color:var(--acc)}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 10: Networking</a><a href="ip-nat-notes.html">Notes: Public vs. Private IP + NAT</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 10.3 &nbsp;/&nbsp; Interactive</div>
+  <h1>The NAT Translator</h1>
+  <p class="deck">Three devices, one public address. Send a request through the router, watch it swap addresses and write in its translation table, then sort addresses into public and private.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="nat">
+<div class="say"><small>The house</small>Public IP (the whole house): <b class="mono">203.0.113.9</b>. Pick a device, then step through its request.</div><div class="dv" id="dv"></div><ul class="logs" id="logs"></ul><div class="opts"><button class="btn" id="nx" disabled>Next step</button></div><p class="mono2">Translation table</p><table class="t" id="tt"><tr><th>Private device</th><th>Asked for</th></tr></table><div class="fb" id="nfb"></div>
+  </div>
+  <div class="panel" data-pane="sort">
+<div id="sort"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "nat", label: "1. Send a request" }, { id: "sort", label: "2. Public or private?" }]);
+
+  var DV = [["Laptop", "192.168.1.5", "videos.example"], ["Phone", "192.168.1.8", "music.example"], ["TV", "192.168.1.12", "movies.example"]], sel = null, step = 0, served = {};
+  P.$("#dv").innerHTML = DV.map(function (d, i) { return '<button data-i="' + i + '">' + d[0] + ' <span class="mono2">' + d[1] + '</span></button>'; }).join("");
+  function draw() {
+    var d = DV[sel], L = [
+      d[0] + " (" + d[1] + ") sends a request to " + d[2] + ". The router swaps the private address for its own public one: <b>203.0.113.9</b>.",
+      "The router writes in its translation table: this request came from my " + d[0] + ".",
+      "The reply arrives addressed to <b>203.0.113.9</b>, the only address the internet ever saw.",
+      "The router checks its table and forwards the reply to the " + d[0] + " (" + d[1] + "), not to the other devices."];
+    P.$("#logs").innerHTML = L.slice(0, step).map(function (t, i) { return '<li class="' + (i === step - 1 ? "now" : "") + '">' + (i + 1) + '. ' + t + '</li>'; }).join("");
+    if (step >= 2) { var row = d[0] + " (" + d[1] + ")"; if (P.$("#tt").innerHTML.indexOf(row) < 0) P.$("#tt").insertAdjacentHTML("beforeend", '<tr><td>' + row + '</td><td>' + d[2] + '</td></tr>'); }
+    P.$("#nx").disabled = step >= 4; if (step >= 4) { served[sel] = 1; P.$("#nfb").className = "fb ok"; P.$("#nfb").textContent = "Delivered to the right device. Try another one."; if (Object.keys(served).length >= 3) T.mark("nat"); } }
+  P.$("#dv").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; sel = +b.getAttribute("data-i"); step = 1; P.$$("#dv button").forEach(function (x) { x.classList.remove("on"); }); b.classList.add("on"); P.$("#nfb").textContent = ""; draw(); });
+  P.$("#nx").onclick = function () { if (sel === null) return; step++; draw(); };
+  P.$("#logs").innerHTML = '<li>Pick a device above to start.</li>';
+  var PP = ["Public IP", "Private IP"];
+  P.rounds(P.$("#sort"), [
+    { who: "Which kind?", prompt: "<span class=\"mono\">192.168.1.5</span>", options: PP, answer: 1, why: "Private addresses come from reserved ranges such as 192.168.x.x." },
+    { who: "Which kind?", prompt: "<span class=\"mono\">10.0.0.7</span>", options: PP, answer: 1, why: "10.x.x.x is another reserved private range." },
+    { who: "Which kind?", prompt: "<span class=\"mono\">203.0.113.9</span> (the stand-in for the one address your ISP gives the router)", options: PP, answer: 0, why: "The one address your ISP assigns to your router, visible to the entire internet." },
+    { who: "Which kind?", prompt: "The address your router gives each device inside your house.", options: PP, answer: 1, why: "Visible only on your own network." },
+    { who: "Think", prompt: "Can your house and your neighbor's house both use 192.168.1.5 for a device?", options: ["Yes: the outside internet never sees either one", "No: every address on Earth must be unique", "Only if the ISP is the same", "Only on weekends"], answer: 0, why: "Private addresses can repeat in every house because the internet only ever sees each house's one public IP." },
+    { who: "Think", prompt: "What does NAT stand for?", options: ["Network Address Translation", "Network Access Terminal", "New Address Table", "Nearby Access Tool"], answer: 0, why: "NAT lets many private IPs share one public IP." }
+  ], { onDone: function () { T.mark("sort"); } });
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Consultant's Desk | Unit 9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+.req{display:grid;gap:8px;margin:12px 0}.req label{background:var(--card);border:1px solid var(--rule);border-radius:9px;padding:10px 12px;display:flex;gap:10px;align-items:center;cursor:pointer}.req input{width:18px;height:18px;accent-color:#38BDF8}
+.osrow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.osc{border:2px solid var(--rule);border-radius:12px;padding:14px;text-align:center;background:var(--card);transition:all .2s}.osc h3{font-size:20px}.osc.on{border-color:var(--ok);background:rgba(52,211,153,.12)}.osc.off{opacity:.4}
+@media(max-width:640px){.osrow{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 9: Operating Systems and Software</a><a href="os-compare-notes.html">Notes: Windows vs. macOS vs. Linux</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 9.2 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Consultant's Desk</h1>
+  <p class="deck">Tick the things a client needs and see which operating systems fit. Then take eight client calls and recommend the right one.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="filter">
+<div class="say"><small>Tick what the client needs</small>Only the operating systems that satisfy every ticked box stay lit.</div><div class="req" id="req"></div><div class="osrow" id="osrow"></div><div class="fb" id="ffb"></div>
+  </div>
+  <div class="panel" data-pane="calls">
+<div id="calls"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "filter", label: "1. What fits?" }, { id: "calls", label: "2. Client calls" }]);
+
+  var OS = ["Windows", "macOS", "Linux", "ChromeOS"];
+  var REQ = [["Free to download and use", [0, 0, 1, 0]], ["Source code is public (open source)", [0, 0, 1, 0]], ["Runs on almost any brand of computer", [1, 0, 1, 0]], ["The biggest library of games and business software", [1, 0, 0, 0]], ["Runs most of the web's servers", [0, 0, 1, 0]], ["Hardware and software made together by one company", [0, 1, 0, 0]], ["Lightweight, cheap and centrally managed for browser work", [0, 0, 0, 1]]];
+  P.$("#req").innerHTML = REQ.map(function (r, i) { return '<label><input type="checkbox" data-i="' + i + '"> ' + P.esc(r[0]) + '</label>'; }).join("");
+  P.$("#osrow").innerHTML = OS.map(function (o, i) { return '<div class="osc" id="os' + i + '"><h3>' + o + '</h3></div>'; }).join("");
+  var seen = {};
+  function upd() {
+    var on = P.$$("#req input:checked").map(function (c) { return +c.getAttribute("data-i"); });
+    OS.forEach(function (o, i) { var ok = on.every(function (r) { return REQ[r][1][i]; }); var el = P.$("#os" + i); el.className = "osc " + (on.length ? (ok ? "on" : "off") : ""); });
+    var fits = OS.filter(function (o, i) { return on.every(function (r) { return REQ[r][1][i]; }); }), fb = P.$("#ffb");
+    if (!on.length) fb.textContent = "Tick a few boxes."; else if (!fits.length) { fb.className = "fb no"; fb.textContent = "No single OS has everything. That is the point: every OS is a tradeoff."; }
+    else { fb.className = "fb ok"; fb.textContent = "Fits: " + fits.join(", ") + "."; }
+    on.forEach(function (r) { seen[r] = true; }); if (Object.keys(seen).length >= 4) T.mark("filter");
+  }
+  P.$("#req").addEventListener("change", upd); upd();
+  P.rounds(P.$("#calls"), [
+    { who: "Client call", prompt: "A hospital billing office runs one program that only exists for Windows.", options: OS, answer: 0, why: "The app decides the OS." },
+    { who: "Client call", prompt: "A startup runs a website for millions of visitors on a tiny budget.", options: OS, answer: 2, why: "Free, stable and already what most web servers run." },
+    { who: "Client call", prompt: "A YouTuber edits 4K video and owns an iPhone and AirPods.", options: OS, answer: 1, why: "Strong creative software and tight integration with Apple devices." },
+    { who: "Client call", prompt: "A gamer wants the widest choice of games and easy graphics-card upgrades.", options: OS, answer: 0, why: "Most PC games target Windows first, and PCs are easy to upgrade." },
+    { who: "Client call", prompt: "A cybersecurity student wants to read and change the operating system itself.", options: OS, answer: 2, why: "Open source means every line is readable and changeable." },
+    { who: "Client call", prompt: "A school wants cheap, easy-to-manage laptops for browser work.", options: OS, answer: 3, why: "ChromeOS is lightweight, cheap and centrally managed." },
+    { who: "Client call", prompt: "A client says: \"Just tell me which one is the best.\" What is the honest answer?", options: ["Windows, it is the most common", "macOS, it is the smoothest", "Linux, it is free", "None: it depends on the software, budget and people"], answer: 3, why: "A good IT professional recommends from the client's needs, not personal favorites." },
+    { who: "Client call", prompt: "A small business uses accounting software that runs only on Windows.", options: OS, answer: 0, why: "Software compatibility drives the choice." }
+  ], { onDone: function () { T.mark("calls"); } });
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is Running in There? | Unit 9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+.scan{background:var(--card);border:2px solid var(--rule);border-radius:12px;padding:12px;text-align:left;color:var(--ink);cursor:pointer;font:700 15px Manrope}.scan.on{border-color:var(--ok)}.scan .r{display:none;margin-top:8px;font-weight:600;font-size:13.5px;color:var(--soft)}.scan.on .r{display:block}.scan b.os{color:var(--ok);display:block;font-size:17px}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 9: Operating Systems and Software</a><a href="mobile-os-notes.html">Notes: OS Beyond the Desktop</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 9.3 &nbsp;/&nbsp; Interactive</div>
+  <h1>What Is Running in There?</h1>
+  <p class="deck">If it has a screen, a chip and updates, it has an operating system. Scan the family's gadgets, test yourself, then put the history of phone operating systems in order.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="scan">
+<div class="say"><small>The mission</small>Tap each device to scan it. Find all eight.</div><div class="dev2" id="devs"></div><div class="fb" id="sfb"></div>
+  </div>
+  <div class="panel" data-pane="quiz">
+<div id="quiz"></div>
+  </div>
+  <div class="panel" data-pane="time">
+<div class="say"><small>Oldest first</small>Put the story of phone operating systems in order.</div><div id="tl"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "scan", label: "1. Scan the gadgets" }, { id: "quiz", label: "2. Which OS?" }, { id: "time", label: "3. The timeline" }]);
+
+  var D = [["An Apple Watch", "watchOS", "A trimmed-down cousin of iOS for tiny screens and batteries."], ["A Samsung smart TV", "Tizen", "Samsung's own Linux-based TV operating system."], ["A Nintendo Switch", "Horizon OS", "A custom console operating system."], ["A PlayStation 5", "FreeBSD-based", "Built on FreeBSD, a Unix-family open-source system."],
+    ["A Tesla touchscreen", "Linux-based", "A custom Linux-based system that updates over the air."], ["A school Chromebook", "ChromeOS", "The Chrome browser promoted to run the whole computer, built on the Linux kernel."], ["An iPhone", "iOS", "Apple's phone OS, with the same Unix roots as macOS."], ["A Samsung phone", "Android", "Google's OS with an open-source core, built on the Linux kernel, on many brands."]], found = {};
+  P.$("#devs").innerHTML = D.map(function (d, i) { return '<button class="scan" data-i="' + i + '">' + P.esc(d[0]) + '<div class="r"><b class="os">' + P.esc(d[1]) + '</b>' + P.esc(d[2]) + '</div></button>'; }).join("");
+  P.$("#devs").addEventListener("click", function (e) { var b = e.target.closest(".scan"); if (!b) return; b.classList.add("on"); found[b.getAttribute("data-i")] = 1; var n = Object.keys(found).length; P.$("#sfb").className = "fb ok"; P.$("#sfb").textContent = n + " of 8 scanned."; if (n === 8) { P.$("#sfb").textContent = "All eight scanned. Wherever a chip needs managing, an OS is managing it."; T.mark("scan"); } });
+  var OSL = ["iOS", "Android", "ChromeOS", "watchOS", "Horizon OS"];
+  P.rounds(P.$("#quiz"), [
+    { who: "Which OS?", prompt: "Runs on iPhone only, with the same Unix roots as macOS.", options: OSL, answer: 0, why: "Apple's phone OS." },
+    { who: "Which OS?", prompt: "Open-source core, built on the Linux kernel, on Samsung, Pixel and Motorola phones.", options: OSL, answer: 1, why: "Choice and customization." },
+    { who: "Which OS?", prompt: "Browser-first, cheap and fast, built on the Linux kernel.", options: OSL, answer: 2, why: "The Chrome browser promoted to run the whole computer." },
+    { who: "Which OS?", prompt: "Runs on a watch with a tiny screen and a tiny battery.", options: OSL, answer: 3, why: "A trimmed-down cousin of iOS." },
+    { who: "Which OS?", prompt: "The custom operating system inside a Nintendo Switch.", options: OSL, answer: 4, why: "A custom console OS." },
+    { who: "Which two are built on the Linux kernel?", prompt: "Pick the pair.", options: ["iOS and watchOS", "Android and ChromeOS", "iOS and Android", "Horizon OS and iOS"], answer: 1, why: "Android and ChromeOS are built on the Linux kernel." }
+  ], { onDone: function () { T.mark("quiz"); } });
+  P.order(P.$("#tl"), ["2007: iPhone and iOS", "2008: the first Android phone", "2011: the first Chromebooks", "Today: an OS inside almost everything"], { win: "In under ten years more people used phone operating systems than desktop ones.", onDone: function () { T.mark("time"); } });
+
+})();
+</script>
+</body>
+</html>

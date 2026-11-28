@@ -1,7 +1,8 @@
 /* Puts a "Your assignment" card at the top of an IST notes page, like the Python notes pages.
    The notes page needs:  <div class="wrap"><div class="ist-assign-root" data-lesson="8.1"></div></div>
    and, near the end of the page:  <script src="../../assets/ist-assign-data.js"></script><script src="../../assets/ist-assign.js"></script>
-   The card shows the lesson's assignment, the walkthrough and assignment buttons (they stay greyed out until the teacher opens them), and the lesson's own interactive. */
+   The card is self-contained (its own dark colors and prefixed class names) so it looks the same on every notes page, light or dark.
+   It shows the lesson's assignment, the walkthrough and assignment buttons (greyed out until the teacher opens them), and the lesson's own interactive. */
 (function () {
   var root = document.querySelector(".ist-assign-root");
   if (!root || !window.ISTASSIGN) return;
@@ -9,33 +10,34 @@
   if (!d) { root.style.display = "none"; return; }
   var css = document.createElement("style");
   css.textContent =
-    ".ia{background:linear-gradient(120deg,var(--acc-tint,rgba(56,189,248,.14)),var(--card,#151A24) 65%);border:2px solid var(--acc,#38BDF8);border-radius:12px;padding:20px 24px;margin:26px 0 6px}" +
-    ".ia .lb{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc-ink,#9FE0FB)}" +
-    ".ia h3{font-family:'Fraunces',Georgia,serif;font-size:26px;font-weight:600;color:#fff;margin:4px 0 6px}" +
-    ".ia .co{display:inline-block;font:800 12px Manrope,sans-serif;background:rgba(0,0,0,.3);border:1px solid var(--rule,#232B38);border-radius:100px;padding:2px 10px;margin-left:8px;vertical-align:middle;color:#DDE6F2}" +
+    ".ist-assign-root{max-width:1080px;margin:0 auto;padding:0}" +
+    ".ia{background:linear-gradient(120deg,#12304a,#101a28 65%);border:2px solid #38BDF8;border-radius:12px;padding:20px 24px;margin:26px 0 12px;color:#C4CDD8;text-align:left;font-family:Manrope,system-ui,sans-serif;line-height:1.5}" +
+    ".ia .ia-lb{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9FE0FB}" +
+    ".ia h3{font-family:'Fraunces',Georgia,serif;font-size:26px;font-weight:600;color:#fff;margin:4px 0 6px;line-height:1.2}" +
+    ".ia .ia-co{display:inline-block;font:800 12px Manrope,sans-serif;background:rgba(0,0,0,.35);border:1px solid #2c3a4d;border-radius:100px;padding:2px 10px;margin-left:8px;vertical-align:middle;color:#DDE6F2}" +
     ".ia p{margin:0 0 10px;font-size:15.5px;color:#C4CDD8;max-width:760px}" +
-    ".ia .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}" +
-    ".ia a.b,.ia span.b{display:inline-block;font:800 15px Manrope,sans-serif;text-decoration:none;border-radius:9px;padding:11px 16px;background:var(--acc,#38BDF8);color:#082F49}" +
-    ".ia a.b.alt{background:rgba(0,0,0,.28);color:#fff;border:1px solid var(--rule,#2c3646)}" +
-    ".ia a.b.fun{background:#FBBF24;color:#3b2a00}" +
-    ".ia span.b.off{background:rgba(0,0,0,.25);color:#8B9AAE;border:1px dashed #3A4658}" +
-    ".ia .why{font-size:13.5px;color:#8B9AAE;margin-top:12px}";
+    ".ia .ia-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}" +
+    ".ia .ia-b{display:inline-block;font:800 15px Manrope,sans-serif;text-decoration:none;border-radius:9px;padding:11px 16px;background:#38BDF8;color:#082F49;border:1px solid #38BDF8}" +
+    ".ia .ia-b.ia-alt{background:rgba(0,0,0,.3);color:#fff;border:1px solid #3a4658}" +
+    ".ia .ia-b.ia-fun{background:#FBBF24;color:#3b2a00;border-color:#FBBF24}" +
+    ".ia .ia-b.ia-off{background:rgba(0,0,0,.3);color:#8B9AAE;border:1px dashed #3A4658}" +
+    ".ia .ia-why{font-size:13.5px;color:#9AA8BA;margin-top:12px;max-width:760px;background:none;padding:0;border:0}";
   document.head.appendChild(css);
   function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   var base = "../lab/lab.html?lab=";
-  function btn(id, label, cls) { return id ? '<a class="b ' + cls + '" data-lab="' + id + '" data-href="' + base + id + '"><span class="t">' + label + "</span></a>" : ""; }
-  var h = '<div class="ia"><div class="lb">Your assignment</div><h3>' + esc(d.title) + '<span class="co">' + esc(d.company) + "</span></h3><p>" + esc(d.blurb) + "</p>";
-  h += '<div class="row">' + btn(d.w, "1. Start the walkthrough", "") + btn(d.a, (d.w ? "2. " : "1. ") + "Open the assignment", d.w ? "alt" : "") +
-    (d.play ? '<a class="b fun" href="' + esc(d.play.href) + '">&#127918; Play: ' + esc(d.play.title) + "</a>" : "") + "</div>";
-  h += '<div class="why">' + (d.w ? "Read these notes, do the walkthrough (it checks you really read them; 100% opens the assignment), then take on the assignment. " : "Read these notes, then take on the assignment. ") + (d.play ? esc(d.play.blurb) : "") + "</div></div>";
+  function btn(id, label, cls) { return id ? '<a class="ia-b ' + cls + '" data-lab="' + id + '" data-href="' + base + id + '">' + label + "</a>" : ""; }
+  var h = '<div class="ia"><div class="ia-lb">Your assignment</div><h3>' + esc(d.title) + '<span class="ia-co">' + esc(d.company) + "</span></h3><p>" + esc(d.blurb) + "</p>";
+  h += '<div class="ia-row">' + btn(d.w, "1. Start the walkthrough", "") + btn(d.a, (d.w ? "2. " : "1. ") + "Open the assignment", d.w ? "ia-alt" : "") +
+    (d.play ? '<a class="ia-b ia-fun" href="' + esc(d.play.href) + '">&#127918; Play: ' + esc(d.play.title) + "</a>" : "") + "</div>";
+  h += '<div class="ia-why">' + (d.w ? "Read these notes, do the walkthrough (it checks you really read them; 100% opens the assignment), then take on the assignment. " : "Read these notes, then take on the assignment. ") + (d.play ? esc(d.play.blurb) : "") + "</div></div>";
   root.innerHTML = h;
-  var labs = [].slice.call(root.querySelectorAll("a[data-lab]"));
-  labs.forEach(function (a) { var s = document.createElement("span"); s.className = "b off " + a.className.replace(/\bb\b/, "").trim(); s.setAttribute("data-lab", a.getAttribute("data-lab")); s.setAttribute("data-href", a.getAttribute("data-href")); s.innerHTML = a.innerHTML + " (opens soon)"; a.parentNode.replaceChild(s, a); });
+  /* the lab buttons stay greyed out until the teacher opens that lab */
+  [].slice.call(root.querySelectorAll("a[data-lab]")).forEach(function (a) { a.removeAttribute("href"); a.classList.add("ia-off"); a.textContent += " (opens soon)"; });
   fetch("/api/istlab", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "open" }) }).then(function (r) { return r.json(); }).then(function (o) {
     var open = (o && o.open) || [];
-    [].slice.call(root.querySelectorAll("span[data-lab]")).forEach(function (s) {
-      if (open.indexOf(s.getAttribute("data-lab")) < 0) return;
-      var a = document.createElement("a"); a.className = s.className.replace("off", "").replace(/\s+/g, " ").trim(); a.setAttribute("href", s.getAttribute("data-href")); a.innerHTML = s.innerHTML.replace(" (opens soon)", ""); s.parentNode.replaceChild(a, s);
+    [].slice.call(root.querySelectorAll("a[data-lab]")).forEach(function (a) {
+      if (open.indexOf(a.getAttribute("data-lab")) < 0) return;
+      a.setAttribute("href", a.getAttribute("data-href")); a.classList.remove("ia-off"); a.textContent = a.textContent.replace(" (opens soon)", "");
     });
   }).catch(function () {});
 })();

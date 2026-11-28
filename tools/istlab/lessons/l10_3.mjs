@@ -10,7 +10,10 @@ export default {
    {
     "h": "One building address",
     "links": [
-     { "label": "Open the Public vs. Private IP and NAT notes", "href": "../unit-13/ip-nat-notes.html" }
+     {
+      "label": "Open the Public vs. Private IP and NAT notes",
+      "href": "../unit-13/ip-nat-notes.html"
+     }
     ],
     "read": "<p>Open the notes and read <b>01: One Building Address, Many Apartments</b> and click each device.</p>",
     "items": [
@@ -54,7 +57,10 @@ export default {
    {
     "h": "NAT",
     "links": [
-     { "label": "Open the Public vs. Private IP and NAT notes", "href": "../unit-13/ip-nat-notes.html" }
+     {
+      "label": "Open the Public vs. Private IP and NAT notes",
+      "href": "../unit-13/ip-nat-notes.html"
+     }
     ],
     "read": "<p>Read <b>02: NAT: the Router's Translation Table</b>.</p>",
     "items": [
@@ -96,7 +102,10 @@ export default {
    {
     "h": "Vocabulary",
     "links": [
-     { "label": "Open the Public vs. Private IP and NAT notes", "href": "../unit-13/ip-nat-notes.html" }
+     {
+      "label": "Open the Public vs. Private IP and NAT notes",
+      "href": "../unit-13/ip-nat-notes.html"
+     }
     ],
     "read": "<p>Read <b>03: Vocab You Need</b>.</p>",
     "items": [
@@ -161,91 +170,121 @@ export default {
  "a": {
   "pts": 100,
   "company": "Cisco",
-  "color": "#049FD9",
-  "tagline": "You are a network-design intern. Your lead designs small-office networks and needs the addressing explained.",
-  "from": "Maya Shah, Network Design",
-  "subject": "Four addressing questions",
-  "email": "<p>Hi, answer the addressing questions for a new small office. This is a classroom simulation, so the office is made up.</p>",
+  "color": "#1BA0D7",
+  "tagline": "You are a Cisco network designer. A hotel has four hundred rooms and exactly one public address, and every room needs the internet.",
+  "from": "Imani Okoro, Network Architect",
+  "subject": "One address, four hundred rooms: how NAT saves the day",
+  "email": "<p>A new hotel has one public IP address and hundreds of devices. If every device needed its own public address we would have run out years ago. NAT is the trick that makes it work.</p><p>Walk through the trick and prove you understand it. This is a classroom simulation, so the hotel is made up.</p>",
   "steps": [
    {
     "h": "Public or private?",
-    "read": "<p>Classify the addresses.</p>",
+    "read": "<p>Start with the two kinds of address.</p>",
     "items": [
      {
       "t": "match",
-      "q": "Match each address to public or private.",
+      "q": "Match each fact to the kind of address.",
       "pairs": [
        [
-        "192.168.1.20",
-        "Private"
+        "Seen by the entire internet",
+        "Public IP"
        ],
        [
-        "10.0.0.7",
-        "Private"
+        "Only seen on your own network",
+        "Private IP"
        ],
        [
-        "203.0.113.9 (an example address)",
-        "Public"
+        "One per house, given to the router by the ISP",
+        "Public IP"
+       ],
+       [
+        "One per device inside the house",
+        "Private IP"
        ]
       ],
-      "why": "192.168.x.x and 10.x.x.x are private ranges. The one public address is what the internet sees."
-     }
-    ]
-   },
-   {
-    "h": "Trace NAT",
-    "read": "<p>Follow a request.</p>",
-    "items": [
-     {
-      "t": "order",
-      "q": "Put these NAT steps in order for a laptop that loads a page.",
-      "items": [
-       "The laptop sends a request from its private IP",
-       "The router swaps in its public IP and logs the request",
-       "The reply comes back to the public IP",
-       "The router forwards the reply to the laptop"
-      ],
-      "why": "Out, remember, back, deliver."
+      "why": "A public IP is the one address your ISP gives your router. Private IPs are handed out to each device inside."
      },
      {
       "t": "mc",
-      "q": "Two offices both use 192.168.1.5. Is there a conflict?",
-      "c": "No, because the internet only sees each office's public IP",
+      "q": "Which of these is a private IP address?",
+      "c": "192.168.1.5",
       "w": [
-       "Yes, the internet will confuse them",
-       "Yes, but only at night",
-       "Yes, because private addresses must be unique worldwide"
+       "203.0.113.9",
+       "8.8.8.8",
+       "142.250.80.46"
       ],
-      "why": "Private addresses repeat in every network."
+      "why": "Private addresses come from reserved ranges such as 192.168.x.x and 10.x.x.x."
      }
     ]
    },
    {
-    "h": "Explain it",
-    "read": "<p>Write a short note.</p>",
+    "h": "Follow a request through NAT",
+    "read": "<p>A guest loads a video in room 214.</p>",
     "items": [
      {
+      "t": "order",
+      "q": "Put NAT's four steps in order.",
+      "items": [
+       "The device sends a request and the router swaps the private IP for its own public IP",
+       "The router logs the request in its translation table",
+       "The reply comes back addressed to the router's public IP",
+       "The router checks its table and forwards the reply to the right device"
+      ],
+      "why": "The router remembers which private device asked, so the reply reaches the right one."
+     },
+     {
+      "t": "mc",
+      "q": "Why can 192.168.1.5 exist in every house on the planet without a conflict?",
+      "c": "The outside internet only ever sees each house's one public IP",
+      "w": [
+       "Every ISP assigns different private addresses to each house",
+       "Private addresses are unique across every network on Earth",
+       "Public addresses are reused by every house for every device"
+      ],
+      "why": "The internet never sees the private addresses, so they can repeat in every house."
+     }
+    ]
+   },
+   {
+    "h": "The hotel problem",
+    "read": "<p>Imani has two last questions.</p>",
+    "items": [
+     {
+      "t": "text",
+      "q": "What do the letters NAT stand for? Type the first word.",
+      "a": [
+       "network"
+      ],
+      "ph": "First word",
+      "why": "Network Address Translation."
+     },
+     {
       "t": "write",
-      "q": "Explain why the office needs NAT, in two or three sentences.",
-      "min": 30,
+      "q": "Explain NAT to a hotel manager using the apartment-building comparison. Say what the router remembers, and why that lets four hundred rooms share one public address.",
+      "min": 55,
       "kw": [
        [
-        "public"
+        "nat",
+        "translate",
+        "translation",
+        "swap"
        ],
        [
-        "private"
+        "table",
+        "remember",
+        "remembers",
+        "log"
        ],
        [
         "share",
-        "one",
-        "many",
-        "translate",
-        "translation",
-        "table"
+        "one public",
+        "one address",
+        "apartment",
+        "building",
+        "front desk"
        ]
       ],
       "need": 3,
-      "why": "NAT lets many private devices share one public address and sends replies to the right device."
+      "why": "A strong answer says the router swaps private for public addresses, remembers who asked in a table, and uses that to deliver replies to the right room."
      }
     ]
    }

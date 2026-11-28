@@ -103,7 +103,7 @@ A phone keeps checking in with cell towers, and the carrier keeps a log. Investi
    ("Believing digital evidence is perfect", "Devices and logs can be wrong; Dabate's lawyer questioned the Fitbit.", "Use it as one clue with others."),
    ("Forgetting the trail can clear people", "You treat it only as a threat.", "Bradford shows a record can prove where you were.")],
   [], QS((4, 5)), title="Your Phone's Invisible Footprint", kick="The data a phone and a file give away without being asked, and the real cases it solved.",
-  site="<b>Notes:</b> the 1.4 lesson page and the Caught by Their Own Data case files &nbsp;·&nbsp; <b>Walkthrough:</b> 1.4 &nbsp;·&nbsp; <b>Assignment:</b> Apple privacy guide &nbsp;·&nbsp; <b>Quiz game:</b> 1.4", noonline=True)
+  site="<b>Notes:</b> the Caught by Their Own Data case files &nbsp;·&nbsp; <b>Walkthrough:</b> 1.4 &nbsp;·&nbsp; <b>Assignment:</b> Location, Habits, Hidden Data &nbsp;·&nbsp; <b>Interactive:</b> The Evidence Board &nbsp;·&nbsp; <b>Quiz game:</b> 1.4", noonline=True)
 
 # =============================================================================== 1.5
 C15 = L("1.5", "Explain how attackers crack passwords, which defenses stop them, and why a long random passphrase beats a short clever password.",
@@ -183,7 +183,7 @@ Think about what the numbers tell you: more words add more bits, symbol swaps ad
    ("Choosing a password from your own life", "Names, pets and birthdays are in dictionaries and public posts.", "Use random words."),
    ("Relying on one defense", "Each defense stops a different attack.", "Layer a passphrase, a password manager and MFA.")],
   [], QS(6), title="How Strong Is Your Password?", kick="Seven ways in, three ways to stop them, and why length from randomness wins.",
-  site="<b>Notes:</b> the Password Security notes &nbsp;·&nbsp; <b>Lab:</b> CipherLab &nbsp;·&nbsp; <b>Walkthrough:</b> 1.5 &nbsp;·&nbsp; <b>Assignment:</b> Netflix accounts &nbsp;·&nbsp; <b>Quiz game:</b> 1.5", noonline=True)
+  site="<b>Notes:</b> the Password Security notes &nbsp;·&nbsp; <b>Lab:</b> CipherLab &nbsp;·&nbsp; <b>Walkthrough:</b> 1.5 &nbsp;·&nbsp; <b>Assignment:</b> Why Your Password Is Weaker Than You Think &nbsp;·&nbsp; <b>Interactive:</b> The Crack Lab &nbsp;·&nbsp; <b>Quiz game:</b> 1.5", noonline=True)
 
 # =============================================================================== 1.6
 C16 = L("1.6", "Explain the three layers of tracking, what each sensor can reveal, how ad auctions spread your data, and the settings that cut it down.",
@@ -269,4 +269,4 @@ The 4th Amendment from lesson 1.3 gets skipped, not because the law changed, but
    ("Thinking a warrant is always needed", "Buying data from a broker skips the judge.", "Cut the data before it leaves your phone."),
    ("Clicking Allow without reading", "A flashlight app with a microphone is a warning sign.", "Audit permissions, and revoke what an app does not need.")],
   [], QS(7), title="How Hackers Track You Online", kick="Three layers of tracking: the sensors, the apps and the market, and ten minutes to cut it down.",
-  site="<b>Notes:</b> Who&#39;s Watching You &nbsp;·&nbsp; <b>Walkthrough:</b> 1.6 &nbsp;·&nbsp; <b>Assignment:</b> Instagram map review &nbsp;·&nbsp; <b>Quiz game:</b> 1.6", noonline=True)
+  site="<b>Notes:</b> Who&#39;s Watching You &nbsp;·&nbsp; <b>Walkthrough:</b> 1.6 &nbsp;·&nbsp; <b>Assignment:</b> Three Layers of Tracking &nbsp;·&nbsp; <b>Interactive:</b> The Ad Auction &nbsp;·&nbsp; <b>Quiz game:</b> 1.6", noonline=True)

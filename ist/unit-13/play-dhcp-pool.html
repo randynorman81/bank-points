@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The DHCP Pool | Unit 10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+.pool{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.ad{border:2px dashed #2c3646;border-radius:12px;padding:10px;text-align:center;min-height:78px;background:var(--card)}.ad.used{border:2px solid var(--acc)}.ad .ip{font:700 13px "JetBrains Mono",monospace;color:var(--soft)}.ad b{display:block}.dvb{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.dvb button{font:700 14px Manrope;background:var(--card);color:var(--ink);border:1px solid #2c3646;border-radius:9px;padding:8px 12px;cursor:pointer}.dvb button:disabled{opacity:.35;cursor:default}
+@media(max-width:560px){.pool{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 10: Networking</a><a href="dhcp-notes.html">Notes: DHCP</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 10.5 &nbsp;/&nbsp; Interactive</div>
+  <h1>The DHCP Pool</h1>
+  <p class="deck">A hotel router has only six addresses to give out. Connect devices, let time pass, and watch leases expire so addresses return to the pool.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="pool">
+<div class="say"><small>The mission</small>Get all 8 devices online, one after another. The pool only has 6 addresses, and each lease lasts 3 hours. Use <b>Pass an hour</b> to let leases expire.</div><div class="hud"><span class="pill">Hour <b id="hr">0</b></span><span class="pill">Connected before <b id="srv">0</b> / 8</span></div><div class="dvb" id="dvb"></div><div class="opts"><button class="btn" id="hour">Pass an hour</button><button class="btn alt" id="rst">Start over</button></div><div class="pool" id="pool"></div><div class="fb" id="dfb"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "pool", label: "1. The pool" }, { id: "q", label: "2. Check yourself" }]);
+
+  var NAMES = ["Phone", "Laptop", "TV", "Tablet", "Watch", "Speaker", "Console", "Second phone"], LEASE = 3, slots, hour, served, waiting;
+  function reset() { slots = [1, 2, 3, 4, 5, 6].map(function (i) { return { ip: "192.168.1." + (9 + i), who: null, left: 0 }; }); hour = 0; served = {}; waiting = NAMES.slice(); draw("Press a device to connect it.", ""); }
+  function draw(msg, cls) {
+    P.$("#hr").textContent = hour; P.$("#srv").textContent = Object.keys(served).length;
+    P.$("#pool").innerHTML = slots.map(function (s) { return '<div class="ad ' + (s.who ? "used" : "") + '"><span class="ip">' + s.ip + '</span>' + (s.who ? '<b>' + s.who + '</b><small>lease: ' + s.left + 'h left</small>' : '<small>free in the pool</small>') + '</div>'; }).join("");
+    P.$("#dvb").innerHTML = NAMES.map(function (n) { var on = slots.some(function (s) { return s.who === n; }); return '<button data-n="' + n + '" ' + (on || served[n] ? "disabled" : "") + '>' + n + (served[n] ? " &#10003;" : "") + '</button>'; }).join("");
+    var f = P.$("#dfb"); f.className = "fb " + (cls || ""); f.textContent = msg;
+    if (Object.keys(served).length === 8) T.mark("pool"); }
+  P.$("#dvb").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b || b.disabled) return; var n = b.getAttribute("data-n"), free = slots.filter(function (s) { return !s.who; })[0];
+    if (!free) { draw("No address available for " + n + ". The pool is full. Pass an hour so a lease can expire.", "no"); return; }
+    free.who = n; free.left = LEASE; served[n] = 1; draw(n + " joined and the router leased it " + free.ip + " for " + LEASE + " hours.", "ok"); });
+  P.$("#hour").onclick = function () { hour++; var freed = []; slots.forEach(function (s) { if (s.who) { s.left--; if (s.left <= 0) { freed.push(s.who); s.who = null; } } }); draw(freed.length ? "Lease expired for " + freed.join(", ") + ". Those addresses returned to the pool for the next device." : "An hour passed.", freed.length ? "ok" : ""); };
+  P.$("#rst").onclick = reset; reset();
+  P.rounds(P.$("#q"), [
+    { who: "Question", prompt: "What does DHCP do?", options: ["Automatically assigns private IP addresses to devices joining a network", "Translates names into IP addresses", "Swaps private addresses for the public one", "Measures your bandwidth"], answer: 0, why: "Nobody types a private address by hand." },
+    { who: "Question", prompt: "What is a lease?", options: ["The temporary time a device may use an address before it must renew or give it up", "A permanent address that never changes", "A fee paid to the ISP", "A type of router"], answer: 0, why: "Like a hotel room: yours for the length of the stay." },
+    { who: "Question", prompt: "What happens to an address when a lease expires?", options: ["It returns to the pool for the next device", "It is deleted forever", "It stays reserved for the same device forever", "It becomes the public IP"], answer: 0, why: "That is how a coffee shop serves hundreds of laptops without running out." },
+    { who: "Question", prompt: "Your phone reconnects after a day and has a different address than before. Is something wrong?", options: ["No, that is completely normal", "Yes, the router is broken", "Yes, the phone was hacked", "Only on Mondays"], answer: 0, why: "Addresses are leased, so they can change." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

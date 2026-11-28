@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Green, Amber or Red? | Unit 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 1: Digital Footprint</a><a href="hacking-ethics-briefing.html">Notes: Hacking Ethics</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 1.8 &nbsp;/&nbsp; Interactive</div>
+  <h1>Green, Amber or Red?</h1>
+  <p class="deck">The same computer skill can be a paid job or a federal crime. Decide the color of each situation, then sort the hats. The only question that matters is permission.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="col">
+<div class="say"><small>The rule</small><b>Green</b> somebody said yes in writing first. <b>Amber</b> nobody meant harm but nobody said yes. <b>Red</b> nobody said yes, whatever the reason.</div><div id="col"></div>
+  </div>
+  <div class="panel" data-pane="hat">
+<div id="hat"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "col", label: "1. What color is the access?" }, { id: "hat", label: "2. Which hat?" }]);
+
+  var C = ["Green: authorized", "Amber: grey area", "Red: unauthorized"];
+  P.rounds(P.$("#col"), [
+    { who: "Situation", prompt: "A company signs a contract that lets you test its website for weak spots and report them.", options: C, answer: 0, why: "Somebody with authority said yes in writing first." },
+    { who: "Situation", prompt: "You guess a friend's password \"just to look around.\"", options: C, answer: 2, why: "Nobody said yes. Guessing a password is unauthorized access, whatever your reason." },
+    { who: "Situation", prompt: "You find a way into your school's website by accident and email the school afterward to tell them.", options: C, answer: 1, why: "Nobody meant harm, but nobody officially said yes first." },
+    { who: "Situation", prompt: "A bug bounty program invites anyone to test its site under its published rules.", options: C, answer: 0, why: "The invitation is the permission." },
+    { who: "Situation", prompt: "You get into someone's account to steal money.", options: C, answer: 2, why: "No permission, and harmful intent." },
+    { who: "Situation", prompt: "You open a classmate's unlocked laptop and read their messages \"because you were curious.\"", options: C, answer: 2, why: "Curiosity is not permission." }
+  ], { onDone: function () { T.mark("col"); } });
+  var H = ["White hat", "Grey hat", "Black hat"];
+  P.rounds(P.$("#hat"), [
+    { who: "Which hat?", prompt: "Hired or invited to find weak spots, and reports them.", options: H, answer: 0, why: "Permission makes it a job." },
+    { who: "Which hat?", prompt: "Breaks in without asking but says they meant well.", options: H, answer: 1, why: "Good intentions do not replace permission." },
+    { who: "Which hat?", prompt: "Breaks in to steal, damage, spy or make illegal money.", options: H, answer: 2, why: "Harm plus no permission." },
+    { who: "Think", prompt: "What single question does the color of the hat answer?", options: ["Did they have permission?", "Were they good at it?", "Did they get caught?", "Was it a big company?"], answer: 0, why: "Permission is the whole line." },
+    { who: "Think", prompt: "Why can a well-meaning grey hat and a harmful black hat be charged under the same law?", options: ["The law cares about permission, not how good your reason was", "They always do the same damage", "Intent never matters to anyone", "Grey hats work for black hats"], answer: 0, why: "Same law, same question: was there permission?" }
+  ], { onDone: function () { T.mark("hat"); } });
+
+})();
+</script>
+</body>
+</html>

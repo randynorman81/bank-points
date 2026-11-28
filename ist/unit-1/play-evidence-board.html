@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Evidence Board | Unit 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 1: Digital Footprint</a><a href="caught-by-their-data.html">Notes: Caught by Their Data</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 1.4 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Evidence Board</h1>
+  <p class="deck">Your phone records three kinds of things. Sort the data into location, habits and hidden data, match each famous case to the data that mattered, and put one case in order.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="sort">
+<div id="sort"></div>
+  </div>
+  <div class="panel" data-pane="cases">
+<div id="cases"></div>
+  </div>
+  <div class="panel" data-pane="time">
+<div class="say"><small>The floppy disk</small>Put the BTK investigation in order. The clue was hidden data in a file.</div><div id="tl"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "sort", label: "1. Three buckets" }, { id: "cases", label: "2. Match the case" }, { id: "time", label: "3. One case in order" }]);
+
+  var B = ["Location", "Habits", "Hidden data"];
+  P.rounds(P.$("#sort"), [
+    { who: "Which bucket?", prompt: "The cell towers your phone connected to last night.", options: B, answer: 0, why: "Where the phone was." },
+    { who: "Which bucket?", prompt: "Which apps you open, and at what times.", options: B, answer: 1, why: "What you do, and when." },
+    { who: "Which bucket?", prompt: "The name of the person who last saved a document, stored inside the file.", options: B, answer: 2, why: "That is metadata: data about the data." },
+    { who: "Which bucket?", prompt: "A gap in the phone's log from 3 a.m. to 5 a.m.", options: B, answer: 0, why: "\"An absence is also data.\" A phone that stops connecting leaves a gap." },
+    { who: "Which bucket?", prompt: "Tiny printer dots that encode the printer's serial number and the date and time.", options: B, answer: 2, why: "Hidden data, as in the Reality Winner case." },
+    { who: "Which bucket?", prompt: "Which songs and videos you play late at night.", options: B, answer: 1, why: "Habits." },
+    { who: "Which bucket?", prompt: "GPS coordinates stored inside a photo file.", options: B, answer: 2, why: "Hidden data inside the file." },
+    { who: "Which bucket?", prompt: "Where your phone sits every weekday at noon.", options: B, answer: 0, why: "Location." }
+  ], { onDone: function () { T.mark("sort"); } });
+  var D = ["Hidden file properties on a floppy disk", "Cell-tower records: a gap and a pattern", "A cousin's DNA on a genealogy site", "Data that cleared an innocent person"];
+  P.rounds(P.$("#cases"), [
+    { who: "Which case?", prompt: "BTK (Dennis Rader): what mattered most?", options: D, answer: 0, why: "A church name sat in the file's hidden properties." },
+    { who: "Which case?", prompt: "Bryan Kohberger: what mattered most?", options: D, answer: 1, why: "His phone stopped connecting for two hours, and it fit with the car, the DNA and earlier visits." },
+    { who: "Which case?", prompt: "Golden State Killer: what mattered most?", options: D, answer: 2, why: "A relative's choice to use a genealogy site pointed to him." },
+    { who: "Which case?", prompt: "Rodney Bradford: what mattered most?", options: D, answer: 3, why: "Digital trails can protect the innocent too." },
+    { who: "Think", prompt: "What did the phone data do on its own in the Kohberger case?", options: ["It fit together with the car, the DNA and earlier visits", "It proved everything by itself", "It was thrown out of the case", "It showed nothing at all"], answer: 0, why: "Data is strongest when it fits with other evidence." }
+  ], { onDone: function () { T.mark("cases"); } });
+  P.order(P.$("#tl"), ["He asks whether a floppy disk can be traced", "The purple floppy disk arrives", "Investigators read the file's hidden properties", "A church website shows the council president is Dennis Rader"], { win: "Hidden file properties pointed to a church, and the church pointed to him.", onDone: function () { T.mark("time"); } });
+
+})();
+</script>
+</body>
+</html>

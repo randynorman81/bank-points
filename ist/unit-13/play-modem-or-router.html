@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Box Broke? | Unit 10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+.net{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0}.nd{border:2px solid var(--rule);background:var(--card);border-radius:12px;padding:14px 16px;text-align:center;font:700 15px Manrope;min-width:120px}.nd small{display:block;color:var(--soft);font-weight:600;font-size:12px}.nd.bad{border-color:var(--bad);background:rgba(248,113,113,.12)}.nd.good{border-color:var(--ok)}.ar{font-size:22px;color:var(--soft)}.ar.cut{color:var(--bad)}
+.st2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chip{border-radius:10px;padding:12px;font:700 15px Manrope;border:2px solid var(--rule);background:var(--card)}.chip.y{border-color:var(--ok);color:var(--ok)}.chip.n{border-color:var(--bad);color:var(--bad)}
+.tg{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.tg label{background:var(--card);border:1px solid var(--rule);border-radius:9px;padding:10px 14px;cursor:pointer;display:flex;gap:8px;align-items:center}.tg input{width:18px;height:18px;accent-color:#F87171}@media(max-width:560px){.st2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 10: Networking</a><a href="modem-router-notes.html">Notes: Modems and Routers</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 10.2 &nbsp;/&nbsp; Interactive</div>
+  <h1>Which Box Broke?</h1>
+  <p class="deck">Break the modem. Break the router. Watch what stops working, then diagnose six service calls the same way a Netgear support rep would.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="sim">
+<div class="say"><small>The experiment</small>Break one box at a time, then both. Write down what still works.</div><div class="net" id="net"></div><div class="tg"><label><input type="checkbox" id="bm"> Break the modem</label><label><input type="checkbox" id="br"> Break the router</label></div><div class="st2"><div class="chip" id="c1"></div><div class="chip" id="c2"></div></div><div class="fb" id="sfb"></div>
+  </div>
+  <div class="panel" data-pane="calls">
+<div id="calls"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "sim", label: "1. Break things" }, { id: "calls", label: "2. Service calls" }]);
+
+  var seen = {};
+  function sim() {
+    var m = P.$("#bm").checked, r = P.$("#br").checked, talk = !r, net = !m && !r;
+    P.$("#net").innerHTML = '<div class="nd good">ISP<small>the outside world</small></div><span class="ar ' + (m ? "cut" : "") + '">&#10132;</span><div class="nd ' + (m ? "bad" : "good") + '">Modem<small>talks to the ISP</small></div><span class="ar ' + (r ? "cut" : "") + '">&#10132;</span><div class="nd ' + (r ? "bad" : "good") + '">Router<small>talks to your devices</small></div><span class="ar ' + (r ? "cut" : "") + '">&#10132;</span><div class="nd">Your devices<small>phone, laptop, TV</small></div>';
+    var c1 = P.$("#c1"), c2 = P.$("#c2"); c1.className = "chip " + (talk ? "y" : "n"); c1.textContent = talk ? "Devices can reach each other: YES" : "Devices can reach each other: NO";
+    c2.className = "chip " + (net ? "y" : "n"); c2.textContent = net ? "Devices can reach the internet: YES" : "Devices can reach the internet: NO";
+    var fb = P.$("#sfb"); fb.className = "fb";
+    fb.textContent = !m && !r ? "Everything works." : m && !r ? "Modem broken: the home network still works, but nothing is translating the ISP's signal, so the internet is gone." : !m && r ? "Router broken: nothing creates the network or directs traffic, so devices cannot even reach each other." : "Both broken: nothing works.";
+    seen[(m ? "m" : "") + (r ? "r" : "")] = 1; if (seen.m && seen.r) T.mark("sim"); }
+  P.$("#bm").onchange = sim; P.$("#br").onchange = sim; sim();
+  var B = ["The modem", "The router", "Nothing is broken"];
+  P.rounds(P.$("#calls"), [
+    { who: "Service call", prompt: "\"The internet is gone, but my laptop can still talk to my printer over the home network.\"", options: B, answer: 0, why: "The home network works, so the router is fine. Nothing is translating the ISP's signal: the modem." },
+    { who: "Service call", prompt: "\"My phone, my laptop and my TV cannot reach each other or the internet over Wi-Fi.\"", options: B, answer: 1, why: "Nothing is creating the network or directing traffic: the router." },
+    { who: "Service call", prompt: "\"Everything works, but my cousin says the box is 'broken' because it blinks.\"", options: B, answer: 2, why: "If devices reach each other and the internet, nothing is broken." },
+    { who: "Service call", prompt: "Which sentence is the rule?", options: ["Modem talks to the ISP; router talks to your devices", "Router talks to the ISP; modem talks to your devices", "Both only talk to your devices", "Both only talk to the ISP"], answer: 0, why: "If your modem fails the internet is gone. If your router fails your devices cannot even reach each other." },
+    { who: "Service call", prompt: "\"I only have one box from my ISP. Which job is it doing?\"", options: ["Both: it is a gateway", "Only the modem job", "Only the router job", "Neither"], answer: 0, why: "Most ISPs rent or sell a single gateway that combines both jobs." },
+    { who: "Service call", prompt: "Why might someone buy a separate modem and router?", options: ["Better Wi-Fi coverage, or to avoid the monthly rental fee", "A gateway cannot create Wi-Fi", "Only a router can translate the ISP's signal", "Separate boxes are required for fiber"], answer: 0, why: "Better coverage or skipping the rental are the two reasons from the notes." }
+  ], { onDone: function () { T.mark("calls"); } });
+
+})();
+</script>
+</body>
+</html>

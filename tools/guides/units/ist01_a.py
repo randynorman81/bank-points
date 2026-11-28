@@ -106,7 +106,7 @@ The habit matters more than the details: whenever you read about a breach, try t
    ("Believing more locks are always better", "A system so locked down that the right person cannot use it fails availability.", "Look for the right balance for the situation."),
    ("Deciding by how scary the attacker sounds", "You label the pillar by the story, not the data.", "Name the pillar by what happened to the information.")],
   [], QS(1), title="The CIA Triad", kick="Three questions you can ask about any information: is it secret, is it accurate, is it there?",
-  site="<b>Notes:</b> The CIA Triad notes &nbsp;·&nbsp; <b>Walkthrough:</b> 1.1 &nbsp;·&nbsp; <b>Assignment:</b> Spotify triage &nbsp;·&nbsp; <b>Quiz game:</b> 1.1", noonline=True)
+  site="<b>Notes:</b> The CIA Triad notes &nbsp;·&nbsp; <b>Walkthrough:</b> 1.1 &nbsp;·&nbsp; <b>Assignment:</b> Five Incidents, Three Pillars &nbsp;·&nbsp; <b>Interactive:</b> CIA Triad Case Sorter &nbsp;·&nbsp; <b>Quiz game:</b> 1.1", noonline=True)
 
 # =============================================================================== 1.2
 C12 = L("1.2", "Say what OSINT is, show how ordinary public information adds up to a profile of a person, and take the first steps to control your own footprint.",
@@ -214,7 +214,7 @@ There is no easy answer. **For:** blotters keep communities informed, registries
    ("Trusting every public record as true", "Scraped data spreads typos and mix-ups.", "Treat public data as a clue, not as proof."),
    ("Making everything private and stopping there", "Friends' public posts and tags still leak you.", "Check your tags and what friends post about you.")],
   [], QS(2), title="OSINT: Open Source Intelligence", kick="Everything a stranger can learn about you without hacking anything, and what to do about it.",
-  site="<b>Notes:</b> the OSINT Guide &nbsp;·&nbsp; <b>Walkthrough:</b> 1.2 &nbsp;·&nbsp; <b>Assignment:</b> Zillow trust team &nbsp;·&nbsp; <b>Quiz game:</b> 1.2", noonline=True)
+  site="<b>Notes:</b> the OSINT Guide &nbsp;·&nbsp; <b>Walkthrough:</b> 1.2 &nbsp;·&nbsp; <b>Assignment:</b> What Can a Stranger Learn About Jordan? &nbsp;·&nbsp; <b>Interactive:</b> Profile Jordan: Five Posts, Zero Hacking &nbsp;·&nbsp; <b>Quiz game:</b> 1.2", noonline=True)
 
 # =============================================================================== 1.3
 C13 = L("1.3", "Say what police may and may not do when they question you, name the five places it happens, and know the exact words that stop the questions.",
@@ -290,4 +290,4 @@ In Georgia, and most of the U.S., police may legally use trickery, bluffing and 
    ("Saying it once and then chatting", "You un-invoke the right.", "After you invoke, stay silent."),
    ("Thinking you must let officers in at the door", "You do not need to without a warrant.", "You may politely refuse.")],
   [], QS(3), title="Police and the 4th Amendment", kick="What police can legally say and do in the room, and the one sentence that stops it.",
-  site="<b>Notes:</b> the Police and the 4th Amendment notes &nbsp;·&nbsp; <b>Walkthrough:</b> 1.3 &nbsp;·&nbsp; <b>Assignment:</b> Discord safety card &nbsp;·&nbsp; <b>Quiz game:</b> 1.3", noonline=True)
+  site="<b>Notes:</b> the Police and the 4th Amendment notes &nbsp;·&nbsp; <b>Walkthrough:</b> 1.3 &nbsp;·&nbsp; <b>Assignment:</b> The #know-your-rights Channel &nbsp;·&nbsp; <b>Interactive:</b> The Interrogation Room &nbsp;·&nbsp; <b>Quiz game:</b> 1.3", noonline=True)

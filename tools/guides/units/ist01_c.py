@@ -105,7 +105,7 @@ Copying three paragraphs of Wikipedia into an essay with no citation is plagiari
    ("Thinking fair use is a rule you can claim", "It is a test of four factors.", "Weigh all four together."),
    ("Mixing up plagiarism and copyright", "You fix one and think you fixed both.", "Cite for plagiarism, license for copyright.")],
   [], QS(8), title="Copyright and Ethics", kick="Whose work is it, and exactly how to use other people's work without getting it wrong.",
-  site="<b>Notes:</b> the Copyright Case File &nbsp;·&nbsp; <b>Walkthrough:</b> 1.7 &nbsp;·&nbsp; <b>Assignment:</b> YouTube creator support &nbsp;·&nbsp; <b>Quiz game:</b> 1.7", noonline=True)
+  site="<b>Notes:</b> the Copyright Case File &nbsp;·&nbsp; <b>Walkthrough:</b> 1.7 &nbsp;·&nbsp; <b>Assignment:</b> Four Creator Questions &nbsp;·&nbsp; <b>Interactive:</b> Fair Use Judge &nbsp;·&nbsp; <b>Quiz game:</b> 1.7", noonline=True)
 
 # =============================================================================== 1.8
 C18 = L("1.8", "Explain why the same computer skill can be a job or a crime, and sort any situation into authorized, grey area or unauthorized by asking who said yes.",
@@ -188,7 +188,7 @@ Exact definitions and sentences vary by state. These are the general categories 
    ("Thinking emailing afterward fixes it", "It does not undo the access.", "Use an official way to report before testing."),
    ("Treating every hacker as the same", "White, grey and black hats differ by permission.", "Ask: did they have permission?")],
   [], QS(9), title="Hacking Ethics", kick="Same skill, different category: one piece of paper decides whether it is a paid job or a felony.",
-  site="<b>Notes:</b> the Rules of Engagement briefing &nbsp;·&nbsp; <b>Walkthrough:</b> 1.8 &nbsp;·&nbsp; <b>Assignment:</b> Google security outreach &nbsp;·&nbsp; <b>Quiz game:</b> 1.8", noonline=True)
+  site="<b>Notes:</b> the Rules of Engagement briefing &nbsp;·&nbsp; <b>Walkthrough:</b> 1.8 &nbsp;·&nbsp; <b>Assignment:</b> Green, Amber, Red &nbsp;·&nbsp; <b>Interactive:</b> Green, Amber or Red? &nbsp;·&nbsp; <b>Quiz game:</b> 1.8", noonline=True)
 
 # =============================================================================== 1.9
 C19 = L("1.9", "Explain what HTTPS, CAPTCHA, 2FA and OWASP each do, and inspect a site to say which lock is missing, working or under attack.",
@@ -294,4 +294,4 @@ The most famous list is the **OWASP Top 10**, the ten biggest, most common mista
    ("Thinking OWASP is a company", "It is a group that publishes a list.", "Build against the list."),
    ("Thinking one lock covers the rest", "Each lock has a different job.", "Check all four.")],
   [], QS(10), title="Common Security Problems", kick="Four locks on every website, four different jobs, and how to tell which one is missing.",
-  site="<b>Notes:</b> The Front Door &nbsp;·&nbsp; <b>Walkthrough:</b> 1.9 &nbsp;·&nbsp; <b>Assignment:</b> Ticketmaster inspection &nbsp;·&nbsp; <b>Quiz game:</b> 1.9", noonline=True)
+  site="<b>Notes:</b> The Front Door &nbsp;·&nbsp; <b>Walkthrough:</b> 1.9 &nbsp;·&nbsp; <b>Assignment:</b> Inspect Before the On-Sale &nbsp;·&nbsp; <b>Interactive:</b> Inspect the Building &nbsp;·&nbsp; <b>Quiz game:</b> 1.9", noonline=True)

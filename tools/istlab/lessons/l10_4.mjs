@@ -10,7 +10,10 @@ export default {
    {
     "h": "The phonebook",
     "links": [
-     { "label": "Open the DNS notes", "href": "../unit-13/dns-notes.html" }
+     {
+      "label": "Open the DNS notes",
+      "href": "../unit-13/dns-notes.html"
+     }
     ],
     "read": "<p>Open the notes and read <b>01: The Internet's Phonebook</b> and run a lookup.</p>",
     "items": [
@@ -52,7 +55,10 @@ export default {
    {
     "h": "Caching",
     "links": [
-     { "label": "Open the DNS notes", "href": "../unit-13/dns-notes.html" }
+     {
+      "label": "Open the DNS notes",
+      "href": "../unit-13/dns-notes.html"
+     }
     ],
     "read": "<p>Read <b>02: Why the Second Visit Is Faster</b>.</p>",
     "items": [
@@ -97,7 +103,10 @@ export default {
    {
     "h": "Vocabulary",
     "links": [
-     { "label": "Open the DNS notes", "href": "../unit-13/dns-notes.html" }
+     {
+      "label": "Open the DNS notes",
+      "href": "../unit-13/dns-notes.html"
+     }
     ],
     "read": "<p>Read <b>03: Vocab You Need</b>.</p>",
     "items": [
@@ -156,86 +165,119 @@ export default {
  "a": {
   "pts": 100,
   "company": "Cloudflare",
-  "color": "#F38020",
-  "tagline": "You are a support intern. Customers cannot reach their sites and you decide whether DNS is the problem.",
-  "from": "Sam Ito, Customer Support",
-  "subject": "Three tickets about names and numbers",
-  "email": "<p>Hi, answer these customer tickets about DNS. This is a classroom simulation, so the customers are made up.</p>",
+  "color": "#F6821F",
+  "tagline": "You are on call at Cloudflare. A DNS outage just made half the internet look broken, and every server is actually fine.",
+  "from": "Kofi Mensah, Site Reliability Engineer",
+  "subject": "INCIDENT: nobody can reach anything. The servers are fine. Why?",
+  "email": "<p>The dashboard is green. Every server is running. And yet customers are flooding support, saying websites will not load. What is going on? DNS is the internet's phonebook. If nothing can look up a name, nobody can find anything.</p><p>Help me explain this to the executives. This is a classroom simulation, so the incident is made up.</p>",
   "steps": [
    {
-    "h": "Trace a lookup",
-    "read": "<p>Order the steps.</p>",
+    "h": "The phonebook",
+    "read": "<p>Start with what DNS actually does.</p>",
+    "items": [
+     {
+      "t": "mc",
+      "q": "What does DNS do?",
+      "c": "Translates a domain name into an IP address",
+      "w": [
+       "Stores copies of every website on the internet",
+       "Gives your router its public IP address",
+       "Scrambles your data so nobody can read it"
+      ],
+      "why": "Computers only understand numbers. DNS looks up the IP address behind a name like google.com."
+     },
+     {
+      "t": "match",
+      "q": "Match each piece to what it is.",
+      "pairs": [
+       [
+        "google.com",
+        "A domain name"
+       ],
+       [
+        "142.250.80.46",
+        "An IP address"
+       ],
+       [
+        "DNS",
+        "The phonebook that connects the two"
+       ]
+      ],
+      "why": "You type a name. DNS finds the number."
+     }
+    ]
+   },
+   {
+    "h": "Follow a lookup",
+    "read": "<p>Kofi wants to see the steps of a lookup, with and without caching.</p>",
     "items": [
      {
       "t": "order",
-      "q": "Put the steps of loading a site by name in order.",
+      "q": "Put a first-time lookup in order.",
       "items": [
-       "You type the web address",
-       "Your device checks its cache and finds nothing",
-       "It asks DNS for the IP address",
-       "DNS answers and the answer is cached",
-       "The request goes to that IP address"
+       "You type a web address",
+       "Your device asks DNS for the IP address behind the name",
+       "DNS answers with the IP address",
+       "Your device connects to that IP address and loads the page"
       ],
-      "why": "Type, cache check, lookup, answer and cache, request."
-     }
-    ]
-   },
-   {
-    "h": "Diagnose",
-    "read": "<p>Answer the tickets.</p>",
-    "items": [
-     {
-      "t": "mc",
-      "q": "A customer says the second visit to a site is much faster. What is the best reason?",
-      "c": "The DNS answer was cached",
-      "w": [
-       "The site was deleted and rebuilt",
-       "The router got faster",
-       "The cable got shorter"
-      ],
-      "why": "Caching skips the lookup for as long as the record allows."
+      "why": "Name in, number out, then your device connects to the number."
      },
      {
       "t": "mc",
-      "q": "A customer says \"every site is down but my videos on an app still play.\" What does that suggest?",
-      "c": "Name lookups may be failing while some connections still work",
+      "q": "Why is the second visit to a site usually faster?",
+      "c": "Your device, router or ISP cached the lookup",
       "w": [
-       "The whole internet is gone",
-       "The modem has exploded and stopped working",
-       "Wi-Fi is turned off"
+       "The website gets smaller after your first visit",
+       "DNS deletes the old address to save space",
+       "The page is stored inside the router's Wi-Fi chip"
       ],
-      "why": "DNS trouble can make the internet feel broken while servers are fine."
+      "why": "Caching keeps a short-term memory of recent lookups, so your device can skip the lookup for as long as the DNS record allows."
      }
     ]
    },
    {
-    "h": "Explain it",
-    "read": "<p>Write a short reply.</p>",
+    "h": "Explain the outage",
+    "read": "<p>The executives are on the phone.</p>",
     "items": [
      {
+      "t": "mc",
+      "q": "Every server is up, but DNS is down. What do users experience?",
+      "c": "The internet feels broken because names cannot be looked up",
+      "w": [
+       "Every website is permanently deleted until DNS returns",
+       "Only websites with long names stop working",
+       "Pages load, but without any pictures on them"
+      ],
+      "why": "Servers can be running perfectly, but if nothing can look up the address behind a name, nobody can reach anything by typing a normal address."
+     },
+     {
       "t": "write",
-      "q": "Explain to a customer what DNS is and why caching helps, in two or three sentences.",
-      "min": 30,
+      "q": "Write a two or three sentence message for the executives. Explain what DNS is, why the servers can be fine while users cannot reach anything, and why caching can make some people notice the outage later.",
+      "min": 55,
       "kw": [
        [
+        "dns",
+        "phonebook",
+        "phone book",
         "name",
-        "domain",
-        "phonebook"
+        "translate"
        ],
        [
         "ip",
         "number",
-        "address"
+        "address",
+        "lookup"
        ],
        [
         "cache",
+        "caching",
         "remember",
-        "faster",
-        "skip"
+        "recent",
+        "later"
        ]
       ],
       "need": 3,
-      "why": "DNS turns names into IP addresses; caching remembers recent answers."
+      "why": "A strong message explains DNS as a lookup from names to IP addresses, and that cached answers can hide the outage for a while."
      }
     ]
    }

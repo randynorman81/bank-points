@@ -10,7 +10,10 @@ export default {
    {
     "h": "Two jobs, one box",
     "links": [
-     { "label": "Open the Modems and Routers notes", "href": "../unit-13/modem-router-notes.html" }
+     {
+      "label": "Open the Modems and Routers notes",
+      "href": "../unit-13/modem-router-notes.html"
+     }
     ],
     "read": "<p>Open the notes and read <b>01: Two Jobs, One Box</b> and use the toggle.</p>",
     "items": [
@@ -56,7 +59,10 @@ export default {
    {
     "h": "Why one box",
     "links": [
-     { "label": "Open the Modems and Routers notes", "href": "../unit-13/modem-router-notes.html" }
+     {
+      "label": "Open the Modems and Routers notes",
+      "href": "../unit-13/modem-router-notes.html"
+     }
     ],
     "read": "<p>Read <b>02: Why They're Usually One Box Today</b>.</p>",
     "items": [
@@ -100,7 +106,10 @@ export default {
    {
     "h": "Which one broke?",
     "links": [
-     { "label": "Open the Modems and Routers notes", "href": "../unit-13/modem-router-notes.html" }
+     {
+      "label": "Open the Modems and Routers notes",
+      "href": "../unit-13/modem-router-notes.html"
+     }
     ],
     "read": "<p>Read the highlighted box and <b>03: Vocab You Need</b>.</p>",
     "items": [
@@ -170,72 +179,127 @@ export default {
  "a": {
   "pts": 100,
   "company": "Netgear",
-  "color": "#6F3C98",
-  "tagline": "You are a support intern. Customers say Wi-Fi stopped working and you decide whether the modem or the router is at fault.",
-  "from": "Jordan Wells, Customer Support",
-  "subject": "Three Wi-Fi tickets",
-  "email": "<p>Hi, for each ticket decide which device is most likely at fault. This is a classroom simulation, so the customers are made up.</p>",
+  "color": "#6B2FA0",
+  "tagline": "You are on the Netgear support line. The Wi-Fi is down at the Rivera house, and you are the only one who can figure out which box broke.",
+  "from": "Dev Malhotra, Support Team Lead",
+  "subject": "The Rivera house is offline. Modem or router?",
+  "email": "<p>A family called in. Nobody can get online. They have one blinking box and a lot of opinions. The first question is always the same: which of the two jobs failed?</p><p>The modem talks to the ISP. The router talks to your devices. This is a classroom simulation, so the family is made up.</p>",
   "steps": [
    {
-    "h": "Which device?",
-    "read": "<p>Match each symptom to the device.</p>",
+    "h": "Two jobs, one box",
+    "read": "<p>Before you diagnose, be sure you know which box does what.</p>",
     "items": [
      {
       "t": "match",
-      "q": "Match each symptom to the most likely cause.",
+      "q": "Match each device to its job.",
       "pairs": [
        [
-        "Nothing can reach the internet, but devices still see each other",
-        "The modem or the ISP signal"
+        "Modem",
+        "Translates the ISP's signal into data your home network understands"
        ],
        [
-        "Devices cannot even reach each other",
-        "The router"
+        "Router",
+        "Creates your home network and directs traffic between devices"
        ],
        [
-        "The customer wants better Wi-Fi coverage",
-        "A better router"
+        "Gateway",
+        "One box that combines the modem and the router"
        ]
       ],
-      "why": "The modem faces the ISP; the router faces your devices."
+      "why": "The modem is the translator, the router is the traffic director, and a gateway does both jobs in one box."
      },
      {
       "t": "mc",
-      "q": "A customer asks what a gateway is. What is the best answer?",
-      "c": "One box that does both the modem's and the router's jobs",
+      "q": "The family asks: \"We have just one box, so which job is it doing?\" What do you say?",
+      "c": "Probably both: most ISPs supply a single gateway",
       "w": [
-       "A third device that replaces both",
-       "A kind of cable",
-       "A password"
+       "Only the modem job, because the box came from the ISP",
+       "Only the router job, because the box has Wi-Fi",
+       "Neither one, because it is only a power supply"
       ],
-      "why": "Most ISPs rent a single gateway."
+      "why": "Most ISPs now rent or sell a single gateway that combines both jobs."
      }
     ]
    },
    {
-    "h": "Explain it",
-    "read": "<p>Write a short reply.</p>",
+    "h": "Which one broke?",
+    "read": "<p>Three calls come in, each with a different symptom.</p>",
     "items": [
      {
-      "t": "write",
-      "q": "Write two or three sentences telling a customer how to tell whether the modem or the router broke.",
-      "min": 30,
-      "kw": [
+      "t": "match",
+      "q": "Match each symptom to what most likely broke.",
+      "pairs": [
        [
-        "modem"
+        "Devices can talk to each other, but nothing reaches the internet",
+        "The modem"
        ],
        [
-        "router"
+        "Devices cannot reach each other or the internet over Wi-Fi",
+        "The router"
+       ],
+       [
+        "Everything works and devices reach each other and the internet",
+        "Nothing is broken"
+       ]
+      ],
+      "why": "If the internet is gone but the home network works, nothing is translating the ISP's signal: the modem. If devices cannot even reach each other, nothing is creating the network: the router."
+     },
+     {
+      "t": "mc",
+      "q": "Which sentence best sums up the diagnosis rule?",
+      "c": "Modem talks to the ISP; router talks to your devices",
+      "w": [
+       "Router talks to the ISP; modem talks to your devices",
+       "Both of them talk only to your devices",
+       "Both of them talk only to the ISP"
+      ],
+      "why": "If your modem fails the internet is gone. If your router fails your devices cannot even reach each other."
+     }
+    ]
+   },
+   {
+    "h": "Buy one or buy two?",
+    "read": "<p>The family wants to know whether to replace the box.</p>",
+    "items": [
+     {
+      "t": "mc",
+      "q": "Why might someone buy a separate modem and router instead of the ISP's gateway?",
+      "c": "For better Wi-Fi coverage, or to avoid a monthly rental fee",
+      "w": [
+       "Because a separate modem is the only way to get fiber",
+       "Because gateways cannot create a Wi-Fi network",
+       "Because a router is required to translate the ISP's signal"
+      ],
+      "why": "Some people buy their own for better Wi-Fi coverage or to skip the rental fee."
+     },
+     {
+      "t": "write",
+      "q": "Write the reply to the Rivera family. Explain what the modem does, what the router does, and how they can tell which one failed if the internet goes out.",
+      "min": 50,
+      "kw": [
+       [
+        "modem",
+        "isp",
+        "signal",
+        "translate"
+       ],
+       [
+        "router",
+        "wi-fi",
+        "wifi",
+        "devices",
+        "network"
        ],
        [
         "internet",
-        "devices",
-        "reach",
-        "gone"
+        "gone",
+        "reach each other",
+        "talk to each other",
+        "which"
        ]
       ],
       "need": 3,
-      "why": "If the modem fails the internet is gone; if the router fails devices cannot reach each other."
+      "why": "A strong reply says the modem talks to the ISP, the router talks to your devices, and uses the symptoms to tell which one failed."
      }
     ]
    }

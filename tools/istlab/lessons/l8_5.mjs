@@ -12,27 +12,38 @@ export default {
           { t: "text", q: "At which famous physics lab was Tim Berners-Lee working?", a: ["cern"], hint: "The first section.", ph: "Four letters" },
           { t: "match", q: "Match each of the three pillars to its picture.", pairs: [["HTML", "The skeleton"], ["HTTP", "The delivery truck"], ["URLs", "The address"]], hint: "The three cards in part 02." },
           { t: "num", q: "In what year did he and CERN release the Web's source code into the public domain?", a: 1993, hint: "Part 03." },
-          { t: "mc", q: "What did giving it away make possible?", c: "Anyone could build a site for free", w: ["Only CERN would be allowed to build sites", "Every site would need to pay a license fee", "Only scientists would be allowed to use the Web"], hint: "The second paragraph of part 03." }
+          { t: "mc", q: "What did giving it away make possible?", c: "Anyone could build a site for free", w: ["Only CERN would be allowed to build sites", "Every site would need to pay a license fee", "Only scientists would be allowed to use the Web"], hint: "The second paragraph of part 03." },
+          { t: "match", q: "Match each problem at CERN before the Web to what it meant.", pairs: [["Data silos", "Information trapped on computers that could not talk to each other"], ["Physical barrier", "You had to learn a computer's commands or walk to the desk"], ["No connections", "No way to click from one paper to a related one"]], hint: "Part 00, the three cards." },
+          { t: "multi", q: "Which two things did Tim originally want? Pick both.", c: ["Browse research across different computers as if it were one giant document", "A system that works on any computer, whatever the brand"], w: ["To earn money by patenting the idea", "A social network just for scientists"], hint: "Part 01, The Original Idea Was Small." }
         ] },
       { h: "The three parts", links: [THREE],
         read: "<p>Open the 3 Parts of the Internet notes and read parts 00 to 02.</p>",
         items: [
           { t: "match", q: "Match each part to the idea used to remember it.", pairs: [["Surface web", "Public"], ["Deep web", "Private"], ["Dark web", "Secret"]], hint: "Part 01, Public, Private, Secret." },
           { t: "num", q: "In the 2003 study, the deep web was roughly how many times bigger than the surface web?", a: 550, hint: "The Gap card." },
-          { t: "mc", q: "The notes warn about the 2003 numbers. What is the point to remember?", c: "The Web is far bigger now, but the searchable part is small", w: ["The numbers are still exactly right today", "The deep web has completely disappeared now", "The surface web is now the much bigger part of the whole web"], hint: "The Source line." }
+          { t: "mc", q: "The notes warn about the 2003 numbers. What is the point to remember?", c: "The Web is far bigger now, but the searchable part is small", w: ["The numbers are still exactly right today", "The deep web has completely disappeared now", "The surface web is now the much bigger part of the whole web"], hint: "The Source line." },
+          { t: "num", q: "In the 2003 estimate, about how many terabytes was the surface web?", a: 167, hint: "The Surface Web card in part 00." },
+          { t: "num", q: "The notes turn the surface web into nonstop HD streaming. About how many years would it take?", a: 6, hint: "The Netflix comparison in part 00." }
         ] },
       { h: "Surface web", links: [SURF],
         read: "<p>Open the Surface Web notes and read all of it.</p>",
         items: [
           { t: "mc", q: "What do search engines use to discover and index pages?", c: "Crawlers or spiders", w: ["Bookmarks saved by every person online", "Passwords chosen by each website owner", "Tor relays run by volunteers around the world"], hint: "Part 01." },
           { t: "mc", q: "What is robots.txt?", c: "A file a website uses to ask crawlers to stay away; a request, not a lock", w: ["A strong lock that stops every crawler from getting in", "A list of all robots", "A search engine"], hint: "The Key term box." },
-          { t: "mc", q: "Your bank's login page is on which part of the web?", c: "The surface web, but not the content inside", w: ["The dark web, which needs the Tor browser", "The deep web, along with the account itself", "Nowhere on the web, since banks are private"], hint: "The Nuance point." }
+          { t: "mc", q: "Your bank's login page is on which part of the web?", c: "The surface web, but not the content inside", w: ["The dark web, which needs the Tor browser", "The deep web, along with the account itself", "Nowhere on the web, since banks are private"], hint: "The Nuance point." },
+          { t: "mc", q: "Most estimates say the surface web is what share of all online content?", c: "Under 10%", w: ["About half of it", "Around 90%", "More than 99%"], hint: "Part 00, A small slice." },
+          { t: "num", q: "In 2015, Google's index of the surface web was estimated at roughly how many billion pages?", a: 14.8, tol: 0.05, hint: "Part 00, Still enormous." },
+          { t: "order", q: "Put the crawler's loop in order, as the notes draws it.", items: ["Spider bot", "Known URLs", "Follow links", "Search index"], hint: "The flow in part 01." },
+          { t: "multi", q: "Which of these does the notes list as living on the surface web? Pick all that apply.", c: ["Public news sites like BBC News", "Public blogs and forums", "Company and government sites"], w: ["Your private email inbox", "Medical records in a patient portal"], hint: "Part 02, What Lives on the Surface?" }
         ] },
       { h: "Deep web", links: [DEEP],
         read: "<p>Open the Deep Web notes and read all of it.</p>",
         items: [
           { t: "match", q: "Match each reason content is not indexed to its example.", pairs: [["Access control", "Behind a password, like your email"], ["Dynamic content", "Built from a database when you search, like flight results"], ["Unlinked content", "No indexed page links to it"], ["Technical barriers", "A robots.txt file asks crawlers to stay out"]], hint: "Part 01." },
-          { t: "mc", q: "Is the deep web mostly scary or secret, according to the notes?", c: "No, it is about access, not secrecy", w: ["Yes, most of it is used for crime", "Yes, because it can only be reached with Tor", "Yes, because it is really the same as the dark web"], hint: "The first paragraph." }
+          { t: "mc", q: "Is the deep web mostly scary or secret, according to the notes?", c: "No, it is about access, not secrecy", w: ["Yes, most of it is used for crime", "Yes, because it can only be reached with Tor", "Yes, because it is really the same as the dark web"], hint: "The first paragraph." },
+          { t: "num", q: "Most estimates say the deep web is at least roughly what percent of all internet content?", a: 90, hint: "The stat boxes in part 00." },
+          { t: "match", q: "Match each part of daily life to its deep-web example.", pairs: [["Communications", "Your personal email inbox and private messages"], ["Finance", "Online banking portals and transaction histories"], ["Health", "Medical records in secure patient portals"], ["Work and storage", "Private company intranets and cloud storage like Dropbox"]], hint: "Part 02, Your Daily Life in the Deep Web." },
+          { t: "mc", q: "Which of these is a subscription database from the professional and academic section?", c: "JSTOR", w: ["BBC News", "A public blog about cooking", "A store's public home page"], hint: "Part 03, Academic and Scholarly Research." }
         ] },
       { h: "Dark web", links: [DARK],
         read: "<p>Open the Dark Web notes and read all of it, including how Tor works.</p>",

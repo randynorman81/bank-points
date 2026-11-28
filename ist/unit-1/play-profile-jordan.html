@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile Jordan: Five Posts, Zero Hacking | Unit 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+.posts{display:grid;gap:10px;margin:12px 0}.post{text-align:left;background:var(--card);border:2px solid var(--rule);border-radius:12px;padding:12px 14px;color:var(--ink);cursor:pointer;font:600 15px Manrope}.post.on{border-color:var(--warn)}.post .learn{display:none;margin-top:8px;color:var(--warn);font-weight:700}.post.on .learn{display:block}
+.dos{background:var(--card);border:1px dashed #3a4658;border-radius:12px;padding:12px 16px;margin-top:12px}.dos li{margin:4px 0}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 1: Digital Footprint</a><a href="1-2-osint-guide.html">Notes: OSINT</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 1.2 &nbsp;/&nbsp; Interactive</div>
+  <h1>Profile Jordan: Five Posts, Zero Hacking</h1>
+  <p class="deck">Jordan has never been hacked. Open Jordan's five public posts one at a time and watch a stranger's dossier fill up, then decide how to close each leak.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="dos">
+<div class="say"><small>The mission</small>Open each of Jordan&#39;s five posts. Every post costs a stranger about four minutes of looking.</div><div class="hud"><span class="pill">Minutes spent <b id="mins">0</b></span><span class="pill">Posts opened <b id="pn">0</b> / 5</span></div><div class="posts" id="posts"></div><div class="dos"><b>The dossier</b><ul id="dossier"><li class="note">Nothing yet.</li></ul></div><div class="fb" id="dfb"></div>
+  </div>
+  <div class="panel" data-pane="fix">
+<div id="fix"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "dos", label: "1. Build the dossier" }, { id: "fix", label: "2. Close the leaks" }]);
+
+  var PO = [["\"Friday night lights with my @SocialCircleHS Redskins!\"", "Jordan's school, which day they have games, and a face-tagged photo of their friend group."], ["A dog photo with a street sign visible: \"Walking Buddy on a beautiful morning\"", "The dog's name (often used in passwords), the neighborhood, and, if the original file is shared, the exact GPS coordinates hidden in its EXIF data."], ["A \"happy birthday Mom!\" post", "Mom's name, her face, and her birthday: one of the most common bank security questions."], ["A car selfie", "The make, model, color and partial plate of the family car. With the street sign, it can be located."], ["\"UGH I have a Java test 3rd period Tuesday\" (shared in a story)", "Jordan's daily routine, what time they are where, and what classes they take."]], seen = {};
+  P.$("#posts").innerHTML = PO.map(function (p, i) { return '<button class="post" data-i="' + i + '">' + (i + 1) + '. ' + P.esc(p[0]) + '<span class="learn">A stranger learns: ' + P.esc(p[1]) + '</span></button>'; }).join("");
+  P.$("#posts").addEventListener("click", function (e) { var b = e.target.closest(".post"); if (!b) return; var i = +b.getAttribute("data-i"); b.classList.add("on");
+    if (!seen[i]) { seen[i] = 1; var d = P.$("#dossier"); if (Object.keys(seen).length === 1) d.innerHTML = ""; d.insertAdjacentHTML("beforeend", "<li>" + P.esc(PO[i][1]) + "</li>"); }
+    var n = Object.keys(seen).length; P.$("#pn").textContent = n; P.$("#mins").textContent = n * 4;
+    if (n === 5) { P.$("#dfb").className = "fb no"; P.$("#dfb").textContent = "About twenty minutes, zero hacking. A stranger now knows Jordan's name, school, neighborhood, family, schedule, car and common password material. None of it was stolen. All of it was given away."; T.mark("dos"); } });
+  var F = ["Keep the school, schedule and friend tags off public posts", "Strip location data and do not share the original photo file", "Keep birthdays and full names off public posts, and never use them as security answers", "Hide the plate and street sign before posting", "Share schedules only with close friends, never publicly"];
+  P.rounds(P.$("#fix"), PO.map(function (p, i) { var opts = [F[i]]; F.forEach(function (f, k) { if (k !== i && opts.length < 4) opts.push(f); }); return { who: "Post " + (i + 1), prompt: "Which change closes the leak in <b>" + P.esc(p[0]) + "</b>?", options: opts, answer: 0, why: "Five posts that each look harmless add up to a complete profile." }; })
+    .concat([{ who: "Goal", prompt: "What is the goal of OSINT hygiene?", options: ["Making sure what is out there is what you chose", "Deleting every account", "Hiding from the internet completely", "Making every post public"], answer: 0, why: "The goal is control, not disappearing." }]), { onDone: function () { T.mark("fix"); } });
+
+})();
+</script>
+</body>
+</html>
