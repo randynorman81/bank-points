@@ -41,6 +41,18 @@ async function fillAll(L, kind, onlyFirst) {
 const ids = Object.keys(KEY.lessons).filter((x) => !only.length || only.indexOf(x) > -1);
 for (const L of ids) {
   const stu = "s" + L.replace(".", "_"), w = L + "w", a = L + "a";
+  if (!KEY.lessons[L].w) {   // an assignment with no walkthrough (it opens as soon as the teacher opens it)
+    await open(a, stu); if (!(await wait(`!document.getElementById('perbox').classList.contains('hide')`))) fail(a, "no class picker");
+    await b.ev(`(function(){var s=document.getElementById('period');s.value='3A';s.dispatchEvent(new Event('change'))})()`); await b.sleep(900);
+    const cl = await b.ev(`document.getElementById('msg').textContent`); if (!/not open yet/.test(cl)) fail(a, "should be closed", cl);
+    await api({ action: "adminOpen", pin: "1234", open: [a] });
+    await open(a, stu); if (!(await wait(`!document.getElementById('lab').classList.contains('hide')`))) { fail(a, "assignment did not open", await b.ev(`document.getElementById('msg').textContent`)); continue; }
+    const na0 = PUB.lessons[L].a.steps.reduce((s, x) => s + x.items.length, 0);
+    await b.sleep(Math.max(1500, na0 * 14 * 10 + 300)); await fillAll(L, "a");
+    await b.ev(`document.getElementById('submit').click()`); await b.sleep(800);
+    const h0 = await b.ev(`document.querySelector('.result h2').textContent`); if (!/^100%/.test(h0)) fail(a, "right answers did not give 100%", h0, await b.ev(`[].map.call(document.querySelectorAll('.item.no'),function(x){return x.id}).join()`));
+    console.log("lab", L, "ok (assignment only)"); continue;
+  }
   // closed until the teacher opens it
   await open(w, stu);
   if (!(await wait(`!document.getElementById('perbox').classList.contains('hide')`)) ) fail(w, "no class picker", await b.ev(`JSON.stringify({auth:document.getElementById('authbox').className,err:document.getElementById('autherr').textContent,msg:document.getElementById('msg').textContent,who:document.getElementById('who').textContent,url:location.href,cred:sessionStorage.getItem('istlab_cred')&&sessionStorage.getItem('istlab_cred').slice(0,12)})`));

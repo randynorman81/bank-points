@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fact-Check the AI | Unit 8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+.ai{background:#0f1a2b;border:1px solid #23406b;border-radius:12px;padding:14px 16px;margin:8px 0;font-size:16px}
+.ai ol{margin:8px 0 0;padding-left:22px} .ai li{margin:5px 0}
+.opts.col{flex-direction:column;align-items:stretch} .opts.col .opt{text-align:left}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 8: Computing Basics</a><a href="future-of-computing-notes.html">Notes: Future of Computing</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 8.6 &nbsp;/&nbsp; Interactive</div>
+  <h1>Fact-Check the AI</h1>
+  <p class="deck">An AI mentor can be wrong, and the future is hard to know. Sharpen your questions, catch the false claim hiding in each AI answer, and sort facts from predictions, using everything from Unit 8.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="q"><div id="gq"></div></div>
+  <div class="panel" data-pane="f"><div id="gf"></div></div>
+  <div class="panel" data-pane="p"><div id="gp"></div></div>
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "q", label: "1. Ask better" }, { id: "f", label: "2. Catch the mistake" }, { id: "p", label: "3. Fact or prediction?" }]);
+  P.rounds(P.$("#gq"), [
+    { who: "Career Day", prompt: "Which question will get you more from the AI mentor?", options: ["What should I do with my life?", "I like building things and solving puzzles. Which computing jobs fit, and what do they do all day?"], answer: 1, why: "It says what you know and like, and asks for one thing." },
+    { who: "Career Day", prompt: "Which question is stronger?", options: ["Will AI take my job?", "In the job I want, which tasks could AI do and which would still need a person?"], answer: 1, why: "It asks about specific tasks, so the answer is useful instead of scary." },
+    { who: "Career Day", prompt: "Which question shows you did your homework?", options: ["Tell me about computers.", "I know the eight parts of a computer. Which part matters most for a video editor, and why?"], answer: 1, why: "It uses what you already learned and asks for a reason." },
+    { who: "Career Day", prompt: "The mentor's answer confused you. What is the best next move?", options: ["Ask a follow-up about the part you did not understand", "Copy the answer and move on", "Ask a completely new question about a different topic", "Stop, because the AI must be right"], answer: 0, why: "Follow up on anything you did not understand. Your own thinking is what counts." }
+  ], { onDone: function () { T.mark("q"); } });
+
+  function ai(lines) { return '<div class="ai"><b>AI mentor says:</b><ol>' + lines.map(function (l) { return "<li>" + l + "</li>"; }).join("") + "</ol></div>Which claim is <b>wrong</b>?"; }
+  P.rounds(P.$("#gf"), [
+    { who: "Fact-check", prompt: ai(["The CPU runs instructions one at a time, extremely fast.", "RAM keeps your files safe when the power goes off.", "A GPU does thousands of simple calculations at once."]), options: ["Claim 1", "Claim 2", "Claim 3"], answer: 1, why: "RAM is wiped when power goes off. Storage keeps files." },
+    { who: "Fact-check", prompt: ai(["NFC only works within about 4 inches.", "USB-C is a small, reversible plug.", "Bluetooth is faster than Wi-Fi for streaming video."]), options: ["Claim 1", "Claim 2", "Claim 3"], answer: 2, why: "Wi-Fi is much faster. Bluetooth is slow, about 2 to 3 Mbps." },
+    { who: "Fact-check", prompt: ai(["When you delete a file, the data is erased instantly.", "A file path is the directions from the root to one file.", "The extension tells the operating system which app opens the file."]), options: ["Claim 1", "Claim 2", "Claim 3"], answer: 0, why: "Delete usually removes only the index entry; the data can stay until overwritten." },
+    { who: "Fact-check", prompt: ai(["The deep web is mostly ordinary pages like email and banking.", "The dark web is a completely separate internet.", "Tor sends traffic through at least three relays."]), options: ["Claim 1", "Claim 2", "Claim 3"], answer: 1, why: "The dark web is a small, intentionally hidden corner of the deep web, not a separate internet." },
+    { who: "Fact-check", prompt: ai(["Firmware is software stored on a chip.", "An operating system is hardware because it comes built in.", "Hardware cannot do anything without software."]), options: ["Claim 1", "Claim 2", "Claim 3"], answer: 1, why: "An operating system is code, so it is software, even when it comes pre-installed." }
+  ], { onDone: function () { T.mark("f"); } });
+
+  var FP = ["A fact you can check", "A prediction"];
+  P.rounds(P.$("#gp"), [
+    { who: "Sort the claim", prompt: "\"RAM is wiped when the power goes off.\"", options: FP, answer: 0, why: "You can check it in the notes and in the Power Cut lab." },
+    { who: "Sort the claim", prompt: "\"By 2040, nobody will write code by hand.\"", options: FP, answer: 1, why: "A prediction about the future. Ask what evidence supports it." },
+    { who: "Sort the claim", prompt: "\"Hardware cannot work without software.\"", options: FP, answer: 0, why: "A fact from 8.3: neither one works alone." },
+    { who: "Sort the claim", prompt: "\"Computers will have no ports at all by 2035.\"", options: FP, answer: 1, why: "A prediction. Check it against what you know, and expect surprises." },
+    { who: "Sort the claim", prompt: "\"Tim Berners-Lee released the Web's code into the public domain in 1993.\"", options: FP, answer: 0, why: "A historical fact from 8.5 you can look up." },
+    { who: "Sort the claim", prompt: "\"Nobody will use files and folders in ten years.\"", options: FP, answer: 1, why: "A prediction. Plan around skills that last, like how files, parts and networks fit together." }
+  ], { onDone: function () { T.mark("p"); } });
+})();
+</script>
+</body>
+</html>

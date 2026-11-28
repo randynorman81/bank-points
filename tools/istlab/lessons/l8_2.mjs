@@ -42,23 +42,30 @@ export default {
     ]
   },
   a: {
-    pts: 100, company: "Apple", color: "#1d1d1f",
-    tagline: "You are a Genius Bar intern. Customers ask which cable or wireless technology they need.",
-    from: "Maya Chen, Genius Bar Lead", subject: "Five customer questions about connecting things",
-    email: "<p>Hi, customers keep asking what to plug in or which wireless technology to use. Answer from what you know. This is a classroom simulation, so the customers are made up.</p>",
+    pts: 100, company: "Apple", color: "#555555",
+    tagline: "You are a first-day Genius at the Apple Store. The drawer of mystery cables is your whole world.",
+    from: "Priya Natarajan, Genius Bar Manager", subject: "The cable drawer and the five weirdest questions of the day",
+    email: "<p>Welcome to the Genius Bar. A box of cables fell off a shelf and now nobody knows what is what. While you sort them, customers will keep asking you questions about ports and wireless.</p><p>I need you to be quick and right. If a customer pays with a phone and it fails, the line behind them gets angry. This is a classroom simulation, so the customers are made up.</p>",
     steps: [
-      { h: "Which port?", read: "<p>Pick the right port or cable for each need.</p>",
+      { h: "Sort the cable drawer",
+        read: "<p>Match the right plug to the right device.</p>",
         items: [
-          { t: "match", q: "Match each need to the best choice.", pairs: [["Connect a laptop to a TV", "HDMI"], ["Connect an older printer", "USB-B"], ["Charge a modern phone and move files", "USB-C"], ["Plug in a flash drive on a desktop", "USB-A"]], why: "HDMI is for screens, USB-B for stationary devices like printers, USB-C is the modern do-everything port, USB-A the classic rectangle." },
-          { t: "mc", q: "A customer tries to charge a phone with an HDMI cable. What do you tell them?", c: "HDMI carries video, not meaningful power", w: ["HDMI charges a phone faster than a USB cable does", "HDMI only charges Apple phones", "It will work if you flip it"], why: "HDMI is a video cable, not a charger." }
+          { t: "match", q: "Match each device to the port it uses.", pairs: [["A new iPhone 15", "USB-C"], ["A PS4 controller", "Micro-USB"], ["A laptop connecting to a TV", "HDMI"], ["An older office printer", "USB-B"]], why: "USB-C is the small reversible oval. Micro-USB is older. HDMI is for video to a screen. USB-B is the chunky plug for big stationary devices." },
+          { t: "mc", q: "A customer says: \"This cheap tablet charges slowly and will not show video, but it has a USB-C port.\" What is going on?", c: "Not every USB-C port supports every feature", w: ["USB-C ports can only ever carry power", "The tablet's port is the wrong shape for the plug", "HDMI is the only cable that charges devices"], why: "The shape is the same on every device, but cheaper ports may only charge. The cable fits, yet the port does not do every trick." }
         ] },
-      { h: "Which wireless?", read: "<p>Choose Bluetooth, NFC or Wi-Fi.</p>",
+      { h: "Wireless or cable?",
+        read: "<p>Customers ask which wireless technology to use.</p>",
         items: [
-          { t: "match", q: "Match each situation to the right technology.", pairs: [["Streaming a movie on a phone", "Wi-Fi"], ["Connecting wireless earbuds", "Bluetooth"], ["Paying at a checkout by holding the phone close", "NFC"]], why: "Wi-Fi reaches the internet, Bluetooth links nearby devices, NFC needs a tap." },
-          { t: "mc", q: "A customer worries that tap to pay shares their card number. What is the best answer?", c: "A one-time token is sent instead, and the short range limits who can read it", w: ["Your card number is sent in plain text", "Your card number is sent only over Bluetooth to the terminal", "Tap to pay never uses the phone"], why: "Apple Pay swaps the card number for a one-time token and the range is about 4 inches." }
+          { t: "match", q: "Match each situation to the best technology.", pairs: [["Wireless earbuds for a workout", "Bluetooth"], ["Pay for lunch by tapping a phone", "NFC"], ["Stream a movie on a phone", "Wi-Fi"], ["Link a wireless keyboard to a laptop", "Bluetooth"]], why: "Bluetooth links nearby devices at low power. NFC only works within a few inches. Wi-Fi reaches the internet at high speed." },
+          { t: "mc", q: "A customer says: \"My Bluetooth speaker is fine in my room, but it cuts out in the next room.\" What is the best explanation?", c: "Bluetooth has a short range of roughly thirty feet", w: ["Bluetooth must connect to the internet to work", "Speakers can only ever work in one room", "Wi-Fi is the only wireless that passes through walls"], why: "Bluetooth has a short range and does not pass well through walls and bodies. It is built for nearby devices." }
         ] },
-      { h: "Write the answer", read: "<p>Write the reply to a customer who asks, \"Isn't Bluetooth just Wi-Fi?\"</p>",
-        items: [{ t: "write", q: "Write two or three sentences comparing Bluetooth and Wi-Fi by job, range and speed.", min: 30, kw: [["bluetooth"], ["wi-fi", "wifi", "internet", "router"], ["range", "feet", "speed", "slow", "fast", "power", "nearby"]], need: 3, why: "Bluetooth links two nearby devices at low speed and low power; Wi-Fi reaches the internet through a router, faster and farther." }] }
+      { h: "The tap that worries people",
+        read: "<p>A nervous customer asks about tap to pay.</p>",
+        items: [
+          { t: "order", q: "Put a tap to pay in order, from first to last.", items: ["You hold the phone near the terminal", "The phone confirms it is really you", "A one-time token is sent, not your card number", "The terminal approves the payment"], why: "Face ID or a passcode comes first, and the token means even the store never sees your real number." },
+          { t: "num", q: "About how many inches is the range of NFC?", a: 4, tol: 0, why: "NFC works within about 4 inches, which is part of why it is hard to snoop on." },
+          { t: "write", q: "A customer worries that tapping a phone is less safe than swiping a card. Write a short answer for them. Use two reasons from the notes.", min: 45, kw: [["token", "one-time", "not your card number", "card number"], ["range", "close", "inches", "short", "nobody can read"], ["face id", "touch id", "passcode", "confirms", "you"]], need: 3, why: "Strong answers mention the one-time token, the very short range, and that the phone confirms it is you first." }
+        ] }
     ]
   }
 };

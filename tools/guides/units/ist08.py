@@ -76,7 +76,7 @@ Amazon and Best Buy organize the specs for you. A casual seller will not, so you
    ("The CPU does all the thinking", "The CPU and GPU are two brains working at once, and AI increasingly leans on the GPU.", "Name which job needs which brain."),
    ("RAM is where my files are stored", "RAM is temporary and is wiped when the power goes off.", "Save to storage with Ctrl+S.")],
   [], QS(M, 28), title="Internal Components", kick="Eight parts, eight jobs: learn what each one does and you can diagnose most computer problems from the symptoms.",
-  site="<b>Notes:</b> Internal Components &nbsp;·&nbsp; <b>Walkthrough:</b> 8.1 &nbsp;·&nbsp; <b>Assignment:</b> Best Buy Geek Squad &nbsp;·&nbsp; <b>Quiz game:</b> 8.1", noonline=True)
+  site="<b>Notes:</b> Internal Components &nbsp;·&nbsp; <b>Walkthrough:</b> 8.1 &nbsp;·&nbsp; <b>Assignment:</b> Geek Squad: Saturday Rush &nbsp;·&nbsp; <b>Interactive:</b> Break It, Fix It &nbsp;·&nbsp; <b>Quiz game:</b> 8.1", noonline=True)
 
 # =============================================================================== 8.2
 C82 = L("8.2", "Tell USB-A, USB-B, USB-C and HDMI apart, and compare Bluetooth, NFC and Wi-Fi by range, speed and job.",
@@ -154,7 +154,7 @@ What happens in the half-second tap: your phone checks it is really you (Face ID
    ("Mixing up USB-B and USB-C", "Both are \"not USB-A\" but are completely different shapes.", "B is big and chunky for printers; C is small and oval for modern devices."),
    ("Thinking Bluetooth is just Wi-Fi", "Bluetooth links two devices; Wi-Fi reaches the internet.", "Ask: is this device-to-device or device-to-internet?")],
   [], QS(M, 29), title="Peripheral Devices: Ports, Bluetooth and NFC", kick="How devices actually connect: by cable, and over the air.",
-  site="<b>Notes:</b> Ports, Bluetooth and NFC &nbsp;·&nbsp; <b>Walkthrough:</b> 8.2 &nbsp;·&nbsp; <b>Assignment:</b> Apple Store Genius Bar &nbsp;·&nbsp; <b>Quiz game:</b> 8.2", noonline=True)
+  site="<b>Notes:</b> Ports, Bluetooth and NFC &nbsp;·&nbsp; <b>Walkthrough:</b> 8.2 &nbsp;·&nbsp; <b>Assignment:</b> The Genius Bar Cable Drawer &nbsp;·&nbsp; <b>Interactive:</b> Cable Drawer and Signal Meter &nbsp;·&nbsp; <b>Quiz game:</b> 8.2", noonline=True)
 
 # =============================================================================== 8.3
 C83 = L("8.3", "Tell hardware from software with four quick tests, and explain why neither one works alone.",
@@ -220,7 +220,7 @@ That is hardware and software. **Hardware** is the physical stuff, the instrumen
    ("Saying a website is hardware", "It runs on servers, but you interact with code.", "The servers are hardware; the site is software."),
    ("Thinking software wears out like hardware", "Software does not wear out, but it becomes outdated.", "Update it; hardware gets repaired or replaced.")],
   [], QS(M, 30), title="Software vs. Hardware", kick="Two completely different things, permanently stuck together: physical parts that cannot think, and instructions that cannot touch anything.",
-  site="<b>Notes:</b> Hardware vs. Software &nbsp;·&nbsp; <b>Walkthrough:</b> 8.3 &nbsp;·&nbsp; <b>Assignment:</b> Microsoft support desk &nbsp;·&nbsp; <b>Quiz game:</b> 8.3", noonline=True)
+  site="<b>Notes:</b> Hardware vs. Software &nbsp;·&nbsp; <b>Walkthrough:</b> 8.3 &nbsp;·&nbsp; <b>Assignment:</b> Support Desk Showdown &nbsp;·&nbsp; <b>Interactive:</b> Hardware or Software? &nbsp;·&nbsp; <b>Quiz game:</b> 8.3", noonline=True)
 
 # =============================================================================== 8.4
 C84 = L("8.4", "Read a file path, explain what the computer does when you create, open, save and delete a file, and name and organize files well.",
@@ -281,7 +281,7 @@ Forensic computing has tools that find these ghost files. A person's digital tra
    ("Vague names like doc1.docx", "You cannot find the file later.", "Name it so it answers what is this at a glance."),
    ("Everything on the desktop", "Files become impossible to find.", "Build folders.")],
   [], QS(M, 31), title="File and Folder Management", kick="Every file has an exact address: how it is created, found, saved and, not really, deleted.",
-  site="<b>Notes:</b> File and Folder Management &nbsp;·&nbsp; <b>Walkthrough:</b> 8.4 &nbsp;·&nbsp; <b>Assignment:</b> Dropbox support &nbsp;·&nbsp; <b>Quiz game:</b> 8.4", noonline=True)
+  site="<b>Notes:</b> File and Folder Management &nbsp;·&nbsp; <b>Walkthrough:</b> 8.4 &nbsp;·&nbsp; <b>Assignment:</b> Rescue the Missing Files &nbsp;·&nbsp; <b>Interactive:</b> File Explorer Rescue &nbsp;·&nbsp; <b>Quiz game:</b> 8.4", noonline=True)
 
 # =============================================================================== 8.5
 C85 = L("8.5", "Explain how Tim Berners-Lee built the Web and gave it away, and tell the surface web, deep web and dark web apart.",
@@ -355,12 +355,12 @@ The technology is neutral. The person using it decides whether it is legal."""),
    ("Thinking the dark web is only for crime", "Journalists, activists and whistleblowers use it too.", "The tool is neutral; the use decides."),
    ("Thinking robots.txt locks a page", "It is a request that well-behaved crawlers follow.", "Use real access control for private pages.")],
   [], QS(M, 32), title="The Birth of the Internet", kick="How one scientist gave the Web away, and the three parts of the internet.",
-  site="<b>Notes:</b> Tim Berners-Lee, The 3 Parts of the Internet, The Surface, Deep and Dark Web &nbsp;·&nbsp; <b>Walkthrough:</b> 8.5 &nbsp;·&nbsp; <b>Assignment:</b> Google Search team &nbsp;·&nbsp; <b>Quiz game:</b> 8.5", noonline=True)
+  site="<b>Notes:</b> Tim Berners-Lee, The 3 Parts of the Internet, The Surface, Deep and Dark Web &nbsp;·&nbsp; <b>Walkthrough:</b> 8.5 &nbsp;·&nbsp; <b>Assignment:</b> What Can the Crawler See? &nbsp;·&nbsp; <b>Interactive:</b> Send the Crawler &nbsp;·&nbsp; <b>Quiz game:</b> 8.5", noonline=True)
 
 # =============================================================================== 8.6
 C86 = L("8.6", "Review the unit, and plan how to use an AI mentor so that your own questions and thinking are what get graded.",
   [("AI mentor", "an AI chat you ask questions about a career or a topic"), ("critical thinking", "checking whether an answer makes sense instead of just accepting it"), ("prompt", "the question or instruction you give an AI")],
-  [("What this lesson is", """There are no new notes in 8.6. The assignment is a guided chat with an AI career mentor, and your teacher grades **your own questions and thinking** in the chat, not the AI's answers. That matters most for a question about your own future, where a copied answer is worth nothing."""),
+  [("What this lesson is", """There are no new machines or terms in 8.6. It is the unit review, plus a guided chat with an AI career mentor. Your teacher grades **your own questions and thinking**, not the AI's answers. That matters most for a question about your own future, where a copied answer is worth nothing."""),
    ("Asking good questions", """| A weak question | A stronger question |
 | "What should I do with my life?" | "I like building things and solving puzzles. Which computing jobs fit that, and what do they do all day?" |
 | "Will AI take my job?" | "In the job I want, which tasks could AI do, which would still need a person, and how could I get good at those?" |
@@ -391,7 +391,7 @@ Say what you already know, ask one thing at a time, and follow up on anything yo
    ("Believing predictions as facts", "Nobody can predict computing's future exactly.", "Ask what evidence supports it."),
    ("Never following up", "You miss the best part of a conversation.", "Ask why, how and what if.")],
   [], [], title="Future of Computing", kick="A guided chat with an AI mentor: you are graded on your own questions and thinking.",
-  site="<b>Notes:</b> none (this lesson is a guided AI chat) &nbsp;·&nbsp; <b>Assignment:</b> Future + AI + Me (Google Classroom)", noonline=True)
+  site="<b>Notes:</b> Future of Computing &nbsp;·&nbsp; <b>Assignment:</b> Career Day with an AI Mentor &nbsp;·&nbsp; <b>Interactive:</b> Fact-Check the AI", noonline=True)
 
 CHECK = {
  "8.1": ["Name the eight parts of a computer and each part's job", "Explain CPU versus GPU", "Explain RAM versus storage, and what is lost when the power fails", "Compare HDD and SSD", "Say what BIOS and POST do", "Match a symptom to the part that causes it", "Read a spec sheet"],

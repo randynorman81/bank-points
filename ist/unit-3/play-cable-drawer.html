@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Cable Drawer and the Signal Meter | Unit 8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+.dev{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:12px 0}
+.d{background:var(--card);border:2px solid var(--rule);border-radius:12px;padding:12px;cursor:pointer;text-align:left;color:var(--ink);font:700 15px Manrope}
+.d small{display:block;color:var(--soft);font-weight:600;font-size:12.5px;margin-top:2px}
+.d.sel{border-color:var(--acc)} .d.done{border-color:var(--ok);background:rgba(52,211,153,.12)}
+.d .plug{display:inline-block;margin-top:6px;font:700 12px "JetBrains Mono",monospace;color:var(--ok)}
+.shapes{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.sh{font:800 14px Manrope;background:var(--card);color:var(--ink);border:2px solid #2c3646;border-radius:10px;padding:10px 14px;cursor:pointer}
+.sh:hover{border-color:var(--acc)} .sh small{display:block;font-weight:600;color:var(--soft);font-size:11.5px}
+.meter{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.sig{border:2px solid var(--rule);border-radius:14px;padding:14px;text-align:center;background:var(--card);transition:all .2s}
+.sig h3{font-size:22px} .sig .st{font:700 13px "JetBrains Mono",monospace;margin-top:6px}
+.sig.on{border-color:var(--ok);background:rgba(52,211,153,.12);box-shadow:0 0 22px rgba(52,211,153,.25)} .sig.on .st{color:var(--ok)}
+.sig.off{opacity:.5} .sig.off .st{color:var(--bad)}
+.sig p{margin:6px 0 0;font-size:13.5px;color:var(--soft)}
+input[type=range]{width:100%;accent-color:#38BDF8;margin:8px 0}
+.ticks{display:flex;justify-content:space-between;font:600 11.5px "JetBrains Mono",monospace;color:var(--soft)}
+.chal{display:grid;gap:8px;margin-top:16px}
+.chal div{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:9px 12px;font-size:15px}
+.chal div.did{border-color:var(--ok);color:var(--ok)}
+@media(max-width:700px){.meter{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 8: Computing Basics</a><a href="ports-bluetooth-nfc-notes.html">Notes: Ports, Bluetooth &amp; NFC</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 8.2 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Cable Drawer and the Signal Meter</h1>
+  <p class="deck">A box of cables fell off the shelf at the Genius Bar. Plug the right one into every device, then slide a phone away from a store and watch which wireless signals survive.</p>
+  <div class="tabs" id="tabs"></div>
+
+  <div class="panel" data-pane="cable">
+    <div class="hud"><span class="pill">Plugged in <b id="cdone">0</b> / 8</span><span class="pill">Mistakes <b id="cbad">0</b></span></div>
+    <div class="say"><small>Step 1</small>Click a device, then click the plug that belongs to it.</div>
+    <div class="dev" id="devs"></div>
+    <div class="shapes" id="shapes"></div>
+    <div class="fb" id="cfb"></div>
+  </div>
+
+  <div class="panel" data-pane="wire">
+    <div class="say"><small>Step 2</small>Slide the phone away from the store counter. Which signals still connect at each distance? (Wi-Fi is measured indoors.)</div>
+    <input type="range" id="dist" min="0" max="6" step="1" value="0" aria-label="Distance from the counter">
+    <div class="ticks"><span>2 in</span><span>4 in</span><span>10 ft</span><span>30 ft</span><span>60 ft</span><span>150 ft</span><span>300 ft</span></div>
+    <div class="meter">
+      <div class="sig" id="s_nfc"><h3>NFC</h3><div class="st"></div><p>Tap to pay, ID cards. About 0.4 Mbps.</p></div>
+      <div class="sig" id="s_bt"><h3>Bluetooth</h3><div class="st"></div><p>Earbuds, keyboards. About 2 to 3 Mbps.</p></div>
+      <div class="sig" id="s_wifi"><h3>Wi-Fi</h3><div class="st"></div><p>Internet and streaming. 100+ Mbps is common.</p></div>
+    </div>
+    <div class="say" id="dsay"></div>
+    <div class="chal" id="chal"></div>
+  </div>
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "cable", label: "1. Plug it in" }, { id: "wire", label: "2. Signal meter" }]);
+  var DEV = [
+    { n: "A new iPhone 15", s: "Charges and syncs", p: "USB-C" }, { n: "A PS5 controller", s: "Charging port", p: "USB-C" },
+    { n: "A PS4 controller", s: "Older console", p: "Micro-USB" }, { n: "A laptop to a TV", s: "Video and sound to a screen", p: "HDMI" },
+    { n: "An old office printer", s: "Big stationary device", p: "USB-B" }, { n: "A flash drive", s: "Fits a computer one way", p: "USB-A" },
+    { n: "A streaming box to a TV", s: "Video and sound", p: "HDMI" }, { n: "A modern Android phone", s: "Charges and moves files", p: "USB-C" }
+  ];
+  var SHAPE = [["USB-A", "flat rectangle"], ["USB-B", "chunky, almost square"], ["USB-C", "small reversible oval"], ["Micro-USB", "older, small and flat"], ["HDMI", "flat trapezoid"]];
+  var WHY = { "USB-C": "USB-C is the small reversible oval on modern phones, laptops and newer controllers.", "Micro-USB": "Micro-USB is the older small plug. PS4 and Xbox One controllers use it.", "HDMI": "HDMI carries video and audio to a screen.", "USB-B": "USB-B is the chunky plug for big stationary devices like printers.", "USB-A": "USB-A is the flat rectangle on computers, wall chargers and flash drives." };
+  var sel = null, done = 0, bad = 0;
+  var devs = P.$("#devs"); devs.innerHTML = P.shuffle(DEV).map(function (d) { return '<button class="d" data-n="' + P.esc(d.n) + '">' + P.esc(d.n) + '<small>' + P.esc(d.s) + '</small><span class="plug"></span></button>'; }).join("");
+  P.$("#shapes").innerHTML = SHAPE.map(function (s) { return '<button class="sh" data-p="' + s[0] + '">' + s[0] + '<small>' + s[1] + '</small></button>'; }).join("");
+  devs.addEventListener("click", function (e) { var b = e.target.closest(".d"); if (!b || b.classList.contains("done")) return; P.$$(".d").forEach(function (x) { x.classList.remove("sel"); }); b.classList.add("sel"); sel = b; P.$("#cfb").className = "fb"; P.$("#cfb").textContent = "Now pick the plug for " + b.getAttribute("data-n") + "."; });
+  P.$("#shapes").addEventListener("click", function (e) {
+    var s = e.target.closest(".sh"); if (!s) return; var fb = P.$("#cfb");
+    if (!sel) { fb.className = "fb no"; fb.textContent = "Click a device first."; return; }
+    var d = DEV.filter(function (x) { return x.n === sel.getAttribute("data-n"); })[0], p = s.getAttribute("data-p");
+    if (p === d.p) { sel.classList.remove("sel"); sel.classList.add("done"); sel.querySelector(".plug").textContent = "✓ " + p; sel = null; done++; P.$("#cdone").textContent = done; fb.className = "fb ok"; fb.textContent = "Right. " + WHY[p]; if (done === DEV.length) { fb.textContent += " All eight plugged in. Cable drawer: sorted."; T.mark("cable"); } }
+    else { bad++; P.$("#cbad").textContent = bad; fb.className = "fb no"; fb.textContent = p + " is not it for " + d.n + ". " + (p === "USB-B" || p === "USB-C" ? "Both are \"not USB-A\" but completely different shapes." : "Try another plug."); }
+  });
+
+  /* ---- signal meter ---- */
+  var STOPS = ["2 inches", "4 inches", "10 feet", "30 feet", "60 feet", "150 feet", "300 feet"];
+  var ALIVE = function (i) { return { nfc: i <= 1, bt: i <= 3, wifi: i <= 5 }; };
+  var CH = [
+    { t: "Stand close enough to tap to pay with NFC: find the closest stop.", ok: function (i) { return i === 0; } },
+    { t: "Find the farthest stop where Bluetooth still connects.", ok: function (i) { return i === 3; } },
+    { t: "Find a stop where Wi-Fi works but Bluetooth is gone.", ok: function (i) { var a = ALIVE(i); return a.wifi && !a.bt; } },
+    { t: "Find a stop where nothing connects at all.", ok: function (i) { var a = ALIVE(i); return !a.nfc && !a.bt && !a.wifi; } }
+  ], got = {};
+  P.$("#chal").innerHTML = CH.map(function (c, k) { return '<div id="ch' + k + '">' + (k + 1) + '. ' + P.esc(c.t) + '</div>'; }).join("");
+  function upd() {
+    var i = +P.$("#dist").value, a = ALIVE(i);
+    [["nfc", "s_nfc"], ["bt", "s_bt"], ["wifi", "s_wifi"]].forEach(function (x) { var el = P.$("#" + x[1]); el.className = "sig " + (a[x[0]] ? "on" : "off"); P.$(".st", el).textContent = a[x[0]] ? "CONNECTED" : "OUT OF RANGE"; });
+    var say = "At " + STOPS[i] + ": ";
+    say += a.nfc ? "all three work, but NFC only works this close. That tiny range is part of why tap to pay is safe." : a.bt ? "Bluetooth and Wi-Fi work. NFC needs to be within about 4 inches." : a.wifi ? "Only Wi-Fi works. Bluetooth reaches about 30 feet." : "nothing works. You would need a different network.";
+    P.$("#dsay").innerHTML = '<small>What you see</small>' + say;
+    CH.forEach(function (c, k) { if (c.ok(i)) { got[k] = true; P.$("#ch" + k).classList.add("did"); } });
+    if (Object.keys(got).length === CH.length) T.mark("wire");
+  }
+  P.$("#dist").oninput = upd; upd();
+})();
+</script>
+</body>
+</html>

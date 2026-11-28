@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Break It, Fix It: Inside the PC | Unit 8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+svg.pc{width:100%;max-width:760px;display:block;margin:10px auto}
+.part{cursor:pointer}
+.part rect,.part circle,.part path{fill:#1C2330;stroke:#3A4658;stroke-width:2;transition:all .15s}
+.part:hover rect,.part:hover circle,.part:hover path{stroke:var(--acc);fill:#1F2B3C}
+.part text{fill:#C9D4E3;font:700 13px Manrope;pointer-events:none}
+.part.ok rect,.part.ok circle,.part.ok path{fill:rgba(52,211,153,.25);stroke:var(--ok)}
+.part.no rect,.part.no circle,.part.no path{fill:rgba(248,113,113,.25);stroke:var(--bad)}
+.board{fill:#0F2A22;stroke:#1F6B4F;stroke-width:3}
+.box{background:var(--card);border:2px solid var(--rule);border-radius:12px;padding:14px;min-height:150px}
+.box h3{font:700 13px "JetBrains Mono",monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--soft);margin-bottom:8px}
+.box textarea{width:100%;height:100px;background:var(--bg);color:var(--ink);border:1px solid #2c3646;border-radius:8px;padding:10px;font:15px Manrope;resize:vertical}
+.box .store{min-height:100px;white-space:pre-wrap;background:var(--bg);border:1px dashed #2c3646;border-radius:8px;padding:10px;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+.power{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.goal{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
+.goal li{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;font-size:15px}
+.goal li.did{border-color:var(--ok);color:var(--ok)}
+.dark{background:#000!important;color:#444!important}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 8: Computing Basics</a><a href="internal-components-notes.html">Notes: Internal Components</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 8.1 &nbsp;/&nbsp; Interactive</div>
+  <h1>Break It, Fix It: Inside the PC</h1>
+  <p class="deck">Customers describe what is going wrong. You click the part on the diagram that is failing. Then pull the plug on a computer and watch where your work really lives.</p>
+  <div class="tabs" id="tabs"></div>
+
+  <div class="panel" data-pane="fix">
+    <div id="fixhud"></div>
+    <svg class="pc" viewBox="0 0 760 330" id="pcsvg" role="img" aria-label="Inside of a computer">
+      <rect class="board" x="10" y="10" width="740" height="310" rx="14"/>
+      <g class="part" data-p="Motherboard"><rect x="22" y="22" width="150" height="34" rx="8"/><text x="97" y="44" text-anchor="middle">Motherboard</text></g>
+      <g class="part" data-p="CPU"><rect x="300" y="40" width="110" height="90" rx="10"/><text x="355" y="90" text-anchor="middle">CPU</text></g>
+      <g class="part" data-p="RAM"><rect x="450" y="40" width="40" height="130" rx="6"/><rect x="500" y="40" width="40" height="130" rx="6"/><rect x="550" y="40" width="40" height="130" rx="6"/><text x="520" y="190" text-anchor="middle">RAM</text></g>
+      <g class="part" data-p="GPU"><rect x="40" y="130" width="230" height="70" rx="10"/><text x="155" y="171" text-anchor="middle">GPU (graphics card)</text></g>
+      <g class="part" data-p="Cooling system"><circle cx="355" cy="215" r="44"/><text x="355" y="220" text-anchor="middle">Cooling</text></g>
+      <g class="part" data-p="Storage"><rect x="450" y="215" width="140" height="80" rx="8"/><text x="520" y="260" text-anchor="middle">Storage</text></g>
+      <g class="part" data-p="BIOS"><rect x="620" y="50" width="108" height="46" rx="8"/><text x="674" y="78" text-anchor="middle">BIOS chip</text></g>
+      <g class="part" data-p="Network card"><rect x="40" y="235" width="230" height="56" rx="10"/><text x="155" y="268" text-anchor="middle">Network / Wi-Fi card</text></g>
+    </svg>
+    <div id="fixgame"></div>
+  </div>
+
+  <div class="panel" data-pane="power">
+    <div class="say"><small>The mission</small>Type something in RAM, then try each button. Find out what survives a power cut. Check off all three discoveries.</div>
+    <div class="two">
+      <div class="box" id="ramBox"><h3>RAM: the counter (temporary)</h3><textarea id="ram" placeholder="Type your essay here..."></textarea></div>
+      <div class="box" id="stoBox"><h3>Storage: the pantry (permanent)</h3><div class="store" id="sto"><span class="note">Nothing saved yet.</span></div></div>
+    </div>
+    <div class="power">
+      <button class="btn" id="bSave">Save (Ctrl+S)</button>
+      <button class="btn alt" id="bPull">Pull the plug</button>
+      <button class="btn alt" id="bBoot">Power on and open the file</button>
+    </div>
+    <div class="fb" id="pfb"></div>
+    <ul class="goal" id="goals">
+      <li data-g="lose">1. Type something, do not save, and pull the plug. What happens to it?</li>
+      <li data-g="save">2. Save it, then pull the plug. Does the saved version survive?</li>
+      <li data-g="open">3. Power on and open the file. Where does the text come back from?</li>
+    </ul>
+  </div>
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "fix", label: "1. Diagnose the PC" }, { id: "power", label: "2. Power cut lab" }]);
+
+  /* ---- diagnose ---- */
+  var CASES = [
+    { who: "Customer, gamer", s: "My laptop shuts itself off in the middle of a game and the bottom is burning hot.", a: "Cooling system", why: "Fans and heatsinks keep every part from overheating. When they fail, the computer shuts down to protect itself." },
+    { who: "Customer, student", s: "It takes five minutes to turn on, but once it is on it works fine.", a: "Storage", why: "A slow, old hard drive (HDD) takes a long time to read everything the computer needs to start." },
+    { who: "Customer, streamer", s: "My game looks like a slideshow, yet my processor is barely working.", a: "GPU", why: "The GPU does the thousands of simple calculations behind graphics. A struggling GPU means choppy pictures." },
+    { who: "Customer, photographer", s: "Photo editing freezes the moment I open a second app.", a: "RAM", why: "RAM is the counter. A small counter cannot hold two big apps at once, so everything crawls." },
+    { who: "Customer, roommate", s: "My Wi-Fi network never shows up, but a cable plugged in works fine.", a: "Network card", why: "The network or wireless card is the part that connects to Wi-Fi, Bluetooth or Ethernet." },
+    { who: "Customer, parent", s: "I press power and the screen stays black. Not even a logo appears.", a: "BIOS", why: "The BIOS runs the self-test (POST) the instant you hit power. If that start fails, the computer never reaches the operating system." },
+    { who: "Technician", s: "Every part tests fine on its own, but none of them can talk to each other.", a: "Motherboard", why: "The motherboard is the circuit board every other part plugs into. It is what lets them communicate." },
+    { who: "Technician", s: "Which part runs the operating system's step-by-step instructions, one at a time, extremely fast?", a: "CPU", why: "The CPU is the general-purpose brain: it executes instructions one after another." },
+    { who: "Customer, teacher", s: "The old drive clicks and whirs, and my files take forever to open.", a: "Storage", why: "A spinning hard drive (HDD) has a moving arm that must swing across the disk. That is slower than an SSD." },
+    { who: "Customer, editor", s: "Everything got faster the moment I closed my browser tabs.", a: "RAM", why: "Every open tab takes a space on the counter. Closing tabs frees RAM." }
+  ];
+  var order, idx, score, streak, tried, locked;
+  function start() { order = P.shuffle(CASES); idx = 0; score = 0; streak = 0; next(); }
+  function hud() { P.$("#fixhud").innerHTML = '<div class="hud"><span class="pill">Case <b>' + Math.min(idx + 1, order.length) + '</b> / ' + order.length + '</span><span class="pill">Score <b>' + score + '</b></span><span class="pill">Streak <b>' + streak + '</b></span></div>'; }
+  function next() {
+    P.$$(".part").forEach(function (g) { g.classList.remove("ok", "no"); });
+    hud(); tried = false; locked = false;
+    if (idx >= order.length) {
+      P.$("#fixgame").innerHTML = '<div class="done"><h2>' + (score >= 8 ? "Geek Squad material." : "Good shift.") + '</h2><p>' + score + ' of ' + order.length + ' diagnosed right on the first click.</p><button class="btn" id="again">Play again</button></div>';
+      P.$("#again").onclick = start; T.mark("fix"); return;
+    }
+    var c = order[idx]; P.$("#fixgame").innerHTML = '<div class="say"><small>' + c.who + '</small>' + P.esc(c.s) + '</div><div class="fb" id="ffb">Click the part on the diagram.</div><div id="fnext"></div>';
+  }
+  P.$("#pcsvg").addEventListener("click", function (e) {
+    var g = e.target.closest(".part"); if (!g || locked || idx >= order.length) return;
+    var c = order[idx], fb = P.$("#ffb");
+    if (g.getAttribute("data-p") === c.a) {
+      locked = true; g.classList.remove("no"); g.classList.add("ok"); if (!tried) { score++; streak++; }
+      fb.className = "fb ok"; fb.innerHTML = "Right: <b>" + c.a + "</b>. " + P.esc(c.why);
+      P.$("#fnext").innerHTML = '<button class="btn" id="go">' + (idx + 1 >= order.length ? "See results" : "Next customer") + '</button>'; P.$("#go").onclick = function () { idx++; next(); };
+      hud();
+    } else { tried = true; streak = 0; g.classList.add("no"); fb.className = "fb no"; fb.textContent = "Not the " + g.getAttribute("data-p") + ". Think about each part's job and try again."; hud(); }
+  });
+  start();
+
+  /* ---- power cut lab ---- */
+  var saved = "", ramText = "", powered = true, did = {};
+  function mark(g) { did[g] = true; var li = P.$('#goals li[data-g="' + g + '"]'); li.classList.add("did"); if (did.lose && did.save && did.open) T.mark("power"); }
+  function msg(t, c) { var f = P.$("#pfb"); f.className = "fb " + (c || ""); f.innerHTML = t; }
+  var ram = P.$("#ram"), sto = P.$("#sto");
+  function showSto() { sto.innerHTML = saved ? P.esc(saved) : '<span class="note">Nothing saved yet.</span>'; }
+  P.$("#bSave").onclick = function () {
+    if (!powered) { msg("The computer is off. Power it on first.", "no"); return; }
+    saved = ram.value; showSto(); msg("Saved. The text was <b>copied</b> from RAM into storage.", "ok");
+  };
+  P.$("#bPull").onclick = function () {
+    if (!powered) { msg("It is already off.", "no"); return; }
+    var unsaved = ram.value && ram.value !== saved; powered = false; ram.value = ""; ram.disabled = true; P.$("#ramBox").classList.add("dark");
+    if (unsaved) { mark("lose"); msg("Power cut. Everything in RAM is <b>gone</b>, including the part you never saved. RAM is wiped the instant power fails.", "no"); }
+    else if (saved) { mark("save"); msg("Power cut. RAM was wiped, but the saved version is <b>still in storage</b>. Storage keeps data with the power off.", "ok"); }
+    else msg("Power cut. RAM is empty. Type something first, then try again.");
+    if (saved && !unsaved) mark("save");
+  };
+  P.$("#bBoot").onclick = function () {
+    if (powered) { msg("It is already on. Pull the plug first.", "no"); return; }
+    powered = true; ram.disabled = false; P.$("#ramBox").classList.remove("dark"); ram.value = saved;
+    if (saved) { mark("open"); msg("Powered on and opened the file: the text was <b>copied from storage back into RAM</b>. Only the last saved version comes back.", "ok"); }
+    else msg("Powered on. Nothing was ever saved, so there is nothing to open.");
+  };
+})();
+</script>
+</body>
+</html>

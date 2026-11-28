@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File Explorer Rescue | Unit 8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+.pathbar{font:600 15px "JetBrains Mono",monospace;background:var(--bg);border:1px solid #2c3646;border-radius:8px;padding:10px 12px;margin:10px 0;word-break:break-all}
+.pathbar b{color:var(--acc)}
+.ex{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:8px;min-height:190px}
+.row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;font:600 15px Manrope}
+.row:hover{background:#1c2432} .row.sel{background:rgba(56,189,248,.18)}
+.row .ic{width:24px;text-align:center}
+.blocks{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:12px 0}
+.blk{height:54px;border-radius:8px;border:2px solid #2c3646;display:flex;align-items:center;justify-content:center;font:700 11.5px "JetBrains Mono",monospace;text-align:center;line-height:1.15}
+.blk.used{background:#1F2B3C;border-color:#3A4658} .blk.free{background:var(--card);color:var(--soft);border-style:dashed}
+.blk.ghost{background:rgba(251,191,36,.14);border:2px dashed var(--warn);color:var(--warn)}
+.blk.new{background:rgba(56,189,248,.2);border-color:var(--acc)}
+.goal{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
+.goal li{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;font-size:15px}
+.goal li.did{border-color:var(--ok);color:var(--ok)}
+.crumbs{margin:10px 0 0;font-size:14px;color:var(--soft)}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 8: Computing Basics</a><a href="file-folder-management-notes.html">Notes: File and Folder Management</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 8.4 &nbsp;/&nbsp; Interactive</div>
+  <h1>File Explorer Rescue</h1>
+  <p class="deck">Four missions from the Dropbox support desk: walk a real file path, match files to apps, hunt a ghost file on a drive, and fix terrible file names.</p>
+  <div class="tabs" id="tabs"></div>
+
+  <div class="panel" data-pane="find">
+    <div class="hud"><span class="pill">Mission <b id="fm">1</b> / 3</span></div>
+    <div class="say" id="ftask"></div>
+    <div class="pathbar" id="fpath"></div>
+    <div class="ex" id="fex"></div>
+    <div class="fb" id="ffb"></div>
+    <div class="crumbs" id="fcr"></div>
+  </div>
+
+  <div class="panel" data-pane="apps"><div id="apps"></div></div>
+
+  <div class="panel" data-pane="ghost">
+    <div class="say"><small>The mystery</small>Sam deleted <code>essay.docx</code> and emptied the trash. Is it really gone? Each square is a block on the drive. Try the buttons and see.</div>
+    <div class="blocks" id="blocks"></div>
+    <div class="opts"><button class="btn" id="gDel">Delete essay.docx</button><button class="btn alt" id="gRec">Run forensic recovery</button><button class="btn alt" id="gSave">Save a new 2-block file</button><button class="btn alt" id="gReset">Reset the drive</button></div>
+    <div class="fb" id="gfb"></div>
+    <ul class="goal" id="ggoals">
+      <li data-g="del">1. Delete the file, then run recovery. Does the data come back?</li>
+      <li data-g="over">2. Save a new file, then run recovery again. What is different?</li>
+    </ul>
+  </div>
+
+  <div class="panel" data-pane="names"><div id="names"></div></div>
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "find", label: "1. Follow the path" }, { id: "apps", label: "2. Which app?" }, { id: "ghost", label: "3. Ghost file" }, { id: "names", label: "4. Name it well" }]);
+
+  /* ---------- 1. the path ---------- */
+  var FS = { "C:\\": { Users: { Maya: { School: { CS_Principles: { "unit4_notes.docx": 1, "lab_results.xlsx": 1 }, Math: { "quiz_review.pdf": 1 } }, Music: { "song.mp3": 1 }, Photos: { "beach_01.jpg": 1 } } }, Windows: { "notepad.exe": 1 }, "Program Files": { "chrome.exe": 1 } } };
+  var MISSIONS = [
+    { t: "Maya needs her notes: the file <code>unit4_notes.docx</code> for her computer class.", target: "C:\\Users\\Maya\\School\\CS_Principles\\unit4_notes.docx" },
+    { t: "Now find the vacation photo <code>beach_01.jpg</code>.", target: "C:\\Users\\Maya\\Photos\\beach_01.jpg" },
+    { t: "Last one: her math review, <code>quiz_review.pdf</code>.", target: "C:\\Users\\Maya\\School\\Math\\quiz_review.pdf" }
+  ], mi = 0, here = ["C:\\"], picked = null;
+  function node() { var n = FS; here.forEach(function (k) { n = n[k]; }); return n; }
+  function pathStr(extra) { return here.join("\\").replace(/\\\\/g, "\\") + (extra ? (here.length > 1 ? "\\" : "") + extra : ""); }
+  function drawFind() {
+    var n = node(), rows = "";
+    if (here.length > 1) rows += '<div class="row" data-up="1"><span class="ic">&#11014;</span>.. (up one folder)</div>';
+    Object.keys(n).forEach(function (k) { var isFile = n[k] === 1; rows += '<div class="row' + (picked === k ? " sel" : "") + '" data-k="' + P.esc(k) + '" data-f="' + (isFile ? 1 : 0) + '"><span class="ic">' + (isFile ? "&#128196;" : "&#128193;") + '</span>' + P.esc(k) + '</div>'; });
+    P.$("#fex").innerHTML = rows; P.$("#fm").textContent = Math.min(mi + 1, 3);
+    P.$("#fpath").innerHTML = "You are in: <b>" + P.esc(pathStr()) + "</b>";
+    P.$("#ftask").innerHTML = mi < MISSIONS.length ? '<small>Mission ' + (mi + 1) + '</small>' + MISSIONS[mi].t + ' Click folders to go deeper. Click the file when you see it.' : '<small>Done</small>All three files found. You can now read a path like an address: start at the root, go down through folders, end at the file.';
+  }
+  P.$("#fex").addEventListener("click", function (e) {
+    var r = e.target.closest(".row"); if (!r || mi >= MISSIONS.length) return;
+    if (r.getAttribute("data-up")) { here.pop(); picked = null; P.$("#ffb").textContent = ""; drawFind(); return; }
+    var k = r.getAttribute("data-k");
+    if (r.getAttribute("data-f") === "0") { here.push(k); picked = null; P.$("#ffb").textContent = ""; drawFind(); return; }
+    var full = pathStr(k), fb = P.$("#ffb"); picked = k; drawFind();
+    if (full === MISSIONS[mi].target) {
+      fb.className = "fb ok"; fb.textContent = "Found it!";
+      var parts = full.split("\\"); P.$("#fcr").innerHTML = "<b>Root:</b> " + P.esc(parts[0] + "\\") + " &nbsp; <b>Folders:</b> " + P.esc(parts.slice(1, -1).join(", ")) + " &nbsp; <b>File:</b> " + P.esc(parts[parts.length - 1]) + " &nbsp; <button class=\"btn\" id=\"fnx\">" + (mi + 1 >= MISSIONS.length ? "Finish" : "Next mission") + "</button>";
+      P.$("#fnx").onclick = function () { mi++; here = ["C:\\"]; picked = null; fb.textContent = ""; P.$("#fcr").innerHTML = ""; drawFind(); if (mi >= MISSIONS.length) T.mark("find"); };
+    } else { fb.className = "fb no"; fb.textContent = "That is " + k + " in " + pathStr() + ". It is not the file Maya asked for. Keep looking."; }
+  });
+  drawFind();
+
+  /* ---------- 2. which app ---------- */
+  P.rounds(P.$("#apps"), [
+    { who: "Double-click", prompt: "<code>unit4_notes.docx</code>", options: ["A word processor like Microsoft Word", "A music player", "An image editor", "A code editor"], answer: 0, why: ".docx tells the OS this is a Word document." },
+    { who: "Double-click", prompt: "<code>song.mp3</code>", options: ["A word processor like Microsoft Word", "A music player", "A spreadsheet app", "A web browser only"], answer: 1, why: ".mp3 is an audio file." },
+    { who: "Double-click", prompt: "<code>beach_01.jpg</code>", options: ["A photo viewer", "A music player", "A code editor", "A spreadsheet"], answer: 0, why: ".jpg is an image." },
+    { who: "Double-click", prompt: "<code>app.py</code>", options: ["A photo viewer", "A music player", "A code editor running Python", "A word processor"], answer: 2, why: ".py is Python code." },
+    { who: "Double-click", prompt: "<code>budget.xlsx</code>", options: ["A spreadsheet app like Excel", "A music player", "A photo viewer", "A video editor"], answer: 0, why: ".xlsx is an Excel spreadsheet." },
+    { who: "Oops", prompt: "Sam renamed <code>essay.docx</code> to <code>essay.pdf</code> to make it a PDF. What actually happens?", options: ["The file is still a Word file with the wrong label, so it breaks or confuses the OS", "The file is converted to a real PDF", "The file is deleted", "The file moves to a new folder"], answer: 0, why: "Renaming changes only the label. Use Save As or Export to convert." }
+  ], { onDone: function () { T.mark("apps"); } });
+
+  /* ---------- 3. ghost file ---------- */
+  var disk;
+  function resetDisk() {
+    disk = []; var lay = ["photo", "photo", "essay", "essay", "essay", "song", "song", "song", "song", null, null, null, null, null, null, null];
+    lay.forEach(function (n) { disk.push({ name: n, state: n ? "used" : "free", orig: n }); }); drawDisk(); P.$("#gfb").textContent = "";
+  }
+  function drawDisk() {
+    P.$("#blocks").innerHTML = disk.map(function (b) {
+      var cls = b.state, label = b.state === "used" ? b.name : b.state === "ghost" ? "ghost: " + b.orig : b.state === "new" ? "new file" : "free";
+      return '<div class="blk ' + cls + '">' + P.esc(label) + '</div>';
+    }).join("");
+  }
+  var did = {};
+  function gm(g) { did[g] = true; P.$('#ggoals li[data-g="' + g + '"]').classList.add("did"); if (did.del && did.over) T.mark("ghost"); }
+  function gmsg(t, c) { var f = P.$("#gfb"); f.className = "fb " + (c || ""); f.innerHTML = t; }
+  P.$("#gDel").onclick = function () {
+    var any = disk.some(function (b) { return b.name === "essay"; });
+    if (!any) { gmsg("There is no essay.docx on the drive to delete. Reset the drive to try again.", "no"); return; }
+    disk.forEach(function (b) { if (b.name === "essay") { b.name = null; b.state = "ghost"; } }); drawDisk();
+    gmsg("Deleted. The drive only removed the <b>index entry</b> and marked those blocks free. Look: the data is still there (the dashed amber blocks).", "ok");
+  };
+  P.$("#gRec").onclick = function () {
+    var ghosts = disk.filter(function (b) { return b.orig === "essay"; }), intact = ghosts.filter(function (b) { return b.state === "ghost"; }).length;
+    if (!ghosts.some(function (b) { return b.state !== "used"; })) { gmsg("The essay is still saved normally. Delete it first to see what recovery can do.", "no"); return; }
+    if (intact === 3) { gm("del"); disk.forEach(function (b) { if (b.state === "ghost") { b.state = "used"; b.name = "essay"; } }); drawDisk(); gmsg("<b>Recovered!</b> All 3 blocks were intact, so forensic software can rebuild the file. That is how some real investigations succeed.", "ok"); }
+    else if (intact > 0) { gm("over"); gmsg("<b>Partly recovered, and corrupted.</b> Only " + intact + " of 3 blocks survived, because new data overwrote the rest.", "no"); }
+    else { gm("over"); gmsg("<b>Nothing to recover.</b> New files overwrote every block of the old essay. Once it is overwritten, it is really gone.", "no"); }
+  };
+  P.$("#gSave").onclick = function () {
+    var n = 0; for (var i = 0; i < disk.length && n < 2; i++) if (disk[i].state === "free" || disk[i].state === "ghost") { disk[i].state = "new"; disk[i].name = "new"; n++; }
+    if (n < 2) { gmsg("The drive is full. Reset it.", "no"); return; } drawDisk();
+    gmsg("Saved a new 2-block file into the first free blocks. If those blocks held ghost data, it is now <b>overwritten</b>. You cannot choose which blocks get used.", "");
+  };
+  P.$("#gReset").onclick = function () { did = {}; P.$$("#ggoals li").forEach(function (l) { l.classList.remove("did"); }); resetDisk(); };
+  resetDisk();
+
+  /* ---------- 4. names ---------- */
+  P.rounds(P.$("#names"), [
+    { who: "Chemistry lab report from March 14, 2025", prompt: "Which file name is best?", options: ["doc1.docx", "final_FINAL_v3.docx", "2025-03-14_chem_lab_v2.docx", "my chem report!!.docx"], answer: 2, why: "It is descriptive, has no spaces or symbols, starts with a date that sorts correctly, and carries a version number." },
+    { who: "File names", prompt: "Which character is NOT allowed in a file name, because the OS reserves it?", options: ["An underscore _", "A hyphen -", "A question mark ?", "A period ."], answer: 2, why: "The OS reserves / \\ : * ? \" < > | so you cannot use them in a name." },
+    { who: "Extensions", prompt: "In <code>project_proposal_v2.docx</code>, which part is the extension?", options: ["project", "proposal", "v2", ".docx"], answer: 3, why: "The extension comes after the last dot. It tells the OS which app opens the file." },
+    { who: "Folders", prompt: "Sam has 400 files on the desktop and cannot find anything. What is the best fix?", options: ["Make folders by subject or type and put files in them", "Rename every file to doc1, doc2, doc3", "Delete the oldest files", "Change every extension to .txt"], answer: 0, why: "A good name, a good folder and a consistent style make a file findable a year from now." },
+    { who: "Long names", prompt: "Which name is the best balance for a photo of a school dance?", options: ["IMG_4471.jpg", "photo.jpg", "the_school_dance_photo_that_I_took_on_friday_night_with_my_friends_v1_final.jpg", "2025-10-17_homecoming_dance.jpg"], answer: 3, why: "Descriptive but short, with a date that sorts correctly." }
+  ], { onDone: function () { T.mark("names"); } });
+})();
+</script>
+</body>
+</html>

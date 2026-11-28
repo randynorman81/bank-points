@@ -9,13 +9,14 @@ head = head.replace("Unit 5: Intro to CSS | Intro to Software Technology", "Unit
 
 UNITS = {
  8: dict(folder="unit-3", title="Unit 8: Computing Basics", h1="Unit 8 &mdash; Computing Basics", pdf="IST-Unit-08-Computing-Basics-Study-Guide.pdf", zip="IST-Unit-8-Study-Guides.zip",
-   intro="What is inside a computer and how it all connects: internal components, ports, Bluetooth and NFC, software versus hardware, file and folder management and the birth of the internet. Every lesson has a study guide, notes, a walkthrough, an assignment and a quiz game. Sign in with your school Google account to do the walkthroughs and assignments.",
-   lessons=[("8.1","Internal Components","3-1-internal-components.html",[("internal-components-notes.html","Internal Components")],[],"28","Best Buy Geek Squad",True),
-            ("8.2","Peripheral Devices","3-2-peripheral-devices.html",[("ports-bluetooth-nfc-notes.html","Ports, Bluetooth and NFC")],[],"29","Apple Genius Bar",True),
-            ("8.3","Software vs Hardware","3-3-software-vs-hardware.html",[("hardware-vs-software-notes.html","Hardware vs. Software")],[],"30","Microsoft support desk",True),
-            ("8.4","File and Folder Management","3-4-file-and-folder-management.html",[("file-folder-management-notes.html","File and Folder Management")],[],"31","Dropbox support",True),
-            ("8.5","The Birth of the Internet","3-5-impact-of-the-internet.html",[("tim-berners-lee-notes.html","Tim Berners-Lee"),("three-parts-of-the-internet-notes.html","The 3 Parts of the Internet"),("surface-web-notes.html","The Surface Web"),("deep-web-notes.html","The Deep Web"),("dark-web-notes.html","The Dark Web")],[],"32","Google Search team",True),
-            ("8.6","Future of Computing","3-6-future-of-computing.html",[],[],None,None,False)],
+   intro="What is inside a computer and how it all connects: internal components, ports, Bluetooth and NFC, software versus hardware, file and folder management and the birth of the internet. Every lesson has a study guide, notes, a walkthrough, an assignment and an interactive. Sign in with your school Google account to do the walkthroughs and assignments.",
+   lessons=[("8.1","Internal Components","3-1-internal-components.html",[("internal-components-notes.html","Internal Components")],[],"28","Geek Squad: Saturday Rush (Best Buy)",True),
+            ("8.2","Peripheral Devices","3-2-peripheral-devices.html",[("ports-bluetooth-nfc-notes.html","Ports, Bluetooth and NFC")],[],"29","The Genius Bar Cable Drawer (Apple)",True),
+            ("8.3","Software vs Hardware","3-3-software-vs-hardware.html",[("hardware-vs-software-notes.html","Hardware vs. Software")],[],"30","Support Desk Showdown (Microsoft)",True),
+            ("8.4","File and Folder Management","3-4-file-and-folder-management.html",[("file-folder-management-notes.html","File and Folder Management")],[],"31","Rescue the Missing Files (Dropbox)",True),
+            ("8.5","The Birth of the Internet","3-5-impact-of-the-internet.html",[("tim-berners-lee-notes.html","Tim Berners-Lee"),("three-parts-of-the-internet-notes.html","The 3 Parts of the Internet"),("surface-web-notes.html","The Surface Web"),("deep-web-notes.html","The Deep Web"),("dark-web-notes.html","The Dark Web")],[],"32","What Can the Crawler See? (Google)",True),
+            ("8.6","Future of Computing","3-6-future-of-computing.html",[("future-of-computing-notes.html","Future of Computing")],[],None,"Career Day with an AI Mentor (LinkedIn)",True)],
+   nolesson=True,
    test=("3-7-unit-test.html","8.7 Unit Test","Covers all of Unit 8"), practice=("unit-8-practice-test.html","Unit 8 Practice Test (40 questions, lessons 8.1&ndash;8.5)"), games=("../unit-6/game.html","Quiz games (lessons 8.1&ndash;8.5)"), webguide="study-guide.html"),
  9: dict(folder="unit-4", title="Unit 9: Operating Systems and Software", h1="Unit 9 &mdash; Operating Systems and Software", pdf="IST-Unit-09-Operating-Systems-and-Software-Study-Guide.pdf", zip="IST-Unit-9-Study-Guides.zip",
    intro="Four lessons: how operating systems work, how they differ, what runs on phones and gadgets, and who owns software. Mapped to Georgia IT-IST standards 5.3, 6.1, 6.2 and 11.4&ndash;11.6. Every lesson has a study guide, notes, a walkthrough, an assignment and a quiz game. Sign in with your school Google account to do the walkthroughs and assignments.",
@@ -38,6 +39,9 @@ UNITS = {
    lessons=[("7.1","Homepage: Your First Website","10-1-homepage-your-first-website.html",[],[("project-check.html","&#9989;","Tool","Project Requirements Checker","check")],None,None,False)],
    test=None, practice=None, games=None, webguide="study-guide.html"),
 }
+PLAY = {"8.1": ("play-build-a-pc.html", "Break It, Fix It: Inside the PC"), "8.2": ("play-cable-drawer.html", "The Cable Drawer and the Signal Meter"), "8.3": ("play-hardware-or-software.html", "Hardware or Software? The Lightning Round"),
+        "8.4": ("play-file-explorer.html", "File Explorer Rescue"), "8.5": ("play-the-web.html", "Send the Crawler"), "8.6": ("play-fact-check-the-ai.html", "Fact-Check the AI")}
+NOWALK = {"8.6"}   # lessons that have an assignment but no walkthrough
 def pdfinfo(cid):
     n = cid.split("."); f = sorted(glob.glob(os.path.join(ROOT, "ist", "downloads", "lessons", "IST-Lesson-%02d-%02d-*.pdf" % (int(n[0]), int(n[1])))))
     return (os.path.basename(f[0]), len(fitz.open(f[0]))) if f else (None, 0)
@@ -55,11 +59,12 @@ for n, U in UNITS.items():
         pdf, pages = pdfinfo(cid); lp = "../downloads/lessons/" + (pdf or "")
         c = '<div class="lpcard"><div class="lpch"><span class="ln">%s</span><span class="lt">%s</span></div>' % (cid, html.escape(title))
         if pdf: c += '<div class="lprow sg"><span class="ic">&#128196;</span><span class="tx"><b>Study guide</b><span>%d-page PDF</span></span><span class="st"><a href="%s" target="_blank" rel="noopener">Open</a> &nbsp;|&nbsp; <a href="%s" download>Download</a></span></div>' % (pages, lp, lp)
-        c += row(lesson, "&#128203;", "Lesson page", "Bell ringer and the class assignment", "open")
+        if not U.get("nolesson"): c += row(lesson, "&#128203;", "Lesson page", "Bell ringer and the class assignment", "open")
         for href, nt in notes: c += row(href, "&#128214;", "Notes", html.escape(nt), "read")
         for href, ic, kind, text, st in extras: c += row(href, ic, kind, text, st)
+        if cid in PLAY: c += row(PLAY[cid][0], "&#127918;", "Interactive", html.escape(PLAY[cid][1]), "play")
         if haslab:
-            c += row("../lab/lab.html?lab=%sw" % cid, "&#128187;", "Walkthrough", "Go through the notes step by step", "auto-scored", ' data-lab="%sw"' % cid, cls=" lab")
+            if cid not in NOWALK: c += row("../lab/lab.html?lab=%sw" % cid, "&#128187;", "Walkthrough", "Go through the notes step by step", "auto-scored", ' data-lab="%sw"' % cid, cls=" lab")
             c += row("../lab/lab.html?lab=%sa" % cid, "&#128221;", "Assignment", "Assignment %s: %s" % (cid, comp), "auto-scored", ' data-lab="%sa"' % cid, cls=" lab")
         if gid: c += row("../unit-6/game.html?l=%s" % gid, "&#127918;", "Quiz game", "Game %s: %s" % (cid, html.escape(title)), "practice")
         cards += c + "</div>"
@@ -76,8 +81,10 @@ for n, U in UNITS.items():
     for extra in U.get("review_extra", []): review += extra
     body = '<div style="max-width:none;margin:0 auto;padding:24px clamp(16px,3vw,56px) 0;"><div class="breadcrumb"><a href="../../index.html">CS Home</a><span class="sep">/</span><a href="../../ist/index.html">Intro to Software Technology</a><span class="sep">/</span>%s</div></div>' % U["title"]
     body += '<div class="lesson-layout"><aside class="lesson-sidebar" id="lesson-sidebar-root"></aside><article class="lesson-content"><h1>%s</h1><p class="hint">%s</p>' % (U["h1"], U["intro"])
-    body += sg + '<h2>Lessons</h2><p class="hint">Each lesson has its study guide, class page, notes, walkthrough, assignment and quiz game where it has them. The walkthrough makes you go through the notes, and you need 100% on it to open the assignment. They open when your teacher opens them.</p><div class="lpgrid">' + cards + '</div>'
-    if review: body += '<h2>Review</h2>' + review.rstrip("<br>")
+    body += sg + '<h2>Lessons</h2><p class="hint">' + ("Each lesson has its study guide, notes, walkthrough, assignment, interactive and quiz game where it has them." if U.get("nolesson") else "Each lesson has its study guide, class page, notes, walkthrough, assignment and quiz game where it has them.") + ' The walkthrough makes you go through the notes, and you need 100% on it to open the assignment. They open when your teacher opens them.</p><div class="lpgrid">' + cards + '</div>'
+    inter = "".join('<a class="resource-link" href="%s">&#127918; %s %s: %s</a><br>' % (PLAY[l[0]][0], "Lesson", l[0], html.escape(PLAY[l[0]][1])) for l in U["lessons"] if l[0] in PLAY)
+    if inter: body += '<h2>Interactives</h2><p class="hint">One for every lesson, built from what that lesson teaches. Play them before the quiz.</p>' + inter[:-4]
+    if review: body += '<h2>Review</h2>' + review[:-4]
     body += '</article></div><footer class="site-footer">Social Circle High School &middot; Computer Science &middot; questions? see Mr. Norman</footer><script src="../../assets/nav.js"></script><script>renderHeader();</script>'
     body += """<script>
 (function () {

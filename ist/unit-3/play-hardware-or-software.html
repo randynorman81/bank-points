@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware or Software? The Lightning Round | Unit 8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+.card{background:var(--card);border:2px solid var(--rule);border-radius:16px;padding:26px 20px;text-align:center;margin:14px 0}
+.card h2{font-size:clamp(26px,5vw,36px)} .card p{margin:6px 0 0;color:var(--soft)}
+.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.bin{font:800 18px Manrope;padding:16px 10px;border-radius:12px;border:2px solid #2c3646;background:var(--card);color:var(--ink);cursor:pointer}
+.bin:hover{border-color:var(--acc)} .bin small{display:block;font-weight:600;color:var(--soft);font-size:12px;margin-top:3px}
+.bin:disabled{opacity:.5;cursor:default}
+table.t{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px}
+table.t th,table.t td{border:1px solid var(--rule);padding:7px 9px;text-align:left} table.t th{background:var(--card);color:var(--soft);font:700 11.5px "JetBrains Mono",monospace;text-transform:uppercase}
+@media(max-width:560px){.bins{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 8: Computing Basics</a><a href="hardware-vs-software-notes.html">Notes: Hardware vs. Software</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 8.3 &nbsp;/&nbsp; Interactive</div>
+  <h1>Hardware or Software? The Lightning Round</h1>
+  <p class="deck">Fourteen items hit your support desk. Call each one hardware, software or both. After every answer the four-question test shows you exactly why.</p>
+  <div class="panel"><div id="game"></div></div>
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play;
+  /* touch, fix, copy answers per the notes; verdict H, S or B */
+  var ITEMS = [
+    ["A keyboard", "Yes", "Screwdriver or replace it", "No: you would have to build another", "H", "You can touch it and swap it. Hardware."],
+    ["Microsoft Word", "No", "Update or reinstall", "Yes: copy the file", "S", "A program is code. Software."],
+    ["A graphics card", "Yes", "Replace it", "No: you must buy another", "H", "It is a physical part of the computer. Hardware."],
+    ["A Python file", "No", "Edit it", "Yes: copy it as many times as you like", "S", "It is instructions you wrote. Software."],
+    ["The BIOS", "Not the instructions", "Update it", "Yes: copy the file", "S", "It lives on a chip, but it is code stored on hardware. Software."],
+    ["A USB flash drive", "Yes", "Replace it", "No: you cannot copy the object", "H", "The drive is a physical object you can hold. Hardware."],
+    ["The files on that flash drive", "No", "Download or edit", "Yes: copy them", "S", "They are patterns of 1s and 0s. Software and data."],
+    ["Windows 11", "No", "Update or reinstall", "Yes: copy it", "S", "It feels built in, but an operating system is code. Software."],
+    ["YouTube, the website", "No", "Update the code", "Yes", "S", "The servers behind it are hardware, but the site you use is software."],
+    ["The cloud", "Both parts", "Both kinds of fixes", "Software yes, hardware no", "B", "The cloud is software running on someone else's hardware in a data center. Both."],
+    ["A computer monitor", "Yes", "Replace it", "No", "H", "You can touch it and unplug it. Hardware."],
+    ["Spotify", "No", "Update the app", "Yes", "S", "An app is code. Software."],
+    ["The chip inside your phone", "Yes", "Replace it", "No", "H", "A physical part, even though it runs software. Hardware."],
+    ["The firmware in a microwave", "No", "Update it", "Yes", "S", "Firmware is software stored on a chip inside a device. Software."]
+  ];
+  var order, i, score, streak, best;
+  function start() { order = P.shuffle(ITEMS); i = 0; score = 0; streak = 0; best = 0; draw(); }
+  function draw() {
+    var g = P.$("#game");
+    if (i >= order.length) { g.innerHTML = '<div class="done"><h2>' + (score >= 12 ? "Desk legend." : "Ticket queue cleared.") + '</h2><p>' + score + ' of ' + order.length + ' right on the first try. Best streak: ' + best + '.</p><button class="btn" id="again">Play again</button></div>'; P.$("#again").onclick = start; return; }
+    var it = order[i], tried = false;
+    g.innerHTML = '<div class="hud"><span class="pill">Ticket <b>' + (i + 1) + '</b> / ' + order.length + '</span><span class="pill">Score <b>' + score + '</b></span><span class="pill">Streak <b>' + streak + '</b></span></div>' +
+      '<div class="card"><h2>' + P.esc(it[0]) + '</h2><p>Hardware, software, or both?</p></div>' +
+      '<div class="bins"><button class="bin" data-v="H">Hardware<small>you can touch it</small></button><button class="bin" data-v="S">Software<small>you only see what it does</small></button><button class="bin" data-v="B">Both<small>a mix of the two</small></button></div><div class="fb"></div><div id="more"></div>';
+    P.$$(".bin", g).forEach(function (b) {
+      b.onclick = function () {
+        var v = b.getAttribute("data-v"), fb = P.$(".fb", g);
+        if (v === it[4]) {
+          if (!tried) { score++; streak++; best = Math.max(best, streak); }
+          P.$$(".bin", g).forEach(function (x) { x.disabled = true; }); b.style.borderColor = "var(--ok)"; fb.className = "fb ok"; fb.textContent = "Right. " + it[5];
+          P.$("#more", g).innerHTML = '<table class="t"><tr><th>Touch</th><th>Fix-it</th><th>Copy</th></tr><tr><td>' + P.esc(it[1]) + '</td><td>' + P.esc(it[2]) + '</td><td>' + P.esc(it[3]) + '</td></tr></table><button class="btn" id="nx">' + (i + 1 >= order.length ? "See results" : "Next ticket") + '</button>';
+          P.$("#nx", g).onclick = function () { i++; draw(); };
+        } else { tried = true; streak = 0; b.style.borderColor = "var(--bad)"; b.disabled = true; fb.className = "fb no"; fb.textContent = "Not that one. Run the four-question test: touch it, power it off, fix it, copy it."; }
+      };
+    });
+  }
+  start();
+})();
+</script>
+</body>
+</html>

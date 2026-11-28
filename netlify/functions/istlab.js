@@ -82,7 +82,7 @@ async function setPeriod(body, user) {
 async function gate(L, user) {
   const open = await openList(); const teacher = isTeacher(user);
   if (!teacher && open.indexOf(L.lab) < 0) return "This lab is not open yet. Your teacher opens it when the class is ready.";
-  if (L.kind === "a" && !teacher) { const { doc } = await readP(user); if ((((doc.labs || {})[L.lesson + "w"] || {}).best || 0) < 100) return "Finish the walkthrough with 100% first."; }
+  if (L.kind === "a" && !teacher && KEY.lessons[L.lesson].w) { const { doc } = await readP(user); if ((((doc.labs || {})[L.lesson + "w"] || {}).best || 0) < 100) return "Finish the walkthrough with 100% first."; }
   return null;
 }
 async function start(body, user) {

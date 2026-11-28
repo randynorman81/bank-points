@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Send the Crawler | Unit 8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+svg.web{width:100%;max-width:820px;display:block;margin:8px auto}
+.node circle{fill:#1C2330;stroke:#3A4658;stroke-width:2.5;transition:all .25s}
+.node text{fill:#C9D4E3;font:700 12px Manrope;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#10141C;stroke-width:3px}
+.node.found circle{fill:rgba(52,211,153,.25);stroke:var(--ok)}
+.node.lost circle{fill:rgba(251,191,36,.12);stroke:var(--warn);stroke-dasharray:5 4}
+.edge{stroke:#3A4658;stroke-width:2;fill:none}
+.edge.on{stroke:var(--ok);stroke-width:3}
+.edge.gate{stroke:var(--bad);stroke-dasharray:6 5}
+.gl{fill:var(--bad);font:700 11px Manrope;text-anchor:middle}
+.tl{list-style:none;margin:14px 0;padding:0;display:grid;gap:8px}
+.tl li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:10px 12px}
+.tl li span{flex:1}
+.tl button{font:800 14px Manrope;background:var(--panel);color:var(--ink);border:1px solid #2c3646;border-radius:7px;padding:4px 10px;cursor:pointer}
+.tl li.ok{border-color:var(--ok)} .tl li.bad{border-color:var(--bad)}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 8: Computing Basics</a><a href="tim-berners-lee-notes.html">Notes: Tim Berners-Lee</a><a href="three-parts-of-the-internet-notes.html">Notes: The 3 Parts</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 8.5 &nbsp;/&nbsp; Interactive</div>
+  <h1>Send the Crawler</h1>
+  <p class="deck">You run Google's crawler. Watch it follow links across a tiny web, find out which pages it can never reach, then sort the rest of the internet and put the story of the Web in order.</p>
+  <div class="tabs" id="tabs"></div>
+
+  <div class="panel" data-pane="crawl">
+    <div class="say"><small>How it works</small>A crawler starts with known pages, follows every link it sees, and adds what it finds to the search index. Press the button and watch. Red dashed links are ones a crawler cannot follow.</div>
+    <svg class="web" viewBox="0 0 820 400" id="web" role="img" aria-label="A small web of pages and links"></svg>
+    <div class="opts"><button class="btn" id="cStep">Crawl the next page</button><button class="btn alt" id="cReset">Start over</button></div>
+    <div class="fb" id="cfb"></div>
+    <div id="cwhy" style="display:none"><div class="say"><small>Now explain it</small>These pages stayed dark on the map. Why could the crawler not find each one?</div><div id="cwhygame"></div></div>
+  </div>
+
+  <div class="panel" data-pane="sort"><div id="sorter"></div></div>
+
+  <div class="panel" data-pane="time">
+    <div class="say"><small>Put the story in order</small>Use the arrows to put Tim Berners-Lee's story in order, from first to last, then check.</div>
+    <ul class="tl" id="tl"></ul>
+    <div class="opts"><button class="btn" id="tCheck">Check my order</button></div>
+    <div class="fb" id="tfb"></div>
+  </div>
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "crawl", label: "1. The crawler" }, { id: "sort", label: "2. Which web?" }, { id: "time", label: "3. The story" }]);
+
+  /* ---------- crawler ---------- */
+  var N = { news: [410, 40, "News site", "S"], shop: [180, 120, "Online store", "S"], blog: [640, 120, "Public blog", "S"], forum: [640, 235, "Forum", "S"], school: [410, 150, "School site", "S"], login: [410, 260, "Email login page", "S"], fsearch: [180, 235, "Flight search page", "S"],
+    inbox: [410, 360, "Your inbox", "D"], fres: [180, 350, "Flight results", "D"], draft: [740, 340, "Unlinked draft", "D"], onion: [60, 350, ".onion market", "K"] };
+  var E = [["news", "shop"], ["news", "blog"], ["news", "school"], ["blog", "forum"], ["shop", "fsearch"], ["school", "login"], ["forum", "school"], ["login", "inbox", "login needed"], ["fsearch", "fres", "database query"]];
+  var seen, queue;
+  function drawWeb() {
+    var s = "";
+    E.forEach(function (e) {
+      var a = N[e[0]], b = N[e[1]], gated = !!e[2], on = seen.indexOf(e[0]) > -1 && seen.indexOf(e[1]) > -1 && !gated;
+      s += '<line class="edge ' + (gated ? "gate" : on ? "on" : "") + '" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"/>';
+      if (gated) s += '<text class="gl" x="' + (a[0] + b[0]) / 2 + '" y="' + ((a[1] + b[1]) / 2 - 4) + '">' + e[2] + '</text>';
+    });
+    Object.keys(N).forEach(function (k) {
+      var n = N[k], f = seen.indexOf(k) > -1, lost = done && !f;
+      s += '<g class="node ' + (f ? "found" : lost ? "lost" : "") + '"><circle cx="' + n[0] + '" cy="' + n[1] + '" r="32"/><text x="' + n[0] + '" y="' + (n[1] + 4) + '">' + n[2].split(" ").map(function (w, i, a) { return '<tspan x="' + n[0] + '" dy="' + (i ? 13 : (a.length > 1 ? -6 : 0)) + '">' + w + '</tspan>'; }).join("") + '</text></g>';
+    });
+    P.$("#web").innerHTML = s;
+  }
+  var done = false;
+  function resetCrawl() { seen = ["news"]; queue = ["news"]; done = false; P.$("#cfb").textContent = "The crawler starts with one known page: the News site."; P.$("#cwhy").style.display = "none"; P.$("#cStep").disabled = false; drawWeb(); }
+  P.$("#cStep").onclick = function () {
+    if (!queue.length) return;
+    var cur = queue.shift(), found = [];
+    E.forEach(function (e) { if (e[0] === cur && !e[2] && seen.indexOf(e[1]) < 0) { seen.push(e[1]); queue.push(e[1]); found.push(N[e[1]][2]); } });
+    var fb = P.$("#cfb"); fb.className = "fb"; fb.textContent = "Crawled " + N[cur][2] + ": " + (found.length ? "found " + found.join(", ") + "." : "no new links to follow.");
+    if (!queue.length) { done = true; P.$("#cStep").disabled = true; fb.textContent += " Finished! The crawler indexed " + seen.length + " of " + Object.keys(N).length + " pages."; showWhy(); }
+    drawWeb();
+  };
+  P.$("#cReset").onclick = resetCrawl;
+  function showWhy() {
+    P.$("#cwhy").style.display = "";
+    P.rounds(P.$("#cwhygame"), [
+      { who: "Your inbox", prompt: "The crawler found the Email login page but never your inbox. Why?", options: ["It is behind a login, so a crawler cannot get in", "The inbox is on the dark web", "The inbox is too small to index", "Email is not on the internet"], answer: 0, why: "Access control: content behind a password or paywall is the deep web." },
+      { who: "Flight results", prompt: "The crawler found the flight search page but not the results. Why?", options: ["Results are built from a database only when someone searches", "Flights are hidden with Tor", "Flight pages are deleted every night", "Crawlers cannot read numbers"], answer: 0, why: "Dynamic content: the page does not exist until a person types a query." },
+      { who: "Unlinked draft", prompt: "Nothing on the map links to the draft page. Why can the crawler not find it?", options: ["A crawler finds pages only by following links, and none lead here", "Draft pages are illegal to index", "The crawler is too slow", "Draft pages always need Tor"], answer: 0, why: "Unlinked content: with no link pointing to it, the crawler has no path." },
+      { who: ".onion market", prompt: "The .onion market is not linked from anywhere and a normal browser cannot open it. What is it?", options: ["The dark web: hidden on purpose, reached with special software like Tor", "The surface web", "A normal deep web page behind a login", "A broken link"], answer: 0, why: "The dark web is a small, intentionally hidden part of the deep web that needs special software." }
+    ], { onDone: function () { T.mark("crawl"); } });
+  }
+  resetCrawl();
+
+  /* ---------- sorter ---------- */
+  var O = ["Surface web", "Deep web", "Dark web"];
+  P.rounds(P.$("#sorter"), [
+    { who: "Where does this live?", prompt: "A public BBC News article", options: O, answer: 0, why: "A search engine can crawl and index it. Surface." },
+    { who: "Where does this live?", prompt: "The <b>login page</b> of your bank", options: O, answer: 0, why: "The login page is public and crawlable. Surface." },
+    { who: "Where does this live?", prompt: "Your account balance after you log in", options: O, answer: 1, why: "Behind a login and not indexed. Deep." },
+    { who: "Where does this live?", prompt: "Flight search results", options: O, answer: 1, why: "Built from a database when you search. Deep." },
+    { who: "Where does this live?", prompt: "A page that no other site links to", options: O, answer: 1, why: "A crawler has no path to it. Deep." },
+    { who: "Where does this live?", prompt: "A .onion marketplace reached with Tor", options: O, answer: 2, why: "Hidden on purpose and reachable only with special software. Dark." },
+    { who: "Where does this live?", prompt: "Your private messages and email", options: O, answer: 1, why: "Personal and behind a login. Deep, and perfectly ordinary." },
+    { who: "Where does this live?", prompt: "Medical records in a patient portal", options: O, answer: 1, why: "Access-controlled and not indexed. Deep." },
+    { who: "Where does this live?", prompt: "A journalist's secure tip line that only works through Tor", options: O, answer: 2, why: "The dark web has legitimate uses too: journalists, activists and whistleblowers." },
+    { who: "Where does this live?", prompt: "A company's public About Us page", options: O, answer: 0, why: "Public and linked. Surface." },
+    { who: "Where does this live?", prompt: "A page whose robots.txt asks crawlers to stay out", options: O, answer: 1, why: "A technical barrier keeps it out of the index. Deep." }
+  ], { onDone: function () { T.mark("sort"); } });
+
+  /* ---------- timeline ---------- */
+  var EV = ["In the 1980s, CERN scientists are stuck: their data is trapped on computers that cannot talk to each other.", "Tim Berners-Lee builds HTML, HTTP and URLs on a NeXT computer.", "In 1993, he and CERN release the Web's source code into the public domain, for free.", "Anyone can now build a website without permission or a fee, and the Web explodes.", "Search engines send crawlers across the links and index the surface web."], cur = P.shuffle(EV);
+  function drawTl(res) {
+    P.$("#tl").innerHTML = cur.map(function (t, i) { return '<li class="' + (res ? (EV.indexOf(t) === i ? "ok" : "bad") : "") + '"><b>' + (i + 1) + '</b><span>' + P.esc(t) + '</span><button data-d="-1" data-i="' + i + '">&#9650;</button><button data-d="1" data-i="' + i + '">&#9660;</button></li>'; }).join("");
+  }
+  P.$("#tl").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return; var i = +b.getAttribute("data-i"), j = i + +b.getAttribute("data-d"); if (j < 0 || j >= cur.length) return;
+    var t = cur[i]; cur[i] = cur[j]; cur[j] = t; drawTl(false); P.$("#tfb").textContent = "";
+  });
+  P.$("#tCheck").onclick = function () {
+    var right = cur.filter(function (t, i) { return EV.indexOf(t) === i; }).length, fb = P.$("#tfb"); drawTl(true);
+    if (right === EV.length) { fb.className = "fb ok"; fb.textContent = "Perfect order. One decision to give the Web away is why billions use it today."; T.mark("time"); } else { fb.className = "fb no"; fb.textContent = right + " of 5 are in the right place. Green are right, red are not. Fix the red ones and check again."; }
+  };
+  drawTl(false);
+})();
+</script>
+</body>
+</html>

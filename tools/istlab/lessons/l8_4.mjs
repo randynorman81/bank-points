@@ -38,24 +38,32 @@ export default {
   },
   a: {
     pts: 100, company: "Dropbox", color: "#0061FF",
-    tagline: "You are a support intern. Customers ask where their files went and how to name and organize them.",
-    from: "Jules Moreau, Customer Support", subject: "Five file questions from customers",
-    email: "<p>Hi, customers write in about paths, lost edits and deleted files. Answer using what you know about how computers handle files. This is a classroom simulation, so the customers are made up.</p>",
+    tagline: "You are a Dropbox support rep. Customers have lost their files, and the files are somewhere. You find them.",
+    from: "Sam Okafor, Customer Support Lead", subject: "Four panicked customers and one missing school project",
+    email: "<p>This morning four customers messaged us in a panic. One thinks deleting a file erased it forever. One renamed a file and now it will not open. One has a desktop with four hundred icons on it. Fix all of it before lunch.</p><p>Everything starts with a file path, so read paths carefully. This is a classroom simulation, so the customers are made up.</p>",
     steps: [
-      { h: "Read the path", read: "<p>A customer pastes <code>C:\\Users\\Alex\\Documents\\report.docx</code>.</p>",
+      { h: "Read the path",
+        read: "<p>The first customer cannot find a photo from a trip.</p>",
         items: [
-          { t: "match", q: "Match each piece of the path to its role.", pairs: [["C:\\", "The root of the drive"], ["Users, Alex, Documents", "Folders, step by step"], ["report", "The base name"], [".docx", "The extension"]], why: "The path is directions from the root through folders to one file." },
-          { t: "mc", q: "A customer on a Mac writes a path starting with <code>/Users/sam/</code>. What is that first <code>/</code>?", c: "The root, the single starting point", w: ["A drive letter used by Windows only", "A file extension for a special kind of file", "A folder that has been named slash"], why: "macOS and Linux have one root written as a forward slash." }
+          { t: "text", q: "The file is at D:\\Photos\\Trip\\beach_01.jpg. What is the root of that path? Type it exactly.", a: ["d:\\", "d:", "d drive", "the d drive"], re: "^d:", ph: "Two or three characters", why: "On Windows every drive has its own root, a letter and a backslash. This one is D:\\." },
+          { t: "match", q: "Match each part of the path to what it is.", pairs: [["D:\\", "The root, the starting point"], ["Photos and Trip", "Folders on the way down"], ["beach_01.jpg", "The file itself"]], why: "A path is directions from the root, down through folders, to one file." }
         ] },
-      { h: "Lost edits and deleted files", read: "<p>Two customers have problems.</p>",
+      { h: "The ghost file",
+        read: "<p>A customer deleted a file and emptied the trash, then needs it back.</p>",
         items: [
-          { t: "mc", q: "A customer edited a document, lost power, and the edits are gone. They never pressed Save. Why?", c: "Edits live only in RAM until you save to storage", w: ["Edits are saved to the SSD automatically as you type them", "The file extension was wrong", "The root was missing"], why: "Open copies the file into RAM; only Save writes it back." },
-          { t: "mc", q: "A customer deleted a file and emptied the Trash, then asks if it is really gone. What is the honest answer?", c: "Probably recoverable until something overwrites it", w: ["Yes, it is erased instantly and forever and ever", "Yes, it is gone for good, but that is true only on Windows", "No, because deleting never does anything at all"], why: "Delete usually removes the index entry and marks the space available." }
+          { t: "mc", q: "The customer says: \"I emptied the trash, so it is erased from the drive.\" What is the truth?", c: "Only the index entry goes; the data stays until overwritten", w: ["The drive overwrites it with zeros that same second", "The file moves to a hidden second drive nobody sees", "Nothing is removed until the computer restarts"], why: "Most systems just remove the entry and mark the space free. The data can stay, and be recoverable, until something new overwrites it." },
+          { t: "order", q: "Put what happens to a file in order, from creating it to deleting it.", items: ["Create: the OS reserves space and adds an index entry", "Open: the OS looks it up and loads it into RAM", "Edit: only the RAM copy changes", "Save: the RAM copy is written back to storage", "Delete: the index entry is removed and the space marked free"], why: "Create, use, store, delete. Edits live in RAM until you save." }
         ] },
-      { h: "Name the file", read: "<p>A customer has files named <code>doc1.docx</code>, <code>final_FINAL_v3.docx</code> and <code>my essay?.docx</code>.</p>",
+      { h: "Rename disaster",
+        read: "<p>A customer renamed essay.docx to essay.pdf to make a PDF.</p>",
         items: [
-          { t: "multi", q: "Which changes would improve the names? Pick all that apply.", c: ["Remove the question mark, which the OS reserves", "Use a descriptive name like history_essay_v2.docx", "Use dates like 2026-11-28 so files sort correctly"], w: ["Change .docx to .pdf by renaming", "Put every file on the desktop"], why: "Good names are descriptive, short, consistent, without reserved symbols." },
-          { t: "write", q: "Write two or three sentences of advice on naming and organizing files.", min: 30, kw: [["descriptive", "name", "clear"], ["folder", "folders", "organize"], ["date", "version", "_v", "underscore", "hyphen", "extension", "symbols", "spaces"]], need: 3, why: "A strong answer covers descriptive names, folders and a consistent style." }
+          { t: "mc", q: "Now the file will not open. Why?", c: "Renaming only changes the label; it never converts the file", w: ["Every PDF is locked by a password nobody has", "The new name is too long for the computer", "The file moved to a different drive when renamed"], why: "The extension tells the OS which app to use, but changing the name does not change the contents. Use Save As or Export to convert." },
+          { t: "match", q: "Match each file extension to its kind.", pairs: [[".docx", "Word document"], [".mp3", "Audio"], [".png", "Image"], [".py", "Code"]], why: "The OS reads the extension to decide which program opens a file." }
+        ] },
+      { h: "Fix the four hundred icons",
+        read: "<p>The last customer has a desktop covered in icons and files named doc1 and final_FINAL_v3.</p>",
+        items: [
+          { t: "write", q: "Write the plan you would send. Give the customer a better file naming rule with one example name, and a folder idea.", min: 45, kw: [["name", "descriptive", "underscore", "hyphen", "date", "version", "v1", "v2"], ["folder", "folders", "organize", "group", "subject", "type"], ["extension", ".docx", ".pdf", "example", "unit", "project"]], need: 3, why: "A good plan uses a descriptive name with no spaces, maybe a date or version number, and folders by subject or type." }
         ] }
     ]
   }
