@@ -109,7 +109,7 @@ code{font-family:"JetBrains Mono",monospace;background:rgba(255,255,255,.08);pad
 <section class="part">
   <div class="wrap">
     <div class="part-head"><div class="part-tag">00</div><h2>The Goal</h2></div>
-    <p class="lede">Karel starts at one end of a street of unknown length. Walk forward, and for every corner: if there's a ball, pick it up. If there isn't, leave one. When Karel hits the wall at the end, turn around and stop.</p>
+    <p class="lede">Karel starts at one end of a street of unknown length. Walk forward, and for every corner, including the last one: if there's a ball, pick it up. If there isn't, leave one. When Karel hits the wall at the end, turn around and stop.</p>
     <div class="hint-panel">Notice this goal is written in plain English first, before any code &mdash; exactly the top-down design habit from Lesson 5.</div>
   </div>
 </section>
@@ -140,10 +140,15 @@ code{font-family:"JetBrains Mono",monospace;background:rgba(255,255,255,.08);pad
         }
         move();
     }
+    if (ballsPresent()) {
+        takeBall();
+    } else {
+        putBall();
+    }
     turnAround();
 }</div>
 
-    <p>Read it top to bottom like a paragraph: "While the front is clear: if there's a ball, take it, otherwise put one down, then move. Once you hit the wall, turn around."</p>
+    <p>Read it top to bottom like a paragraph: "While the front is clear: if there's a ball, take it, otherwise put one down, then move. Once you hit the wall, check that last corner the same way, then turn around." The loop stops before the last corner is checked, which is why the if/else appears once more after the loop.</p>
 
     <div class="good"><b>Notice what's doing what:</b> the <code>while</code> loop controls <em>how long</em> this repeats (until a wall). The <code>if/else</code> controls <em>which action</em> happens each time (take vs. put). They're solving two different problems, working together.</div>
   </div>

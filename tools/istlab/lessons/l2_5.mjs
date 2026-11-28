@@ -13,7 +13,7 @@ export default {
         items: [
           { t: "mc", q: "What does the notes compare main() to?", c: "The start button of the program", w: ["The finish line of the program", "A comment about the program", "A second copy of Karel"], hint: "The first paragraph of part 01." },
           { t: "mc", q: "In the example, turnRight() is defined above main(). When does it actually run?", c: "Only when main() calls it", w: ["As soon as the file is read", "Before main() starts", "Never; functions above main() are ignored"], hint: "The paragraph under the example." },
-          { t: "mc", q: "What is the rule to remember about a command that is not inside a function main() eventually calls?", c: "It never runs, wherever it is written in the file", w: ["It runs once before main() ever starts", "It runs once after main() finishes", "It runs only when Karel is on the first corner"], hint: "The Rule to remember box." },
+          { t: "mc", q: "What does the notes say about a command that is not inside a function main() eventually calls?", c: "It is not part of the program, and loose commands are an error", w: ["It runs once before main() ever starts", "It runs once after main() finishes", "It runs only when Karel is on the first corner"], hint: "The Rule to remember box." },
           { t: "mc", q: "How does CodeHS read your file, according to the notes?", c: "Top to bottom, but it only starts acting at main()", w: ["Bottom to top, starting with the very last line", "Only the first ten lines and then it stops", "Only the commands that are written inside comments"], hint: "The sentence after the example code." }
         ] },
       { h: "Finish main()", links: [N],

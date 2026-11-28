@@ -5,6 +5,7 @@ CFG = {"8": dict(mod="bank", test="/Users/randynorman/bank-points/ist/unit-3/uni
        "9": dict(mod="bank9", test="/Users/randynorman/bank-points/ist/unit-4/unit-9-practice-test.html", n=10, unit="Unit 9", back="Unit 9: Operating Systems and Software", lessons="9.1 to 9.4")}
 CFG["ec1"] = dict(mod="bank_ec1", test="/Users/randynorman/bank-points/ec/unit-1/unit-1-practice-test.html", n=8, unit="Unit 1", back="Unit 1: What Is an Embedded System?", lessons="1.1 to 1.6", gameout="/Users/randynorman/bank-points/ec/unit-1/game-data/", prefix="e", var="EC_GAME", crumb='<a href="../../index.html">CS Home</a><span class="sep">/</span><a href="../../ec/index.html">Embedded Computing</a><span class="sep">/</span><a href="index.html">__BACK__</a><span class="sep">/</span>Practice Test', course="Embedded Computing")
 CFG["ist1"] = dict(mod="bank_ist1", test="/Users/randynorman/bank-points/ist/unit-1/unit-1-practice-test.html", n=6, unit="Unit 1", back="Unit 1: Digital Footprint", lessons="1.1 to 1.9", gameout="/Users/randynorman/bank-points/ist/unit-1/game-data/", prefix="i", var="IST1_GAME")
+CFG["ist2"] = dict(mod="bank_ist2", test="/Users/randynorman/bank-points/ist/unit-2/unit-2-practice-test.html", n=6, unit="Unit 2", back="Unit 2: Intro to Programming (Karel)", lessons="2.1 to 2.16", gameout="/Users/randynorman/bank-points/ist/unit-2/game-data/", prefix="k", var="IST2_GAME")
 C = CFG[sys.argv[1] if len(sys.argv) > 1 else "8"]
 OUT_GAME = C.get("gameout", "/Users/randynorman/bank-points/ist/unit-6/game-data/"); GPFX = C.get("prefix", "l"); GVAR = C.get("var", "IST_GAME")
 bank = importlib.import_module(C["mod"]); TESTN = C["n"]
@@ -22,7 +23,7 @@ for lid, (num, title, qs) in bank.B.items():
     for i, q in enumerate(qs):
         pos = (i * 3 + lid) % 4   # spread the correct answers evenly over A-D
         opts, a = shuffled(q, rnd, pos)
-        items.append(dict(s=esc(q["s"]), c=None, o=[esc(o) for o in opts], a=a, e=esc(q["e"]), t=q["t"]))
+        items.append(dict(s=esc(q["s"]), c=q.get("code"), o=[esc(o) for o in opts], a=a, e=esc(q["e"]), t=q["t"]))
     games[lid] = items[:-TESTN]
     tests += [(num, title, it) for it in items[-TESTN:]]
     import os; os.makedirs(OUT_GAME, exist_ok=True)
@@ -34,7 +35,7 @@ for num, title, it in tests:
         rows.append('<h2>%s %s</h2>' % (num, esc(title))); cur = num
     n += 1
     opts = "".join('<label class="po"><input type="radio" name="q%d" value="%d"> <span>%s</span></label>' % (n, k, o) for k, o in enumerate(it["o"]))
-    rows.append('<div class="pq" data-a="%d"><p class="ps"><b>%d.</b> %s</p>%s<div class="pe"></div></div>' % (it["a"], n, it["s"], opts))
+    rows.append('<div class="pq" data-a="%d"><p class="ps"><b>%d.</b> %s</p>%s%s<div class="pe"></div></div>' % (it["a"], n, it["s"], ('<pre style="background:#0f172a;color:#e2e8f0;padding:10px 12px;border-radius:8px;overflow:auto;font-size:13px">%s</pre>' % esc(it["c"])) if it.get("c") else "", opts))
     tests_json = None
 page = '''<!DOCTYPE html>
 <html lang="en">

@@ -8,15 +8,18 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 import gl, ist_lib
 from units import ist_extra
 gl.LANG = "html"
-import units.ist03 as U3, units.ist03p2 as U4, units.ist05 as U5, units.ist06 as U6, units.ist01 as U1
+import units.ist03 as U3, units.ist03p2 as U4, units.ist05 as U5, units.ist06 as U6, units.ist01 as U1, units.ist02 as U2
 def _links1(cfg, idx, cid, nf, pdf):
-    g = {"1.1": 1, "1.2": 2, "1.3": 3, "1.4": 4, "1.5": 6, "1.6": 7, "1.7": 8, "1.8": 9, "1.9": 10}[cid]
+    g = cfg.get("gmap", {}).get(cid) or {"1.1": 1, "1.2": 2, "1.3": 3, "1.4": 4, "1.5": 6, "1.6": 7, "1.7": 8, "1.8": 9, "1.9": 10}[cid]
     nf = cfg["notes"][idx]
-    out = '<div class="links"><a href="%s.html">Read the notes</a><a href="../lab/lab.html?lab=%sw">Walkthrough</a><a href="../lab/lab.html?lab=%sa">Assignment</a><a href="game.html?l=%d">Quiz game</a>' % (nf, cid, cid, g)
+    out = '<div class="links"><a href="%s">Read the notes</a><a href="../lab/lab.html?lab=%sw">Walkthrough</a><a href="../lab/lab.html?lab=%sa">Assignment</a><a href="game.html?l=%d">Quiz game</a>' % (nf, cid, cid, g)
     if pdf: out += '<a href="../downloads/lessons/%s" target="_blank" rel="noopener">Printable PDF for this lesson</a>' % pdf
     return out + "</div>"
-CONF = {1: dict(unit=U1.UNIT, out="ist/unit-1/study-guide.html", folder="unit-1", other=("../unit-2/index.html", "Unit 2: Karel"), title="Unit 1 Study Guide", sub="Digital Footprint and Cybersecurity",
-                 pdf="IST-Unit-01-Digital-Footprint-Study-Guide.pdf", notes=["1-1-notes", "1-2-osint-guide", "1-3-notes", "caught-by-their-data", "1-5-notes", "whos-watching-you", "copyright-case-file", "hacking-ethics-briefing", "the-front-door"],
+CONF = {2: dict(unit=U2.UNIT, out="ist/unit-2/study-guide.html", folder="unit-2", other=("../unit-1/index.html", "Unit 1: Digital Footprint"), title="Unit 2 Study Guide", sub="Intro to Programming (Karel)",
+                 pdf="IST-Unit-02-Intro-to-Karel-Study-Guide.pdf", notes=[("../karel/%s.html" % x) for x in ["intro-to-programming-with-karel", "karel-cant-turn-right", "functions-in-karel", "functions-in-karel", "top-down-design-and-decomposition", "commenting-your-code", "super-karel", "for-loops", "if-statements-and-conditionals", "while-loops", "debugging-strategies", "how-to-indent-your-code", "control-structures-example"]],
+                 lab=["2.1", "2.3", "2.4", "2.5", "2.6", "2.7", "2.9", "2.10", "2.11", "2.13", "2.14", "2.15", "2.16"], game=list(range(1, 14)), gmap={c: i + 1 for i, c in enumerate(["2.1", "2.3", "2.4", "2.5", "2.6", "2.7", "2.9", "2.10", "2.11", "2.13", "2.14", "2.15", "2.16"])}, home="index.html", linkfn=_links1),
+        1: dict(unit=U1.UNIT, out="ist/unit-1/study-guide.html", folder="unit-1", other=("../unit-2/index.html", "Unit 2: Karel"), title="Unit 1 Study Guide", sub="Digital Footprint and Cybersecurity",
+                 pdf="IST-Unit-01-Digital-Footprint-Study-Guide.pdf", notes=["1-1-notes.html", "1-2-osint-guide.html", "1-3-notes.html", "caught-by-their-data.html", "1-5-notes.html", "whos-watching-you.html", "copyright-case-file.html", "hacking-ethics-briefing.html", "the-front-door.html"],
                  lab=["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9"], game=list(range(1, 10)), home="index.html", linkfn=_links1),
         3: dict(unit=U3.UNIT, out="ist/unit-6/study-guide.html", folder="unit-6", other=("../unit-7/study-guide.html", "Unit 4: Advanced HTML study guide"), title="Unit 3 Study Guide", sub="Web Design: HTML",
                  pdf="IST-Unit-03-Web-Design-HTML-Study-Guide.pdf", notes=["html-intro-notes", "style-attribute-notes", "text-size-align-notes", "editing-tags-notes", "google-fonts-notes", "borders-notes", "images-notes", "emojis-symbols-notes", "links-notes", "lists-notes"],
@@ -173,6 +176,7 @@ JS = r"""
 """
 
 def build(n):
+    gl.JSMODE = (n == 2)
     cfg = CONF[n]; unit = cfg["unit"]; ctx = gl.Ctx(unit); sections = ""; chips = ""; qjson = {}; gloss = {}
     for idx, ch in enumerate(unit.chapters):
         cid = ch["id"]; chap, title = render_lesson(cfg, ch, idx, ctx)
@@ -216,6 +220,7 @@ def build(n):
            '<button class="backtop" type="button">Top</button><script>window.GUIDE_Q = %s;</script><script>%s</script></body></html>') % (
         cfg["title"], cfg["sub"], fonts, css, n, n, chips, cfg["home"], cfg["other"][0], cfg["other"][1], pdf_unit, cfg["title"], cfg["sub"], len(unit.chapters),
         sections, gl_html, pdf_unit, zipn, json.dumps(qjson, ensure_ascii=False).replace("</", "<\\/"), JS)
+    if n == 2: doc = doc.replace('Everything in the printed study guide, plus examples you can edit, traces you can step through, and questions that mark themselves.', 'Everything in the printed study guide, plus Karel traces you can step through, a checklist that remembers what you tick, and questions that mark themselves.').replace('<span>Read a lesson</span><span>Edit the live examples</span><span>Step through the traces</span><span>Build it yourself</span><span>Check the questions</span>', '<span>Read a lesson</span><span>Study the pictures</span><span>Step through the traces</span><span>Tick the checklist</span><span>Check the questions</span>')
     if n == 1: doc = doc.replace('Everything in the printed study guide, plus examples you can edit, traces you can step through, and questions that mark themselves.', 'Everything in the printed study guide, plus a checklist that remembers what you tick and questions that mark themselves.').replace('<span>Read a lesson</span><span>Edit the live examples</span><span>Step through the traces</span><span>Build it yourself</span><span>Check the questions</span>', '<span>Read a lesson</span><span>Study the tables</span><span>Follow the cases</span><span>Tick the checklist</span><span>Check the questions</span>')
     doc = ist_lib.finalize(doc)
     # the print zoom belongs to the PDF only

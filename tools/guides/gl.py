@@ -68,7 +68,24 @@ def css_tokens(code):
         yield None, t
 
 
+JSMODE = False
+JS_KW = {"function", "var", "let", "const", "for", "while", "if", "else", "true", "false"}
+JS_BI = {"move", "turnLeft", "putBall", "takeBall", "turnRight", "turnAround", "frontIsClear", "frontIsBlocked", "leftIsClear", "leftIsBlocked", "rightIsClear", "rightIsBlocked", "ballsPresent", "noBallsPresent", "facingNorth", "facingSouth", "facingEast", "facingWest"}
+JS_TOK = re.compile(r"(?P<cm>//[^\n]*|/\*.*?\*/)|(?P<num>\b\d+\b)|(?P<id>[A-Za-z_$][A-Za-z0-9_$]*)|(?P<ws>\s+)|(?P<op>.)", re.S)
+def js_tokens(code):
+    """Karel JavaScript: keywords purple, Karel commands and conditions teal, the names of your own functions blue, comments grey"""
+    prev_fn = False
+    for m in JS_TOK.finditer(code):
+        k = m.lastgroup; t = m.group()
+        if k == "id":
+            cls = "kw" if t in JS_KW else ("fn" if prev_fn else ("bi" if t in JS_BI else None)); prev_fn = (t == "function"); yield cls, t
+        else:
+            if k != "ws": prev_fn = False
+            yield {"cm": "cm", "num": "num", "op": "op"}.get(k), t
+
 def tokens(code):
+    if JSMODE:
+        yield from js_tokens(code); return
     if CSSMODE:
         yield from css_tokens(code); return
     if LANG == "html":
