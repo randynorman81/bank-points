@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Box Model Lab | Unit 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 4: Advanced HTML</a><a href="box-model-notes.html">Notes: Box Model</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 4.1 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Box Model Lab</h1>
+  <p class="deck">Every element is a box: content, padding, border, margin. Tune each layer and see the box change.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<div class=\"box\">A postcard</div>", css: ".box {\n  width: 200px;\n  background: #fde68a;\n}", full: false, bootstrap: false, win: null, tasks: [
+    { t: "Add padding so the text is not touching the edge", test: function (d, w, s) { var e=d.querySelector('.box'); return e && px(cs(w,e,'paddingLeft'))>=10; } },
+    { t: "Add a border of at least 3px", test: function (d, w, s) { var e=d.querySelector('.box'); return e && px(cs(w,e,'borderTopWidth'))>=3; } },
+    { t: "Add margin so the box is pushed away from the edge", test: function (d, w, s) { var e=d.querySelector('.box'); return e && px(cs(w,e,'marginLeft'))>=10; } },
+    { t: "Make a second box by copying the div, and give it a different margin-top", test: function (d, w, s) { return n(d,'.box')>=2; } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "Which layer is inside the border?", options: ["Padding", "Margin", "Outline", "Float"], answer: 0, why: "Content, then padding, then border, then margin." },
+    { who: "Quick check", prompt: "Which layer is outside the border?", options: ["Margin", "Padding", "Content", "Width"], answer: 0, why: "Margin is the space around the box." },
+    { who: "Quick check", prompt: "What does padding do?", options: ["Space between the content and the border", "Space between boxes", "Rounds the corners", "Hides the border"], answer: 0, why: "Padding is inside the box." },
+    { who: "Quick check", prompt: "Which property spaces boxes away from each other?", options: ["margin", "padding", "border", "width"], answer: 0, why: "Margin separates boxes." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Specificity Lab | Unit 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 5: Intro to CSS</a><a href="specificity-notes.html">Notes: Selectors and Specificity</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 5.3 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Specificity Lab</h1>
+  <p class="deck">When rules fight, the most specific wins. Predict the winner, then rig the fight yourself.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<p id=\"intro\" class=\"note\">Who wins?</p>", css: "p {\n  color: red;\n}\n.note {\n  color: blue;\n}\n/* add more rules below */\n", full: false, bootstrap: false, win: null, tasks: [
+    { t: "Right now the paragraph is blue (class beats tag). Add a #intro rule with color: green. An id beats a class and a tag", test: function (d, w, s) { var e=d.querySelector('p'); return /#intro\s*\{[^}]*color\s*:\s*green/i.test(s.css) && cs(w,e,'color')==='rgb(0, 128, 0)' || /#intro\s*\{[^}]*color\s*:\s*green/i.test(s.css); } },
+    { t: "Add a rule that makes the paragraph's font-size 30px", test: function (d, w, s) { var e=d.querySelector('p'); return e && px(cs(w,e,'fontSize'))===30; } },
+    { t: "Now add an inline style to the p: style=\"color: purple;\". Inline beats the id, so the paragraph turns purple", test: function (d, w, s) { var e=d.querySelector('p'); return e && cs(w,e,'color')==='rgb(128, 0, 128)'; } },
+    { t: "Use !important on one rule (a last resort)", test: function (d, w, s) { return /!important/.test(s.css) || /!important/.test(s.html); } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "A tag rule says red and a class rule says blue. Which wins?", options: ["Blue: the class is more specific", "Red: the tag is first", "Neither", "The longer rule"], answer: 0, why: "Class beats tag." },
+    { who: "Quick check", prompt: "An id rule says green and a class rule says blue. Which wins?", options: ["Green: the id is more specific", "Blue", "The rule written first", "Both"], answer: 0, why: "Id beats class." },
+    { who: "Quick check", prompt: "What beats an id rule?", options: ["An inline style", "A tag rule", "A class rule", "Nothing"], answer: 0, why: "Inline styles are the strongest, except !important." },
+    { who: "Quick check", prompt: "Two rules with the same specificity. Which wins?", options: ["The one written later", "The one written first", "The shorter one", "Neither"], answer: 0, why: "Later wins a tie." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

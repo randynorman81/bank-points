@@ -8,6 +8,14 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 sys.path.insert(0, HERE)
 from assign_data import DATA
 UNITS = {
+ "3": dict(dir="unit-6", mode="web", notes={"html-intro-notes.html": "3.1", "style-attribute-notes.html": "3.2", "text-size-align-notes.html": "3.3", "editing-tags-notes.html": "3.4", "google-fonts-notes.html": "3.5", "borders-notes.html": "3.6", "images-notes.html": "3.7", "emojis-symbols-notes.html": "3.8", "links-notes.html": "3.9", "lists-notes.html": "3.10"},
+   lessonpages={"6-1-intro-to-html-and-html-skeleton.html": "html-intro-notes.html", "6-2-creation-tags-inline-styling.html": "style-attribute-notes.html", "6-20-text-size-alignment-and-case.html": "text-size-align-notes.html", "6-21-movie-or-game-review.html": "text-size-align-notes.html", "6-22-band-or-artist-profile.html": "text-size-align-notes.html", "6-3-editing-tags-span-font-families.html": "editing-tags-notes.html", "6-35-google-fonts.html": "google-fonts-notes.html", "6-4-borders.html": "borders-notes.html", "6-5-lists.html": "lists-notes.html", "6-6-links.html": "links-notes.html", "6-7-images.html": "images-notes.html", "6-75-emojis-and-symbols.html": "emojis-symbols-notes.html"}, tests=["study-guide.html"]),
+ "4": dict(dir="unit-7", mode="web", notes={"box-model-notes.html": "4.1", "colors-notes.html": "4.2", "display-notes.html": "4.3", "div-tag-notes.html": "4.4", "tables-notes.html": "4.5"},
+   lessonpages={"7-1-box-model.html": "box-model-notes.html", "7-2-colors-names-colors-and-hex.html": "colors-notes.html", "7-3-display-block-vs-inline.html": "display-notes.html", "7-4-div-tag.html": "div-tag-notes.html", "7-5-tables.html": "tables-notes.html"}, tests=["7-6-unit-test.html", "study-guide.html"]),
+ "5": dict(dir="unit-8", mode="web", notes={"external-css-notes.html": "5.1", "css-id-notes.html": "5.2", "specificity-notes.html": "5.3", "hover-notes.html": "5.4", "flexbox-notes.html": "5.5", "grid-notes.html": "5.6"},
+   lessonpages={"8-1-intro-to-external-css-classes.html": "external-css-notes.html", "8-2-css-by-id.html": "css-id-notes.html", "8-3-selectors-and-specificity.html": "specificity-notes.html", "8-4-pseudo-classes-and-hover-effects.html": "hover-notes.html", "8-5-flexbox-basics.html": "flexbox-notes.html", "8-6-css-grid-basics.html": "grid-notes.html"}, tests=["8-7-unit-test.html", "study-guide.html"]),
+ "6": dict(dir="unit-9", mode="bootstrap", notes={"9-1-setting-up-bootstrap.html": "6.1", "9-2-the-grid-system.html": "6.2", "9-3-typography-colors-and-buttons.html": "6.3", "9-4-navbar.html": "6.4", "9-5-cards.html": "6.5", "9-6-forms.html": "6.6"},
+   lessonpages={}, tests=[]),
  "1": dict(dir="unit-1", notes={"1-1-notes.html": "1.1", "1-2-osint-guide.html": "1.2", "1-3-notes.html": "1.3", "caught-by-their-data.html": "1.4", "1-5-notes.html": "1.5", "whos-watching-you.html": "1.6", "copyright-case-file.html": "1.7", "hacking-ethics-briefing.html": "1.8", "the-front-door.html": "1.9"},
    lessonpages={"1-1-intro-to-ist-and-dig-footprint-cia-triad.html": "1-1-notes.html", "1-2-1-23-1-25-osint.html": "1-2-osint-guide.html", "1-3-4th-amendment-rights.html": "1-3-notes.html", "1-4-your-phones-invisible-footprint.html": "caught-by-their-data.html", "1-5-how-strong-is-your-password.html": "1-5-notes.html", "1-6-how-hackers-track-you-online.html": "whos-watching-you.html", "1-7-copyright-and-ethics.html": "copyright-case-file.html", "1-8-hacking-ethics.html": "hacking-ethics-briefing.html", "1-9-common-security-problems.html": "the-front-door.html"},
    tests=["unit-1-test.html", "study-guide.html", "unit-1-study-guide.html", "1-1-cia-sorter.html", "1-3-interrogation-room.html", "1-5-demobank-phish-demo.html", "game.html", "interactive.js"]),
@@ -28,6 +36,11 @@ REDIR = '''<!DOCTYPE html>
 <script>location.replace("%s");</script></body></html>
 '''
 def card(s, lesson):
+    s = re.sub(r'<div class="wrap"><div class="assign-root"></div></div>', '<div class="wrap"><div class="ist-assign-root" data-lesson="%s"></div></div>' % lesson, s)     # the old box that read the lesson page
+    s = re.sub(r'<script src="\.\./\.\./assets/lesson-box\.js[^"]*"></script>', '<script src="../../assets/ist-assign-data.js"></script>\n<script src="../../assets/ist-assign.js"></script>', s)
+    s = re.sub(r'<div class="bell-ringer">.*?</ol>\s*</div>', '<div class="ist-assign-root" data-lesson="%s"></div>' % lesson, s, count=1, flags=re.S)   # Bootstrap pages: the bell ringer becomes the card
+    if "ist-assign-root" in s and "ist-assign.js" not in s:
+        j = s.rindex("</body>"); s = s[:j] + '<script src="../../assets/ist-assign-data.js"></script>\n<script src="../../assets/ist-assign.js"></script>\n' + s[j:]
     if "ist-assign-root" not in s:
         m = re.search(r"</header>", s)
         if not m: print("  NO </header>"); return s

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Div Layout Lab | Unit 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 4: Advanced HTML</a><a href="div-tag-notes.html">Notes: The div Tag</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 4.4 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Div Layout Lab</h1>
+  <p class="deck">Divs are the building blocks of every layout. Build a profile page with a sidebar on the left and a feed on the right.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<div class=\"side\">Sidebar</div>\n<div class=\"feed\">Feed of posts</div>", css: ".side {\n  background: #bfdbfe;\n  padding: 10px;\n}\n.feed {\n  background: #fde68a;\n  padding: 10px;\n}", full: false, bootstrap: false, win: null, tasks: [
+    { t: "Put the sidebar and the feed side by side (use display: inline-block and a width on each)", test: function (d, w, s) { var a=d.querySelector('.side'), b=d.querySelector('.feed'); return a && b && b.offsetLeft>a.offsetLeft && b.offsetTop<a.offsetTop+a.offsetHeight; } },
+    { t: "Make the sidebar about 25% wide and the feed about 70%", test: function (d, w, s) { var a=d.querySelector('.side'), b=d.querySelector('.feed'); return a && b && a.offsetWidth<b.offsetWidth; } },
+    { t: "Add a third div inside the feed for a post, with its own border", test: function (d, w, s) { return n(d,'.feed div')>=1; } },
+    { t: "Give the page a heading above both divs", test: function (d, w, s) { return n(d,'h1,h2')>=1; } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "What is a div?", options: ["A generic box you use to group content", "A heading", "A link", "A picture"], answer: 0, why: "div has no look of its own. You style it." },
+    { who: "Quick check", prompt: "Why put elements inside a div?", options: ["So you can style and position them together", "It makes text bold", "Divs are required for every page", "It adds colors"], answer: 0, why: "Divs group things." },
+    { who: "Quick check", prompt: "What can a div contain?", options: ["Other tags like headings, paragraphs and divs", "Only text", "Only images", "Nothing"], answer: 0, why: "You can nest divs inside divs." },
+    { who: "Quick check", prompt: "What do two inline-block divs do?", options: ["Sit side by side", "Overlap", "Disappear", "Stack always"], answer: 0, why: "As long as they fit on the line." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

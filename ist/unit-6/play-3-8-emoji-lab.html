@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Emoji and Symbol Lab | Unit 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 3: Web Design (HTML)</a><a href="emojis-symbols-notes.html">Notes: Emojis and Symbols</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 3.8 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Emoji and Symbol Lab</h1>
+  <p class="deck">Emojis and symbols are just text. Drop them into headings and lists and watch them scale with the letters.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<h1>Game Night</h1>\n<p>Snacks: pizza</p>\n<p>Score: 0</p>", css: null, full: false, bootstrap: false, win: null, tasks: [
+    { t: "Add at least 3 emojis (like \ud83c\udf55 \ud83c\udfae \ud83c\udfc6) as text", test: function (d, w, s) { return (s.html.match(/\p{Extended_Pictographic}/gu)||[]).length>=3; } },
+    { t: "Make the heading font-size 60px and watch the emoji grow with the letters", test: function (d, w, s) { return /font-size\s*:\s*(6\d|[7-9]\d)px/i.test(s.html); } },
+    { t: "Add a symbol with an entity, like &copy; or &hearts; or &rarr;", test: function (d, w, s) { return /&(copy|hearts|rarr|larr|reg|trade|amp);|&#\d+;/i.test(s.html); } },
+    { t: "Use emojis in at least two different tags", test: function (d, w, s) { var c=0; d.querySelectorAll('h1,h2,p,li').forEach(function(e){ if(/\p{Extended_Pictographic}/u.test(e.textContent)) c++; }); return c>=2; } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "Where does an emoji go in HTML?", options: ["Between the tags, as text", "In an img tag only", "Inside the head", "In an attribute only"], answer: 0, why: "An emoji is a character, like a letter." },
+    { who: "Quick check", prompt: "What happens to an emoji when you make the font bigger?", options: ["It grows with the letters", "Nothing", "It turns into an image", "It disappears"], answer: 0, why: "Emojis are text, so font-size changes them." },
+    { who: "Quick check", prompt: "What does &copy; show?", options: ["The copyright symbol", "A copy button", "The letters copy", "A comment"], answer: 0, why: "Entities start with & and end with ;." },
+    { who: "Quick check", prompt: "Why use emoji as text instead of image files?", options: ["They are simple, light and scale with the text", "They are always larger", "Images are not allowed", "They need alt text"], answer: 0, why: "Text is easier to style and loads faster." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

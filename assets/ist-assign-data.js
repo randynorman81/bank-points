@@ -300,5 +300,491 @@ window.ISTASSIGN = {
    "title": "The Bandwidth Highway",
    "blurb": "Turn devices on and off, change the plan, and find out why a call freezes when someone starts a download."
   }
+ },
+ "3.1": {
+  "title": "Your First Page: The Encyclopedia Entry",
+  "company": "Web Editor",
+  "blurb": "Plan and build a plain, text-heavy page in your own words: your own skeleton, at least 3 section headings and 6 paragraphs.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "6.1w",
+   "a": "6.1a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-3-1-skeleton.html",
+   "title": "Build the Skeleton",
+   "blurb": "Fill in html, head and body and see what shows and what stays hidden."
+  }
+ },
+ "3.2": {
+  "title": "The Ugliest Website Ever",
+  "company": "Web Editor",
+  "blurb": "Pick one of 10 terrible themes and make the most eye-burning page you can, using color and background-color on purpose.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "6.2w",
+   "a": "6.2a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-3-2-color-lab.html",
+   "title": "The Color Lab",
+   "blurb": "Paint a poster with style attributes and see which color combinations work."
+  }
+ },
+ "3.3": {
+  "title": "Type That Shouts",
+  "company": "Web Editor",
+  "blurb": "Pick one of 10 themes and use big, small, centered and uppercase text on purpose to give the page a loud voice and a quiet one.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "6.20w",
+   "a": "6.20a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-3-3-type-lab.html",
+   "title": "The Type Lab",
+   "blurb": "Play with size, alignment and case until the heading owns the page."
+  }
+ },
+ "3.4": {
+  "title": "Dress Up the Text",
+  "company": "Web Editor",
+  "blurb": "Pick one of 10 themes and use bold, italic, line breaks, horizontal lines and styled spans at least 3 times each.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "6.3w",
+   "a": "6.3a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-3-4-tag-lab.html",
+   "title": "The Editing Tag Lab",
+   "blurb": "Use strong, em, br, hr and span in one small page."
+  }
+ },
+ "3.5": {
+  "title": "Fonts With Personality",
+  "company": "Web Editor",
+  "blurb": "Pick one of 10 themes and give your page a personality with two Google fonts.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "6.35w",
+   "a": "6.35a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-3-5-font-lab.html",
+   "title": "The Google Fonts Lab",
+   "blurb": "Add a font link and a font-family rule and watch the page change character."
+  }
+ },
+ "3.6": {
+  "title": "Boxes and Borders",
+  "company": "Web Editor",
+  "blurb": "Pick one of 10 themes (a ticket, a trading card, a museum label) and use borders in at least two styles, including one side only.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "6.4w",
+   "a": "6.4a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-3-6-border-lab.html",
+   "title": "The Border Lab",
+   "blurb": "Turn plain text into a ticket with solid, dashed and one-sided borders."
+  }
+ },
+ "3.7": {
+  "title": "A Page With Pictures",
+  "company": "Web Editor",
+  "blurb": "Pick one of 10 themes and build a page with at least 3 sized images with alt text and a favicon.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "6.7w",
+   "a": "6.7a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-3-7-image-lab.html",
+   "title": "The Image Lab",
+   "blurb": "Add images, write alt text and size them with percentages."
+  }
+ },
+ "3.8": {
+  "title": "Emoji and Symbol Page",
+  "company": "Web Editor",
+  "blurb": "Pick one of 10 themes and use emojis and symbols as text, at least 3 of each.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "6.75w",
+   "a": "6.75a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-3-8-emoji-lab.html",
+   "title": "The Emoji and Symbol Lab",
+   "blurb": "Drop emojis and symbol entities into text and watch them scale."
+  }
+ },
+ "3.9": {
+  "title": "The Link Hub",
+  "company": "Web Editor",
+  "blurb": "Pick one of 10 themes and build a one-page hub of links, including one that opens in a new tab and a clickable image.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "6.6w",
+   "a": "6.6a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-3-9-link-lab.html",
+   "title": "The Link Lab",
+   "blurb": "Build links that open in a new tab, links that stay, and a picture that is a link."
+  }
+ },
+ "3.10": {
+  "title": "Lists That Start Arguments",
+  "company": "Web Editor",
+  "blurb": "Pick one of 10 themes and build with ordered, unordered and nested lists, at least 3 lists and 9 items.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "6.5w",
+   "a": "6.5a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-3-10-list-lab.html",
+   "title": "The List Lab",
+   "blurb": "Build a top-10 list and learn what real list tags buy you."
+  }
+ },
+ "4.1": {
+  "title": "Postcards From a Trip",
+  "company": "Web Editor",
+  "blurb": "A page of postcards from a trip. Each postcard is a box, and you frame it with padding, border and margin.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "7.1w",
+   "a": "7.1a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-4-1-box-lab.html",
+   "title": "The Box Model Lab",
+   "blurb": "Tune padding, border and margin and watch the box change."
+  }
+ },
+ "4.2": {
+  "title": "The Mood Board",
+  "company": "Web Editor",
+  "blurb": "A page that uses a palette of hex colors to create a vibe: a spooky night, a beach day, a neon city or a cozy cabin.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "7.2w",
+   "a": "7.2a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-4-2-color-lab.html",
+   "title": "The Hex Color Lab",
+   "blurb": "Mix hex colors and build a palette."
+  }
+ },
+ "4.3": {
+  "title": "Your Own Streaming App",
+  "company": "Web Editor",
+  "blurb": "The home screen of your own streaming app: a menu bar of buttons in a row and one giant PLAY button, built with display.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "7.3w",
+   "a": "7.3a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-4-3-display-lab.html",
+   "title": "The Display Lab",
+   "blurb": "Turn a stack of links into a menu bar with one property."
+  }
+ },
+ "4.4": {
+  "title": "The Profile Page",
+  "company": "Web Editor",
+  "blurb": "A profile page with a sidebar on the left and a feed of posts on the right, built from divs.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "7.4w",
+   "a": "7.4a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-4-4-div-lab.html",
+   "title": "The Div Layout Lab",
+   "blurb": "Build a sidebar and a feed side by side from divs."
+  }
+ },
+ "4.5": {
+  "title": "The Leaderboard",
+  "company": "Web Editor",
+  "blurb": "A leaderboard built as a table, plus a rules and prizes section.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "7.5w",
+   "a": "7.5a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-4-5-table-lab.html",
+   "title": "The Table Lab",
+   "blurb": "Build a leaderboard and use colspan."
+  }
+ },
+ "5.1": {
+  "title": "One Style Sheet, Many Pages",
+  "company": "Web Editor",
+  "blurb": "Style a page with an external stylesheet and classes you write once and reuse.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "8.1w",
+   "a": "8.1a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-5-1-class-lab.html",
+   "title": "The Class Lab",
+   "blurb": "Write a class once and use it on three boxes."
+  }
+ },
+ "5.2": {
+  "title": "The Hero Banner",
+  "company": "Web Editor",
+  "blurb": "Style one special element by its id, and learn why ids must be unique.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "8.2w",
+   "a": "8.2a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-5-2-id-lab.html",
+   "title": "The ID Lab",
+   "blurb": "Style a hero banner by id."
+  }
+ },
+ "5.3": {
+  "title": "When Rules Collide",
+  "company": "Web Editor",
+  "blurb": "Predict which rule wins when selectors fight, and control the outcome with specificity.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "8.3w",
+   "a": "8.3a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-5-3-specificity-lab.html",
+   "title": "The Specificity Lab",
+   "blurb": "Rig the fight between tag, class, id and inline styles."
+  }
+ },
+ "5.4": {
+  "title": "Make It React",
+  "company": "Web Editor",
+  "blurb": "Build links and buttons that change when you hover, with smooth transitions.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "8.4w",
+   "a": "8.4a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-5-4-hover-lab.html",
+   "title": "The Hover Lab",
+   "blurb": "Build a button that glows and a link that changes on hover."
+  }
+ },
+ "5.5": {
+  "title": "Line Them Up",
+  "company": "Web Editor",
+  "blurb": "Lay out a page in a row or column with flexbox.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "8.5w",
+   "a": "8.5a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-5-5-flex-lab.html",
+   "title": "The Flexbox Playground",
+   "blurb": "Learn what justify-content and align-items really do."
+  }
+ },
+ "5.6": {
+  "title": "The Photo Grid",
+  "company": "Web Editor",
+  "blurb": "Lay out a page in rows and columns with CSS Grid.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "8.6w",
+   "a": "8.6a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-5-6-grid-lab.html",
+   "title": "The Grid Playground",
+   "blurb": "Build a photo grid and make one tile span two columns."
+  }
+ },
+ "6.1": {
+  "title": "Plug In Bootstrap",
+  "company": "Web Editor",
+  "blurb": "Build a brand-new website that loads Bootstrap's CSS and uses its container and buttons.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "9.1w",
+   "a": "9.1a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-6-1-setup-lab.html",
+   "title": "The Setup Lab",
+   "blurb": "Link Bootstrap, add class names, and watch a plain page look professional."
+  }
+ },
+ "6.2": {
+  "title": "Twelve Columns",
+  "company": "Web Editor",
+  "blurb": "Lay out a page with Bootstrap's 12-column grid so it rearranges itself on a phone.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "9.2w",
+   "a": "9.2a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-6-2-grid-lab.html",
+   "title": "The Bootstrap Grid Lab",
+   "blurb": "Build rows of columns and watch them stack."
+  }
+ },
+ "6.3": {
+  "title": "Look Finished",
+  "company": "Web Editor",
+  "blurb": "Use Bootstrap's typography, theme colors and buttons to make a page look finished with class names alone.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "9.3w",
+   "a": "9.3a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-6-3-style-lab.html",
+   "title": "The Bootstrap Style Lab",
+   "blurb": "Style a page using only classes."
+  }
+ },
+ "6.4": {
+  "title": "The Professional Navbar",
+  "company": "Web Editor",
+  "blurb": "Build a responsive navigation bar from Bootstrap's pieces.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "9.4w",
+   "a": "9.4a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-6-4-navbar-lab.html",
+   "title": "The Navbar Lab",
+   "blurb": "Assemble a navbar in about ten lines."
+  }
+ },
+ "6.5": {
+  "title": "A Row of Cards",
+  "company": "Web Editor",
+  "blurb": "Build cards and lay three of them out side by side.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "9.5w",
+   "a": "9.5a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-6-5-card-lab.html",
+   "title": "The Card Lab",
+   "blurb": "Build one card, then copy it into a row of three."
+  }
+ },
+ "6.6": {
+  "title": "The Sign-Up Form",
+  "company": "Web Editor",
+  "blurb": "Build a sign-up form with Bootstrap's form classes.",
+  "w": null,
+  "a": null,
+  "ed": {
+   "w": "9.6w",
+   "a": "9.6a",
+   "base": "../unit-6/editor.html?lesson=",
+   "live": "../unit-6/live.js?v=20261128"
+  },
+  "play": {
+   "href": "play-6-6-form-lab.html",
+   "title": "The Form Lab",
+   "blurb": "Build a form with labels, fields, a checkbox and a submit button."
+  }
  }
 };

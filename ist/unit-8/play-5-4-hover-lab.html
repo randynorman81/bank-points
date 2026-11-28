@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Hover Lab | Unit 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 5: Intro to CSS</a><a href="hover-notes.html">Notes: Pseudo-classes and Hover Effects</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 5.4 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Hover Lab</h1>
+  <p class="deck">Pseudo-classes react to the mouse. Build a button that glows and a link that changes when you hover.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<a href=\"#\" class=\"btn\">Click me</a>\n<p class=\"hint\">Hover over the button.</p>", css: ".btn {\n  display: inline-block;\n  padding: 10px 16px;\n  background: #2563eb;\n  color: white;\n  text-decoration: none;\n}", full: false, bootstrap: false, win: null, tasks: [
+    { t: "Add a .btn:hover rule that changes the background-color", test: function (d, w, s) { return /\.btn:hover\s*\{[^}]*background/i.test(s.css); } },
+    { t: "Make the hover change something else too, like color or transform", test: function (d, w, s) { return /\.btn:hover\s*\{[^}]*(color|transform|box-shadow|border)/i.test(s.css) && (s.css.match(/\.btn:hover\s*\{([^}]*)\}/)[1].split(';').filter(function(x){return x.trim();}).length>=2); } },
+    { t: "Add a transition to .btn so the change is smooth", test: function (d, w, s) { return /transition\s*:/i.test(s.css); } },
+    { t: "Add a second pseudo-class rule, like a:hover or p:first-child", test: function (d, w, s) { return /(a:hover|:first-child|:last-child|:active|:focus)/i.test(s.css); } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "What does :hover match?", options: ["An element while the mouse is over it", "Every element", "A link already clicked", "The first child"], answer: 0, why: ":hover only applies while hovering." },
+    { who: "Quick check", prompt: "What does :first-child match?", options: ["An element that is the first child of its parent", "The first word", "The first page", "The h1 only"], answer: 0, why: "It selects by position." },
+    { who: "Quick check", prompt: "What does transition do?", options: ["Animates a change smoothly", "Moves the page", "Hides elements", "Loads a font"], answer: 0, why: "Without it, hover changes snap instantly." },
+    { who: "Quick check", prompt: "Where should the hover rule go if it has the same specificity as the base rule?", options: ["After it", "Before it", "In the HTML", "Anywhere, it never matters"], answer: 0, why: "Later wins a tie." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

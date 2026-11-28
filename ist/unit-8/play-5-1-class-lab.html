@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Class Lab | Unit 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 5: Intro to CSS</a><a href="external-css-notes.html">Notes: External CSS and Classes</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 5.1 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Class Lab</h1>
+  <p class="deck">Write a class once, use it everywhere. Build a card style in CSS and apply it to three boxes.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<div>Pizza</div>\n<div>Pasta</div>\n<div>Salad</div>", css: ".card {\n  \n}", full: false, bootstrap: false, win: null, tasks: [
+    { t: "Add 3 declarations to the .card rule (like padding, border and background-color)", test: function (d, w, s) { return (s.css.match(/\.card\s*\{([^}]*)\}/)||[0,''])[1].split(';').filter(function(x){return x.trim();}).length>=3; } },
+    { t: "Apply class=\"card\" to all three divs", test: function (d, w, s) { return n(d,'div.card')>=3; } },
+    { t: "Add a second class, .special, and use it on just one div (like a different background-color)", test: function (d, w, s) { return /\.special\s*\{/.test(s.css) && n(d,'.special')===1; } },
+    { t: "Style a tag selector too (like div { font-family: Arial; })", test: function (d, w, s) { return /(^|\n)\s*(div|body|h1|p)\s*\{/.test(s.css); } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "How do you write a class selector in CSS?", options: [".name { ... }", "#name { ... }", "name: { ... }", "class name { ... }"], answer: 0, why: "A class selector starts with a dot." },
+    { who: "Quick check", prompt: "How do you use a class in HTML?", options: ["class=\"name\"", "id=\"name\"", "style=\"name\"", "href=\"name\""], answer: 0, why: "The class attribute." },
+    { who: "Quick check", prompt: "Why use an external CSS file?", options: ["One style sheet can style many pages", "It is required", "It makes pages slower", "It hides the HTML"], answer: 0, why: "Change the file once, every page updates." },
+    { who: "Quick check", prompt: "Can many elements share one class?", options: ["Yes", "No, only one", "Only two", "Only inside a div"], answer: 0, why: "That is the whole point of a class." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Flexbox Playground | Unit 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 5: Intro to CSS</a><a href="flexbox-notes.html">Notes: Flexbox Basics</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 5.5 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Flexbox Playground</h1>
+  <p class="deck">Flexbox lines things up in one direction. Turn it on and learn what justify-content and align-items really do.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<div class=\"row\">\n  <div class=\"b\">One</div>\n  <div class=\"b\">Two</div>\n  <div class=\"b\">Three</div>\n</div>", css: ".row {\n  background: #e2e8f0;\n  height: 160px;\n}\n.b {\n  background: #38bdf8;\n  padding: 12px;\n  margin: 4px;\n}", full: false, bootstrap: false, win: null, tasks: [
+    { t: "Make .row a flex container so the boxes sit in a row (display: flex)", test: function (d, w, s) { var a=d.querySelectorAll('.b'); return cs(w,d.querySelector('.row'),'display')==='flex' && a[1].offsetLeft>a[0].offsetLeft; } },
+    { t: "Spread them out with justify-content: space-between", test: function (d, w, s) { return /justify-content\s*:\s*space-(between|around|evenly)/i.test(s.css); } },
+    { t: "Center them vertically with align-items: center", test: function (d, w, s) { return /align-items\s*:\s*center/i.test(s.css); } },
+    { t: "Stack them with flex-direction: column", test: function (d, w, s) { return /flex-direction\s*:\s*column/i.test(s.css); } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "What turns on flexbox?", options: ["display: flex on the container", "flex on every child", "float: flex", "position: flex"], answer: 0, why: "The parent becomes the flex container." },
+    { who: "Quick check", prompt: "What does justify-content control?", options: ["Spacing along the main axis", "Text color", "Height only", "The page title"], answer: 0, why: "In a row, that is left to right." },
+    { who: "Quick check", prompt: "What does align-items control?", options: ["Alignment along the cross axis", "Spacing along the row", "Font weight", "Borders"], answer: 0, why: "In a row, that is top to bottom." },
+    { who: "Quick check", prompt: "What does flex-direction: column do?", options: ["Stacks the items vertically", "Makes columns of text", "Hides the items", "Adds a border"], answer: 0, why: "The main axis becomes vertical." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

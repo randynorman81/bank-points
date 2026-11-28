@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Card Lab | Unit 6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 6: Bootstrap</a><a href="9-5-cards.html">Notes: Cards</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 6.5 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Card Lab</h1>
+  <p class="deck">Cards are the box every shopping site and feed uses. Build one, then copy it into a row of three.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<div class=\"container\">\n  <div class=\"card\">\n    <div class=\"card-body\">\n      <h5 class=\"card-title\">Pizza</h5>\n      <p class=\"card-text\">Fresh and hot.</p>\n    </div>\n  </div>\n</div>", css: null, full: false, bootstrap: true, win: null, tasks: [
+    { t: "Add a button to the card body: a btn with a theme color", test: function (d, w, s) { return !!d.querySelector('.card-body .btn'); } },
+    { t: "Make 3 cards in all", test: function (d, w, s) { return n(d,'.card')>=3; } },
+    { t: "Put the cards in a row with each in a col, like col-md-4", test: function (d, w, s) { return n(d,'.row .col-md-4 .card, .row [class*="col"] .card')>=3; } },
+    { t: "Give each card a title and text", test: function (d, w, s) { return n(d,'.card-title')>=3 && n(d,'.card-text')>=3; } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "Which class makes a card?", options: ["card", "box", "panel", "tile"], answer: 0, why: "card on the outer div." },
+    { who: "Quick check", prompt: "Which class holds the card's padding and content?", options: ["card-body", "card-content", "inner", "card-text only"], answer: 0, why: "Inside the card, put a card-body." },
+    { who: "Quick check", prompt: "What class styles a card's heading?", options: ["card-title", "title", "card-head", "h5"], answer: 0, why: "card-title on the heading." },
+    { who: "Quick check", prompt: "How do you put three cards side by side?", options: ["Put each in a column of a row", "Use a table", "Use br", "Use hr"], answer: 0, why: "Rows and columns again." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

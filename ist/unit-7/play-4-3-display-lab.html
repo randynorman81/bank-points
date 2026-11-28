@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Display Lab | Unit 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 4: Advanced HTML</a><a href="display-notes.html">Notes: Display (Block vs Inline)</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 4.3 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Display Lab</h1>
+  <p class="deck">Block elements stack, inline elements flow. Turn a stack of links into a menu bar with one property.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<div class=\"menu\">\n  <a href=\"#\">Home</a>\n  <a href=\"#\">Shows</a>\n  <a href=\"#\">Music</a>\n</div>\n<div class=\"play\">PLAY</div>", css: ".menu a {\n  display: block;\n  background: #1e293b;\n  color: white;\n  padding: 10px;\n}\n.play {\n  background: #ef4444;\n  color: white;\n  padding: 12px;\n}", full: false, bootstrap: false, win: null, tasks: [
+    { t: "Put the three menu links in a row by changing display on .menu a", test: function (d, w, s) { var a=d.querySelectorAll('.menu a'); return a.length>=3 && a[1].offsetLeft>a[0].offsetLeft && a[2].offsetLeft>a[1].offsetLeft; } },
+    { t: "Make the PLAY button shrink to fit its text with display: inline-block", test: function (d, w, s) { var e=d.querySelector('.play'); return e && cs(w,e,'display')==='inline-block'; } },
+    { t: "Give the PLAY button a width of 200px", test: function (d, w, s) { var e=d.querySelector('.play'); return e && e.offsetWidth>=200 && cs(w,e,'display')==='inline-block'; } },
+    { t: "Hide one link completely with display: none", test: function (d, w, s) { return /display\s*:\s*none/i.test(s.css); } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "What do block elements do?", options: ["Start on a new line and fill the width", "Sit next to each other", "Disappear", "Shrink to the text"], answer: 0, why: "div, p and h1 are block." },
+    { who: "Quick check", prompt: "What do inline elements do?", options: ["Flow with the text", "Always take a full line", "Have no content", "Need a width"], answer: 0, why: "span and a are inline." },
+    { who: "Quick check", prompt: "What does inline-block give you?", options: ["Side by side like inline, but you can set width and height", "A hidden box", "A fixed page", "A full-width box"], answer: 0, why: "A mix of both." },
+    { who: "Quick check", prompt: "What does display: none do?", options: ["Removes the element from the page", "Makes it transparent but still there", "Shrinks it", "Colors it"], answer: 0, why: "It is not shown and takes no space." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

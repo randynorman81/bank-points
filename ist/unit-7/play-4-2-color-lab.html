@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Hex Color Lab | Unit 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 4: Advanced HTML</a><a href="colors-notes.html">Notes: Colors (Names and Hex)</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 4.2 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Hex Color Lab</h1>
+  <p class="deck">Hex colors are three pairs: red, green, blue. Mix a palette and build a vibe.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<div class=\"mood\">A cozy cabin</div>\n<p>Pick your palette.</p>", css: ".mood {\n  padding: 24px;\n  color: white;\n  background-color: #7c2d12;\n}", full: false, bootstrap: false, win: null, tasks: [
+    { t: "Change the .mood background to a different hex color (like #0f766e)", test: function (d, w, s) { var e=d.querySelector('.mood'); return e && cs(w,e,'backgroundColor')!=='rgb(124, 45, 18)' && /#[0-9a-f]{6}/i.test(s.css); } },
+    { t: "Use at least 3 different hex colors in your CSS", test: function (d, w, s) { var m=(s.css.match(/#[0-9a-f]{6}/gi)||[]).map(function(x){return x.toLowerCase();}); return new Set(m).size>=3; } },
+    { t: "Use one named color too (like tomato or navy)", test: function (d, w, s) { return /:\s*(tomato|navy|teal|orange|crimson|gold|coral|purple)\b/i.test(s.css); } },
+    { t: "Give the paragraph a color from your palette", test: function (d, w, s) { return /p\s*\{[^}]*color/i.test(s.css); } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "How many characters follow the # in a hex color?", options: ["6", "3 only", "8", "2"], answer: 0, why: "Three pairs: red, green and blue." },
+    { who: "Quick check", prompt: "What does #000000 make?", options: ["Black", "White", "Red", "Gray"], answer: 0, why: "No red, green or blue light is black." },
+    { who: "Quick check", prompt: "What does #ffffff make?", options: ["White", "Black", "Yellow", "Clear"], answer: 0, why: "Full red, green and blue is white." },
+    { who: "Quick check", prompt: "What is the biggest value of a hex pair?", options: ["FF", "99", "ZZ", "100"], answer: 0, why: "00 is none, FF is the most." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

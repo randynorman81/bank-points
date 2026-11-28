@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Color Lab | Unit 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 3: Web Design (HTML)</a><a href="style-attribute-notes.html">Notes: The Style Attribute and Colors</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 3.2 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Color Lab</h1>
+  <p class="deck">The style attribute lets you paint any tag. Add color and background-color to the page and see which combos make it readable, and which make it painful.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<h1>My Poster</h1>\n<h2>Coming soon</h2>\n<p>This page needs some color.</p>", css: null, full: false, bootstrap: false, win: null, tasks: [
+    { t: "Give the heading 1 a text color: style=\"color: red;\" (or any color)", test: function (d, w, s) { var e=d.querySelector('h1'); return e && cs(w,e,'color')!=='rgb(17, 17, 17)' && cs(w,e,'color')!=='rgb(0, 0, 0)'; } },
+    { t: "Give the paragraph a background-color", test: function (d, w, s) { var e=d.querySelector('p'); return e && !clear(cs(w,e,'backgroundColor')); } },
+    { t: "Give the body a background-color so the whole page changes", test: function (d, w, s) { return !clear(cs(w,d.body,'backgroundColor')) && cs(w,d.body,'backgroundColor')!=='rgb(255, 255, 255)'; } },
+    { t: "Use a text color on at least 3 different tags", test: function (d, w, s) { return n(d,'[style*="color"]')>=3; } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "Which attribute lets you add colors and styles to one tag?", options: ["style", "class", "color", "paint"], answer: 0, why: "The style attribute holds CSS for that one tag." },
+    { who: "Quick check", prompt: "How do you color the text of a tag red?", options: ["style=\"color: red;\"", "style=\"text: red;\"", "color=\"red\"", "style=\"background: text red\""], answer: 0, why: "color changes the text. background-color changes the box behind it." },
+    { who: "Quick check", prompt: "What is the problem with yellow text on a white background?", options: ["It is hard to read: not enough contrast", "Yellow is not a color in HTML", "Backgrounds cannot be white", "Nothing, it is fine"], answer: 0, why: "Dark backgrounds need light text and the reverse." },
+    { who: "Quick check", prompt: "What separates two style rules inside one style attribute?", options: ["A semicolon", "A comma", "A period", "A space only"], answer: 0, why: "Each property ends with a semicolon." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

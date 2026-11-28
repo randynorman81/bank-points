@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Border Lab | Unit 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 3: Web Design (HTML)</a><a href="borders-notes.html">Notes: Borders</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 3.6 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Border Lab</h1>
+  <p class="deck">Borders turn plain text into cards, tickets and labels. Try solid, dashed, dotted, and a border on only one side.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<h2>Concert Ticket</h2>\n<p>Row A, Seat 7</p>\n<p>Doors open at 7pm</p>", css: null, full: false, bootstrap: false, win: null, tasks: [
+    { t: "Give a tag a border: border: 3px solid black;", test: function (d, w, s) { return !!d.querySelector('[style*="border"]'); } },
+    { t: "Use at least two different border styles (solid, dashed, dotted)", test: function (d, w, s) { var st={}; (s.html.match(/(solid|dashed|dotted|double)/gi)||[]).forEach(function(x){st[x.toLowerCase()]=1;}); return Object.keys(st).length>=2; } },
+    { t: "Put a border on just one side, like border-bottom", test: function (d, w, s) { return /border-(top|bottom|left|right)\s*:/i.test(s.html); } },
+    { t: "Add border-radius to round a corner", test: function (d, w, s) { return /border-radius\s*:/i.test(s.html); } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "Which three things does the border shorthand set?", options: ["Width, style and color", "Height, width and speed", "Color, size and font", "Top, bottom and side"], answer: 0, why: "Like border: 3px solid black." },
+    { who: "Quick check", prompt: "Which style draws a dashed line?", options: ["dashed", "dash", "broken", "line"], answer: 0, why: "The style keyword is dashed." },
+    { who: "Quick check", prompt: "How do you put a border on only the bottom?", options: ["border-bottom: 2px solid red;", "border: bottom;", "bottom-border: red;", "border=bottom"], answer: 0, why: "Use border-top, border-right, border-bottom or border-left." },
+    { who: "Quick check", prompt: "What does border-radius do?", options: ["Rounds the corners", "Makes the border thicker", "Hides the border", "Colors the border"], answer: 0, why: "Bigger numbers mean rounder corners." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

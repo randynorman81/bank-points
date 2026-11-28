@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The ID Lab | Unit 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 5: Intro to CSS</a><a href="css-id-notes.html">Notes: CSS by ID</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 5.2 &nbsp;/&nbsp; Interactive</div>
+  <h1>The ID Lab</h1>
+  <p class="deck">An id is a name that belongs to exactly one element. Style a hero banner by its id.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<div id=\"hero\">Welcome</div>\n<p>About us</p>", css: "#hero {\n  \n}", full: false, bootstrap: false, win: null, tasks: [
+    { t: "Style #hero with a background-color and a font-size", test: function (d, w, s) { var e=d.querySelector('#hero'); return e && !clear(cs(w,e,'backgroundColor')) && px(cs(w,e,'fontSize'))>16; } },
+    { t: "Give the hero a padding of at least 20px", test: function (d, w, s) { var e=d.querySelector('#hero'); return e && px(cs(w,e,'paddingTop'))>=20; } },
+    { t: "Add a second id on the paragraph, like id=\"about\", and style it with #about", test: function (d, w, s) { return !!d.querySelector('p[id]') && /#about\s*\{|#\w+\s*\{[^}]*\}[\s\S]*#\w+\s*\{/.test(s.css); } },
+    { t: "Make sure no two elements share the same id", test: function (d, w, s) { var ids=[].map.call(d.querySelectorAll('[id]'),function(e){return e.id;}); return ids.length>=2 && new Set(ids).size===ids.length; } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "How do you write an id selector?", options: ["#name { ... }", ".name { ... }", "id name { ... }", "name# { ... }"], answer: 0, why: "An id selector starts with a hash." },
+    { who: "Quick check", prompt: "How many elements should share one id?", options: ["Exactly one", "As many as you like", "Two", "None"], answer: 0, why: "Ids must be unique on a page." },
+    { who: "Quick check", prompt: "What is the difference between a class and an id?", options: ["A class can be reused, an id is unique", "No difference", "An id is for colors only", "A class is only for text"], answer: 0, why: "Use a class for repeated styles, an id for one special thing." },
+    { who: "Quick check", prompt: "Which is stronger: a class or an id?", options: ["An id", "A class", "They tie always", "The tag"], answer: 0, why: "Ids are more specific than classes." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

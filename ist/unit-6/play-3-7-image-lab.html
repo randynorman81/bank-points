@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Image Lab | Unit 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 3: Web Design (HTML)</a><a href="images-notes.html">Notes: Images</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 3.7 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Image Lab</h1>
+  <p class="deck">Images need a source and alt text, and the right width. Add a few and size them with percentages.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<h1>Photo Album</h1>\n<img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200'%3E%3Crect width='300' height='200' fill='%2338bdf8'/%3E%3Ccircle cx='150' cy='100' r='60' fill='%23fbbf24'/%3E%3C/svg%3E\" alt=\"A sunny day\" width=\"300\">", css: null, full: false, bootstrap: false, win: null, tasks: [
+    { t: "Add a second image (copy the img tag) with its own alt text", test: function (d, w, s) { return n(d,'img')>=2; } },
+    { t: "Every image has alt text", test: function (d, w, s) { var im=d.querySelectorAll('img'); return im.length>0 && [].every.call(im,function(i){return (i.getAttribute('alt')||'').trim().length>0;}); } },
+    { t: "Size an image by width only (no height), as a percentage like width: 50%;", test: function (d, w, s) { return /width\s*:\s*\d+%/i.test(s.html); } },
+    { t: "Add a third image", test: function (d, w, s) { return n(d,'img')>=3; } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "Which attribute says where an image is?", options: ["src", "href", "link", "image"], answer: 0, why: "src is the source of the image." },
+    { who: "Quick check", prompt: "What is alt text for?", options: ["Describing the image when it cannot be seen", "Making it larger", "Linking it", "Coloring it"], answer: 0, why: "Screen readers read it, and it shows if the image fails." },
+    { who: "Quick check", prompt: "Why size an image by width only?", options: ["The height scales so the picture is not squished", "Height is not allowed", "It makes the file smaller", "Width is the only attribute"], answer: 0, why: "Setting both can distort the picture." },
+    { who: "Quick check", prompt: "Does the img tag need a closing tag?", options: ["No", "Yes, always", "Only in the head", "Only for big images"], answer: 0, why: "img stands alone." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Table Lab | Unit 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 4: Advanced HTML</a><a href="tables-notes.html">Notes: Tables</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 4.5 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Table Lab</h1>
+  <p class="deck">Rows, headers, cells. Build a leaderboard table and learn what colspan does.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<table>\n  <tr>\n    <th>Player</th>\n    <th>Score</th>\n  </tr>\n  <tr>\n    <td>Maya</td>\n    <td>980</td>\n  </tr>\n</table>", css: "table { border-collapse: collapse; }\nth, td { padding: 8px; }", full: false, bootstrap: false, win: null, tasks: [
+    { t: "Add at least 4 more players (each a tr with td cells)", test: function (d, w, s) { return n(d,'tr')>=5; } },
+    { t: "Add a third column header, like Rank, and cells under it", test: function (d, w, s) { return n(d,'th')>=3 && n(d,'tr:nth-child(2) td')>=3; } },
+    { t: "Give the table borders: add border: 1px solid black to th and td", test: function (d, w, s) { var c=d.querySelector('td'); return c && px(cs(w,c,'borderTopWidth'))>=1; } },
+    { t: "Add a row with one cell that spans all columns using colspan", test: function (d, w, s) { return !!d.querySelector('[colspan]'); } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "Which tag makes a row?", options: ["tr", "td", "th", "row"], answer: 0, why: "tr is a table row." },
+    { who: "Quick check", prompt: "Which tag makes a header cell?", options: ["th", "td", "tr", "head"], answer: 0, why: "th cells are bold and centered by default." },
+    { who: "Quick check", prompt: "Which tag makes a regular cell?", options: ["td", "tr", "th", "cell"], answer: 0, why: "td is table data." },
+    { who: "Quick check", prompt: "What does colspan do?", options: ["Makes a cell stretch across several columns", "Adds a column to the page", "Colors the column", "Deletes a column"], answer: 0, why: "colspan=\"2\" spans two columns." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

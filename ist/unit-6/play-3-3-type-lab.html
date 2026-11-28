@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Type Lab | Unit 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 3: Web Design (HTML)</a><a href="text-size-align-notes.html">Notes: Text Size, Alignment and Case</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 3.3 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Type Lab</h1>
+  <p class="deck">Size, alignment and case are how a page gets a loud voice and a quiet one. Play with them until the heading owns the page.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<h1>Grand Opening</h1>\n<p>Fresh pizza every day.</p>\n<p>Come hungry.</p>", css: null, full: false, bootstrap: false, win: null, tasks: [
+    { t: "Add a heading 3 (h3) with a small label like Hours", test: function (d, w, s) { return n(d,'h3')>=1; } },
+    { t: "Give two different tags two different font-size values in pixels (like 40px and 18px)", test: function (d, w, s) { var a={}; d.querySelectorAll('body *').forEach(function(e){ if(e.style.fontSize && /px/.test(e.style.fontSize)) a[e.style.fontSize]=1; }); return Object.keys(a).length>=2; } },
+    { t: "Center one tag with text-align: center", test: function (d, w, s) { return !!d.querySelector('[style*="text-align"][style*="center"]'); } },
+    { t: "Use text-transform: uppercase on one tag", test: function (d, w, s) { return !!d.querySelector('[style*="uppercase"]'); } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "Which property changes how big text is?", options: ["font-size", "text-size", "size", "font-big"], answer: 0, why: "font-size takes a number and a unit like 24px." },
+    { who: "Quick check", prompt: "What does text-align: center do?", options: ["Centers the text inside its box", "Centers the whole page", "Makes the text bold", "Moves the text to the top"], answer: 0, why: "text-align is horizontal alignment of text." },
+    { who: "Quick check", prompt: "What does text-transform: uppercase do?", options: ["Shows the letters as capitals", "Makes the text bigger", "Changes the file", "Bolds the text"], answer: 0, why: "It changes how the text is displayed, not what you typed." },
+    { who: "Quick check", prompt: "Which heading tag is for a small label like Hours or Menu?", options: ["h3", "h1", "head", "title"], answer: 0, why: "Use smaller headings for smaller sections." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Grid Playground | Unit 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 5: Intro to CSS</a><a href="grid-notes.html">Notes: CSS Grid Basics</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 5.6 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Grid Playground</h1>
+  <p class="deck">Grid lays things out in rows and columns at once. Build a photo grid and make one tile span two columns.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<div class=\"grid\">\n  <div class=\"t\">1</div>\n  <div class=\"t\">2</div>\n  <div class=\"t\">3</div>\n  <div class=\"t\">4</div>\n  <div class=\"t\">5</div>\n  <div class=\"t\">6</div>\n</div>", css: ".grid {\n  \n}\n.t {\n  background: #a78bfa;\n  padding: 18px;\n  color: white;\n}", full: false, bootstrap: false, win: null, tasks: [
+    { t: "Make .grid a grid (display: grid)", test: function (d, w, s) { return cs(w,d.querySelector('.grid'),'display')==='grid'; } },
+    { t: "Make 3 equal columns with grid-template-columns: repeat(3, 1fr)", test: function (d, w, s) { var a=d.querySelectorAll('.t'); var l={}; [].forEach.call(a,function(e){l[e.offsetLeft]=1;}); return Object.keys(l).length===3; } },
+    { t: "Add a gap between the tiles", test: function (d, w, s) { var g=d.querySelector('.grid'); return px(cs(w,g,'columnGap'))>=8; } },
+    { t: "Make the first tile span two columns with grid-column: span 2", test: function (d, w, s) { return /grid-column\s*:\s*span\s*2/i.test(s.css) || /grid-column\s*:\s*1\s*\/\s*(3|span 2)/i.test(s.css); } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "What turns on grid?", options: ["display: grid on the container", "grid on each child", "float: grid", "table: grid"], answer: 0, why: "The parent becomes the grid container." },
+    { who: "Quick check", prompt: "What does repeat(3, 1fr) mean?", options: ["Three equal-width columns", "Three rows of text", "Repeat the page three times", "Three pixels wide"], answer: 0, why: "1fr is one share of the free space." },
+    { who: "Quick check", prompt: "What does gap do?", options: ["Adds space between rows and columns", "Adds a border", "Hides tiles", "Changes colors"], answer: 0, why: "gap is the gutter between tiles." },
+    { who: "Quick check", prompt: "What does grid-column: span 2 do?", options: ["Makes an item cover two columns", "Makes two grids", "Doubles the font", "Adds two rows"], answer: 0, why: "The item stretches across columns." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

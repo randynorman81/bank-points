@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Google Fonts Lab | Unit 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 3: Web Design (HTML)</a><a href="google-fonts-notes.html">Notes: Google Fonts</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 3.5 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Google Fonts Lab</h1>
+  <p class="deck">A font link in the head and a font-family rule are all it takes to change the whole feel of a page. Add one and give your page a personality.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<!DOCTYPE html>\n<html>\n<head>\n  <title>Font Lab</title>\n  \n</head>\n<body>\n  <h1>The Midnight Cafe</h1>\n  <p>Open every night.</p>\n</body>\n</html>", css: null, full: true, bootstrap: false, win: "Great. (The preview may not show the Google font if the page is offline, but your code is right.)", tasks: [
+    { t: "Add a link tag in the head that loads a Google font (its href starts with https://fonts.googleapis.com)", test: function (d, w, s) { return /<link[^>]+fonts\.googleapis\.com/i.test(s.html); } },
+    { t: "Use font-family with that font's name on the h1", test: function (d, w, s) { return /font-family\s*:\s*['"]?[A-Za-z ]+/i.test(s.html); } },
+    { t: "Give the body a background-color", test: function (d, w, s) { return /background-color\s*:/i.test(s.html); } },
+    { t: "Add a second font to the page, on a different tag", test: function (d, w, s) { return (s.html.match(/font-family\s*:/gi)||[]).length>=2; } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "Where does the Google Fonts link tag go?", options: ["Inside the head", "Inside a paragraph", "At the end of the body only", "In the title"], answer: 0, why: "Link tags that load things belong in the head." },
+    { who: "Quick check", prompt: "Which property picks the font?", options: ["font-family", "font-type", "text-font", "font-name"], answer: 0, why: "font-family names the font." },
+    { who: "Quick check", prompt: "Why do pages list a backup font like sans-serif?", options: ["In case the first font does not load", "To make the text larger", "To slow the page", "Because it is required"], answer: 0, why: "The backup keeps the page readable." },
+    { who: "Quick check", prompt: "Why use only two or three fonts on a page?", options: ["Too many fonts look messy", "Browsers only allow two", "Fonts cost money each", "More fonts make pages slower for free"], answer: 0, why: "A few fonts look designed, many look chaotic." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

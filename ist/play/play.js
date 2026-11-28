@@ -61,5 +61,29 @@ window.Play = (function () {
     });
     draw(false);
   }
-  return { order: order, $: $, $$: $$, shuffle: shuffle, esc: esc, tabs: tabs, rounds: rounds };
+  /* a live code lab: cfg = { html, css (string or null), full (bool: the HTML box is a whole page), bootstrap (bool), tasks:[{t, test(d, w, src)}], onDone } */
+  function codeLab(root, cfg) {
+    var hasCss = cfg.css != null, done = false, timer = null;
+    root.innerHTML = '<div class="lab2"><div class="ed"><label class="edl">' + (cfg.full ? "Your page (HTML)" : "HTML") + '</label><textarea class="ta" id="cl_html" spellcheck="false"></textarea>' + (hasCss ? '<label class="edl">CSS</label><textarea class="ta" id="cl_css" spellcheck="false"></textarea>' : "") + '<div class="opts"><button class="btn alt" id="cl_reset">Reset the code</button></div></div><div class="pv"><label class="edl">Live preview</label><iframe id="cl_fr" title="Preview" sandbox="allow-same-origin"></iframe></div></div><ul class="goal" id="cl_goals">' + cfg.tasks.map(function (t, i) { return '<li data-i="' + i + '">' + (i + 1) + '. ' + t.t + '</li>'; }).join("") + '</ul><div class="fb" id="cl_fb"></div>';
+    var th = $("#cl_html", root), tc = $("#cl_css", root), fr = $("#cl_fr", root);
+    th.value = cfg.html; if (hasCss) tc.value = cfg.css;
+    function doc() {
+      var h = th.value, c = hasCss ? tc.value : "", bs = cfg.bootstrap ? '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">' : "";
+      if (cfg.full) { var d = h; if (bs && d.indexOf("bootstrap") < 0) d = d; if (c) d = d.replace("</head>", "<style>" + c + "</style></head>"); return d; }
+      return "<!DOCTYPE html><html><head><meta charset=\"utf-8\">" + bs + "<style>body{font-family:Georgia,serif;margin:14px;color:#111;background:#fff}" + "</style><style>" + c + "</style></head><body>" + h + "</body></html>";
+    }
+    function run() {
+      fr.onload = function () {
+        var d = fr.contentDocument, w = fr.contentWindow, src = { html: th.value, css: hasCss ? tc.value : "" }, all = true;
+        cfg.tasks.forEach(function (t, i) { var ok = false; try { ok = !!t.test(d, w, src); } catch (e) { ok = false; } $('#cl_goals li[data-i="' + i + '"]', root).classList.toggle("did", ok); if (!ok) all = false; });
+        var fb = $("#cl_fb", root); if (all) { fb.className = "fb ok"; fb.textContent = cfg.win || "Every task is done. Nice work."; if (!done) { done = true; if (cfg.onDone) cfg.onDone(); } } else { fb.className = "fb"; fb.textContent = ""; }
+      };
+      fr.srcdoc = doc();
+    }
+    function later() { clearTimeout(timer); timer = setTimeout(run, 250); }
+    th.addEventListener("input", later); if (hasCss) tc.addEventListener("input", later);
+    $("#cl_reset", root).onclick = function () { th.value = cfg.html; if (hasCss) tc.value = cfg.css; run(); };
+    run();
+  }
+  return { codeLab: codeLab, order: order, $: $, $$: $$, shuffle: shuffle, esc: esc, tabs: tabs, rounds: rounds };
 })();

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Link Lab | Unit 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 3: Web Design (HTML)</a><a href="links-notes.html">Notes: Links</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 3.9 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Link Lab</h1>
+  <p class="deck">Links connect the web. Build a link hub with links that open in a new tab, links that stay, and a picture that is a link.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<h1>My Link Hub</h1>\n<p>Best places on the web:</p>\n", css: null, full: false, bootstrap: false, win: null, tasks: [
+    { t: "Add at least 3 links with an href that starts with https://", test: function (d, w, s) { var a=d.querySelectorAll('a[href^="https://"]'); return a.length>=3; } },
+    { t: "Make one link open in a new tab with target=\"_blank\"", test: function (d, w, s) { return !!d.querySelector('a[target="_blank"]'); } },
+    { t: "Keep one link in the same tab (no target)", test: function (d, w, s) { return !!d.querySelector('a[href]:not([target])'); } },
+    { t: "Make a picture clickable by putting an img inside an a tag", test: function (d, w, s) { return !!d.querySelector('a img'); } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "Which attribute holds a link's address?", options: ["href", "src", "link", "url"], answer: 0, why: "href is the hypertext reference." },
+    { who: "Quick check", prompt: "How do you open a link in a new tab?", options: ["target=\"_blank\"", "new=\"tab\"", "open=\"new\"", "href=\"new\""], answer: 0, why: "target tells the browser where to open it." },
+    { who: "Quick check", prompt: "What goes between <a> and </a>?", options: ["The clickable words or image", "The address only", "Nothing", "The target"], answer: 0, why: "That is what the visitor clicks." },
+    { who: "Quick check", prompt: "Which address is a real web link?", options: ["https://example.com", "example", "www only", "click here"], answer: 0, why: "Real links start with https://." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

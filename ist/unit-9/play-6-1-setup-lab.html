@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Setup Lab | Unit 6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 6: Bootstrap</a><a href="9-1-setting-up-bootstrap.html">Notes: Setting Up Bootstrap</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 6.1 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Setup Lab</h1>
+  <p class="deck">Bootstrap is a ready-made stylesheet. Link it, add class names, and your plain page looks professional.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<!DOCTYPE html>\n<html>\n<head>\n  <title>Bootstrap Lab</title>\n  \n</head>\n<body>\n  <h1>My Site</h1>\n  <button>Join</button>\n</body>\n</html>", css: null, full: true, bootstrap: false, win: "Done. (If the preview looks plain you may be offline: your code is still right.)", tasks: [
+    { t: "Link Bootstrap's CSS in the head (a link tag whose href contains bootstrap)", test: function (d, w, s) { return /<link[^>]+bootstrap[^>]*>/i.test(s.html); } },
+    { t: "Wrap the content in a div with class=\"container\"", test: function (d, w, s) { return /class="[^"]*\bcontainer\b/.test(s.html); } },
+    { t: "Turn the button into a Bootstrap button: class=\"btn btn-primary\"", test: function (d, w, s) { return /class="[^"]*\bbtn\b[^"]*btn-primary/.test(s.html) || /class="[^"]*btn-primary[^"]*\bbtn\b/.test(s.html); } },
+    { t: "Add a second button with a different color class, like btn-success", test: function (d, w, s) { return /btn-(success|danger|warning|info|secondary)/.test(s.html); } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "What is Bootstrap?", options: ["A CSS framework of ready-made classes", "A programming language", "A browser", "A picture format"], answer: 0, why: "You add class names and the look appears." },
+    { who: "Quick check", prompt: "How do you add Bootstrap to a page?", options: ["A link tag in the head", "Type its name in the body", "Install a program", "A script in the footer only"], answer: 0, why: "It is loaded like any external CSS." },
+    { who: "Quick check", prompt: "What does the container class do?", options: ["Centers and pads your content", "Makes it bold", "Hides it", "Adds an image"], answer: 0, why: "container gives a responsive width." },
+    { who: "Quick check", prompt: "What do btn and btn-primary do together?", options: ["Make a blue Bootstrap button", "Make a link", "Make a menu", "Make a table"], answer: 0, why: "btn styles it, btn-primary colors it." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

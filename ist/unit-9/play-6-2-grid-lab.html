@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Bootstrap Grid Lab | Unit 6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 6: Bootstrap</a><a href="9-2-the-grid-system.html">Notes: The Grid System</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 6.2 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Bootstrap Grid Lab</h1>
+  <p class="deck">Twelve columns, any layout. Build a row of three columns and watch them stack on a phone.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<div class=\"container\">\n  <div class=\"row\">\n    <div class=\"col\">One</div>\n  </div>\n</div>", css: null, full: false, bootstrap: true, win: null, tasks: [
+    { t: "Add two more columns inside the row (three in all)", test: function (d, w, s) { return n(d,'.row > [class*="col"]')>=3; } },
+    { t: "Give the columns a width: col-md-4 on each of three columns", test: function (d, w, s) { return n(d,'.col-md-4')>=3; } },
+    { t: "Make a second row with two columns, col-md-8 and col-md-4", test: function (d, w, s) { return n(d,'.col-md-8')>=1 && n(d,'.col-md-4')>=4; } },
+    { t: "Add a bg- class to one column so you can see it, like bg-info", test: function (d, w, s) { return /bg-(info|primary|success|warning|danger|secondary|light|dark)/.test(s.html); } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "How many columns does the Bootstrap grid have?", options: ["12", "10", "6", "16"], answer: 0, why: "Every row is split into 12 parts." },
+    { who: "Quick check", prompt: "What do three col-4 columns add up to?", options: ["12, a full row", "10", "16", "3"], answer: 0, why: "4 + 4 + 4 = 12." },
+    { who: "Quick check", prompt: "What does col-md-4 mean?", options: ["4 of 12 columns on medium screens and up", "4 pixels wide", "A 4th column", "Four rows"], answer: 0, why: "Below the md breakpoint it stacks." },
+    { who: "Quick check", prompt: "What goes directly inside a row?", options: ["Columns", "Rows", "Buttons only", "The head"], answer: 0, why: "Rows hold columns." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

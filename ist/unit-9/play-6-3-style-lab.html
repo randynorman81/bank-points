@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Bootstrap Style Lab | Unit 6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 6: Bootstrap</a><a href="9-3-typography-colors-and-buttons.html">Notes: Typography, Colors and Buttons</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 6.3 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Bootstrap Style Lab</h1>
+  <p class="deck">Typography, theme colors and buttons: make a plain page look finished using only class names.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<div class=\"container\">\n  <h1>Band Night</h1>\n  <p>Friday at 8pm</p>\n</div>", css: null, full: false, bootstrap: true, win: null, tasks: [
+    { t: "Center the heading and give it a text- color class, like text-center text-primary", test: function (d, w, s) { return /<h1[^>]*class="[^"]*text-center/.test(s.html) && /<h1[^>]*class="[^"]*text-(primary|secondary|success|danger|warning|info)/.test(s.html); } },
+    { t: "Add a div with bg-dark, text-white and p-3 around a heading 2", test: function (d, w, s) { return /class="[^"]*bg-dark/.test(s.html) && /class="[^"]*text-white/.test(s.html) && /class="[^"]*p-3/.test(s.html); } },
+    { t: "Add 3 buttons, each btn with a different theme color", test: function (d, w, s) { return (s.html.match(/btn btn-(primary|secondary|success|danger|warning|info)/g)||[]).length>=3; } },
+    { t: "Make one button big with btn-lg", test: function (d, w, s) { return /btn-lg/.test(s.html); } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "Which class centers text?", options: ["text-center", "center-text", "align-middle", "text-mid"], answer: 0, why: "Bootstrap's text utilities." },
+    { who: "Quick check", prompt: "Which are Bootstrap's theme colors?", options: ["primary, secondary, success, danger, warning, info", "red, green, blue", "hot, cold, warm", "big, small, medium"], answer: 0, why: "The six theme colors." },
+    { who: "Quick check", prompt: "What does p-3 do?", options: ["Adds padding", "Makes a paragraph", "Adds a picture", "Prints the page"], answer: 0, why: "p is padding, 3 is the size." },
+    { who: "Quick check", prompt: "What does btn-lg do?", options: ["Makes a large button", "Logs in", "Makes a link", "Hides the button"], answer: 0, why: "lg is large." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

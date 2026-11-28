@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The List Lab | Unit 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 3: Web Design (HTML)</a><a href="lists-notes.html">Notes: Lists</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 3.10 &nbsp;/&nbsp; Interactive</div>
+  <h1>The List Lab</h1>
+  <p class="deck">Ordered, unordered, nested and inline. Build a top-10 list that starts arguments, and learn what real list tags buy you.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Type, watch, finish the tasks</small>Change the code on the left and the page on the right updates as you type. Every task turns green when you get it.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. Live lab" }, { id: "q", label: "2. Quick check" }]);
+
+  function n(d, sel) { return d.querySelectorAll(sel).length; }
+  function cs(w, el, p) { return w.getComputedStyle(el)[p]; }
+  function px(v) { return parseFloat(v) || 0; }
+  function clear(v) { return !v || v === "rgba(0, 0, 0, 0)" || v === "transparent"; }
+  P.codeLab(P.$("#lab"), { html: "<h1>Best Snacks</h1>\n<ul>\n  <li>Chips</li>\n</ul>", css: null, full: false, bootstrap: false, win: null, tasks: [
+    { t: "Add at least 4 list items (li) to the bulleted list", test: function (d, w, s) { return n(d,'ul li')>=4; } },
+    { t: "Add a numbered list with ol and at least 3 items", test: function (d, w, s) { return n(d,'ol li')>=3; } },
+    { t: "Change a list's bullet with list-style-type (like square or circle)", test: function (d, w, s) { return /list-style-type\s*:/i.test(s.html); } },
+    { t: "Nest a list inside one of the list items", test: function (d, w, s) { return n(d,'li ul, li ol')>=1; } }
+  ], onDone: function () { T.mark("lab"); } });
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "Which tag makes a numbered list?", options: ["ol", "ul", "li", "num"], answer: 0, why: "ol is an ordered list." },
+    { who: "Quick check", prompt: "Which tag holds each item?", options: ["li", "item", "ul", "list"], answer: 0, why: "li is a list item." },
+    { who: "Quick check", prompt: "What does ul stand for?", options: ["Unordered list", "Up line", "User list", "Under line"], answer: 0, why: "Bullets, no order." },
+    { who: "Quick check", prompt: "Why use real list tags instead of typing numbers?", options: ["The browser and screen readers know it is a list", "It looks different", "Numbers are not allowed", "It makes pages longer"], answer: 0, why: "Real tags carry meaning." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>
