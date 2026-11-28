@@ -15,7 +15,7 @@ export default {
       { h: "What OS is hiding in there?", links: [N], read: "<p>Read <b>01: What OS Is Hiding in There?</b> and tap each device.</p>",
         items: [
           { t: "match", q: "Match each device to its OS.", pairs: [["Apple Watch", "watchOS"], ["Samsung smart TV", "Tizen"], ["Nintendo Switch", "Horizon OS"], ["PlayStation 5", "A FreeBSD-based system"], ["A Tesla's touchscreen", "A custom Linux-based system"]], hint: "The six cards." },
-          { t: "mc", q: "What does the notes call game consoles?", c: "Computers wearing a costume", w: ["Phones with big screens", "Calculators", "Televisions"], hint: "The Nintendo Switch card." }
+          { t: "mc", q: "What does the notes call game consoles?", c: "Computers wearing a costume", w: ["Phones that have very large screens and keyboards", "Calculators", "Televisions"], hint: "The Nintendo Switch card." }
         ] },
       { h: "Where OSes are headed", links: [N], read: "<p>Read <b>02: Where Operating Systems Are Headed</b>.</p>",
         items: [

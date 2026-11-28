@@ -10,7 +10,7 @@ export default {
         read: "<p>Open the notes and read the top of the page and <b>00: A Guitar Alone Makes No Music</b>.</p>",
         items: [
           { t: "mc", q: "In the guitar picture, what is the software?", c: "The sheet music", w: ["The guitar", "The empty room", "The microphone"], hint: "First paragraphs of part 00." },
-          { t: "mc", q: "What is the notes' test for hardware in the first definition?", c: "If you can drop it on your foot, it is hardware", w: ["If it is expensive, it is hardware", "If it has a screen, it is hardware", "If it is new, it is hardware"], hint: "The Hardware card." },
+          { t: "mc", q: "What is the notes' test for hardware in the first definition?", c: "If you can drop it on your foot, it is hardware", w: ["If it costs a lot of money, then it is hardware", "If it has a screen, it is hardware", "If it is new, it is hardware"], hint: "The Hardware card." },
           { t: "multi", q: "Which of these does the notes list as software examples?", c: ["Chrome", "Windows 11", "Google Docs"], w: ["A RAM stick", "A monitor"], hint: "The Software card." }
         ] },
       { h: "Side by side", links: [N],
@@ -23,14 +23,14 @@ export default {
         read: "<p>Read <b>02: The 4-Question Test</b> and the two lists of follow-up questions.</p>",
         items: [
           { t: "order", q: "Put the four tests in the order the notes gives them.", items: ["Touch test", "Power-off test", "Fix-it test", "Copy test"], hint: "Tests 1 to 4." },
-          { t: "mc", q: "A cracked screen: screwdriver or download?", c: "A screwdriver, so it is hardware", w: ["A download, so it is software", "A download, so it is hardware", "Neither"], hint: "The fix-it test example." },
+          { t: "mc", q: "A cracked screen: screwdriver or download?", c: "A screwdriver, because it is hardware", w: ["A download, so it is software", "A download, so it is hardware", "Neither"], hint: "The fix-it test example." },
           { t: "mc", q: "You can copy a Python file infinitely. Which test is that, and what is it?", c: "The copy test: software", w: ["The touch test: hardware", "The power-off test: hardware", "The fix-it test: software"], hint: "The copy test example." }
         ] },
       { h: "Tricky ones and limits", links: [N],
         read: "<p>Read <b>03: Watch Out for These Tricky Ones</b> and <b>04: What Each One Can't Do</b>.</p>",
         items: [
           { t: "match", q: "Match each tricky item to its answer.", pairs: [["A USB flash drive", "Hardware"], ["The files on that drive", "Software and data"], ["An operating system", "Software"], ["Firmware such as the BIOS", "Software"], ["The cloud", "Both"]], hint: "The six tap-to-reveal cards." },
-          { t: "mc", q: "Why is firmware software even though it lives on a chip?", c: "It is instructions, software stored on hardware", w: ["Because the chip is made of plastic", "Because the chip is very small in size", "Because you can touch the chip with your hand"], hint: "The firmware card." },
+          { t: "mc", q: "Why is firmware software even though it lives on a chip?", c: "It is instructions, software stored on hardware", w: ["Because the chip is made of plastic", "Because the chip is very small in size", "Because you can touch the chip with your hand when it is out"], hint: "The firmware card." },
           { t: "write", q: "In your own words, explain why neither hardware nor software can work alone. (2 to 3 sentences)", min: 25, kw: [["hardware"], ["software"], ["needs", "need", "alone", "together", "both", "useless"]], need: 3, hint: "Use the guitar and sheet music picture." }
         ] }
     ]
@@ -50,7 +50,7 @@ export default {
       { h: "Choose the fix", read: "<p>Pick the right kind of fix.</p>",
         items: [
           { t: "match", q: "Match each problem to the fix.", pairs: [["A cracked screen", "Replace the part (a screwdriver)"], ["An app that crashes", "Update or reinstall it"], ["A game needs more power than the laptop has", "Buy and install a better part"], ["A program is out of date", "Download the new version"]], why: "Hardware gets repaired or replaced. Software gets updated, reinstalled or rewritten." },
-          { t: "mc", q: "A caller says \"I need to copy my graphics card to a friend's computer.\" What is wrong with that idea?", c: "Hardware cannot be copied; another must be made", w: ["Graphics cards are really a kind of software", "Graphics cards can be copied for free online", "Friends' computers always reject copied cards"], why: "The copy test: software copies by clicking; hardware must be manufactured." }
+          { t: "mc", q: "A caller says \"I need to copy my graphics card to a friend's computer.\" What is wrong with that idea?", c: "Hardware cannot be copied; another must be made", w: ["Graphics cards are really a kind of software", "Graphics cards can be copied for free online", "Friends' computers always reject any copied graphics card"], why: "The copy test: software copies by clicking; hardware must be manufactured." }
         ] },
       { h: "Explain it", read: "<p>Write a short explanation.</p>",
         items: [{ t: "write", q: "Explain to a caller why the cloud is \"both\" hardware and software. (2 to 3 sentences)", min: 30, kw: [["software"], ["hardware", "servers", "data center", "computers"], ["someone else", "other company", "somewhere", "running", "runs"]], need: 3, why: "The cloud is software running on someone else's hardware in a data center." }] }

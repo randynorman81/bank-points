@@ -11,12 +11,12 @@ export default {
           { t: "num", q: "In what year was Windows first released, according to the notes?", a: 1985, hint: "The Windows card." },
           { t: "text", q: "What was the first name of the Finnish student who wrote Linux in 1991?", a: ["linus"], hint: "The first paragraph of part 00.", ph: "First name" },
           { t: "mc", q: "What is macOS's tradeoff?", c: "You have to buy Apple hardware", w: ["It cannot run any software", "It is the most common target for viruses", "It is free but unreliable"], hint: "The macOS card." },
-          { t: "mc", q: "Which fact about Linux does the notes give?", c: "It runs every one of the world's top 500 supercomputers", w: ["It is only used on phones", "It is made by Apple", "It cannot be changed"], hint: "The Linux card." }
+          { t: "mc", q: "Which fact about Linux does the notes give?", c: "It runs every one of the world's top 500 supercomputers", w: ["It is only used on phones and on a few small tablets", "It is made by Apple", "It cannot be changed"], hint: "The Linux card." }
         ] },
       { h: "Side by side", links: [N], read: "<p>Read <b>01: Side by Side</b> and the distro box.</p>",
         items: [
           { t: "match", q: "Match each OS to its source code.", pairs: [["Windows", "Closed (secret)"], ["macOS", "Mostly closed"], ["Linux", "Open (public)"]], hint: "The Source code row." },
-          { t: "mc", q: "What is a distro?", c: "The Linux kernel bundled with a desktop", w: ["A kind of virus", "A distributor of Windows", "A type of hard drive"], hint: "The What's a distro box." },
+          { t: "mc", q: "What is a distro?", c: "The Linux kernel bundled with a desktop", w: ["A kind of virus", "A distributor of Windows", "A type of hard drive that is used in Linux computers"], hint: "The What's a distro box." },
           { t: "multi", q: "Which are Linux distributions named in the notes?", c: ["Ubuntu", "Linux Mint", "Fedora"], w: ["Windows 11", "Photoshop"], hint: "The distro box." }
         ] },
       { h: "You are the IT consultant", links: [N], read: "<p>Read <b>02: You're the IT Consultant</b> and tap each answer.</p>",
@@ -34,7 +34,7 @@ export default {
       { h: "Recommend", read: "<p>Choose Windows, macOS, Linux or ChromeOS.</p>",
         items: [
           { t: "match", q: "Match each client to the best fit.", pairs: [["A gamer who wants the widest choice of games and graphics upgrades", "Windows"], ["A cybersecurity student who wants to read and modify the OS", "Linux"], ["A designer who wants tightly matched hardware and software", "macOS"], ["A school that wants cheap laptops for browser-based work", "ChromeOS"]], why: "Windows has the games, Linux is open source, macOS is a matched set, ChromeOS is cheap and browser-first." },
-          { t: "mc", q: "A client asks which is \"the best\" OS. What is the best reply?", c: "None is best; it depends on the client's needs", w: ["Windows, because it is oldest", "Linux, because it is free", "macOS, because it is built on Unix"], why: "Recommend from the client's needs." }
+          { t: "mc", q: "A client asks which is \"the best\" OS. What is the best reply?", c: "None is best; it depends on the client's needs", w: ["Windows, because it is the oldest of the three systems", "Linux, because it is free", "macOS, because it is built on Unix"], why: "Recommend from the client's needs." }
         ] },
       { h: "Compare", read: "<p>Fill in the facts.</p>",
         items: [

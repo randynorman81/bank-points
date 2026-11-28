@@ -7,8 +7,8 @@ export default {
     steps: [
       { h: "The middle manager", links: [N], read: "<p>Open the notes and read the top of the page and <b>00: The Middle Manager Nobody Sees</b>.</p>",
         items: [
-          { t: "mc", q: "What is an operating system, according to the notes?", c: "Software that manages the hardware for every other program", w: ["A kind of hardware inside the CPU", "An app that opens files", "A website that runs programs"], hint: "The second paragraph of part 00." },
-          { t: "mc", q: "How do apps use the hardware?", c: "They ask the OS; they never talk to hardware directly", w: ["They talk straight to the hardware", "They ask each other", "They use the BIOS only"], hint: "Same paragraph." },
+          { t: "mc", q: "What is an operating system, according to the notes?", c: "Software that manages the hardware for every other program", w: ["A kind of hardware inside the CPU", "An app that opens files", "A website that runs programs for you from the internet"], hint: "The second paragraph of part 00." },
+          { t: "mc", q: "How do apps use the hardware?", c: "They ask the OS; they never talk to hardware directly", w: ["They talk straight to the hardware without asking anyone", "They ask each other", "They use the BIOS only"], hint: "Same paragraph." },
           { t: "order", q: "Put the layers in order from top to bottom.", items: ["Apps", "Operating system", "Hardware"], hint: "The three bars in the diagram." }
         ] },
       { h: "The six jobs", links: [N], read: "<p>Read <b>01: The Six Jobs of Every OS</b>. Click through each of the six tabs.</p>",
@@ -16,7 +16,7 @@ export default {
           { t: "match", q: "Match each job to what the OS does.", pairs: [["Processes", "Switches between running programs thousands of times a second"], ["Memory", "Gives each program its own slice of RAM and keeps them apart"], ["Files", "Keeps the index of every file and who may open it"], ["Devices", "Uses drivers as translators for each piece of hardware"], ["Interface", "Lets you talk to the computer with a GUI or a CLI"], ["Security", "Handles accounts, passwords and permission prompts"]], hint: "The six tabs." },
           { t: "text", q: "What word does the notes use for switching between processes so fast that they look simultaneous?", a: ["multitasking"], hint: "Process and CPU management tab.", ph: "One word" },
           { t: "text", q: "What name do the notes give to moving the least-used data from RAM to storage?", a: ["virtual memory"], hint: "Memory management tab.", ph: "Two words" },
-          { t: "mc", q: "What is a driver?", c: "A small program that translates for one device", w: ["A person who installs updates", "A part of the CPU", "A type of file"], hint: "Device management tab." }
+          { t: "mc", q: "What is a driver?", c: "A small program that translates for one device", w: ["A person who installs updates", "A part of the CPU that sends signals to the screen", "A type of file"], hint: "Device management tab." }
         ] },
       { h: "Opening an app", links: [N], read: "<p>Read <b>02: What Happens When You Open an App</b> and step through the five parts.</p>",
         items: [
@@ -37,7 +37,7 @@ export default {
       { h: "Name the job", read: "<p>Match each situation to the OS job.</p>",
         items: [
           { t: "match", q: "Match each situation to the OS job behind it.", pairs: [["Music, a download and a paper all run at once", "Processes (multitasking)"], ["A phone slows down with too many apps open", "Memory (virtual memory)"], ["A new printer works as soon as it is plugged in", "Devices (drivers)"], ["An app asks to use the camera and you can allow or deny", "Security and permissions"]], why: "Each situation is one of the six jobs." },
-          { t: "mc", q: "A customer says \"my apps talk straight to the screen.\" What is the correction?", c: "Apps ask the OS, and the OS decides and controls the hardware", w: ["They are right: apps talk to hardware directly", "Apps talk to the BIOS", "Apps talk to each other first"], why: "Apps never talk to hardware directly." }
+          { t: "mc", q: "A customer says \"my apps talk straight to the screen.\" What is the correction?", c: "Apps ask the OS, and the OS decides and controls the hardware", w: ["They are right: apps talk to hardware directly", "Apps talk to the BIOS", "Apps talk to each other first and then to the hardware"], why: "Apps never talk to hardware directly." }
         ] },
       { h: "Trace opening an app", read: "<p>A customer asks what happens in the half-second after tapping an icon.</p>",
         items: [

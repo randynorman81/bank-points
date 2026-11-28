@@ -19,13 +19,13 @@ export default {
         items: [
           { t: "match", q: "Match each part to the idea used to remember it.", pairs: [["Surface web", "Public"], ["Deep web", "Private"], ["Dark web", "Secret"]], hint: "Part 01, Public, Private, Secret." },
           { t: "num", q: "In the 2003 study, the deep web was roughly how many times bigger than the surface web?", a: 550, hint: "The Gap card." },
-          { t: "mc", q: "The notes warn about the 2003 numbers. What is the point to remember?", c: "The Web is far bigger now, but the searchable part is small", w: ["The numbers are still exactly right today", "The deep web has completely disappeared now", "The surface web is now the bigger part"], hint: "The Source line." }
+          { t: "mc", q: "The notes warn about the 2003 numbers. What is the point to remember?", c: "The Web is far bigger now, but the searchable part is small", w: ["The numbers are still exactly right today", "The deep web has completely disappeared now", "The surface web is now the much bigger part of the whole web"], hint: "The Source line." }
         ] },
       { h: "Surface web", links: [SURF],
         read: "<p>Open the Surface Web notes and read all of it.</p>",
         items: [
           { t: "mc", q: "What do search engines use to discover and index pages?", c: "Crawlers or spiders", w: ["Bookmarks saved by every person online", "Passwords chosen by each website owner", "Tor relays run by volunteers around the world"], hint: "Part 01." },
-          { t: "mc", q: "What is robots.txt?", c: "A file a website uses to ask crawlers to stay away; a request, not a lock", w: ["A lock that stops crawlers", "A list of all robots", "A search engine"], hint: "The Key term box." },
+          { t: "mc", q: "What is robots.txt?", c: "A file a website uses to ask crawlers to stay away; a request, not a lock", w: ["A strong lock that stops every crawler from getting in", "A list of all robots", "A search engine"], hint: "The Key term box." },
           { t: "mc", q: "Your bank's login page is on which part of the web?", c: "The surface web, but not the content inside", w: ["The dark web, which needs the Tor browser", "The deep web, along with the account itself", "Nowhere on the web, since banks are private"], hint: "The Nuance point." }
         ] },
       { h: "Deep web", links: [DEEP],
@@ -37,7 +37,7 @@ export default {
       { h: "Dark web", links: [DARK],
         read: "<p>Open the Dark Web notes and read all of it, including how Tor works.</p>",
         items: [
-          { t: "mc", q: "What is the dark web?", c: "A small, intentionally hidden part of the deep web", w: ["A separate internet from the one we use", "The same thing as the surface web exactly", "A part of Google that most people cannot see"], hint: "Part 00." },
+          { t: "mc", q: "What is the dark web?", c: "A small, intentionally hidden part of the deep web", w: ["A separate internet from the one we use", "The same thing as the surface web, with a different name", "A part of Google that most people cannot see"], hint: "Part 00." },
           { t: "text", q: "What do the letters Tor stand for? Type the last word.", a: ["router"], hint: "The Onion Router.", ph: "One word" },
           { t: "num", q: "Tor routes your traffic through at least how many volunteer-run relays?", a: 3, hint: "Part 01." },
           { t: "text", q: "Which special domain do Tor sites use?", a: [".onion", "onion"], hint: "Specialized Domains card.", ph: "The domain ending" },
@@ -58,7 +58,7 @@ export default {
         ] },
       { h: "Questions from new staff", read: "<p>Answer two common questions.</p>",
         items: [
-          { t: "mc", q: "A new hire says \"the deep web is the scary part.\" What is the best correction?", c: "Most of the deep web is ordinary, like email and bank accounts", w: ["They are right: the deep web is the dark web", "It is only used by criminals", "It does not exist"], why: "The deep web is about access, not secrecy." },
+          { t: "mc", q: "A new hire says \"the deep web is the scary part.\" What is the best correction?", c: "Most of the deep web is ordinary, like email and bank accounts", w: ["They are right: the deep web is the dark web", "It is only ever used by criminals and by nobody else", "It does not exist"], why: "The deep web is about access, not secrecy." },
           { t: "mc", q: "Someone asks why the Web grew so fast. What should you say?", c: "Tim Berners-Lee and CERN gave it away free in 1993", w: ["It was patented and then sold to schools", "Only very large companies were allowed to build sites", "It was invented in the year 2010 by a company"], why: "HTML, HTTP and URLs were released free for everyone." }
         ] },
       { h: "Write the explanation", read: "<p>Write a short explanation for new staff.</p>",

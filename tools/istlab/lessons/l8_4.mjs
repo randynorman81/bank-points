@@ -17,12 +17,12 @@ export default {
         read: "<p>Read <b>01: The Four Things Computers Do With Files</b> and the pantry and counter box.</p>",
         items: [
           { t: "match", q: "Match each action to what happens behind the scenes.", pairs: [["CREATE", "The OS reserves a spot, writes the data and adds an index entry"], ["USE (open)", "The OS finds the file in the index and loads it into RAM"], ["STORE (save)", "Changes in RAM are written back to the disk"], ["DELETE", "Most systems remove the index entry and mark the space available"]], hint: "The four-row table." },
-          { t: "mc", q: "Why is an HDD slower than an SSD?", c: "A moving arm has to swing a head across a spinning disk to the file", w: ["It has no memory", "It uses Wi-Fi", "It has too many files"], hint: "The HDD versus SSD box." }
+          { t: "mc", q: "Why is an HDD slower than an SSD?", c: "A moving arm has to swing a head across a spinning disk to the file", w: ["It has no memory", "It has to use Wi-Fi to find the file on the drive", "It has too many files"], hint: "The HDD versus SSD box." }
         ] },
       { h: "The deletion mystery", links: [N],
         read: "<p>Read <b>02: The Deletion Mystery: Ghost Files</b> and click the deleted file.</p>",
         items: [
-          { t: "mc", q: "What happens to a file's data when you delete it, according to the notes?", c: "The space is marked available, and the data stays", w: ["It is erased instantly and forever", "It is sent up to the cloud to be stored", "It is moved from the drive into the RAM"], hint: "First paragraph." },
+          { t: "mc", q: "What happens to a file's data when you delete it, according to the notes?", c: "The space is marked available, and the data stays", w: ["It is erased instantly and forever", "It is sent up to the cloud to be stored for the future", "It is moved from the drive into the RAM"], hint: "First paragraph." },
           { t: "mc", q: "What does forensic computing do about deleted files?", c: "Finds these ghost files with special tools", w: ["Makes deleted files permanent for good", "Deletes them much faster than the OS does", "Moves them all to the desktop screen"], hint: "The last paragraph." }
         ] },
       { h: "Names and extensions", links: [N],
@@ -31,7 +31,7 @@ export default {
           { t: "mc", q: "In <code>project_proposal_v2.docx</code>, what is <code>.docx</code>?", c: "The extension, which tells the OS the file type", w: ["The base name that you choose yourself", "The path from the root to the file", "The version number of the draft file"], hint: "The two cards under the example." },
           { t: "mc", q: "How should you write dates in file names so they sort correctly?", c: "YYYY-MM-DD", w: ["MM/DD/YYYY", "DD.MM.YY", "Month name first"], hint: "The Do list." },
           { t: "multi", q: "Which of these are symbols you should never use in a file name?", c: ["/", ":", "?"], w: ["_", "-"], hint: "The Don't list: the OS reserves them." },
-          { t: "mc", q: "What does renaming a .docx file to .pdf do?", c: "It does not convert it; it only confuses the OS", w: ["It converts the whole file into a real PDF", "It makes the file a lot smaller in size", "It deletes the file from the drive for good"], hint: "The Don't list." },
+          { t: "mc", q: "What does renaming a .docx file to .pdf do?", c: "It does not convert it; it only confuses the OS", w: ["It converts the whole file into a real PDF", "It makes the file a lot smaller in size", "It deletes the file from the drive for good when you rename it"], hint: "The Don't list." },
           { t: "write", q: "In your own words, explain why deleting a file does not make it truly gone. (2 to 3 sentences)", min: 25, kw: [["delete", "deleted"], ["index", "marks", "available", "space", "overwrite", "overwritten"], ["recover", "still", "forensic", "stays", "remains"]], need: 3, hint: "The OS only marks the space as available." }
         ] }
     ]
@@ -49,8 +49,8 @@ export default {
         ] },
       { h: "Lost edits and deleted files", read: "<p>Two customers have problems.</p>",
         items: [
-          { t: "mc", q: "A customer edited a document, lost power, and the edits are gone. They never pressed Save. Why?", c: "Edits live only in RAM until you save to storage", w: ["Edits are saved to the SSD automatically", "The file extension was wrong", "The root was missing"], why: "Open copies the file into RAM; only Save writes it back." },
-          { t: "mc", q: "A customer deleted a file and emptied the Trash, then asks if it is really gone. What is the honest answer?", c: "Probably recoverable until something overwrites it", w: ["Yes, it is erased instantly and forever and ever", "Yes, it is gone, but that is true only on Windows", "No, because deleting never does anything at all"], why: "Delete usually removes the index entry and marks the space available." }
+          { t: "mc", q: "A customer edited a document, lost power, and the edits are gone. They never pressed Save. Why?", c: "Edits live only in RAM until you save to storage", w: ["Edits are saved to the SSD automatically as you type them", "The file extension was wrong", "The root was missing"], why: "Open copies the file into RAM; only Save writes it back." },
+          { t: "mc", q: "A customer deleted a file and emptied the Trash, then asks if it is really gone. What is the honest answer?", c: "Probably recoverable until something overwrites it", w: ["Yes, it is erased instantly and forever and ever", "Yes, it is gone for good, but that is true only on Windows", "No, because deleting never does anything at all"], why: "Delete usually removes the index entry and marks the space available." }
         ] },
       { h: "Name the file", read: "<p>A customer has files named <code>doc1.docx</code>, <code>final_FINAL_v3.docx</code> and <code>my essay?.docx</code>.</p>",
         items: [

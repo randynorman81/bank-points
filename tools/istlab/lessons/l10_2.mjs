@@ -45,7 +45,7 @@ export default {
       "q": "In the toggle demo with the modem only and no router, what happens?",
       "c": "Nothing connects to the devices",
       "w": [
-       "Everything works perfectly",
+       "Everything works perfectly well on every device",
        "Only the TV works",
        "The ISP turns on a router"
       ],
@@ -67,7 +67,7 @@ export default {
       "w": [
        "A third kind of device",
        "A kind of cable",
-       "The ISP's server"
+       "The server that belongs to the ISP in your town"
       ],
       "hint": "The first paragraph."
      },
@@ -89,7 +89,7 @@ export default {
       "q": "How many modems do you need?",
       "c": "Only one; it does not create a network by itself",
       "w": [
-       "One per device",
+       "One for every device that you own at home",
        "Two",
        "None with Wi-Fi"
       ],
@@ -110,7 +110,7 @@ export default {
       "c": "The internet itself",
       "w": [
        "Only Wi-Fi",
-       "Only your printer",
+       "Only your printer and nothing else in the house",
        "Nothing"
       ],
       "hint": "The highlighted box."
@@ -120,9 +120,9 @@ export default {
       "q": "If your router fails, what happens?",
       "c": "Your devices cannot even reach each other",
       "w": [
-       "The ISP stops sending signal",
+       "The ISP stops sending any signal to your house",
        "The modem disappears",
-       "Only the TV stops"
+       "Only the TV stops, and the rest keep working"
       ],
       "hint": "Same box."
      },

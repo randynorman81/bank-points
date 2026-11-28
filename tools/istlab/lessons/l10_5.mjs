@@ -20,7 +20,7 @@ export default {
       "c": "Automatically assigns private IP addresses to devices joining a network",
       "w": [
        "Translates names into IP addresses",
-       "Hides your public IP",
+       "Hides your public IP address from every website",
        "Speeds up the modem"
       ],
       "hint": "The top of the page."
@@ -30,7 +30,7 @@ export default {
       "q": "Why does the notes compare DHCP to a hotel?",
       "c": "A room is given for the length of the stay and taken back",
       "w": [
-       "Hotels have routers",
+       "Hotels have routers in every room that guests use",
        "Guests keep keys forever",
        "Hotels give every guest the same key"
       ],
@@ -80,7 +80,7 @@ export default {
       "q": "How can a coffee shop serve hundreds of laptops a day without running out of addresses?",
       "c": "Each laptop's lease expires after it leaves",
       "w": [
-       "Each laptop gets a permanent address",
+       "Each laptop gets a permanent address of its own",
        "The shop buys more addresses every hour",
        "The laptops share one address"
       ],
@@ -179,7 +179,7 @@ export default {
       "q": "A guest asks why their phone's address changed when they came back. What is the best answer?",
       "c": "It may get a different address after reconnecting",
       "w": [
-       "Someone hacked the phone",
+       "Someone has hacked into the phone to change it",
        "The hotel made a mistake",
        "Phones never change addresses"
       ],
@@ -190,7 +190,7 @@ export default {
       "q": "A manager asks whether the hotel could run out of addresses. What is the best answer?",
       "c": "Not as long as expired leases return addresses to the pool",
       "w": [
-       "Yes, after exactly 100 guests",
+       "Yes, after exactly one hundred guests have joined",
        "Yes, because leases never expire",
        "No, because every guest keeps their address forever"
       ],

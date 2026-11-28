@@ -85,7 +85,7 @@ export default {
       "q": "Why can 192.168.1.5 exist in every house without a conflict?",
       "c": "The outside internet never sees private addresses",
       "w": [
-       "Because each house has its own internet",
+       "Because each house has its own separate copy of the internet",
        "Because routers erase private addresses",
        "Because private addresses are random"
       ],

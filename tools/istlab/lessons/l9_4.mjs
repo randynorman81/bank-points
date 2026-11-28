@@ -7,14 +7,14 @@ export default {
     steps: [
       { h: "A permission slip", links: [N], read: "<p>Open the notes and read <b>00: You Bought a Permission Slip</b>.</p>",
         items: [
-          { t: "mc", q: "What is a software license?", c: "A rulebook for who can use the software", w: ["A copy of the source code", "A kind of antivirus", "A receipt"], hint: "The first paragraph." },
+          { t: "mc", q: "What is a software license?", c: "A rulebook for who can use the software", w: ["A copy of the source code of the software you bought", "A kind of antivirus", "A receipt"], hint: "The first paragraph." },
           { t: "mc", q: "What do you own when you buy software, compared with a book?", c: "A license to use it", w: ["The software itself, to resell", "The source code", "Nothing, and you cannot use it"], hint: "The book-versus-software box." }
         ] },
       { h: "The license spectrum", links: [N], read: "<p>Read <b>01: The License Spectrum</b> and click each type.</p>",
         items: [
           { t: "match", q: "Match each license type to its rule.", pairs: [["Proprietary", "You pay, the code is secret and you cannot copy or modify it"], ["Shareware or freemium", "Free to try, then pay to keep it or unlock more"], ["Freeware", "Costs nothing but the code is owned and closed"], ["Open source", "The code is public and you can read, change and share it under conditions"], ["Public domain", "No owner and no rules"]], hint: "The five tabs." },
           { t: "multi", q: "Which are named as open source examples?", c: ["Linux", "Firefox", "Python"], w: ["Microsoft Office", "Adobe Photoshop"], hint: "The Open source tab." },
-          { t: "mc", q: "What does \"free as in freedom, not always free as in price\" mean?", c: "Open source gives freedom to read and change the code", w: ["Open source always costs money", "Open source has no rules at all", "Open source means no code"], hint: "The line under the Open source tab." },
+          { t: "mc", q: "What does \"free as in freedom, not always free as in price\" mean?", c: "Open source gives freedom to read and change the code", w: ["Open source always costs money", "Open source has no rules at all", "Open source means that there is no code to read at all"], hint: "The line under the Open source tab." },
           { t: "text", q: "Name one of the two famous open-source licenses in the notes.", a: ["mit", "gpl"], hint: "The Open source tab.", ph: "Three letters" }
         ] },
       { h: "Piracy", links: [N], read: "<p>Read <b>02: Piracy Has Consequences</b>.</p>",

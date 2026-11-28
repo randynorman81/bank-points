@@ -19,7 +19,7 @@ export default {
       "q": "What does DNS do?",
       "c": "Translates a name like google.com into an IP address",
       "w": [
-       "Stores web pages",
+       "Stores copies of web pages on your device",
        "Creates Wi-Fi",
        "Blocks viruses"
       ],
@@ -31,7 +31,7 @@ export default {
       "c": "You look up a name to find the number and never memorize the number",
       "w": [
        "Phonebooks stored websites",
-       "Phonebooks were a kind of router",
+       "Phonebooks were an early kind of router for calls",
        "DNS lists every phone number"
       ],
       "hint": "The first paragraph."
@@ -63,7 +63,7 @@ export default {
       "w": [
        "Deleting a lookup",
        "Blocking a lookup",
-       "Encrypting a lookup"
+       "Encrypting a lookup so nobody can read it"
       ],
       "hint": "The first paragraph."
      },
@@ -87,7 +87,7 @@ export default {
       "c": "Nobody can look up the IP address behind a name",
       "w": [
        "All servers are turned off",
-       "The cables are cut",
+       "The cables under the street are all cut",
        "Browsers stop working"
       ],
       "hint": "The highlighted box."
@@ -201,7 +201,7 @@ export default {
       "c": "Name lookups may be failing while some connections still work",
       "w": [
        "The whole internet is gone",
-       "The modem exploded",
+       "The modem has exploded and stopped working",
        "Wi-Fi is turned off"
       ],
       "why": "DNS trouble can make the internet feel broken while servers are fine."

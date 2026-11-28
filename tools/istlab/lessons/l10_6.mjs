@@ -19,7 +19,7 @@ export default {
       "q": "What does your internet plan promise, according to the notes?",
       "c": "Total road space that everyone in the house shares",
       "w": [
-       "A guaranteed speed for each device",
+       "A guaranteed top speed for each single device",
        "A faster phone",
        "More Wi-Fi names"
       ],
@@ -31,7 +31,7 @@ export default {
       "c": "Every car slows down",
       "w": [
        "The road widens",
-       "Only some cars slow",
+       "Only some of the cars slow down a little",
        "Nothing changes"
       ],
       "hint": "The first paragraph."
@@ -89,7 +89,7 @@ export default {
       "c": "No, it describes the whole household's shared road",
       "w": [
        "Yes, always",
-       "Only at night",
+       "Only late at night when few people are online",
        "Only on Wi-Fi 6"
       ],
       "hint": "The highlighted box."

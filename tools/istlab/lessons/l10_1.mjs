@@ -31,7 +31,7 @@ export default {
       "c": "A real, physical path of undersea cables, regional networks and a final wire or signal",
       "w": [
        "It teleports straight to your phone",
-       "It only travels through the air",
+       "It only travels through the air, like radio waves between towers",
        "It travels only inside your router"
       ],
       "hint": "The top of the page."
@@ -52,7 +52,7 @@ export default {
       "w": [
        "The last mile of undersea cable",
        "The distance between two routers",
-       "The speed limit of the backbone"
+       "The speed limit that applies to the backbone cables"
       ],
       "hint": "First paragraph."
      },
@@ -84,7 +84,7 @@ export default {
       "q": "Why does satellite have higher latency?",
       "c": "The signal has to travel to space and back",
       "w": [
-       "It uses glass cable",
+       "It uses glass cable that sends pulses of light",
        "It uses telephone lines",
        "It shares a line with neighbors"
       ],
