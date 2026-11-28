@@ -23,16 +23,16 @@ def corner_q(rng, t, code, w, opts=None, stem="Karel runs this program. On which
         if 1 <= nx <= w["cols"] and 1 <= ny <= w["rows"]: near.append("avenue %d, street %d" % (nx, ny))
     wr = pick_wrong(rng, right, near)
     if len(wr) < 3: return None
-    return Qc(t, stem, right, wr, "Trace it one command at a time. Karel finishes on %s, facing %s." % (right, DIRN[f["dir"]]), code)
+    q = Qc(t, stem, right, wr, "Trace it one command at a time. Karel finishes on %s, facing %s." % (right, DIRN[f["dir"]]), code); q["world"] = w; q["opts"] = opts or {}; return q
 def facing_q(rng, t, code, w, opts=None, stem="Karel runs this program. Which way is Karel facing at the end?"):
     r = run(code, w, opts); assert r["ok"], (code, r["error"])
     right = DIRN[r["final"]["dir"]]; wr = [d for d in ["North", "East", "South", "West"] if d != right]
-    return Qc(t, stem, right, wr, "Follow every turn. Each turnLeft() moves Karel one step around East, North, West, South. Karel ends facing %s." % right, code)
+    q = Qc(t, stem, right, wr, "Follow every turn. Each turnLeft() moves Karel one step around East, North, West, South. Karel ends facing %s." % right, code); q["world"] = w; q["opts"] = opts or {}; return q
 def balls_q(rng, t, code, w, opts=None, stem="After this program runs, how many balls are on the whole world?"):
     r = run(code, w, opts); assert r["ok"], (code, r["error"])
     n = sum(r["final"]["balls"].values()); wr = [str(x) for x in sorted({max(0, n - 1), n + 1, max(0, n - 2), n + 2, n + 3} - {n})][:3]
     if len(wr) < 3: return None
-    return Qc(t, stem, str(n), wr, "Count the balls each command adds or takes away. There are %d at the end." % n, code)
+    q = Qc(t, stem, str(n), wr, "Count the balls each command adds or takes away. There are %d at the end." % n, code); q["world"] = w; q["opts"] = opts or {}; return q
 def outcome_q(rng, t, code, w, opts=None, stem="What happens when this program runs?"):
     r = run(code, w, opts)
     if r["ok"]: right = "Karel finishes on %s" % corner(r["final"])
