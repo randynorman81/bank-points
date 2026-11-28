@@ -26,3 +26,4 @@ def brand(legal_names):
                 legal=legal_names + " are trademarks of their owners, who were not involved in this guide and do not endorse it. They are used only to give realistic examples; the jobs described for them are made up for practice. All other names are the property of their owners.",
                 trace_legend="Work through each example one step at a time. Cover the right-hand columns, answer first, then check.", glance_legend="where the matching notes, walkthrough, assignment, and quiz game are on the site")
 TRACE_INTRO = "Work through each scenario one step at a time. Cover the right-hand columns, say what is happening and why, then check your answer."
+from units import ist_diagrams  # noqa: diagrams for the concept units

@@ -3,7 +3,7 @@ usage: ./.venv/bin/python build_ist_lessons.py   (run build_ist.py and build_ist
 import os, sys, re, shutil, zipfile, importlib, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-import ist_lib, gl, fitz
+import ist_lib, gl, fitz, ist_layout
 spec = importlib.util.spec_from_file_location("guide_build", os.path.join(HERE, "build.py")); B = importlib.util.module_from_spec(spec); spec.loader.exec_module(B)   # NOT `import build` (tools/notes/build.py shadows it)
 DL = os.path.join(ROOT, "ist", "downloads"); os.makedirs(os.path.join(DL, "lessons"), exist_ok=True); os.makedirs(os.path.join(DL, "units"), exist_ok=True)
 PARTS = [("units.ist07", "IST-Unit-07-Complete-Website-Project-Study-Guide.pdf", "IST-Unit-07-Complete-Website-Project-Study-Guide.pdf", "Unit 7: Complete Website Project", "IST-Unit-7-Study-Guides.zip"),
@@ -21,10 +21,13 @@ FIXED = {}   # Randy's own corrected lesson PDFs are used as they are
 made = []
 for modname, unit_name, src_name, label, zip_name in PARTS:
     shutil.copy(os.path.join(B.OUT, src_name), os.path.join(DL, "units", unit_name))
-    mod = importlib.import_module(modname); unit = mod.UNIT; gl.LANG = "html"; ist_lib.SPLIT_TABLES = (modname in ("units.ist01", "units.ist02", "units.ist07", "units.ist08", "units.ist09", "units.ist10")); gl.JSMODE = (modname == "units.ist02")
+    mod = importlib.import_module(modname); unit = mod.UNIT; gl.LANG = "html"; ist_lib.SPLIT_TABLES = False; gl.JSMODE = (modname == "units.ist02")
     for ch in unit.chapters:
         cid = ch["id"]
         html, titles, extras = gl.build_html(unit, only=cid); html = ist_lib.finalize(html)
+        def _mk(hh):
+            t = os.path.join(B.WORK, 'layout_tmp.html'); q = os.path.join(B.WORK, 'layout_tmp.pdf'); open(t, 'w', encoding='utf-8').write(hh); B.chrome(t, q); return q
+        html, _R = ist_layout.layout(html, _mk, log=lambda *a: open(os.path.join(B.WORK, 'lesson_layout.log'), 'a').write(cid + ' ' + ' '.join(map(str, a)) + '\n'))
         tag = "ISTL_%s" % cid.replace(".", "_"); h = os.path.join(B.WORK, tag + ".html"); p = os.path.join(B.WORK, tag + ".pdf")
         open(h, "w", encoding="utf-8").write(html); B.chrome(h, p)
         ids = [c for c, _ in titles] + extras; pages, total = B.find_pages(p, ids)

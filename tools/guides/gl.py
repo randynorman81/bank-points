@@ -582,6 +582,9 @@ def G(cid, mod, slug, **kw):
 LMAP = json.load(open(os.path.join(HERE, "lessons-map.json")))
 
 
+DIAGRAMS = {}   # (lesson id, section title) -> figure html appended to that LEARN section (see diag.py, units/ist_diagrams.py)
+
+
 def md(t):
     """Tiny markup for authored text: `code`, **bold**, blank line = new paragraph, '- ' bullets, '1. ' numbers, and !key:/!tip:/!warn:/!ex: callouts."""
     def inline(x):
@@ -657,8 +660,8 @@ def chapter_html(ch, ctx, accent):
             parts.append(h); quizzes.extend(qz)
             for extra in ch.get("insert", {}).get(i, []): parts.append(extra)
     exam = [p for p in parts if 'class="sec exam"' in p]; rest = [p for p in parts if 'class="sec exam"' not in p]
-    learn = "".join(sec_t("learn", esc(t), body_html(b), "LEARN") for t, b in ch.get("learn", []))
-    learn_after = "".join(sec_t("learn", esc(t), body_html(b), "LEARN") for t, b in ch.get("learn_after", []))
+    learn = "".join(sec_t("learn", esc(t), body_html(b) + DIAGRAMS.get((ch["id"], t), ""), "LEARN") for t, b in ch.get("learn", []))
+    learn_after = "".join(sec_t("learn", esc(t), body_html(b) + DIAGRAMS.get((ch["id"], t), ""), "LEARN") for t, b in ch.get("learn_after", []))
     ex_items = []; after_other = []
     for a_ in ch.get("after", []):
         m_ = re.match(r'^<div class="sec t-example"><h3>.*?</h3>(.*)</div>$', a_, re.S)

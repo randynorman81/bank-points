@@ -48,3 +48,4 @@ UNIT = Unit(1, "Digital Footprint and Cybersecurity", "What your data says about
     "Unit 1: Digital Footprint", "#0F766E", "#0F766E", "#5EEAD4", "#CCFBF1", "network",
     ["Name which pillar of the CIA triad failed in a real incident", "Explain how open information adds up to a profile of a person", "Say what police may and may not do, and how to invoke your rights", "Explain how phones, files and wearables give people away, using real cases", "Compare password attacks and defenses and choose strong ones", "Explain how apps, sensors and data brokers track you", "Apply fair use, public domain and Creative Commons to real posts", "Tell authorized, grey area and unauthorized access apart", "Inspect a website for HTTPS, CAPTCHA, 2FA and OWASP problems"],
     CHS, glossary=[], brand=BRAND, seed=23)
+from units import ist_diagrams  # noqa
