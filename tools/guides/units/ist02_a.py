@@ -12,7 +12,7 @@ C21 = L("2.1", "Read Karel's world, use the four starter commands in the right o
 
 Karel always faces one of four directions: **North** (up), **East** (right), **South** (down) or **West** (left). Karel starts every program in a particular corner facing a particular way, unless the picture shows otherwise. The world can also hold **walls**, which Karel cannot walk through, and **balls** (tennis balls) that Karel can pick up and put down.
 
-Karel was invented in the late 1970s by Richard Pattis at Stanford University and named after Karel Capek, the Czech author whose 1920 play *R.U.R.* brought the word "robot" to the world. Karel is simple on purpose: you can learn to think like a programmer without fighting a complicated language.
+Karel was invented in the late 1970s by Richard Pattis at Stanford University and named after Karel Capek, the Czech author whose play *R.U.R.* brought the word "robot" to the world. Karel is simple on purpose: you can learn to think like a programmer without fighting a complicated language.
 
 !key: Karel has no common sense. It cannot guess what you meant. It does exactly what the commands say, in exactly the order you wrote them, and nothing else."""),
    ("The four starter commands", """Every Karel program you write is built from these four commands.
