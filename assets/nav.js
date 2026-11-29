@@ -471,25 +471,7 @@ function renderCourseLinks() {
   Object.keys(data).forEach(cid => {
     const root = document.getElementById("cl-" + cid); if (!root) return;
     const d = data[cid], a = (l, cls) => `<a${cls ? ' class="' + cls + '"' : ""} href="${NAV_ROOT}${l.u}">${escapeHtmlNav(l.t)}</a>`;
-    const isTest = l => /test/i.test(l.t);
-    const uname = u => escapeHtmlNav(u.l ? u.l + ": " + u.t : u.t);
-    /* one outline: unit > lesson > the games for that lesson; then the unit's practice puzzles */
-    const tree = d.units.map(u => {
-      const lessons = (u.ls || []).map(l => {
-        const games = l.g.length ? `<ul class="cl-games">${l.g.map(g => `<li>&#127918;&nbsp;${a(g)}</li>`).join("")}</ul>` : "";
-        return `<li class="cl-lesson"><a href="${NAV_ROOT}${l.u}"><b>${escapeHtmlNav(l.n)}</b> ${escapeHtmlNav(l.t)}</a>${games}</li>`;
-      }).join("");
-      const extra = u.g.concat(u.p.filter(l => !isTest(l)));
-      const more = extra.length ? `<li class="cl-lesson cl-more"><span>More practice</span><ul class="cl-games">${extra.map(g => `<li>&#127918;&nbsp;${a(g)}</li>`).join("")}</ul></li>` : "";
-      return `<details class="cl-unit"><summary>${uname(u)}</summary><ul class="cl-lessons"><li class="cl-uhome"><a href="${NAV_ROOT}${u.u}">Open the unit page &rarr;</a></li>${lessons}${more}</ul></details>`;
-    }).join("");
-    const tests = d.units.map(u => {
-      const items = u.p.filter(isTest); if (!items.length) return "";
-      return `<div class="cl-unit"><span class="cl-tu">${escapeHtmlNav(u.l || u.t)}</span> ${items.map(l => a(l)).join(" &middot; ")}</div>`;
-    }).join("");
-    root.innerHTML = `<div class="cl-quick">${d.quick.map(l => a(l)).join("")}</div>` +
-      `<div class="cl-label">Lessons and games</div>${tree}` +
-      `<div class="cl-label">Unit tests</div>${tests || '<div class="cl-unit">Coming soon</div>'}`;
+    root.innerHTML = d.units.map(u => `<div class="cl-unit"><a href="${NAV_ROOT}${u.u}">${escapeHtmlNav(u.l ? u.l + ": " + u.t : u.t)}</a></div>`).join("");
   });
 }
 window.renderCourseLinks = renderCourseLinks;
