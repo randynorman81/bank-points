@@ -72,7 +72,11 @@
     }
     var goodImgs = 0, imgNote = [];
     docs.forEach(function (d) { Array.prototype.forEach.call(d.querySelectorAll("img"), function (i) { var alt = (i.getAttribute("alt") || "").trim(); if (alt && widthSet(i)) goodImgs++; else imgNote.push((i.getAttribute("src") || "an image") + (alt ? " has no width" : " has no alt text")); }); });
-    add("images", "HTML skills", "At least 2 images, each with real alt text and a set width", goodImgs >= 2, goodImgs + " image" + (goodImgs === 1 ? "" : "s") + " meet this" + (imgNote.length ? " (" + imgNote.slice(0, 3).join("; ") + ")" : ""));
+    add("images", "HTML skills", "At least 6 images, each with real alt text and a set width", goodImgs >= 6, goodImgs + " image" + (goodImgs === 1 ? "" : "s") + " meet this" + (imgNote.length ? " (" + imgNote.slice(0, 3).join("; ") + ")" : ""));
+    add("hr", "HTML skills", "A horizontal line (hr) at least once", any("hr"), "Add an hr tag between two sections");
+    add("span", "HTML skills", "A span that styles a few words (it has a class or a style attribute)", any("span[class],span[style]"), "Wrap a few words in a span and style it");
+    var extLinks = 0; docs.forEach(function (d) { Array.prototype.forEach.call(d.querySelectorAll("a[href]"), function (a) { if (/^https:\/\//i.test((a.getAttribute("href") || "").trim()) && (a.textContent || "").trim().length > 2) extLinks++; }); });
+    add("ext-links", "HTML skills", "At least 4 links to other websites (https://), each with real link text", extLinks >= 4, extLinks + " found");
     var tableOk = docs.some(function (d) { return Array.prototype.some.call(d.querySelectorAll("table"), function (t) { var rows = t.querySelectorAll("tr"); return t.querySelector("th") && rows.length >= 2 && Array.prototype.some.call(rows, function (r) { return r.querySelectorAll("td").length >= 2; }); }); });
     add("table", "HTML skills", "A table with header cells (th) and at least one data row", tableOk, "");
     function declared(re) { return rules.some(function (r) { return hasProp(r, re); }); }

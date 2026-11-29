@@ -786,5 +786,23 @@ window.ISTASSIGN = {
    "title": "The Form Lab",
    "blurb": "Build a form with labels, fields, a checkbox and a submit button."
   }
+ },
+ "7.1": {
+  "title": "Your Capstone: A Complete Website",
+  "company": "Capstone",
+  "blurb": "Three weeks to plan, build and show off a real multi-page website that uses everything from the HTML, CSS and Bootstrap units: at least 3 pages, 6 pictures, 4 links to other sites, a navbar, cards and a form.",
+  "w": null,
+  "a": null,
+  "links": [
+   {
+    "label": "Open the Project Requirements Checker",
+    "href": "project-check.html"
+   }
+  ],
+  "play": {
+   "href": "play-7-1-site-planner.html",
+   "title": "Plan Your Site",
+   "blurb": "Map your pages and links, track every requirement, and catch structure mistakes before you build."
+  }
  }
 };

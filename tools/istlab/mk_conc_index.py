@@ -35,13 +35,13 @@ UNITS = {
             ("10.6","Bandwidth","13-6-bandwidth.html",[("bandwidth-notes.html","Bandwidth")],[],"42","I Pay for 500 Mbps and My Call Still Freezes (Zoom)",True)],
    nolesson=True,
    test=("13-7-unit-test.html","10.7 Unit Test","Covers all of Unit 10"), practice=("unit-10-practice-test.html","Unit 10 Practice Test (48 questions, lessons 10.1&ndash;10.6)"), games=("../unit-6/game.html","Quiz games (lessons 10.1&ndash;10.6)"), webguide="study-guide.html"),
- 7: dict(folder="unit-10", title="Unit 7: Complete Website Project", h1="Unit 7 &mdash; Complete Website Project", pdf="IST-Unit-07-Complete-Website-Project-Study-Guide.pdf", zip="IST-Unit-7-Study-Guides.zip",
+ 7: dict(folder="unit-10", nolesson=True, title="Unit 7: Complete Website Project", h1="Unit 7 &mdash; Complete Website Project", pdf="IST-Unit-07-Complete-Website-Project-Study-Guide.pdf", zip="IST-Unit-7-Study-Guides.zip",
    intro="Put everything from the HTML, CSS and Bootstrap units together to build your own multi-page website, start to finish. This is a project: it has a study guide with the plan and requirements, and a checker you run before you submit in CodeHS.",
-   lessons=[("7.1","Homepage: Your First Website","10-1-homepage-your-first-website.html",[],[("project-check.html","&#9989;","Tool","Project Requirements Checker","check")],None,None,False)],
+   lessons=[("7.1","Homepage: Your First Website","10-1-homepage-your-first-website.html",[("10-1-homepage-your-first-website.html","Capstone brief and notes")],[("project-check.html","&#9989;","Tool","Project Requirements Checker","check")],None,None,False)],
    test=None, practice=None, games=None, webguide="study-guide.html"),
 }
 PLAY = {"8.1": ("play-build-a-pc.html", "Break It, Fix It: Inside the PC"), "8.2": ("play-cable-drawer.html", "The Cable Drawer and the Signal Meter"), "8.3": ("play-hardware-or-software.html", "Hardware or Software? The Lightning Round"),
-        "8.4": ("play-file-explorer.html", "File Explorer Rescue"), "8.5": ("play-the-web.html", "Send the Crawler"), "8.6": ("play-fact-check-the-ai.html", "Fact-Check the AI"),
+        "8.4": ("play-file-explorer.html", "File Explorer Rescue"), "8.5": ("play-the-web.html", "Send the Crawler"), "7.1": ("play-7-1-site-planner.html", "Plan Your Site"), "8.6": ("play-fact-check-the-ai.html", "Fact-Check the AI"),
         "9.1": ("play-os-referee.html", "Be the Referee: Inside an Operating System"), "9.2": ("play-os-consultant.html", "The Consultant's Desk"), "9.3": ("play-os-everywhere.html", "What Is Running in There?"), "9.4": ("play-software-court.html", "Software Court"),
         "10.1": ("play-follow-the-wire.html", "Follow the Wire"), "10.2": ("play-modem-or-router.html", "Which Box Broke?"), "10.3": ("play-nat-translator.html", "The NAT Translator"), "10.4": ("play-dns-lookup.html", "The DNS Lookup Lab"), "10.5": ("play-dhcp-pool.html", "The DHCP Pool"), "10.6": ("play-bandwidth-highway.html", "The Bandwidth Highway")}
 NOWALK = {"8.6"}   # lessons that have an assignment but no walkthrough

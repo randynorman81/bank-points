@@ -18,7 +18,7 @@ C71 = L("7.1", "Plan, build and check a real multi-page website that uses the HT
 Whatever you pick, every requirement has to show up somewhere. The topic only decides what the content says."""),
    ("The requirements (the minimums)", """| Group | Requirement |
 | Structure | At least **3 pages**: a homepage that introduces the site and links to the others, and 2 or more pages each linked from the homepage and linking back. Every page has a real title tag, a heading 1 and a consistent look (same nav, same color scheme) |
-| HTML skills (Units 3 and 4) | Headings, paragraphs, bold and italic text and at least one list. At least **2 images**, each with real alt text and a set width. At least **one table** for real tabular data, not layout. The box model used on purpose: padding, border and margin |
+| HTML skills (Units 3 and 4) | Headings, paragraphs, bold and italic text and at least one list. At least one **horizontal line** and one **span** that styles a few words. At least **6 images**, each with real alt text and a set width. At least **4 links to other websites** (https://) with real link text. At least **one table** for real tabular data, not layout. The box model used on purpose: padding, border and margin |
 | CSS skills (Unit 5), in your own style.css | All styling in an **external style.css** linked from every page, with no style attributes doing the heavy lifting. At least **one class** rule and **one id** rule. At least **one hover effect with a smooth transition**. At least **one section laid out with flexbox or grid** |
 | Bootstrap skills (Unit 6) | The Bootstrap link in every page's head. A **navbar** that is the same on every page with working links. The **grid system** (container, row, columns) in at least one section. At least **2 cards**. A **form** with at least 2 labeled fields and a submit button |
 
@@ -39,7 +39,7 @@ These are minimums. A site that only hits the minimums will look thin. Use color
   [annot_code("The same navbar on every page", NAV, [(0, "navbar", "Bootstrap's navbar classes make the bar."), (2, "index.html", "A real, working link to the homepage."), (4, "about.html", "A link to a second page."), (5, "gallery.html", "A link to a third page.")], caption="Copy this block to the top of every page so the nav is identical.", lang="HTML")],
   [tbl(["Requirement", "Where it might live", "How to check it"], [
        ["Table for real data", "A schedule or price list on a page", "It holds data in rows and columns, not layout"],
-       ["Two images with alt and width", "Home and gallery", "Each img has alt text and a width"],
+       ["Six images with alt and width", "Home and gallery", "Each img has alt text and a width"],
        ["Hover with transition", "The links or cards in style.css", "Hover and watch it glide"],
        ["Grid or flexbox section", "The card row or gallery", "A flex or grid container in style.css"],
        ["Form with two labeled fields", "A contact page", "Each field has a label"],
@@ -57,7 +57,7 @@ These are minimums. A site that only hits the minimums will look thin. Use color
   [], [
    Q("Which is the minimum number of pages?", ["Three", "One", "Two", "Five"], 0, "A homepage plus at least two more pages."),
    Q("Where must all your styling live?", ["In an external style.css linked from every page", "In style attributes on each tag", "Only in the Bootstrap file", "In the title tag"], 0, "The requirement is an external stylesheet."),
-   Q("How many images are required, and what must each have?", ["At least 2, each with alt text and a width", "At least 1, with no alt text", "At least 5, with a border", "None, only text"], 0, "At least two images with real alt text and a set width."),
+   Q("How many images are required, and what must each have?", ["At least 6, each with alt text and a width", "At least 1, with no alt text", "At least 2, with a border", "None, only text"], 0, "At least six images with real alt text and a set width."),
    Q("What is a table for on this site?", ["Real tabular data", "Page layout", "Navigation", "Colors"], 0, "A table holds data in rows and columns."),
    Q("What must be the same on every page?", ["The navbar, with working links", "The heading text", "The image", "The table"], 0, "A consistent nav and look."),
    Q("What does a passing result from the checker mean?", ["The requirement is present, not that the site is good", "The site will get an A", "The site is finished", "The teacher has graded it"], 0, "It checks for the minimums only."),

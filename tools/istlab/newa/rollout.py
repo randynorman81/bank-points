@@ -8,6 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 sys.path.insert(0, HERE)
 from assign_data import DATA
 UNITS = {
+ "7": dict(dir="unit-10", mode="project", notes={"10-1-homepage-your-first-website.html": "7.1"}, lessonpages={}, tests=[]),
  "3": dict(dir="unit-6", mode="web", notes={"html-intro-notes.html": "3.1", "style-attribute-notes.html": "3.2", "text-size-align-notes.html": "3.3", "editing-tags-notes.html": "3.4", "google-fonts-notes.html": "3.5", "borders-notes.html": "3.6", "images-notes.html": "3.7", "emojis-symbols-notes.html": "3.8", "links-notes.html": "3.9", "lists-notes.html": "3.10"},
    lessonpages={"6-1-intro-to-html-and-html-skeleton.html": "html-intro-notes.html", "6-2-creation-tags-inline-styling.html": "style-attribute-notes.html", "6-20-text-size-alignment-and-case.html": "text-size-align-notes.html", "6-21-movie-or-game-review.html": "text-size-align-notes.html", "6-22-band-or-artist-profile.html": "text-size-align-notes.html", "6-3-editing-tags-span-font-families.html": "editing-tags-notes.html", "6-35-google-fonts.html": "google-fonts-notes.html", "6-4-borders.html": "borders-notes.html", "6-5-lists.html": "lists-notes.html", "6-6-links.html": "links-notes.html", "6-7-images.html": "images-notes.html", "6-75-emojis-and-symbols.html": "emojis-symbols-notes.html"}, tests=["study-guide.html"]),
  "4": dict(dir="unit-7", mode="web", notes={"box-model-notes.html": "4.1", "colors-notes.html": "4.2", "display-notes.html": "4.3", "div-tag-notes.html": "4.4", "tables-notes.html": "4.5"},

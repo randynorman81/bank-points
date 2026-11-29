@@ -68,3 +68,7 @@ DATA.update({
  "6.5": W("6.5", "9.5", "unit-9", "A Row of Cards", "Build cards and lay three of them out side by side.", "play-6-5-card-lab.html", "The Card Lab", "Build one card, then copy it into a row of three."),
  "6.6": W("6.6", "9.6", "unit-9", "The Sign-Up Form", "Build a sign-up form with Bootstrap's form classes.", "play-6-6-form-lab.html", "The Form Lab", "Build a form with labels, fields, a checkbox and a submit button."),
 })
+# ---------------- Unit 7: the capstone (handed in on CodeHS)
+DATA["7.1"] = dict(title="Your Capstone: A Complete Website", company="Capstone", blurb="Three weeks to plan, build and show off a real multi-page website that uses everything from the HTML, CSS and Bootstrap units: at least 3 pages, 6 pictures, 4 links to other sites, a navbar, cards and a form.", w=None, a=None,
+    links=[dict(label="Open the Project Requirements Checker", href="project-check.html")],
+    play=dict(href="play-7-1-site-planner.html", title="Plan Your Site", blurb="Map your pages and links, track every requirement, and catch structure mistakes before you build."))

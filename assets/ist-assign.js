@@ -25,6 +25,12 @@
   document.head.appendChild(css);
   function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   var base = "../lab/lab.html?lab=";
+  if (d.links) {   /* projects handed in elsewhere (the capstone): plain buttons */
+    var hl = '<div class="ia"><div class="ia-lb">Your project</div><h3>' + esc(d.title) + '<span class="ia-co">' + esc(d.company) + "</span></h3><p>" + esc(d.blurb) + "</p><div class=\"ia-row\">" +
+      d.links.map(function (l, i) { return '<a class="ia-b ' + (i ? "ia-alt" : "") + '" href="' + esc(l.href) + '">' + esc(l.label) + "</a>"; }).join("") + (d.play ? '<a class="ia-b ia-fun" href="' + esc(d.play.href) + '">&#127918; Play: ' + esc(d.play.title) + "</a>" : "") + "</div>" +
+      '<div class="ia-why">' + (d.play ? esc(d.play.blurb) : "") + "</div></div>";
+    root.innerHTML = hl; return;
+  }
   if (d.ed) {   /* web-editor lessons (Units 3 to 6): the walkthrough and assignment open in the Web Editor; Unit 3 rows follow live.js, Units 4 to 6 are always open */
     var E = d.ed;
     function edbtn(id, label, cls) { return '<a class="ia-b ' + cls + '" data-edid="' + id + '" href="' + esc(E.base + id) + '" target="_blank" rel="noopener">' + label + "</a>"; }
