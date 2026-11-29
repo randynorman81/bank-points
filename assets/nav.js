@@ -475,7 +475,7 @@ function renderCourseLinks() {
     const units = d.units.map(u => {
       const label = escapeHtmlNav(u.l ? u.l + ": " + u.t : u.t);
       if (!u.g.length && !u.p.length) return `<div class="cl-unit"><a href="${NAV_ROOT}${u.u}">${label}</a></div>`;
-      return `<details class="cl-unit"><summary>${label}</summary><div class="cl-in"><a class="cl-main" href="${NAV_ROOT}${u.u}">Open the unit page &rarr;</a>${group("&#127918; Games", u.g)}${group("&#9989; Practice and tests", u.p)}</div></details>`;
+      return `<details class="cl-unit"><summary>${label}</summary><div class="cl-in"><a class="cl-main" href="${NAV_ROOT}${u.u}">Open the unit page &rarr;</a>${group("&#9989; Practice and tests", u.p)}${group("&#127918; Games", u.g)}</div></details>`;
     }).join("");
     root.innerHTML = `<div class="cl-quick">${d.quick.map(l => a(l)).join("")}</div><div class="cl-label">Units</div>${units}`;
   });
