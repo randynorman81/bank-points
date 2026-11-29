@@ -60,7 +60,7 @@ def page(P):
     interhtml = '<h2>Interactives</h2><p class="hint">One for every lesson: type code and watch the page change. Play them before you build.</p>' + inter
     review = '<h2>Review</h2><a class="resource-link" href="%s">&#9989; %s</a>' % (P['test'], P['test_label']) + ''.join('<br><a class="resource-link" href="%s">%s</a>' % (h, t) for h, t in P['review']) + '<br><a class="resource-link" href="%s">&#10145;&#65039; %s</a>' % P['other']
     review = interhtml + review
-    js = '''<script src="../unit-6/live.js?v=20261126"></script>
+    js = '''<script src="../unit-6/live.js?v=20261129"></script>
 <script>
 /* walkthrough and assignment rows are links only when the teacher has opened that lesson (U7_LIVE in live.js); until then they show "Opens soon" */
 (function () { var live = window.U7_LIVE || []; [].forEach.call(document.querySelectorAll(".lprow.lab"), function (a) { var id = a.getAttribute("data-lab").replace(/[wa]$/, ""); if (live.indexOf(id) > -1 || !/^6\\./.test(id)) return; a.removeAttribute("href"); a.classList.add("off"); a.querySelector(".st").textContent = "opens soon"; }); })();
