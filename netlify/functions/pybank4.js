@@ -183,7 +183,7 @@ export function unit4to6(K) {
   L.push({ id: "u5l4", lesson: "5.4", title: "Return Values with Decisions and Loops", plan: [gRetSign, gRetCount, gRetEarly, gRetBool, F("f4", [
     f("Where should a function put return if it uses a loop to total a list?", "After the loop (not inside it)", ["Inside the loop", "Before the loop", "Before the def"], "A return inside the loop would end the function on the first trip."),
     f("What does a return inside a loop do?", "Ends the function immediately", ["Skips one trip", "Starts the loop over", "Prints the value"], "return leaves the function, loop and all."),
-    f("A function can return a boolean. Which is an example?", "return n % 2 == 0", ["return(n %% 2)", "print n % 2 == 0", "bool n"], "A comparison already produces True or False."),
+    f("A function can return a boolean. Which is an example?", "return n % 2 == 0", ["return n // 2", "print n % 2 == 0", "bool n"], "A comparison already produces True or False."),
     f("If no branch of an if/elif chain returns, what does the function give?", "None", ["0", "False", "An error"], "Falling off the end returns None.")]), gRetSum, gRetSign, gRetCount, gRetEarly, gRetBool] });
 
   const gSqrt = G("sqrt", (r) => { const n = int(r, 2, 12); return run(r, "What does this program print?", "import math\nprint(math.sqrt(" + n * n + "))", fl(n), [String(n), String(n * n), fl(n * 2)], "math.sqrt returns a float, so the square root of " + n * n + " prints as " + fl(n) + ", not " + n + "."); });

@@ -1,6 +1,8 @@
 /* UNIT 5 ASSIGNMENTS, part 2 (5.4 to 5.6). One real file per assignment: a purpose comment, the functions together at the top, then the work flowing at the bottom. Only what the walkthroughs taught so far. */
 "use strict";
 const { V, FN, note, S, X, WK, def, PURPOSE, OUT, splice } = require("./asg-kit.js");
+/* "return <v> after the loop": the return sits at the SAME indent as the for line (so it is outside the loop), in any indent style (4 spaces, 2 spaces or a tab). Blank lines and comments may sit between. */
+const AFTERLOOP = (v) => new RegExp("^([ \\t]+)for\\s+[^\\n]*:[ \\t]*\\n(?:\\1[ \\t]+[^\\n]*\\n|[ \\t]*\\n|\\1#[^\\n]*\\n)+\\1return\\s+" + v + "[ \\t]*$", "m");
 const FOR = (hdr) => new RegExp("^\\s*for\\s+\\w+\\s+in\\s+" + hdr + "\\s*:", "m");
 
 /* ---------------------------------------------------------------- 5.4 */
@@ -19,7 +21,7 @@ def("u5l4", "Duolingo Streak Rules", ["**You are on the Duolingo engineering tea
     "Run it. Nothing prints because nothing has called the functions."),
   S("League and XP rules", ["Under a heading comment, write **`league`** with one parameter, `xp`, that **returns** `Gold` at `500` or more XP, `Silver` at `200` or more, and `Bronze` otherwise (use **early returns** with no else at all). Then **`xp_for`** with one parameter, `n`: lesson number 1 earns 1 XP, lesson 2 earns 2 XP, and so on, so use a **for loop** to add up the XP for lessons `1` through `n` and **return the total after the loop ends**. Finally **`bonus_lessons`** with one parameter, `n`: every **even** lesson number is a bonus lesson, so loop through the lessons `1` through `n`, count only the even ones with an if, and **return the count**."],
     "Write the three functions.", DU_D2,
-    [["a function with the parameter xp", FN("league", "xp")], ["returning Gold, Silver and Bronze", /^\s+return\s+["'](Gold|Silver|Bronze)["']/m, 3], ["a function with the parameter n", FN("xp_for", "n")], ["a loop that runs through n", FOR("range\\(\\s*1\\s*,\\s*n\\s*\\+\\s*1\\s*\\)")], ["returning total after the loop", /^    return\s+total\s*$/m], ["a function named bonus_lessons", FN("bonus_lessons", "n")], ["an if for even numbers inside the loop", /^\s+if\s+lesson\s*%\s*2\s*==\s*0\s*:/m], ["returning the count after the loop", /^    return\s+count\s*$/m]],
+    [["a function with the parameter xp", FN("league", "xp")], ["returning Gold, Silver and Bronze", /^\s+return\s+["'](Gold|Silver|Bronze)["']/m, 3], ["a function with the parameter n", FN("xp_for", "n")], ["a loop that runs through n", FOR("range\\(\\s*1\\s*,\\s*(?:n\\s*\\+\\s*1|1\\s*\\+\\s*n)\\s*\\)")], ["returning total after the loop", AFTERLOOP("total")], ["a function named bonus_lessons", FN("bonus_lessons", "n")], ["an if for even numbers inside the loop", /^\s+if\s+lesson\s*%\s*2\s*==\s*0\s*:/m], ["returning the count after the loop", AFTERLOOP("count")]],
     "Run it. Still nothing prints."),
   S("A learner's day", ["Under a heading comment, use the rules. Print `Weekly bonus:` followed by `is_streak_day(14)`. Then use the function **in an if**: if it is True for `7` days, print `Weekly badge`. Print `Higher XP:` followed by `higher_xp(40, 55)`, `League:` followed by `league(350)`, `XP:` followed by `xp_for(5)` and `Bonus lessons:` followed by `bonus_lessons(10)`."],
     "Write the calls.", DU_FLOW,
@@ -31,7 +33,7 @@ def("u5l4", "Duolingo Streak Rules", ["**You are on the Duolingo engineering tea
     "Run it.", [["Can freeze: True", OUT("Can freeze: True")], ["Earn more gems", OUT("Earn more gems")]], splice(DU_CORE, DU_M, DU_X1D) + DU_X1F),
   X("Weekly XP", ["Every 7th day of a streak adds `10` XP. Write a function named **`weekly_xp`** with one parameter, `days`, that loops through the days `1` through `days`, adds `10` to a total **only on days that divide evenly by 7**, and **returns the total after the loop** (put it **above `# A learner's day`**). At the end, print `Weekly XP:` followed by `weekly_xp(21)`. Add a comment that begins `# AFTER:` and says in at least ten words why the return is placed after the loop."],
     "Write the function above the day, the print and the comment.", "",
-    [["a function with the parameter days", FN("weekly_xp", "days")], ["an if for every 7th day inside the loop", /^\s+if\s+\w+\s*%\s*7\s*==\s*0\s*:/m], ["returning total after the loop", /^    return\s+total\s*$/m, 2], ["an AFTER comment of ten or more words", note("AFTER", 10), 1, "comments"]],
+    [["a function with the parameter days", FN("weekly_xp", "days")], ["an if for every 7th day inside the loop", /^\s+if\s+\w+\s*%\s*7\s*==\s*0\s*:/m], ["returning total after the loop", AFTERLOOP("total"), 2], ["an AFTER comment of ten or more words", note("AFTER", 10), 1, "comments"]],
     "Run it.", [["Weekly XP: 30", OUT("Weekly XP: 30")]], splice(splice(DU_CORE, DU_M, DU_X1D), DU_M, DU_X2D) + DU_X1F + DU_X2F)]);
 WK("u5l4", { brand: ["duolingo", "#58A700", "#58CC02", "#ffffff", "900 26px 'Trebuchet MS',Arial,sans-serif", "-1px"], team: "Learning Engine", boss: ["Hye-jin Park", "Learning Engine Engineer"], ticket: "LRN-7015", file: "streak_rules.py",
   subject: "Streak, league and XP rules", hi: "Hi, welcome to the Learning Engine team!",

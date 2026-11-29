@@ -4,6 +4,7 @@ import os, sys, json, re, base64, subprocess, hashlib, html as _html
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools", "ist"))
 import gl
+gl.STRIP_ACTIVITIES = True   # IST printed guides only; APCSP guides keep their practice questions and answer key
 from gl import *            # md, annot_code, trace, tbl, watch, Q-style helpers ...
 from lesson import L, A, Q, X   # noqa  (L builds a chapter)
 from html_model import parse, HtmlError, page_lines_noimg, full_page

@@ -582,7 +582,7 @@ def G(cid, mod, slug, **kw):
 LMAP = json.load(open(os.path.join(HERE, "lessons-map.json")))
 
 
-STRIP_ACTIVITIES = True   # printed guides leave out the walkthrough, assignment, checklist, multiple-choice practice and the answer key (Randy, 2026-11-28)
+STRIP_ACTIVITIES = False   # off for APCSP guides; ist_lib.py switches it on, because IST printed guides leave out the walkthrough, assignment, checklist, multiple-choice practice and the answer key (Randy, 2026-11-28)
 DIAGRAMS = {}   # (lesson id, section title) -> figure html appended to that LEARN section (see diag.py, units/ist_diagrams.py)
 
 
