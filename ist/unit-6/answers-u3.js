@@ -1,7 +1,7 @@
 /* "Assignment" tab steps for the Unit 3 lessons after 3.1 (lessons 6.2, 6.20, 6.3 to 6.7). Loaded AFTER the other answers files, so these replace the older versions.
    The bullets here line up one-to-one with the check lists in step-checks-b.js (same steps, same bullet order).
    From 3.2 on, every assignment brings back tags and styles from earlier lessons (concepts.js lists them, html-check.js checks them),
-   and from 3.7 on (links, images) every assignment also needs 3 links, 3 images, and 1-2 images that are links. */
+   and from 3.7 on (links, images) every assignment also needs 4 links, 6 images, and 1-2 images that are links (3.10: 6 links). */
 (function (root) {
   var A = root.U7_ANSWERS = root.U7_ANSWERS || {};
   function S(title, bullets) { return { step: title, build: bullets }; }
@@ -401,10 +401,13 @@
           "Use **at least " + B.h2 + " heading 2s** (the titles of your sections)",
           "Use **at least " + B.p + " paragraphs** (a few real sentences each)"
         ].concat(!CL.gfReq[l] ? [] : [CL.gfReq[l] > 1 ? "Use **" + CL.gfReq[l] + " different Google fonts**: put the **link** in the head and use **each one** with **font-family** (for example, one for headings and one for paragraphs)" : "Use **at least 1 Google font**: put its **link** in the head and use it with **font-family**"])
+          .concat(CL.minImgs && CL.minImgs[l] ? ["Use **at least " + CL.minImgs[l] + " pictures**, each with a real **alt** description (use your uploaded pictures)"] : [])
+          .concat(CL.minLinks && CL.minLinks[l] ? ["Use **at least " + CL.minLinks[l] + " links**, each with a real https:// address and link text that says where it goes"] : [])
           .concat(B.colorTags ? ["Use a **text color** on at least " + B.colorTags + " tags and a **background-color** on at least " + B.bgTags + " tag (not counting the body)"] : [])),
         S((CL.newHead && CL.newHead[l]) || "New this lesson: use each one at least 3 times", CL.news[l].map(function (it) { return it.text; }))
       ];
       if (l === "6.35") { var ti = -1; list.forEach(function (x, i) { if (x.id === "theme") ti = i; }); if (ti > -1) list.splice(ti + 1, 0, { exampleImg: "examples/6.35-midnight-moon-diner.png", label: "See an example website", name: "Example: Midnight Moon Diner", note: "If you are having trouble creating your own website from scratch, you can **recreate my example website**. It opens in a new tab at full size, so you can use it as a guide." }); }
+      if (CL.reqLessons && CL.reqLessons[l]) list.push(S("Required from earlier lessons: use each at least once", CL.req.map(function (it) { return it.text; })));
       if (pool.length) list.push(S("From earlier lessons: use at least " + need + " of these " + pool.length, [
         "Use **at least " + need + "** of these " + pool.length + " anywhere on your page (pick the ones that fit your theme):" + pool.map(function (f) { return BUL + "**" + f.label + "**"; }).join("")
       ]));
@@ -429,7 +432,7 @@
     });
   })();
 
-  /* From 3.9 on (lessons 7.1 to 9.7), every assignment also needs 3 links, 3 pictures, and 2 pictures that are links (html-check.js checks it). Add one step before "Test and submit". */
+  /* From 3.9 on (lessons 7.1 to 9.7), every assignment also needs 4 links, 6 pictures, and 2 pictures that are links (html-check.js checks it). Add one step before "Test and submit". */
   Object.keys(A).forEach(function (l) {
     if (!/^[789]\./.test(l) || !A[l] || A[l].__links) return;
     var list = A[l], at = -1;
@@ -439,8 +442,8 @@
     var step = [
       { h: "Step " + n + ": Links and pictures on every page" },
       { build: [
-        "Check that your site has **at least 3 links** (https://) in all, with real link text (never \"click here\"). Add any that are missing",
-        "Check that it has **at least 3 pictures**, each with a real **alt** description. Use your uploaded pictures (Checks, then My images, then Insert) wherever you can",
+        "Check that your site has **at least 4 links** (https://) in all, with real link text (never \"click here\"). Add any that are missing",
+        "Check that it has **at least 6 pictures**, each with a real **alt** description. Use your uploaded pictures (Checks, then My images, then Insert) wherever you can",
         "Make **at least 2 of your pictures clickable links**: each picture sits **inside** an a tag with a real https:// address"
       ] }
     ];

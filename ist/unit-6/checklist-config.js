@@ -69,7 +69,7 @@
       { label: "A border on just one side", text: "A border on **just one side** (like border-bottom): at least **1**", spec: ["count", "p-bside", 1] }
     ],
     "6.7": [
-      { label: "At least 3 images, each with src and alt", text: "**Images**: at least **3**, each with a **src** and a real **alt** description (use **Checks**, then **My images**, then **Insert**)", spec: ["all", [["count", "attr-src", 3], ["count", "attr-alt", 3]]] },
+      { label: "At least 6 images, each with src and alt", text: "**Images**: at least **6**, each with a **src** and a real **alt** description (use **Checks**, then **My images**, then **Insert**)", spec: ["all", [["count", "attr-src", 6], ["count", "attr-alt", 6]]] },
       { label: "Every image is sized with width only", text: "**Every image has a width and no height**: set the size with **width** only, so the picture never gets squished", spec: ["custom", "imgWidthOnly"] },
       { label: "Image width in % at least 3 times", text: "**Image width in %**: at least **3** (like width: 50%)", spec: ["count", "v-pct", 3] },
       { label: "A favicon link in the head", text: "**A favicon** in the head (a link tag with rel set to icon): at least **1**", spec: ["count", "attr-favicon", 1] }
@@ -79,7 +79,7 @@
       { label: "Symbols at least 3 times", text: "**Symbols** like © ♥ ★ →: at least **3** (copy and paste them as text)", spec: ["count", "ch-symbol", 3] }
     ],
     "6.6": [
-      { label: "Links with an href at least 3 times", text: "**Links**: at least **3** (the a tag with a real href, and real link text, never \"click here\")", spec: ["count", "attr-href", 3] },
+      { label: "Links with an href at least 6 times", text: "**Links**: at least **6** (the a tag with a real href, and real link text, never \"click here\")", spec: ["count", "attr-href", 6] },
       { label: "A link that opens in a new tab", text: "A link that **opens in a new tab** (target set to _blank): at least **1**", spec: ["count", "attr-newtab", 1] },
       { label: "A link that stays in the same tab", text: "A link that **stays in the same tab**: at least **1**", spec: ["count", "attr-sametab", 1] },
       { label: "A link around a heading, a paragraph, or words", text: "A link around **a heading, a paragraph, or a few words**: at least **1**", spec: ["count", "a-wrap", 1] },
@@ -113,9 +113,7 @@
       { label: "font-family", spec: ["count", "p-ff", 1] }
     ],
     "6.4": [
-      { label: "border", spec: ["count", "p-border", 1] },
-      { label: "border on one side", spec: ["count", "p-bside", 1] },
-      { label: "dashed or dotted border", spec: ["distinct", ["v-dashed", "v-dotted"], 1] }
+      { label: "border (one side, two sides, or all sides)", spec: ["count", "p-border", 1] }
     ],
     "6.7": [
       { label: "image with alt text", spec: ["count", "attr-alt", 1] },
@@ -153,13 +151,26 @@
     var before = { "6.3": ["6.20"], "6.35": ["6.20", "6.3"], "6.4": ["6.20", "6.3", "6.35"], "6.7": ["6.20", "6.3", "6.35", "6.4"], "6.75": ["6.20", "6.3", "6.35", "6.4", "6.7"], "6.6": ["6.20", "6.3", "6.35", "6.4", "6.7", "6.75"], "6.5": ["6.20", "6.3", "6.35", "6.4", "6.7", "6.75", "6.6"] }[lesson] || [];
     var out = []; before.forEach(function (k) { out = out.concat(CL.fam[k]); });
     if (CL.gfReq[lesson]) out = out.filter(function (f) { return !/^(Google Fonts link|font-family)$/.test(f.label); });   /* required in The basics now, so not an extra choice */
+    if (CL.reqLessons && CL.reqLessons[lesson]) out = out.filter(function (f) { return !/^(bold|italic|horizontal line|span with a style)$/.test(f.label); });   /* required now, so not an extra choice */
+    if (CL.minImgs && CL.minImgs[lesson]) out = out.filter(function (f) { return f.label !== "image with alt text"; });
+    if (CL.minLinks && CL.minLinks[lesson]) out = out.filter(function (f) { return f.label !== "link"; });
     if (lesson === "6.35") out = out.filter(function (f) { return !/^(heading 3|bold|italic)$/.test(f.label); });   /* 3.5: pick 4 of these 6 */
     return out;
   };
   /* how many of the pool they must use (the pool grows, this grows slowly) */
   /* every assignment after 3.5 REQUIRES Google fonts (linked in the head and used with font-family): how many different ones */
   CL.gfReq = { "6.4": 2, "6.7": 1, "6.75": 1, "6.6": 1, "6.5": 1 };
-  CL.need = { "6.3": 3, "6.35": 4, "6.4": 5, "6.7": 6, "6.75": 6, "6.6": 7, "6.5": 8 };
+  CL.need = { "6.3": 3, "6.35": 4, "6.4": 5, "6.7": 4, "6.75": 5, "6.6": 6, "6.5": 7 };
+  /* From 3.7 on these four are REQUIRED (at least once each), not a choice: they leave the "pick from" pool. Images and links are required in numbers too (links only after 3.9 teaches them). */
+  CL.reqLessons = { "6.7": 1, "6.75": 1, "6.6": 1, "6.5": 1 };
+  CL.req = [
+    { label: "Bold (strong) at least once", text: "**Bold**: the strong tag at least **1** time", spec: ["count", "strong", 1] },
+    { label: "Italic (em) at least once", text: "**Italic**: the em tag at least **1** time", spec: ["count", "em", 1] },
+    { label: "A horizontal line (hr) at least once", text: "**A horizontal line**: the hr tag at least **1** time", spec: ["count", "hr", 1] },
+    { label: "A span with a style at least once", text: "**A span with its own style**: at least **1** (a span around a few words, with a color or another style)", spec: ["custom", "spans1"] }
+  ];
+  CL.minImgs = { "6.75": 6, "6.6": 6, "6.5": 6 };   /* 3.7 already asks for 6 in its new items */
+  CL.minLinks = { "6.5": 6 };                        /* 3.9 already asks for 6 in its new items */
   /* the fonts limit applies once fonts are taught (3.5 on) */
   CL.noBoldItalicRule = { "6.2": 1, "6.20": 1, "6.21": 1, "6.22": 1, "6.35": 1 };   /* before 3.4 nobody has met bold and italic tags, so no rule about b and i; 3.5 drops the "never use b or i" limit, and the 3-fonts limit (so 3.5 is not in fontLimit) */
   CL.fontLimit = { "6.4": 1, "6.7": 1, "6.75": 1, "6.6": 1, "6.5": 1 };

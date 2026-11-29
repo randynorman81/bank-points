@@ -776,8 +776,9 @@ r("Uses display: inline-block at least 2 times", function (c) { return TESTS["v-
     /* once links and pictures have been taught (3.7 and 3.8), EVERY assignment after them needs a few of each */
     if (idx >= ORDER.indexOf("6.3")) out.push({ id: "A-nobi", lesson: lesson, label: "Bold is always <strong> and italics is always <em>: no <b> or <i> tags", tip: "Change every <b> to <strong> and every <i> to <em>.", isNew: true, test: function (c) { return c.all("b").length === 0 && c.all("i").length === 0; } });
     if (idx > ORDER.indexOf("6.6")) {
-      out.push({ id: "A-links", lesson: lesson, label: "At least 3 links, each with an https:// address", tip: "Link to real sites that fit your page. Use <a href=\"https://...\">words</a>.", isNew: true, test: function (c) { return realLinks(c).length >= 3; } });
-      out.push({ id: "A-images", lesson: lesson, label: "At least 3 pictures, each with a real alt description", tip: "Upload pictures in Checks, then My images, then Insert.", isNew: true, test: function (c) { var im = c.all("img"); return im.length >= 3 && im.every(function (i) { return /\S{3,}/.test(i.attrs.alt || ""); }); } });
+      var NL = lesson === "6.5" ? 6 : 4;   /* 3.10 needs 6 links, Units 4 to 6 need 4 */
+      out.push({ id: "A-links", lesson: lesson, label: "At least " + NL + " links, each with an https:// address", tip: "Link to real sites that fit your page. Use <a href=\"https://...\">words</a>.", isNew: true, test: function (c) { return realLinks(c).length >= NL; } });
+      out.push({ id: "A-images", lesson: lesson, label: "At least 6 pictures, each with a real alt description", tip: "Upload pictures in Checks, then My images, then Insert.", isNew: true, test: function (c) { var im = c.all("img"); return im.length >= 6 && im.every(function (i) { return /\S{3,}/.test(i.attrs.alt || ""); }); } });
       out.push({ id: "A-imglinks", lesson: lesson, label: "At least 2 of your pictures are clickable links (the picture sits inside an <a>)", tip: "Wrap the img in an a tag with a real https:// address.", isNew: true, test: function (c) { return c.all("img").filter(function (i) { var a = c.ancestor(i, ["a"]); return !!a && /^https:\/\//i.test(a.attrs.href || "") && !/example\.com/i.test(a.attrs.href || ""); }).length >= 2; } });
     }
     return out;

@@ -717,11 +717,16 @@
         [CNT("At least " + B.p + " paragraphs", "p", B.p)]
       ].concat(!CL.gfReq[l] ? [] : [
         [K(CL.gfReq[l] > 1 ? "At least " + CL.gfReq[l] + " different Google fonts: linked in the head and each used with font-family" : "At least 1 Google font: linked in the head and used with font-family", function (c) { return spec(c, ["custom", "gfontsN", CL.gfReq[l]]); })]
+      ]).concat(!(CL.minImgs && CL.minImgs[l]) ? [] : [
+        [K("At least " + CL.minImgs[l] + " pictures, each with a real alt description", function (c) { var im = c.all("img"); return im.length >= CL.minImgs[l] && im.every(function (i) { return /\S{3,}/.test(i.attrs.alt || ""); }); })]
+      ]).concat(!(CL.minLinks && CL.minLinks[l]) ? [] : [
+        [K("At least " + CL.minLinks[l] + " links, each with an https:// address", function (c) { return spec(c, ["count", "attr-href", CL.minLinks[l]]); })]
       ]).concat(!B.colorTags ? [] : [
         [K("Text color used on at least " + B.colorTags + " tags (not counting the body)", function (c) { return withProp(c, "color", named).length >= B.colorTags; }),
          K("Background-color used on at least " + B.bgTags + " tag (not counting the body)", function (c) { return withProp(c, "background-color", named).length >= B.bgTags; })]
       ]);
       st["Step " + n++] = CL.news[l].map(function (it) { return [K(it.label, function (c) { return spec(c, it.spec); })]; });
+      if (CL.reqLessons && CL.reqLessons[l]) st["Step " + n++] = CL.req.map(function (it) { return [K(it.label, function (c) { return spec(c, it.spec); })]; });
       if (pool.length) {
         var poolCk = K("At least " + need + " of these " + pool.length + " earlier items are on your page", function (c) { return pool.filter(function (f) { return spec(c, f.spec); }).length >= need; });
         poolCk.push(function (c) { return { need: need, items: pool.map(function (f) { return { label: f.label, ok: !!spec(c, f.spec) }; }) }; });
