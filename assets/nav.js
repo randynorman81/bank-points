@@ -471,7 +471,7 @@ function renderCourseLinks() {
   Object.keys(data).forEach(cid => {
     const root = document.getElementById("cl-" + cid); if (!root) return;
     const d = data[cid], a = (l, cls) => `<a${cls ? ' class="' + cls + '"' : ""} href="${NAV_ROOT}${l.u}">${escapeHtmlNav(l.t)}</a>`;
-    root.innerHTML = d.units.map(u => `<div class="cl-unit"><a href="${NAV_ROOT}${u.u}">${escapeHtmlNav(u.l ? u.l + ": " + u.t : u.t)}</a></div>`).join("");
+    root.innerHTML = '<div class="cl-cols">' + d.units.map(u => `<div class="cl-unit"><a href="${NAV_ROOT}${u.u}">${escapeHtmlNav(u.l ? u.l + ": " + u.t : u.t)}</a></div>`).join("") + "</div>";
   });
 }
 window.renderCourseLinks = renderCourseLinks;
