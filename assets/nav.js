@@ -279,16 +279,13 @@ function renderHeader(opts) {
         </a>
         <nav class="main-nav">
           <div class="nav-item${opts.current === "ist" ? " current" : ""}">
-            <a class="nav-link" href="${NAV_ROOT}ist/index.html">IST Home</a>
+            <a class="nav-link" href="${NAV_ROOT}ist/index.html">IST</a>
           </div>
           <div class="nav-item${opts.current === "apcsp" ? " current" : ""}">
-            <a class="nav-link" href="${NAV_ROOT}apcsp/index.html">AP CSP Home</a>
+            <a class="nav-link" href="${NAV_ROOT}apcsp/index.html">AP CSP</a>
           </div>
           <div class="nav-item${opts.current === "ec" ? " current" : ""}">
-            <a class="nav-link" href="${NAV_ROOT}ec/index.html">EC Home</a>
-          </div>
-          <div class="nav-item${opts.current === "skillsusa" ? " current" : ""}">
-            <a class="nav-link" href="${NAV_ROOT}skillsusa/index.html">SkillsUSA Home</a>
+            <a class="nav-link" href="${NAV_ROOT}ec/index.html">EC</a>
           </div>
           ${toolsDropdown}
           ${teacherToolsDropdownMarkup()}
@@ -299,12 +296,6 @@ function renderHeader(opts) {
         </nav>
       </div>
     </header>
-    <div class="site-search-bar">
-      <div class="search-box">
-        <input type="search" id="site-search-input" placeholder="Search the site&hellip;" autocomplete="off">
-        <div class="search-results" id="site-search-results"></div>
-      </div>
-    </div>
   `;
 
   setupSiteSearch(root);
