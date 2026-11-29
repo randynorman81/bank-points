@@ -44,9 +44,7 @@ def card(P, l):
     num, eid, title, notes, pid, gid = l; f = lesson_pdf(num); base = os.path.basename(f); pz = P['practice']
     rows = ('<div class="lprow sg"><span class="ic">&#128196;</span><span class="tx"><b>Study guide</b><span>%d-page PDF</span></span><span class="st"><a href="../downloads/lessons/%s" target="_blank" rel="noopener">Open</a> &nbsp;|&nbsp; <a href="../downloads/lessons/%s" download>Download</a></span></div>' % (pdf_pages(f), base, base))
     rows += '<a class="lprow" href="%s%s" target="_blank" rel="noopener"><span class="ic">&#128214;</span><span class="tx"><b>Notes</b><span>%s</span></span><span class="st">read</span></a>' % (P['notes_dir'], notes, title)
-    rows += '<a class="lprow" href="%s"><span class="ic">&#127918;</span><span class="tx"><b>Interactive</b><span>%s</span></span><span class="st">play</span></a>' % PLAY[num]
     rows += '<a class="lprow lab" data-lab="%s" href="../unit-6/editor.html?lesson=%s"><span class="ic">&#128221;</span><span class="tx"><b>Assignment</b><span>Assignment %s: %s</span></span><span class="st">auto-scored</span></a>' % (eid, eid, num, TITLE[num])
-    rows += '<a class="lprow lab" data-lab="%sw" href="../unit-6/editor.html?lesson=%sw"><span class="ic">&#128187;</span><span class="tx"><b>Guided walkthrough</b><span>Optional: build the page step by step</span></span><span class="st">optional</span></a>' % (eid, eid)
     rows += '<a class="lprow" href="../unit-6/game.html?l=%d"><span class="ic">&#127918;</span><span class="tx"><b>Quiz game</b><span>Game %s: %s</span></span><span class="st">practice</span></a>' % (gid, num, title)
     return '<div class="lpcard"><div class="lpch"><span class="ln">%s</span><span class="lt">%s</span></div>%s</div>' % (num, title, rows)
 def page(P):
@@ -93,13 +91,13 @@ def page(P):
 
     <article class="lesson-content">
       <h1>%s</h1>
-      <p class="hint">All work is built and submitted in the Web Editor. Every lesson has a study guide, a walkthrough, an assignment, a quiz game and practice puzzles. %s.</p>
+      <p class="hint">All work is built and submitted in the Web Editor. Every lesson has a study guide, notes, an assignment, an interactive, a quiz game and practice puzzles. %s.</p>
 
 %s
 %s
 %s
       <h2>Lessons</h2>
-      <p>Each lesson has its study guide, notes, walkthrough, assignment, quiz game and practice. The walkthrough and assignment open in the Web Editor when your teacher opens them.</p>
+      <p>Each lesson has its study guide, notes and assignment. The assignment opens in the Web Editor when your teacher opens it. The interactives and quiz games are at the bottom of this page.</p>
       <div class="lpgrid">%s</div>
 
       %s

@@ -65,7 +65,6 @@ for n, U in UNITS.items():
         if not U.get("nolesson"): c += row(lesson, "&#128203;", "Lesson page", "Bell ringer and the class assignment", "open")
         for href, nt in notes: c += row(href, "&#128214;", "Notes", html.escape(nt), "read")
         for href, ic, kind, text, st in extras: c += row(href, ic, kind, text, st)
-        if cid in PLAY: c += row(PLAY[cid][0], "&#127918;", "Interactive", html.escape(PLAY[cid][1]), "play")
         if haslab:
             if cid not in NOWALK: c += row("../lab/lab.html?lab=%sw" % cid, "&#128187;", "Walkthrough", "Go through the notes step by step", "auto-scored", ' data-lab="%sw"' % cid, cls=" lab")
             c += row("../lab/lab.html?lab=%sa" % cid, "&#128221;", "Assignment", "Assignment %s: %s" % (cid, comp), "auto-scored", ' data-lab="%sa"' % cid, cls=" lab")

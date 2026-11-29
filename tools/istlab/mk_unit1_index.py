@@ -33,8 +33,9 @@ for cid, title, lesson, notes, ntitle, extras, games, comp in LESSONS:
     c = '<div class="lpcard"><div class="lpch"><span class="ln">%s</span><span class="lt">%s</span></div>' % (cid, html.escape(title))
     if pdf: c += '<div class="lprow sg"><span class="ic">&#128196;</span><span class="tx"><b>Study guide</b><span>%d-page PDF</span></span><span class="st"><a href="%s" target="_blank" rel="noopener">Open</a> &nbsp;|&nbsp; <a href="%s" download>Download</a></span></div>' % (pages, unit_pdf, unit_pdf)
     c += row(notes, "&#128214;", "Notes", html.escape(ntitle), "read")
-    if cid in PLAY and PLAY[cid][0] not in [e[0] for e in extras]: c += row(PLAY[cid][0], "&#127918;", "Interactive", html.escape(PLAY[cid][1]), "play")
-    for href, ic, kind, text, st in extras: c += row(href, ic, kind, text, st)
+    for href, ic, kind, text, st in extras:
+        if cid in PLAY and href == PLAY[cid][0]: continue      # the lesson's interactive lives in the Interactives list at the bottom
+        c += row(href, ic, kind, text, st)
     c += row("../lab/lab.html?lab=%sw" % cid, "&#128187;", "Walkthrough", "Go through the notes step by step", "auto-scored", ' data-lab="%sw"' % cid, cls=" lab")
     c += row("../lab/lab.html?lab=%sa" % cid, "&#128221;", "Assignment", "Assignment %s: %s" % (cid, comp), "auto-scored", ' data-lab="%sa"' % cid, cls=" lab")
     for g in games: c += row("game.html?l=%d" % g, "&#127918;", "Quiz game", "Game: %s" % GAME[g], "practice")
