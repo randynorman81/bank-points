@@ -471,13 +471,21 @@ function renderCourseLinks() {
   Object.keys(data).forEach(cid => {
     const root = document.getElementById("cl-" + cid); if (!root) return;
     const d = data[cid], a = (l, cls) => `<a${cls ? ' class="' + cls + '"' : ""} href="${NAV_ROOT}${l.u}">${escapeHtmlNav(l.t)}</a>`;
-    const group = (title, items) => items.length ? `<div class="cl-group"><b>${title}</b>${items.map(l => a(l)).join("")}</div>` : "";
-    const units = d.units.map(u => {
-      const label = escapeHtmlNav(u.l ? u.l + ": " + u.t : u.t);
-      if (!u.g.length && !u.p.length) return `<div class="cl-unit"><a href="${NAV_ROOT}${u.u}">${label}</a></div>`;
-      return `<details class="cl-unit"><summary>${label}</summary><div class="cl-in"><a class="cl-main" href="${NAV_ROOT}${u.u}">Open the unit page &rarr;</a>${group("&#9989; Practice and tests", u.p)}${group("&#127918; Games", u.g)}</div></details>`;
+    const isTest = l => /test/i.test(l.t);
+    const lessons = d.units.map(u => `<div class="cl-unit"><a href="${NAV_ROOT}${u.u}">${escapeHtmlNav(u.l ? u.l + ": " + u.t : u.t)}</a></div>`).join("");
+    const games = d.units.map(u => {
+      const items = u.g.concat(u.p.filter(l => !isTest(l)));
+      if (!items.length) return "";
+      return `<details class="cl-unit"><summary>${escapeHtmlNav(u.l ? u.l + ": " + u.t : u.t)}</summary><div class="cl-in">${items.map(l => a(l)).join("")}</div></details>`;
     }).join("");
-    root.innerHTML = `<div class="cl-quick">${d.quick.map(l => a(l)).join("")}</div><div class="cl-label">Units</div>${units}`;
+    const tests = d.units.map(u => {
+      const items = u.p.filter(isTest); if (!items.length) return "";
+      return `<div class="cl-unit"><span class="cl-tu">${escapeHtmlNav(u.l || u.t)}</span> ${items.map(l => a(l)).join(" &middot; ")}</div>`;
+    }).join("");
+    root.innerHTML = `<div class="cl-quick">${d.quick.map(l => a(l)).join("")}</div>` +
+      `<div class="cl-label">Lessons</div>${lessons}` +
+      `<div class="cl-label">Games</div>${games || '<div class="cl-unit">Coming soon</div>'}` +
+      `<div class="cl-label">Unit tests</div>${tests || '<div class="cl-unit">Coming soon</div>'}`;
   });
 }
 window.renderCourseLinks = renderCourseLinks;
