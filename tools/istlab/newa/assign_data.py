@@ -37,7 +37,7 @@ DATA = {
 
 # ---------------- Units 3-6: the web editor (walkthrough + assignment open in editor.html; rows follow live.js for Unit 3, always open for Units 4-6)
 def W(num, eid, folder, title, blurb, play, ptitle, pblurb):
-    return dict(title=title, company="Web Editor", blurb=blurb, w=None, a=None, ed=dict(w=eid + "w", a=eid + "a", base="../unit-6/editor.html?lesson=", live="../unit-6/live.js?v=20261128"),
+    return dict(title=title, company="Web Editor", blurb=blurb, w=None, a=None, ed=dict(w=eid + "w", a=eid, base="../unit-6/editor.html?lesson=", live="../unit-6/live.js?v=20261128"),
                 play=dict(href=play, title=ptitle, blurb=pblurb))
 DATA.update({
  "3.1": W("3.1", "6.1", "unit-6", "Your First Page: The Encyclopedia Entry", "Plan and build a plain, text-heavy page in your own words: your own skeleton, at least 3 section headings and 6 paragraphs.", "play-3-1-skeleton.html", "Build the Skeleton", "Fill in html, head and body and see what shows and what stays hidden."),

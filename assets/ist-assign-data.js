@@ -309,7 +309,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "6.1w",
-   "a": "6.1a",
+   "a": "6.1",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -327,7 +327,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "6.2w",
-   "a": "6.2a",
+   "a": "6.2",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -345,7 +345,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "6.20w",
-   "a": "6.20a",
+   "a": "6.20",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -363,7 +363,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "6.3w",
-   "a": "6.3a",
+   "a": "6.3",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -381,7 +381,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "6.35w",
-   "a": "6.35a",
+   "a": "6.35",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -399,7 +399,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "6.4w",
-   "a": "6.4a",
+   "a": "6.4",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -417,7 +417,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "6.7w",
-   "a": "6.7a",
+   "a": "6.7",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -435,7 +435,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "6.75w",
-   "a": "6.75a",
+   "a": "6.75",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -453,7 +453,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "6.6w",
-   "a": "6.6a",
+   "a": "6.6",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -471,7 +471,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "6.5w",
-   "a": "6.5a",
+   "a": "6.5",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -489,7 +489,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "7.1w",
-   "a": "7.1a",
+   "a": "7.1",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -507,7 +507,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "7.2w",
-   "a": "7.2a",
+   "a": "7.2",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -525,7 +525,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "7.3w",
-   "a": "7.3a",
+   "a": "7.3",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -543,7 +543,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "7.4w",
-   "a": "7.4a",
+   "a": "7.4",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -561,7 +561,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "7.5w",
-   "a": "7.5a",
+   "a": "7.5",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -579,7 +579,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "8.1w",
-   "a": "8.1a",
+   "a": "8.1",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -597,7 +597,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "8.2w",
-   "a": "8.2a",
+   "a": "8.2",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -615,7 +615,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "8.3w",
-   "a": "8.3a",
+   "a": "8.3",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -633,7 +633,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "8.4w",
-   "a": "8.4a",
+   "a": "8.4",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -651,7 +651,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "8.5w",
-   "a": "8.5a",
+   "a": "8.5",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -669,7 +669,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "8.6w",
-   "a": "8.6a",
+   "a": "8.6",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -687,7 +687,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "9.1w",
-   "a": "9.1a",
+   "a": "9.1",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -705,7 +705,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "9.2w",
-   "a": "9.2a",
+   "a": "9.2",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -723,7 +723,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "9.3w",
-   "a": "9.3a",
+   "a": "9.3",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -741,7 +741,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "9.4w",
-   "a": "9.4a",
+   "a": "9.4",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -759,7 +759,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "9.5w",
-   "a": "9.5a",
+   "a": "9.5",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },
@@ -777,7 +777,7 @@ window.ISTASSIGN = {
   "a": null,
   "ed": {
    "w": "9.6w",
-   "a": "9.6a",
+   "a": "9.6",
    "base": "../unit-6/editor.html?lesson=",
    "live": "../unit-6/live.js?v=20261128"
   },

@@ -29,8 +29,8 @@
     var E = d.ed;
     function edbtn(id, label, cls) { return '<a class="ia-b ' + cls + '" data-edid="' + id + '" href="' + esc(E.base + id) + '" target="_blank" rel="noopener">' + label + "</a>"; }
     var h2 = '<div class="ia"><div class="ia-lb">Your assignment</div><h3>' + esc(d.title) + '<span class="ia-co">' + esc(d.company) + "</span></h3><p>" + esc(d.blurb) + "</p>" +
-      '<div class="ia-row">' + edbtn(E.w, "1. Start the walkthrough", "") + edbtn(E.a, "2. Open the assignment", "ia-alt") + (d.play ? '<a class="ia-b ia-fun" href="' + esc(d.play.href) + '">&#127918; Play: ' + esc(d.play.title) + "</a>" : "") + "</div>" +
-      '<div class="ia-why">Read these notes, build the walkthrough step by step (it checks your page as you go), then take on the assignment. ' + (d.play ? esc(d.play.blurb) : "") + "</div></div>";
+      '<div class="ia-row">' + edbtn(E.a, "Open the assignment", "") + (d.play ? '<a class="ia-b ia-fun" href="' + esc(d.play.href) + '">&#127918; Play: ' + esc(d.play.title) + "</a>" : "") + (E.w ? edbtn(E.w, "Optional: guided walkthrough", "ia-alt") : "") + "</div>" +
+      '<div class="ia-why">Read these notes, then build your page in the Web Editor. The Assignment tab lists every tag you must use, and how many times. ' + (d.play ? esc(d.play.blurb) : "") + "</div></div>";
     root.innerHTML = h2;
     var sc = document.createElement("script"); sc.src = E.live;
     sc.onload = function () { var live = window.U7_LIVE || []; [].slice.call(root.querySelectorAll("a[data-edid]")).forEach(function (a) { var id = a.getAttribute("data-edid").replace(/[wa]$/, ""); if (/^6\./.test(id) && live.indexOf(id) < 0) { a.removeAttribute("href"); a.removeAttribute("target"); a.classList.add("ia-off"); a.textContent += " (opens soon)"; } }); };
