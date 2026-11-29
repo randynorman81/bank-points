@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>If / Else: The Light Switch | Unit 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 2: Intro to Karel</a><a href="../karel/if-statements-and-conditionals.html">Notes: If Statements and Conditionals</a><a href="../karel/if-else-statements.html">Notes: If / Else Statements</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 2.11 &nbsp;/&nbsp; Interactive</div>
+  <h1>If / Else: The Light Switch</h1>
+  <p class="deck">If and else let Karel decide. Walk a row and flip every square: take a ball where there is one, drop one where there is not.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Write it, run it, check it</small>Run your program to watch Karel move, then press Check my program. The faint Karel in the goal shows how the world should end.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../karel/engine.js"></script>
+<script src="../karel/ui.js"></script>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. The puzzle" }, { id: "q", label: "2. Quick check" }]);
+  P.karel(P.$("#lab"), Object.assign({"world": {"cols": 8, "rows": 1, "x": 1, "y": 1, "dir": "E", "balls": [[2, 1, 1], [4, 1, 1], [6, 1, 1]], "walls": []}, "starter": "function main() {\n  \n}\n", "solution": "function main() {\n  for (var i = 0; i < 7; i++) {\n    if (ballsPresent()) {\n      takeBall();\n    } else {\n      putBall();\n    }\n    move();\n  }\n}\n", "hidden": [], "kopts": {}, "req": ["Karel walks 7 squares. On each square: if there is a ball, take it. Otherwise, put one down. Then move.", "Use an if and an else."], "rules": {"mustUse": ["if", "else"]}, "win": null}, { onDone: function () { T.mark("lab"); } }));
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "What does if (ballsPresent()) check?", options: ["Whether there is a ball on Karel's square", "Whether Karel has balls", "Whether the front is clear", "Whether the world is big"], answer: 0, why: "ballsPresent looks at the square under Karel." },
+    { who: "Quick check", prompt: "When does the else part run?", options: ["When the if condition is false", "Every time", "Never", "When the if is true"], answer: 0, why: "Else is the other choice." },
+    { who: "Quick check", prompt: "Which condition checks for a wall in front?", options: ["frontIsBlocked()", "ballsPresent()", "facingNorth()", "leftIsClear()"], answer: 0, why: "frontIsBlocked is true when a wall is directly ahead." },
+    { who: "Quick check", prompt: "Can an if run without an else?", options: ["Yes", "No, never", "Only with a loop", "Only in main"], answer: 0, why: "The else is optional." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

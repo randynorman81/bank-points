@@ -85,5 +85,26 @@ window.Play = (function () {
     $("#cl_reset", root).onclick = function () { th.value = cfg.html; if (hasCss) tc.value = cfg.css; run(); };
     run();
   }
-  return { codeLab: codeLab, order: order, $: $, $$: $$, shuffle: shuffle, esc: esc, tabs: tabs, rounds: rounds };
+  /* a Karel puzzle (needs ../karel/engine.js and ui.js): cfg = { world, starter, solution, hidden:[worlds], kopts, req:[html], rules:{mustUse:[], mustDefine:[], minComments:n, indent:true}, onDone } */
+  function karel(root, cfg) {
+    var K = window.KarelEngine, opts = Object.assign({ requireMain: true, maxSteps: 60000, maxCommands: 3000 }, cfg.kopts || {}), saved = cfg.starter, done = false;
+    var worlds = [cfg.world].concat(cfg.hidden || []), refs = worlds.map(function (w) { return K.run(cfg.solution, w, opts); });
+    if (refs.some(function (r) { return !r.ok; })) { root.innerHTML = '<div class="fb no">The reference solution failed: ' + esc(JSON.stringify(refs[0].error)) + '</div>'; return; }
+    var item = { world: cfg.world, starter: cfg.starter, goal: refs[0].final, req: cfg.req || [], kopts: opts };
+    root.innerHTML = '<div id="kmount"></div><div class="opts"><button class="btn" id="kcheck">Check my program</button></div><ul class="goal" id="kres"></ul><div class="fb" id="kfb"></div>';
+    window.KarelUI.mount($("#kmount", root), item, { get: function () { return saved; }, set: function (c) { saved = c; } });
+    function indentOk(code) { var depth = 0, unit = 0, ok = true; code.split("\n").forEach(function (l) { var t = l.trim(); if (!t) return; var lead = /^ */.exec(l)[0].length, d = depth - (/^\}/.test(t) ? 1 : 0); if (d > 0) { if (!unit) unit = lead / d; if (lead !== d * unit || (unit !== 2 && unit !== 4)) ok = false; } else if (lead !== 0) ok = false; depth += (t.match(/\{/g) || []).length - (t.match(/\}/g) || []).length; }); return ok; }
+    $("#kcheck", root).onclick = function () {
+      var code = $(".kta", root).value, rows = [], rules = cfg.rules || {};
+      worlds.forEach(function (w, i) { var r = K.run(code, w, opts), c = K.compare(r, refs[i]); rows.push([(worlds.length > 1 ? (i ? "Hidden world " + i : "The world above") : "Karel ends the way the goal shows"), c.ok, c.ok ? "" : c.why]); });
+      (rules.mustUse || []).forEach(function (u) { rows.push(["Uses " + (u === "for" ? "a for loop" : u === "while" ? "a while loop" : u === "if" ? "an if statement" : u === "else" ? "an else" : u), new RegExp("\\b" + u + "\\b").test(code.replace(/\/\/.*$/gm, "")), ""]); });
+      (rules.mustDefine || []).forEach(function (n) { rows.push(["Defines a function called " + n, new RegExp("function\\s+" + n + "\\s*\\(").test(code) && new RegExp("\\b" + n + "\\s*\\(\\s*\\)\\s*;").test(code), "Define it AND call it"]); });
+      if (rules.minComments) rows.push(["At least " + rules.minComments + " comments (//)", (code.match(/\/\//g) || []).length >= rules.minComments, ""]);
+      if (rules.indent) rows.push(["Indented correctly (2 or 4 spaces per level, closing braces lined up)", indentOk(code), "Each line inside { } is indented one more level, and a } lines up with the line that opened it"]);
+      $("#kres", root).innerHTML = rows.map(function (r) { return '<li class="' + (r[1] ? "did" : "") + '">' + esc(r[0]) + (r[1] || !r[2] ? "" : ' <span class="note">&mdash; ' + esc(r[2]) + "</span>") + "</li>"; }).join("");
+      var all = rows.every(function (r) { return r[1]; }), fb = $("#kfb", root); fb.className = "fb " + (all ? "ok" : "no"); fb.textContent = all ? (cfg.win || "Solved. Karel does exactly what the goal shows.") : "Not yet. Fix the red lines and check again.";
+      if (all && !done) { done = true; if (cfg.onDone) cfg.onDone(); }
+    };
+  }
+  return { karel: karel, codeLab: codeLab, order: order, $: $, $$: $$, shuffle: shuffle, esc: esc, tabs: tabs, rounds: rounds };
 })();

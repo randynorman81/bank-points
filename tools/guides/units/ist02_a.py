@@ -66,7 +66,7 @@ Karel also remembers nothing on its own. It does not know it has already visited
    ("Taking a ball that is not there", "The program crashes.", "Look at the world: only call `takeBall();` on a corner that has one."),
    ("Writing the whole program before testing any of it", "You do not know which line was wrong.", "Run a few lines at a time.")],
   [], QS(1), title="Intro to Karel", kick="A robot on a grid that does exactly what you tell it, in exactly the order you tell it.",
-  site="<b>Notes:</b> Meet Karel, Intro to Karel and More Basic Karel &nbsp;·&nbsp; <b>Walkthrough:</b> 2.1 &nbsp;·&nbsp; <b>Assignment:</b> Amazon warehouse robot &nbsp;·&nbsp; <b>Quiz game:</b> 2.1", noonline=True)
+  site="<b>Notes:</b> Meet Karel, Intro to Karel and More Basic Karel &nbsp;·&nbsp; <b>Walkthrough:</b> 2.1 &nbsp;·&nbsp; <b>Assignment:</b> Prime Day Countdown &nbsp;·&nbsp; <b>Interactive:</b> Meet Karel: The Ball Move &nbsp;·&nbsp; <b>Quiz game:</b> 2.1", noonline=True)
 
 # =============================================================================== 2.3
 C23 = L("2.3", "Explain why Karel cannot turn right, and turn right, turn around, and face the same way using only turnLeft().",
@@ -103,7 +103,7 @@ If Karel ends up facing the wrong way, count backward from where it should be fa
    ("Losing count in a long program", "Karel ends up facing the wrong way.", "Count backward from where Karel should face; it is almost always a miscounted turn."),
    ("Typing `turnRight();` in regular Karel", "There is no such command yet, so the program reports an error.", "Use three turnLeft(); calls now, and define turnRight() in lesson 2.4.")],
   [], QS(2), title="Karel Can't Turn Right", kick="Three lefts make a right, and that clever trick is about to turn into your first function.",
-  site="<b>Notes:</b> Karel Can't Turn Right &nbsp;·&nbsp; <b>Walkthrough:</b> 2.3 &nbsp;·&nbsp; <b>Assignment:</b> iRobot navigation &nbsp;·&nbsp; <b>Quiz game:</b> 2.2", noonline=True)
+  site="<b>Notes:</b> Karel Can't Turn Right &nbsp;·&nbsp; <b>Walkthrough:</b> 2.3 &nbsp;·&nbsp; <b>Assignment:</b> Demo Tomorrow: Left Turns Only &nbsp;·&nbsp; <b>Interactive:</b> Karel Can't Turn Right &nbsp;·&nbsp; <b>Quiz game:</b> 2.3", noonline=True)
 
 # =============================================================================== 2.4
 C24 = L("2.4", "Define your own commands as functions, call them by name, and say why functions make programs shorter, safer and easier to read.",
@@ -137,7 +137,7 @@ A function is like a nickname for a routine. "Get ready for school" secretly mea
    ("Using a different name when calling", "`turnright();` is not the same as `turnRight();`.", "Names are case-sensitive; copy the name exactly."),
    ("Defining a function but never calling it", "Nothing happens.", "Call the function from main().")],
   [], QS(3), title="Functions in Karel", kick="A name for a group of steps: write them once, use them anywhere.",
-  site="<b>Notes:</b> Functions in Karel &nbsp;·&nbsp; <b>Walkthrough:</b> 2.4 &nbsp;·&nbsp; <b>Assignment:</b> Domino's kitchen robot &nbsp;·&nbsp; <b>Quiz game:</b> 2.3", noonline=True)
+  site="<b>Notes:</b> Functions in Karel &nbsp;·&nbsp; <b>Walkthrough:</b> 2.4 &nbsp;·&nbsp; <b>Assignment:</b> Friday Rush: Build Two New Commands &nbsp;·&nbsp; <b>Interactive:</b> Teach Karel a New Word &nbsp;·&nbsp; <b>Quiz game:</b> 2.4", noonline=True)
 
 # =============================================================================== 2.5
 C25 = L("2.5", "Say what main() is, put a program's steps in the right functions, and fix a command that is outside every function.",
@@ -162,4 +162,4 @@ In the example below, `turnRight()` is defined above `main()`, but it only runs 
    ("Defining a helper but never calling it from main", "The helper never runs.", "Call it from main()."),
    ("Putting main() at the very top and helpers below", "This still works, but it is easier to read with the helpers first.", "Define helpers above main, the way the notes show.")],
   [], QS(4), title="The Main Function", kick="Every program starts at main(), and only what main() calls ever runs.",
-  site="<b>Notes:</b> Functions in Karel (the main function) &nbsp;·&nbsp; <b>Walkthrough:</b> 2.5 &nbsp;·&nbsp; <b>Assignment:</b> FedEx sorting robot &nbsp;·&nbsp; <b>Quiz game:</b> 2.4", noonline=True)
+  site="<b>Notes:</b> Functions in Karel (the main function) &nbsp;·&nbsp; <b>Walkthrough:</b> 2.5 &nbsp;·&nbsp; <b>Assignment:</b> The Hub Is Waiting: main() First &nbsp;·&nbsp; <b>Interactive:</b> The Main Function: The Boss &nbsp;·&nbsp; <b>Quiz game:</b> 2.5", noonline=True)

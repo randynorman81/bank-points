@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top-Down: Fence the Garden | Unit 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 2: Intro to Karel</a><a href="../karel/top-down-design-and-decomposition.html">Notes: Top Down Design and Decomposition</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 2.6 &nbsp;/&nbsp; Interactive</div>
+  <h1>Top-Down: Fence the Garden</h1>
+  <p class="deck">Break a big job into small jobs. Build a square fence by writing one side and reusing it four times.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Write it, run it, check it</small>Run your program to watch Karel move, then press Check my program. The faint Karel in the goal shows how the world should end.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../karel/engine.js"></script>
+<script src="../karel/ui.js"></script>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. The puzzle" }, { id: "q", label: "2. Quick check" }]);
+  P.karel(P.$("#lab"), Object.assign({"world": {"cols": 6, "rows": 6, "x": 2, "y": 2, "dir": "E", "balls": [], "walls": []}, "starter": "function main() {\n  \n}\n\n// define side here\n", "solution": "function main() {\n  side();\n  turnLeft();\n  side();\n  turnLeft();\n  side();\n  turnLeft();\n  side();\n  turnLeft();\n}\n\nfunction side() {\n  putBall();\n  move();\n  putBall();\n  move();\n  putBall();\n  move();\n}\n", "hidden": [], "kopts": {}, "req": ["Define a function called side that drops a ball, moves, drops a ball, moves, drops a ball, moves.", "main calls side, turnLeft four times over. Karel ends where it started, facing East."], "rules": {"mustDefine": ["side"]}, "win": null}, { onDone: function () { T.mark("lab"); } }));
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "What is top-down design?", options: ["Start with the big job and break it into smaller jobs", "Start with the smallest command", "Write the last line first", "Delete the big job"], answer: 0, why: "Plan from the top, then fill in the pieces." },
+    { who: "Quick check", prompt: "What is decomposition?", options: ["Breaking a problem into smaller parts", "Deleting a program", "Making a program longer", "Adding a world"], answer: 0, why: "Smaller parts are easier to get right." },
+    { who: "Quick check", prompt: "Why reuse one side function four times?", options: ["It is shorter, and a fix in one place fixes all four", "It is required", "Karel is faster", "Functions are free"], answer: 0, why: "Repeating code means repeating bugs." },
+    { who: "Quick check", prompt: "What should a function's name describe?", options: ["What the function does", "How long it is", "Who wrote it", "Its color"], answer: 0, why: "A good name is a short description." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

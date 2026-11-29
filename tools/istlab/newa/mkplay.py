@@ -27,7 +27,7 @@ HEAD = """<!DOCTYPE html>
   <div class="tabs" id="tabs"></div>
 %(panes)s
 </div>
-<script src="../play/play.js"></script>
+%(scripts)s<script src="../play/play.js"></script>
 <script>
 (function () {
   var P = Play, T = P.tabs(P.$("#tabs"), %(tabs)s);
@@ -43,7 +43,7 @@ def write(p):
     panes = "".join('  <div class="panel" data-pane="%s">\n%s\n  </div>\n' % (pid, html) for pid, label, html in p["panes"])
     tabs = "[" + ", ".join('{ id: "%s", label: "%s" }' % (pid, label) for pid, label, _ in p["panes"]) + "]"
     notes = "".join('<a href="%s">%s</a>' % (h, l) for h, l in p.get("notes", []))
-    out = HEAD % dict(title=p["title"], unit=unit, unitname=UNITNAME[unit], css=p.get("css", ""), notes=notes, lesson=p["lesson"], deck=p["deck"], panes=panes, tabs=tabs, js=p["js"])
+    out = HEAD % dict(title=p["title"], unit=unit, unitname=UNITNAME[unit], css=p.get("css", ""), notes=notes, lesson=p["lesson"], deck=p["deck"], panes=panes, tabs=tabs, js=p["js"], scripts="".join('<script src="%s"></script>\n' % x for x in p.get("scripts", [])))
     path = os.path.join(ROOT, "ist", p["dir"], p["file"]); open(path, "w", encoding="utf-8").write(out); print("wrote", os.path.relpath(path, ROOT))
 if __name__ == "__main__":
     only = sys.argv[1:]

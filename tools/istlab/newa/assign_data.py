@@ -72,3 +72,22 @@ DATA.update({
 DATA["7.1"] = dict(title="Your Capstone: A Complete Website", company="Capstone", blurb="Three weeks to plan, build and show off a real multi-page website that uses everything from the HTML, CSS and Bootstrap units: at least 3 pages, 6 pictures, 4 links to other sites, a navbar, cards and a form.", w=None, a=None,
     links=[dict(label="Open the Project Requirements Checker", href="project-check.html")],
     play=dict(href="play-7-1-site-planner.html", title="Plan Your Site", blurb="Map your pages and links, track every requirement, and catch structure mistakes before you build."))
+
+# ---------------- Unit 2: Karel (reading-lab walkthrough + assignment; play pages live in ist/unit-2, notes pages in ist/karel)
+def KD(num, title, company, blurb, play, ptitle, pblurb):
+    return E(title, company, blurb, num + "w", num + "a", "../unit-2/" + play, ptitle, pblurb)
+DATA.update({
+ "2.1": KD("2.1", "Prime Day Countdown", "Amazon", "The warehouse robot knows four commands and the doors open in an hour. Program three package jobs.", "play-2-1-meet-karel.html", "Meet Karel: The Ball Move", "Use all four commands to carry a ball across the world."),
+ "2.3": KD("2.3", "Demo Tomorrow: Left Turns Only", "iRobot", "The robot vacuum can only turn left. Dock it, drop a marker and circle a table clockwise anyway.", "play-2-3-turn-right.html", "Karel Can't Turn Right", "Make Karel turn right with the three-lefts trick."),
+ "2.4": KD("2.4", "Friday Rush: Build Two New Commands", "Domino's", "A pizza robot that cannot turn right. Teach it new words and use them on three jobs.", "play-2-4-functions.html", "Teach Karel a New Word", "Define turnRight once and use it everywhere."),
+ "2.5": KD("2.5", "The Hub Is Waiting: main() First", "FedEx", "Every sorting program starts in main() and reads like an outline. Write three, and fix one that arrives broken.", "play-2-5-main.html", "The Main Function: The Boss", "Build a post-planting robot where main is a short list of calls."),
+ "2.6": KD("2.6", "Plan It Top-Down", "LEGO", "The biggest set ever needs a robot that builds top-down. Plan it, then build it.", "play-2-6-top-down.html", "Top-Down: Fence the Garden", "Write one side of a fence and reuse it four times."),
+ "2.7": KD("2.7", "Code Review Day", "GitHub", "Reviewers return code that is hard to read. Add comments, hide the repetition and document everything.", "play-2-7-comments.html", "Comment Your Code", "Solve the puzzle and explain it with comments."),
+ "2.9": KD("2.9", "Speed Run: Super Karel", "Tesla", "Super Karel already knows turnRight and turnAround. Program three assembly jobs with fewer lines.", "play-2-9-super-karel.html", "Super Karel: The Free Upgrades", "Fly a route with turnRight and turnAround built in."),
+ "2.10": KD("2.10", "A Hundred Blocks, Three Lines", "Minecraft", "Place a hundred blocks without typing a hundred lines. Every build uses a for loop.", "play-2-10-for-loops.html", "For Loops: The Fence Builder", "Build a row of fence posts with one loop."),
+ "2.11": KD("2.11", "Dirty Square or Clean Square?", "Roomba", "The cleaning robot decides from what it finds on each square. Write three programs with if and else.", "play-2-11-if-else.html", "If / Else: The Light Switch", "Flip every square: take a ball if there is one, drop one if not."),
+ "2.13": KD("2.13", "Any Street, Any Length", "DoorDash", "Every street is a different length. Deliver to every house with while loops that stop at the wall.", "play-2-13-while.html", "While Loops: Run to the Wall", "Make Karel run to the wall in any size world."),
+ "2.14": KD("2.14", "Bug Hunt Before the Premiere", "Netflix", "Three broken robot programs and a ticking clock. Find what is wrong and fix it.", "play-2-14-debugging.html", "Debugging: Find the Bug", "Run a buggy program, read what went wrong, and fix it."),
+ "2.15": KD("2.15", "Style Guide Enforcement", "Slack", "Three working programs that nobody can read. Indent them the way the style guide says.", "play-2-15-indent.html", "Indent Your Code", "Re-indent a messy program without changing what it does."),
+ "2.16": KD("2.16", "The Final Exam", "Waymo", "Programs that must work on streets you have not seen. Use everything you have learned.", "play-2-16-control-structures.html", "Control Structures: The Sweeper", "Sweep a row with a while loop and an if, in any world."),
+})

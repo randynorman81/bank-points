@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Main Function: The Boss | Unit 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 2: Intro to Karel</a><a href="../karel/functions-in-karel.html">Notes: The Main Function</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 2.5 &nbsp;/&nbsp; Interactive</div>
+  <h1>The Main Function: The Boss</h1>
+  <p class="deck">main is where every program starts. Build a post-planting robot where main is just a short list of helper calls.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Write it, run it, check it</small>Run your program to watch Karel move, then press Check my program. The faint Karel in the goal shows how the world should end.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../karel/engine.js"></script>
+<script src="../karel/ui.js"></script>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. The puzzle" }, { id: "q", label: "2. Quick check" }]);
+  P.karel(P.$("#lab"), Object.assign({"world": {"cols": 7, "rows": 3, "x": 1, "y": 1, "dir": "E", "balls": [], "walls": []}, "starter": "function main() {\n  \n}\n\n// define placePost here\n", "solution": "function main() {\n  placePost();\n  placePost();\n  placePost();\n}\n\nfunction placePost() {\n  move();\n  move();\n  putBall();\n}\n", "hidden": [], "kopts": {}, "req": ["Define a function called placePost that moves 2 squares and drops a ball.", "main should just call placePost three times. Karel ends on avenue 7 with balls on avenues 3, 5 and 7."], "rules": {"mustDefine": ["placePost"]}, "win": null}, { onDone: function () { T.mark("lab"); } }));
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "Where does Karel start running a program?", options: ["At main()", "At the first function in the file", "At the last line", "At turnLeft"], answer: 0, why: "main is the starting point." },
+    { who: "Quick check", prompt: "Where can you put your other functions?", options: ["Anywhere in the file, outside main", "Only inside main", "Only before main", "Only after the last line"], answer: 0, why: "They sit next to main, not inside it." },
+    { who: "Quick check", prompt: "What should main look like in a well-written program?", options: ["A short list of calls that tells the story", "As long as possible", "Empty", "Only turnLeft"], answer: 0, why: "main reads like an outline." },
+    { who: "Quick check", prompt: "What happens to a function that is defined but never called?", options: ["It never runs", "It runs first", "It runs twice", "Karel crashes"], answer: 0, why: "Only called functions run." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

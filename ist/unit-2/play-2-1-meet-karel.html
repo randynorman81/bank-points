@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meet Karel: The Ball Move | Unit 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 2: Intro to Karel</a><a href="meet-karel.html">Notes: Meet Karel</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 2.1 &nbsp;/&nbsp; Interactive</div>
+  <h1>Meet Karel: The Ball Move</h1>
+  <p class="deck">Karel knows four commands: move, turnLeft, putBall and takeBall. Use all four to carry a ball across the world.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Write it, run it, check it</small>Run your program to watch Karel move, then press Check my program. The faint Karel in the goal shows how the world should end.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../karel/engine.js"></script>
+<script src="../karel/ui.js"></script>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. The puzzle" }, { id: "q", label: "2. Quick check" }]);
+  P.karel(P.$("#lab"), Object.assign({"world": {"cols": 5, "rows": 5, "x": 1, "y": 1, "dir": "E", "balls": [[3, 1, 1]], "walls": []}, "starter": "function main() {\n  \n}\n", "solution": "function main() {\n  move();\n  move();\n  takeBall();\n  turnLeft();\n  move();\n  move();\n  putBall();\n}\n", "hidden": [], "kopts": {}, "req": ["Pick up the ball on avenue 3, then carry it two streets up and put it down. Karel ends facing North."], "rules": {}, "win": null}, { onDone: function () { T.mark("lab"); } }));
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "How many commands does regular Karel know?", options: ["Four: move, turnLeft, putBall, takeBall", "Two", "Ten", "As many as you want"], answer: 0, why: "Regular Karel only knows these four." },
+    { who: "Quick check", prompt: "What does turnLeft() do?", options: ["Turns Karel a quarter turn to the left", "Moves Karel left", "Turns Karel around", "Turns Karel right"], answer: 0, why: "Karel turns in place." },
+    { who: "Quick check", prompt: "What happens if you call takeBall() where there is no ball?", options: ["Karel crashes with an error", "Nothing", "Karel makes a ball", "Karel turns"], answer: 0, why: "Karel cannot take what is not there." },
+    { who: "Quick check", prompt: "Where does every Karel program start?", options: ["In the main function", "At the first move", "At the last line", "In putBall"], answer: 0, why: "Karel always starts at main()." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

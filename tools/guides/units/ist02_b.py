@@ -30,7 +30,7 @@ A bigger goal, **three towers in a row**, uses two helpers. `buildTower()` drops
    ("One giant function that does everything", "It is a sign you have not broken the problem down far enough.", "Split it into smaller functions."),
    ("A main() that is a long list of move() and putBall()", "You cannot see the plan.", "Make main() a short list of function names.")],
   [], QS(5), title="Top Down Design and Decomposition", kick="Plan the big steps first, then turn each step into a function.",
-  site="<b>Notes:</b> Top Down Design and Decomposition &nbsp;·&nbsp; <b>Walkthrough:</b> 2.6 &nbsp;·&nbsp; <b>Assignment:</b> LEGO build robot &nbsp;·&nbsp; <b>Quiz game:</b> 2.5", noonline=True)
+  site="<b>Notes:</b> Top Down Design and Decomposition &nbsp;·&nbsp; <b>Walkthrough:</b> 2.6 &nbsp;·&nbsp; <b>Assignment:</b> Plan It Top-Down &nbsp;·&nbsp; <b>Interactive:</b> Top-Down: Fence the Garden &nbsp;·&nbsp; <b>Quiz game:</b> 2.6", noonline=True)
 
 # =============================================================================== 2.7
 C27 = L("2.7", "Write comments that explain why, and use abstraction to hide repeated details behind a clear function name.",
@@ -71,7 +71,7 @@ Abstraction is not deleting the detail. The three `turnLeft();` calls are still 
    ("Thinking abstraction deletes the detail", "The details still run, hidden behind a name.", "Abstraction hides, it does not remove."),
    ("Writing comments days later", "You forget what the code was for.", "Write the comment while you write the function.")],
   [], QS(6), title="Commenting Your Code and Abstraction", kick="Notes for people and names that hide the details.",
-  site="<b>Notes:</b> Commenting Your Code and Abstraction &nbsp;·&nbsp; <b>Walkthrough:</b> 2.7 &nbsp;·&nbsp; <b>Assignment:</b> GitHub code review &nbsp;·&nbsp; <b>Quiz game:</b> 2.6", noonline=True)
+  site="<b>Notes:</b> Commenting Your Code and Abstraction &nbsp;·&nbsp; <b>Walkthrough:</b> 2.7 &nbsp;·&nbsp; <b>Assignment:</b> Code Review Day &nbsp;·&nbsp; <b>Interactive:</b> Comment Your Code &nbsp;·&nbsp; <b>Quiz game:</b> 2.7", noonline=True)
 
 # =============================================================================== 2.9
 C29 = L("2.9", "Use Super Karel's built-in turnRight() and turnAround(), and explain why you learned to build them first.",
@@ -101,7 +101,7 @@ This happens all the time in programming: you learn how something works by build
    ("Assuming Super Karel has every command", "Only turnRight and turnAround are added.", "Write your own function for anything else."),
    ("Calling turnRight() in regular Karel without defining it", "Regular Karel has no turnRight(); the program reports an error.", "Define it first, or use Super Karel.")],
   [], QS(7), title="Super Karel", kick="The same robot with the two functions you built already built in.",
-  site="<b>Notes:</b> Super Karel &nbsp;·&nbsp; <b>Walkthrough:</b> 2.9 &nbsp;·&nbsp; <b>Assignment:</b> Tesla assembly line &nbsp;·&nbsp; <b>Quiz game:</b> 2.7", noonline=True)
+  site="<b>Notes:</b> Super Karel &nbsp;·&nbsp; <b>Walkthrough:</b> 2.9 &nbsp;·&nbsp; <b>Assignment:</b> Speed Run: Super Karel &nbsp;·&nbsp; <b>Interactive:</b> Super Karel: The Free Upgrades &nbsp;·&nbsp; <b>Quiz game:</b> 2.9", noonline=True)
 
 # =============================================================================== 2.10
 C210 = L("2.10", "Repeat commands a fixed number of times with a for loop, read its three parts, and avoid off-by-one errors.",
@@ -138,4 +138,4 @@ A for loop can also call your own functions, like `turnRight();`, exactly the wa
    ("Forgetting the curly braces", "Only the first command would repeat, or the program reports an error.", "Always use { } around the body."),
    ("Changing the counter inside the loop", "The loop may skip or repeat unexpectedly.", "Let the third part count for you.")],
   [], QS(8), title="For Loops", kick="Repeat a fixed number of times, with the count written in exactly one place.",
-  site="<b>Notes:</b> For Loops &nbsp;·&nbsp; <b>Walkthrough:</b> 2.10 &nbsp;·&nbsp; <b>Assignment:</b> Minecraft builder &nbsp;·&nbsp; <b>Quiz game:</b> 2.8", noonline=True)
+  site="<b>Notes:</b> For Loops &nbsp;·&nbsp; <b>Walkthrough:</b> 2.10 &nbsp;·&nbsp; <b>Assignment:</b> A Hundred Blocks, Three Lines &nbsp;·&nbsp; <b>Interactive:</b> For Loops: The Fence Builder &nbsp;·&nbsp; <b>Quiz game:</b> 2.10", noonline=True)

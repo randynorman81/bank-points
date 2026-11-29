@@ -30,16 +30,18 @@ def row(href, ic, kind, text, st, extra="", target=False, cls=""):
     a = ' href="%s"' % href if href else ""
     t = ' target="_blank" rel="noopener"' if target else ""
     return '<a class="lprow%s"%s%s%s><span class="ic">%s</span><span class="tx"><b>%s</b><span>%s</span></span><span class="st">%s</span></a>' % (cls, a, extra, t, ic, kind, text, st)
+import sys as _s; _s.path.insert(0, os.path.join(ROOT, 'tools', 'istlab', 'newa'))
+from assign_data import DATA
+INTER = "".join('<a class="resource-link" href="%s">&#127918; Lesson %s: %s</a><br>' % (DATA[c]["play"]["href"].replace("../unit-2/", ""), c, html.escape(DATA[c]["play"]["title"])) for c in [l[0] for l in LESSONS])[:-4]
 cards = ""
 for cid, title, lesson, notes, extras, games, comp in LESSONS:
     pdf, pages = pdfinfo(cid); unit_pdf = "../downloads/lessons/" + (pdf or "")
     c = '<div class="lpcard"><div class="lpch"><span class="ln">%s</span><span class="lt">%s</span></div>' % (cid, html.escape(title))
     if pdf: c += '<div class="lprow sg"><span class="ic">&#128196;</span><span class="tx"><b>Study guide</b><span>%d-page PDF</span></span><span class="st"><a href="%s" target="_blank" rel="noopener">Open</a> &nbsp;|&nbsp; <a href="%s" download>Download</a></span></div>' % (pages, unit_pdf, unit_pdf)
-    c += row(lesson, "&#128203;", "Lesson page", "Bell ringer and the CodeHS assignments", "open")
     for href, nt in notes: c += row(href, "&#128214;", "Notes", html.escape(nt), "read")
     for href, ic, kind, text, st in extras: c += row(href, ic, kind, text, st)
     c += row("../lab/lab.html?lab=%sw" % cid, "&#128187;", "Walkthrough", "Go through the notes and write Karel programs", "auto-scored", ' data-lab="%sw"' % cid, cls=" lab")
-    c += row("../lab/lab.html?lab=%sa" % cid, "&#128221;", "Assignment", "Assignment %s: %s" % (cid, comp), "auto-scored", ' data-lab="%sa"' % cid, cls=" lab")
+    c += row("../lab/lab.html?lab=%sa" % cid, "&#128221;", "Assignment", "Assignment %s: %s (%s)" % (cid, DATA[cid]["title"], DATA[cid]["company"]), "auto-scored", ' data-lab="%sa"' % cid, cls=" lab")
     for g in games: c += row("game.html?l=%d" % g, "&#127918;", "Quiz game", "Game: %s" % GAME[g], "practice")
     cards += c + "</div>"
 cards += '<div class="lpcard"><div class="lpch"><span class="ln">Test</span><span class="lt">Unit Test</span></div>' + row("unit-2-test-2-17.html", "&#128221;", "Unit test", "Covers all of Unit 2", "test", target=True) + "</div>"
@@ -64,10 +66,10 @@ body = '''<div style="max-width:none;margin:0 auto;padding:24px clamp(16px,3vw,5
 
 ''' + pb + sg + '''
       <h2>Lessons</h2>
-      <p class="hint">Each lesson has its study guide, class page, notes, walkthrough, assignment and quiz game. The walkthrough makes you go through the notes, and you need 100% on it to open the assignment. They open when your teacher opens them.</p>
+      <p class="hint">Each lesson has its study guide, notes, walkthrough, assignment and quiz game. The interactives are at the bottom of this page. The walkthrough makes you go through the notes, and you need 100% on it to open the assignment. They open when your teacher opens them.</p>
       <div class="lpgrid">''' + cards + '''</div>
 
-      <h2>Review</h2><a class="resource-link" href="unit-2-practice-test.html">&#9989; Unit 2 Practice Test (78 questions, lessons 2.1&ndash;2.16)</a><br><a class="resource-link" href="unit-2-test-2-17.html">&#128221; Unit 2 Test</a><br><a class="resource-link" href="study-guide.html">&#128214; Unit 2 Study Guide, the web version</a><br><a class="resource-link" href="unit-2-study-guide.html">&#128203; Original Unit 2 study guide page (Karel Trace Lab)</a><br><a class="resource-link" href="calendar.html">&#128197; Unit 2 Calendar</a><br><a class="resource-link" href="../codehs-guide.html">&#128273; CodeHS Access Guide</a>
+      <h2>Interactives</h2><p class="hint">One for every lesson: a real Karel puzzle you solve in the editor. Play them before the quiz.</p>''' + INTER + '''<h2>Review</h2><a class="resource-link" href="unit-2-practice-test.html">&#9989; Unit 2 Practice Test (78 questions, lessons 2.1&ndash;2.16)</a><br><a class="resource-link" href="unit-2-test-2-17.html">&#128221; Unit 2 Test</a><br><a class="resource-link" href="study-guide.html">&#128214; Unit 2 Study Guide, the web version</a><br><a class="resource-link" href="unit-2-study-guide.html">&#128203; Original Unit 2 study guide page (Karel Trace Lab)</a><br><a class="resource-link" href="calendar.html">&#128197; Unit 2 Calendar</a><br><a class="resource-link" href="../codehs-guide.html">&#128273; CodeHS Access Guide</a>
     </article>
   </div>
 

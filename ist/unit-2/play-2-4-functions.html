@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teach Karel a New Word | Unit 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 2: Intro to Karel</a><a href="../karel/functions-in-karel.html">Notes: Functions in Karel</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 2.4 &nbsp;/&nbsp; Interactive</div>
+  <h1>Teach Karel a New Word</h1>
+  <p class="deck">Define turnRight once and use it as if Karel had always known it. That is what a function is.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Write it, run it, check it</small>Run your program to watch Karel move, then press Check my program. The faint Karel in the goal shows how the world should end.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../karel/engine.js"></script>
+<script src="../karel/ui.js"></script>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. The puzzle" }, { id: "q", label: "2. Quick check" }]);
+  P.karel(P.$("#lab"), Object.assign({"world": {"cols": 6, "rows": 6, "x": 1, "y": 5, "dir": "E", "balls": [], "walls": []}, "starter": "function main() {\n  \n}\n\n// define turnRight here\n", "solution": "function main() {\n  move();\n  move();\n  move();\n  turnRight();\n  move();\n  move();\n  move();\n  turnRight();\n  move();\n  move();\n}\n\nfunction turnRight() {\n  turnLeft();\n  turnLeft();\n  turnLeft();\n}\n", "hidden": [], "kopts": {}, "req": ["Define a function called turnRight that does three turnLeft() calls.", "Then walk 3 squares, turnRight, walk 3 squares, turnRight, walk 2 squares."], "rules": {"mustDefine": ["turnRight"]}, "win": null}, { onDone: function () { T.mark("lab"); } }));
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "What does a function let you do?", options: ["Give a group of commands one name and reuse it", "Make Karel run faster", "Add a new world", "Skip main"], answer: 0, why: "Define it once, call it many times." },
+    { who: "Quick check", prompt: "What must you do after defining a function?", options: ["Call it from main (or another function)", "Nothing, it runs by itself", "Delete it", "Define it again"], answer: 0, why: "A defined function only runs when it is called." },
+    { who: "Quick check", prompt: "How do you call a function named turnRight?", options: ["turnRight();", "function turnRight;", "call turnRight", "turnRight{}"], answer: 0, why: "The name, parentheses and a semicolon." },
+    { who: "Quick check", prompt: "Why define turnRight instead of typing three turnLefts every time?", options: ["Less typing and fewer mistakes", "Karel runs it faster", "It is required", "It changes the world"], answer: 0, why: "One name, many uses." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

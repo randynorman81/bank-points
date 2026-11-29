@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>While Loops: Run to the Wall | Unit 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 2: Intro to Karel</a><a href="../karel/while-loops.html">Notes: While Loops</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 2.13 &nbsp;/&nbsp; Interactive</div>
+  <h1>While Loops: Run to the Wall</h1>
+  <p class="deck">A while loop keeps going until a condition stops being true. Make Karel run to the wall in any size world.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Write it, run it, check it</small>Run your program to watch Karel move, then press Check my program. The faint Karel in the goal shows how the world should end.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../karel/engine.js"></script>
+<script src="../karel/ui.js"></script>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. The puzzle" }, { id: "q", label: "2. Quick check" }]);
+  P.karel(P.$("#lab"), Object.assign({"world": {"cols": 6, "rows": 3, "x": 1, "y": 1, "dir": "E", "balls": [], "walls": []}, "starter": "function main() {\n  \n}\n", "solution": "function main() {\n  while (frontIsClear()) {\n    move();\n  }\n  putBall();\n}\n", "hidden": [{"cols": 9, "rows": 4, "x": 1, "y": 1, "dir": "E", "balls": [], "walls": []}], "kopts": {}, "req": ["Karel runs East until a wall is in front, then drops a ball.", "It must work in worlds of any width. Use a while loop with frontIsClear()."], "rules": {"mustUse": ["while"]}, "win": null}, { onDone: function () { T.mark("lab"); } }));
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "What does while (frontIsClear()) mean?", options: ["Keep repeating while there is no wall in front", "Repeat once", "Repeat 5 times", "Stop at the first move"], answer: 0, why: "The loop checks the condition before each repeat." },
+    { who: "Quick check", prompt: "When should you use while instead of for?", options: ["When you do not know how many times to repeat", "When you know the exact count", "Never", "Only for turning"], answer: 0, why: "A world might be 6 squares wide or 60." },
+    { who: "Quick check", prompt: "What happens if the condition never becomes false?", options: ["The loop runs forever (an infinite loop)", "Karel stops by itself", "Nothing", "The world resets"], answer: 0, why: "Make sure something in the loop changes the condition." },
+    { who: "Quick check", prompt: "Where does the while loop check its condition?", options: ["Before every repeat", "Only at the end", "Never", "Only once"], answer: 0, why: "If it is false at the start, the loop never runs." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

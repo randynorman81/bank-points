@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karel Can't Turn Right | Unit 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" href="../play/play.css">
+<style>
+
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">&larr; Unit 2: Intro to Karel</a><a href="../karel/karel-cant-turn-right.html">Notes: Karel Can't Turn Right</a></nav>
+<div class="wrap">
+  <div class="kick">Lesson 2.3 &nbsp;/&nbsp; Interactive</div>
+  <h1>Karel Can't Turn Right</h1>
+  <p class="deck">Karel only turns left. Make Karel turn right anyway, using the trick from the notes.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" data-pane="lab">
+<div class="say"><small>Write it, run it, check it</small>Run your program to watch Karel move, then press Check my program. The faint Karel in the goal shows how the world should end.</div><div id="lab"></div>
+  </div>
+  <div class="panel" data-pane="q">
+<div id="q"></div>
+  </div>
+
+</div>
+<script src="../karel/engine.js"></script>
+<script src="../karel/ui.js"></script>
+<script src="../play/play.js"></script>
+<script>
+(function () {
+  var P = Play, T = P.tabs(P.$("#tabs"), [{ id: "lab", label: "1. The puzzle" }, { id: "q", label: "2. Quick check" }]);
+  P.karel(P.$("#lab"), Object.assign({"world": {"cols": 5, "rows": 5, "x": 1, "y": 4, "dir": "E", "balls": [], "walls": []}, "starter": "function main() {\n  \n}\n", "solution": "function main() {\n  move();\n  move();\n  turnLeft();\n  turnLeft();\n  turnLeft();\n  move();\n  move();\n}\n", "hidden": [], "kopts": {}, "req": ["Walk to avenue 3, then turn right and walk 2 squares. There is no turnRight, so use turnLeft three times.", "Karel should end on avenue 3, street 2, facing South."], "rules": {}, "win": null}, { onDone: function () { T.mark("lab"); } }));
+  P.rounds(P.$("#q"), [
+    { who: "Quick check", prompt: "How many turnLeft() calls make a right turn?", options: ["Three", "One", "Two", "Four"], answer: 0, why: "Three left turns add up to one right turn." },
+    { who: "Quick check", prompt: "How many turnLeft() calls turn Karel around?", options: ["Two", "One", "Three", "Four"], answer: 0, why: "Two quarter-turns make a half-turn." },
+    { who: "Quick check", prompt: "What do four turnLeft() calls do?", options: ["Karel ends up facing the same way", "Karel faces backwards", "Karel faces right", "Nothing, an error"], answer: 0, why: "A full circle." },
+    { who: "Quick check", prompt: "Karel faces East. After one turnLeft(), which way does Karel face?", options: ["North", "South", "West", "East"], answer: 0, why: "Left of East is North." }
+  ], { onDone: function () { T.mark("q"); } });
+
+})();
+</script>
+</body>
+</html>

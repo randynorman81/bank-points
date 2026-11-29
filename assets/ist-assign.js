@@ -4,10 +4,12 @@
    The card is self-contained (its own dark colors and prefixed class names) so it looks the same on every notes page, light or dark.
    It shows the lesson's assignment, the walkthrough and assignment buttons (greyed out until the teacher opens them), and the lesson's own interactive. */
 (function () {
-  var root = document.querySelector(".ist-assign-root");
-  if (!root || !window.ISTASSIGN) return;
-  var d = window.ISTASSIGN[root.getAttribute("data-lesson")];
-  if (!d) { root.style.display = "none"; return; }
+  var roots = [].slice.call(document.querySelectorAll(".ist-assign-root"));
+  if (!roots.length || !window.ISTASSIGN) return;
+  /* data-lesson may hold more than one lesson id ("2.4 2.5") when one notes page serves two lessons: one card each */
+  roots.forEach(function (r) { var ids = (r.getAttribute("data-lesson") || "").split(/\s+/).filter(Boolean), any = false; ids.forEach(function (id) { if (!window.ISTASSIGN[id]) return; var host = document.createElement("div"); r.appendChild(host); build(host, id); any = true; }); if (!any) r.style.display = "none"; });
+  function build(root, id) {
+  var d = window.ISTASSIGN[id];
   var css = document.createElement("style");
   css.textContent =
     ".ist-assign-root{max-width:1080px;margin:0 auto;padding:0}" +
@@ -22,7 +24,7 @@
     ".ia .ia-b.ia-fun{background:#FBBF24;color:#3b2a00;border-color:#FBBF24}" +
     ".ia .ia-b.ia-off{background:rgba(0,0,0,.3);color:#8B9AAE;border:1px dashed #3A4658}" +
     ".ia .ia-why{font-size:13.5px;color:#9AA8BA;margin-top:12px;max-width:760px;background:none;padding:0;border:0}";
-  document.head.appendChild(css);
+  if (!document.getElementById("ia-css")) { css.id = "ia-css"; document.head.appendChild(css); }
   function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   var base = "../lab/lab.html?lab=";
   if (d.links) {   /* projects handed in elsewhere (the capstone): plain buttons */
@@ -57,4 +59,5 @@
       a.setAttribute("href", a.getAttribute("data-href")); a.classList.remove("ia-off"); a.textContent = a.textContent.replace(" (opens soon)", "");
     });
   }).catch(function () {});
+  }
 })();

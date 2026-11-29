@@ -41,7 +41,7 @@ If you want two separate checks that could both run, use two separate if stateme
    ("Putting a condition on else", "`else (ballsPresent()) {` is an error.", "Just write `else {`."),
    ("Two separate ifs when you wanted either/or", "Both blocks can run, and the second can undo the first.", "Use if / else for exactly one of two paths.")],
   [], QS(9), title="If and If/Else Statements", kick="Give Karel a way to look at the world and choose what to do.",
-  site="<b>Notes:</b> If Statements and Conditionals, If/Else Statements &nbsp;·&nbsp; <b>Walkthrough:</b> 2.11 &nbsp;·&nbsp; <b>Assignment:</b> Roomba cleaning robot &nbsp;·&nbsp; <b>Quiz game:</b> 2.9", noonline=True)
+  site="<b>Notes:</b> If Statements and Conditionals, If/Else Statements &nbsp;·&nbsp; <b>Walkthrough:</b> 2.11 &nbsp;·&nbsp; <b>Assignment:</b> Dirty Square or Clean Square? &nbsp;·&nbsp; <b>Interactive:</b> If / Else: The Light Switch &nbsp;·&nbsp; <b>Quiz game:</b> 2.11", noonline=True)
 
 # =============================================================================== 2.13
 C213 = L("2.13", "Repeat until a condition changes with a while loop, choose between for and while, and avoid infinite loops and the last-corner mistake.",
@@ -75,7 +75,7 @@ C213 = L("2.13", "Repeat until a condition changes with a while loop, choose bet
    ("Mixing up frontIsClear() and frontIsBlocked()", "The loop stops immediately or never.", "while (frontIsClear()) means keep going while there is room."),
    ("Not tracing the first few passes", "Bugs hide until the program runs forever.", "Trace by hand on paper first.")],
   [], QS(10), title="While Loops", kick="Repeat until something happens, even when you do not know how many times.",
-  site="<b>Notes:</b> While Loops &nbsp;·&nbsp; <b>Walkthrough:</b> 2.13 &nbsp;·&nbsp; <b>Assignment:</b> DoorDash delivery robot &nbsp;·&nbsp; <b>Quiz game:</b> 2.10", noonline=True)
+  site="<b>Notes:</b> While Loops &nbsp;·&nbsp; <b>Walkthrough:</b> 2.13 &nbsp;·&nbsp; <b>Assignment:</b> Any Street, Any Length &nbsp;·&nbsp; <b>Interactive:</b> While Loops: Run to the Wall &nbsp;·&nbsp; <b>Quiz game:</b> 2.13", noonline=True)
 
 # =============================================================================== 2.14
 C214 = L("2.14", "Debug a Karel program with a repeatable process: say what should happen, say what does happen, find the line, change one thing.",
@@ -113,7 +113,7 @@ C214 = L("2.14", "Debug a Karel program with a repeatable process: say what shou
    ("Trusting your picture of the world", "A misread wall or direction looks like a bug.", "Re-read the world before changing code."),
    ("Ignoring the error message", "It names the line.", "Read it: it tells you where to look.")],
   [], QS(11), title="Debugging Strategies", kick="A repeatable process: should, actually, the line, one change.",
-  site="<b>Notes:</b> Debugging Strategies &nbsp;·&nbsp; <b>Walkthrough:</b> 2.14 &nbsp;·&nbsp; <b>Assignment:</b> Netflix QA &nbsp;·&nbsp; <b>Quiz game:</b> 2.11", noonline=True)
+  site="<b>Notes:</b> Debugging Strategies &nbsp;·&nbsp; <b>Walkthrough:</b> 2.14 &nbsp;·&nbsp; <b>Assignment:</b> Bug Hunt Before the Premiere &nbsp;·&nbsp; <b>Interactive:</b> Debugging: Find the Bug &nbsp;·&nbsp; <b>Quiz game:</b> 2.14", noonline=True)
 
 # =============================================================================== 2.15
 C215 = L("2.15", "Indent Karel code consistently so humans can read it: one more level after every opening brace, closing braces lined up with the line that opened them.",
@@ -140,7 +140,7 @@ C215 = L("2.15", "Indent Karel code consistently so humans can read it: one more
    ("Thinking indentation changes how Karel runs", "It does not. Braces do.", "Indent for the reader anyway."),
    ("Indenting the else block as a separate level", "`} else {` is not a new level.", "Line it up with the if.")],
   [], QS(12), title="How to Indent Your Code", kick="Spacing is for people: show the shape of your code.",
-  site="<b>Notes:</b> How to Indent Your Code &nbsp;·&nbsp; <b>Walkthrough:</b> 2.15 &nbsp;·&nbsp; <b>Assignment:</b> Slack developer experience &nbsp;·&nbsp; <b>Quiz game:</b> 2.12", noonline=True)
+  site="<b>Notes:</b> How to Indent Your Code &nbsp;·&nbsp; <b>Walkthrough:</b> 2.15 &nbsp;·&nbsp; <b>Assignment:</b> Style Guide Enforcement &nbsp;·&nbsp; <b>Interactive:</b> Indent Your Code &nbsp;·&nbsp; <b>Quiz game:</b> 2.15", noonline=True)
 
 # =============================================================================== 2.16
 C216 = L("2.16", "Combine functions, for loops, while loops and if/else in one program, and choose the right tool for each part of a problem.",
@@ -173,4 +173,4 @@ Nearly every real program combines several of these."""),
    ("Choosing the tool by habit", "A for loop where while fits, or the reverse, causes bugs.", "Ask: do I know how many times, or does it depend on what Karel finds?"),
    ("Mixing up which structure controls what", "You put the take-or-put decision in the loop condition.", "The loop controls how long; the if/else controls which action.")],
   [], QS(13), title="Control Structures", kick="Functions, loops and conditions working together on problems you have not seen.",
-  site="<b>Notes:</b> Control Structures Example &nbsp;·&nbsp; <b>Walkthrough:</b> 2.16 &nbsp;·&nbsp; <b>Assignment:</b> Waymo test track &nbsp;·&nbsp; <b>Quiz game:</b> 2.13", noonline=True)
+  site="<b>Notes:</b> Control Structures Example &nbsp;·&nbsp; <b>Walkthrough:</b> 2.16 &nbsp;·&nbsp; <b>Assignment:</b> The Final Exam &nbsp;·&nbsp; <b>Interactive:</b> Control Structures: The Sweeper &nbsp;·&nbsp; <b>Quiz game:</b> 2.16", noonline=True)

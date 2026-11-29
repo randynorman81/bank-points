@@ -804,5 +804,161 @@ window.ISTASSIGN = {
    "title": "Plan Your Site",
    "blurb": "Map your pages and links, track every requirement, and catch structure mistakes before you build."
   }
+ },
+ "2.1": {
+  "title": "Prime Day Countdown",
+  "company": "Amazon",
+  "blurb": "The warehouse robot knows four commands and the doors open in an hour. Program three package jobs.",
+  "w": "2.1w",
+  "a": "2.1a",
+  "play": {
+   "href": "../unit-2/play-2-1-meet-karel.html",
+   "title": "Meet Karel: The Ball Move",
+   "blurb": "Use all four commands to carry a ball across the world."
+  }
+ },
+ "2.3": {
+  "title": "Demo Tomorrow: Left Turns Only",
+  "company": "iRobot",
+  "blurb": "The robot vacuum can only turn left. Dock it, drop a marker and circle a table clockwise anyway.",
+  "w": "2.3w",
+  "a": "2.3a",
+  "play": {
+   "href": "../unit-2/play-2-3-turn-right.html",
+   "title": "Karel Can't Turn Right",
+   "blurb": "Make Karel turn right with the three-lefts trick."
+  }
+ },
+ "2.4": {
+  "title": "Friday Rush: Build Two New Commands",
+  "company": "Domino's",
+  "blurb": "A pizza robot that cannot turn right. Teach it new words and use them on three jobs.",
+  "w": "2.4w",
+  "a": "2.4a",
+  "play": {
+   "href": "../unit-2/play-2-4-functions.html",
+   "title": "Teach Karel a New Word",
+   "blurb": "Define turnRight once and use it everywhere."
+  }
+ },
+ "2.5": {
+  "title": "The Hub Is Waiting: main() First",
+  "company": "FedEx",
+  "blurb": "Every sorting program starts in main() and reads like an outline. Write three, and fix one that arrives broken.",
+  "w": "2.5w",
+  "a": "2.5a",
+  "play": {
+   "href": "../unit-2/play-2-5-main.html",
+   "title": "The Main Function: The Boss",
+   "blurb": "Build a post-planting robot where main is a short list of calls."
+  }
+ },
+ "2.6": {
+  "title": "Plan It Top-Down",
+  "company": "LEGO",
+  "blurb": "The biggest set ever needs a robot that builds top-down. Plan it, then build it.",
+  "w": "2.6w",
+  "a": "2.6a",
+  "play": {
+   "href": "../unit-2/play-2-6-top-down.html",
+   "title": "Top-Down: Fence the Garden",
+   "blurb": "Write one side of a fence and reuse it four times."
+  }
+ },
+ "2.7": {
+  "title": "Code Review Day",
+  "company": "GitHub",
+  "blurb": "Reviewers return code that is hard to read. Add comments, hide the repetition and document everything.",
+  "w": "2.7w",
+  "a": "2.7a",
+  "play": {
+   "href": "../unit-2/play-2-7-comments.html",
+   "title": "Comment Your Code",
+   "blurb": "Solve the puzzle and explain it with comments."
+  }
+ },
+ "2.9": {
+  "title": "Speed Run: Super Karel",
+  "company": "Tesla",
+  "blurb": "Super Karel already knows turnRight and turnAround. Program three assembly jobs with fewer lines.",
+  "w": "2.9w",
+  "a": "2.9a",
+  "play": {
+   "href": "../unit-2/play-2-9-super-karel.html",
+   "title": "Super Karel: The Free Upgrades",
+   "blurb": "Fly a route with turnRight and turnAround built in."
+  }
+ },
+ "2.10": {
+  "title": "A Hundred Blocks, Three Lines",
+  "company": "Minecraft",
+  "blurb": "Place a hundred blocks without typing a hundred lines. Every build uses a for loop.",
+  "w": "2.10w",
+  "a": "2.10a",
+  "play": {
+   "href": "../unit-2/play-2-10-for-loops.html",
+   "title": "For Loops: The Fence Builder",
+   "blurb": "Build a row of fence posts with one loop."
+  }
+ },
+ "2.11": {
+  "title": "Dirty Square or Clean Square?",
+  "company": "Roomba",
+  "blurb": "The cleaning robot decides from what it finds on each square. Write three programs with if and else.",
+  "w": "2.11w",
+  "a": "2.11a",
+  "play": {
+   "href": "../unit-2/play-2-11-if-else.html",
+   "title": "If / Else: The Light Switch",
+   "blurb": "Flip every square: take a ball if there is one, drop one if not."
+  }
+ },
+ "2.13": {
+  "title": "Any Street, Any Length",
+  "company": "DoorDash",
+  "blurb": "Every street is a different length. Deliver to every house with while loops that stop at the wall.",
+  "w": "2.13w",
+  "a": "2.13a",
+  "play": {
+   "href": "../unit-2/play-2-13-while.html",
+   "title": "While Loops: Run to the Wall",
+   "blurb": "Make Karel run to the wall in any size world."
+  }
+ },
+ "2.14": {
+  "title": "Bug Hunt Before the Premiere",
+  "company": "Netflix",
+  "blurb": "Three broken robot programs and a ticking clock. Find what is wrong and fix it.",
+  "w": "2.14w",
+  "a": "2.14a",
+  "play": {
+   "href": "../unit-2/play-2-14-debugging.html",
+   "title": "Debugging: Find the Bug",
+   "blurb": "Run a buggy program, read what went wrong, and fix it."
+  }
+ },
+ "2.15": {
+  "title": "Style Guide Enforcement",
+  "company": "Slack",
+  "blurb": "Three working programs that nobody can read. Indent them the way the style guide says.",
+  "w": "2.15w",
+  "a": "2.15a",
+  "play": {
+   "href": "../unit-2/play-2-15-indent.html",
+   "title": "Indent Your Code",
+   "blurb": "Re-indent a messy program without changing what it does."
+  }
+ },
+ "2.16": {
+  "title": "The Final Exam",
+  "company": "Waymo",
+  "blurb": "Programs that must work on streets you have not seen. Use everything you have learned.",
+  "w": "2.16w",
+  "a": "2.16a",
+  "play": {
+   "href": "../unit-2/play-2-16-control-structures.html",
+   "title": "Control Structures: The Sweeper",
+   "blurb": "Sweep a row with a while loop and an if, in any world."
+  }
  }
 };
