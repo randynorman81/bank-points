@@ -111,6 +111,52 @@ iframe.out{width:100%;border:1px solid var(--rule);border-radius:8px;background:
     return best;
   }
 
+  /* ---- plain-English search: any words a student types are matched one word at a time, with everyday synonyms ("center text" finds text-align) ---- */
+  var SYNW = {
+    "text-align": "center centre centered middle align aligned alignment left right justify", "center, left, right": "center centre centered middle left right align",
+    "font-size": "bigger larger big bigger size sizes smaller small tiny huge enlarge shrink", "<strong>": "bold bolder thick heavy strong", "<em>": "italic italics slanted slant emphasis emphasize",
+    "color": "color colour colors colours paint", "background-color": "background backdrop behind fill", "Color names": "red blue green orange purple pink yellow black white gray grey brown names named navy teal tomato hex hexadecimal",
+    "google fonts": "font fonts typeface typefaces lettering handwriting fancy script google embed", "Font families": "font fonts serif sans monospace cursive families family",
+    "<img>": "picture pictures photo photos pic pics image images logo", "favicon": "icon icons favicon tab", "<link>": "link stylesheet external connect attach", "<a>": "link links click clickable website url hyperlink anchor page webpage underline underlined",
+    "href": "href destination address url", "<ul>": "list lists bullet bullets bulleted unordered", "<ol>": "numbered numbers ordered steps", "<li>": "item items", "padding": "space spacing gap room inside breathing",
+    "margin": "outside apart away separate margin", "border": "border borders round rounded corner corners outline frame box line around edge", "<br>": "newline break breaks enter return", "<hr>": "divider separator rule horizontal line lines",
+    "<h1> to <h6>": "heading headings header headline subheading big title", "<p>": "paragraph paragraphs sentence sentences", "<table>": "table tables grid rows columns cell cells chart", "<div>": "section sections group container wrap wrapper block",
+    ":hover": "hover mouse over cursor roll", "transition": "transition animate animation smooth fade slowly", "text-transform": "uppercase lowercase caps capital capitals capitalize allcaps",
+    "width and height": "width height wide tall narrow", "px and %": "percent percentage pixels pixel px", "<title>": "title tab name browser", "alt": "alt description describe accessibility", "src": "src source file",
+    "target=\"_blank\"": "target blank newtab", "display": "display inline side beside hide hidden show", "vertical-align": "vertical", "solid, dashed, dotted": "dotted dashed solid",
+    "Emojis and symbols": "emoji emojis symbol symbols heart smiley smile", "class": "class classes", "id": "id", "style": "style styles css inline", "<style> (internal CSS)": "internal stylesheet css", "<span>": "span highlight accent",
+    "<form>": "form input", "list-style-type": "bullet bullets marker markers"
+  };
+  var STOP = {}; "a an the to how do does i my me we want wanna make can you your add put in on of for and with it its is be at by use using get set change changing turn show please need would like some thing things stuff this that code".split(" ").forEach(function (w) { STOP[w] = 1; });
+  var SYNIDX = null;
+  function synIndex() {
+    if (SYNIDX) return SYNIDX; SYNIDX = D.map(function (e) {
+      var key = null; for (var k in SYNW) { if (e.n === k || e.n.indexOf(k) === 0 && /^[<:A-Za-z]/.test(k) && /^( |$)/.test(e.n.slice(k.length))) { key = k; break; } }
+      var words = key ? SYNW[key].split(" ") : [], pcs = e.n.toLowerCase().split(/[^a-z0-9]+/).filter(function (x) { return x.length > 1 && x !== "to" && x !== "and"; });
+      var als = []; e.al.forEach(function (a) { a.toLowerCase().split(/[^a-z0-9]+/).forEach(function (x) { if (x.length > 1) als.push(x); }); });
+      var kw = (e.k || "").toLowerCase().split(/\s+/);
+      return { syn: words, pcs: pcs, als: als, kw: kw };
+    }); return SYNIDX;
+  }
+  function wmatch(tok, w) { return tok === w || (tok.length >= 4 && w.length >= 4 && (w.indexOf(tok) === 0 || tok.indexOf(w) === 0)); }
+  function smart(raw) {
+    var toks = String(raw).toLowerCase().split(/[^a-z0-9]+/).filter(function (t) { return t && !STOP[t]; });
+    if (!toks.length) return [];
+    var ix = synIndex();
+    return D.map(function (e, i) {
+      var sc = 0, hitTok = 0, x = ix[i];
+      toks.forEach(function (t) {
+        var b = 0;
+        if (x.syn.some(function (w) { return wmatch(t, w); })) b = 60;
+        if (x.pcs.some(function (w) { return wmatch(t, w); })) b = Math.max(b, 40);
+        if (x.als.some(function (w) { return wmatch(t, w); })) b = Math.max(b, 35);
+        if (b < 25 && t.length > 2 && x.kw.some(function (w) { return w === t; })) b = Math.max(b, 25);
+        if (b) { sc += b; hitTok++; }
+      });
+      return { e: e, s: sc ? Math.min(88, sc + (hitTok > 1 ? 10 : 0)) : 0 };
+    }).filter(function (x) { return x.s >= 35; });
+  }
+
   /* ---- colors: the editor's own highlighter ---- */
   var SYN = window.SYNTAX, sp = function (c, s) { return '<span class="' + c + '">' + esc(s) + "</span>"; };
   function valueCss(s) { return SYN.decls("a:" + s).replace(/^a<span class="c-pun">:<\/span>/, ""); }
@@ -201,11 +247,17 @@ iframe.out{width:100%;border:1px solid var(--rule);border-radius:8px;background:
     if (!q) { res.innerHTML = HINT; return; }
     function find(qq) { return D.map(function (e) { return { e: e, s: score(e, qq) }; }).filter(function (x) { return x.s > 0; }).sort(function (a, b) { return b.s - a.s; }); }
     var hits = /^\s*#[0-9a-f]{3}([0-9a-f]{3})?\s*$/i.test(raw) ? find("hex") : /^\s*\.[a-z]/i.test(raw) ? find("class") : /^\s*#[a-z]/i.test(raw) ? find("id") : find(q);   /* ".note" is a class selector, "#title" an id selector */
+    if (!tagm && !/^\s*[#.%:]/.test(raw)) {   /* plain words: add the word-by-word matches and keep the best score for each entry */
+      var byE = {}; hits.forEach(function (x) { byE[D.indexOf(x.e)] = x; });
+      smart(raw).forEach(function (x) { var k = D.indexOf(x.e); if (!byE[k]) { byE[k] = x; hits.push(x); } else if (x.s > byE[k].s) byE[k].s = x.s; });
+      hits.sort(function (a, b) { return b.s - a.s; });
+    }
     if (!hits.length) { res.innerHTML = '<p class="none">Nothing found for <b>' + esc(raw) + "</b>. Check the spelling, or try a shorter word like <code>img</code>, <code>color</code>, or <code>border</code>.</p>"; return; }
     var gap = hits[0].s >= 90 ? 10 : 20, top = hits.filter(function (x) { return x.s >= hits[0].s - gap; }).slice(0, 3), rest = hits.filter(function (x) { return top.indexOf(x) < 0; }).slice(0, 8), h = "";
     top.forEach(function (x) { h += card(x.e); });
     if (rest.length) { h += '<p class="more">Also matches: '; rest.forEach(function (x) { h += '<a data-go="' + D.indexOf(x.e) + '">' + esc(x.e.n) + "</a>"; }); h += "</p>"; }
     res.innerHTML = h; mount();
+    try { markBtn(hits[0].s >= 80 ? D.indexOf(hits[0].e) : -1); } catch (er) {}   /* light up the matching concept button */
   }
   $("res").addEventListener("click", function (ev) { var g = ev.target.getAttribute && ev.target.getAttribute("data-go"); if (g !== null && g !== undefined) { var e = D[+g]; $("q").value = e.al[0] || e.n.replace(/[<>]/g, "").replace(/\s*\(.*$/, ""); run($("q").value); markBtn(D.indexOf(e)); window.scrollTo(0, 0); } });
 
