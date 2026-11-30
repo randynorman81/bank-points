@@ -32,6 +32,7 @@ input[type=number]{width:56px;padding:5px 6px;cursor:text}
 .top .who{font-size:11px}
 #gbtn{min-height:0}
 main{flex:1;min-height:0;display:grid;grid-template-columns:var(--aw,340px) 6px minmax(0,1fr) 6px var(--ow,minmax(0,1fr))}
+.sbonly{display:none}body.sandbox .sbonly{display:inline-block}body.sandbox .edwrap.filedrop{outline:3px dashed var(--acc);outline-offset:-6px}
 body.noass main{grid-template-columns:minmax(0,1fr) 6px var(--ow,minmax(0,1fr))}
 body.noass #paneAss,body.noass #split0{display:none}
 #paneAss{background:var(--deep2);overflow:hidden}
@@ -471,6 +472,7 @@ body.wpmode #out{background:#0B1220;color:#E2E8F0}
   <button class="btn run" id="run" disabled>&#9654; Run</button>
   <button class="btn" id="clear">Clear output</button>
   <button class="btn" id="reset">Reset code</button>
+  <button class="btn sbonly" id="openFile" title="Open a Python file from your computer into the code box">&#128194; Open file</button><button class="btn sbonly" id="saveFile" title="Save the code in the box as a .py file on your computer">&#128190; Save file</button><input type="file" id="fileIn" accept=".py,.txt,text/x-python,text/plain" style="display:none">
   <button class="btn" id="themeBtn" title="Change the editor colors">&#127912; Theme</button>
   <button class="btn" id="csBtn" title="Look up any Python concept">&#128214; Cheat sheet</button>
   <button class="btn" id="histBtn" title="Get back an earlier version of your code">History</button>
@@ -1593,6 +1595,7 @@ document.addEventListener("click", function (e) {
 });
 var ASSIGN_READY = false;
 function renderAssignment() {
+  try { sandboxUi(); } catch (e) {}
   try { updatePicBar(); } catch (e) {}
   ta.readOnly = slot === "example"; document.body.classList.toggle("isExample", slot === "example");
   var A = (window.PY_ASSIGN || {})[slot], body = $("assBody"), title = slotLabel(slot);
@@ -2448,6 +2451,38 @@ function loadAssignments() {
     ASSIGN_READY = true; buildSlots(); renderAssignment(); if (typeof afterSlotChange === "function") afterSlotChange();
   }).catch(function () { ASSIGN_READY = true; renderAssignment(); });
 }
+
+/* ---------- the sandbox: open a Python file, save your code as a .py file, drop a file on the code box ---------- */
+function sandboxUi() { document.body.classList.toggle("sandbox", slot === "free"); }
+var fileName = lsGet("py:filename") || "";
+function openFileText(name, text) {
+  if (ta.value.trim() && ta.value !== text && !confirm("Open " + name + "?\n\nThis replaces the code in the box. Click Cancel and use Save file first if you want to keep what is there now.")) return;
+  ta.value = String(text).replace(/\r\n?/g, "\n"); fileName = name; lsSet("py:filename", name);
+  ta.dispatchEvent(new Event("input", { bubbles: true })); try { ta.scrollTop = 0; } catch (e) {} flash("Opened " + name);
+}
+function readPyFile(f) {
+  if (!f) return;
+  if (f.size > 400000) { alert("That file is too big (over 400 KB). Python files are usually much smaller."); return; }
+  if (!/\.(py|txt|pyw)$/i.test(f.name) && f.type && !/text/.test(f.type)) { alert("Open a Python file (.py) or a text file (.txt)."); return; }
+  var r = new FileReader(); r.onload = function () { openFileText(f.name, r.result); }; r.onerror = function () { alert("Could not read that file."); }; r.readAsText(f);
+}
+function saveCodeFile() {
+  var def = fileName || (mode === "karel" ? "my_karel.py" : "my_program.py"), n = prompt("Save your code as a file on this computer. File name:", def);
+  if (n === null) return;
+  n = String(n).replace(/[\\/:*?"<>|]+/g, "").trim() || "my_program.py"; if (!/\.[A-Za-z0-9]+$/.test(n)) n += ".py";
+  var blob = new Blob([ta.value.replace(/\r\n?/g, "\n")], { type: "text/x-python;charset=utf-8" }), a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = n; document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); fileName = n; lsSet("py:filename", n); flash("Saved " + n + " (check your Downloads folder)");
+}
+$("openFile").addEventListener("click", function () { $("fileIn").value = ""; $("fileIn").click(); });
+$("fileIn").addEventListener("change", function () { readPyFile(this.files && this.files[0]); });
+$("saveFile").addEventListener("click", saveCodeFile);
+(function () {
+  var box = document.querySelector(".edwrap"); if (!box) return;
+  ["dragenter", "dragover"].forEach(function (ev) { box.addEventListener(ev, function (e) { if (slot !== "free" || !e.dataTransfer || [].indexOf.call(e.dataTransfer.types || [], "Files") < 0) return; e.preventDefault(); box.classList.add("filedrop"); }); });
+  ["dragleave", "drop"].forEach(function (ev) { box.addEventListener(ev, function () { box.classList.remove("filedrop"); }); });
+  box.addEventListener("drop", function (e) { if (slot !== "free" || !e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return; e.preventDefault(); e.stopPropagation(); readPyFile(e.dataTransfer.files[0]); }, true);
+})();
 loadAssignments();
 /* students cannot paste or drag in anything from outside, or copy the steps; they CAN copy/cut their own code from the code box and paste it back; the teacher preview (?teacher) is unrestricted */
 {
@@ -2456,7 +2491,7 @@ loadAssignments();
   var norm = function (s) { return String(s || "").replace(/\r\n?/g, "\n"); };
   ["copy", "cut"].forEach(function (ev) {
     document.addEventListener(ev, function (e) {
-      if (isTeacherNow() || window.__pcopy) return;
+      if (isTeacherNow() || window.__pcopy || slot === "free") return;   /* the sandbox is unrestricted */
       var gs = window.getSelection ? window.getSelection() : null, gn = gs && gs.rangeCount ? gs.anchorNode : null;
       if (gn && (($("assBody") && $("assBody").contains(gn)) || ($("tipBody") && $("tipBody").contains(gn)))) { e.preventDefault(); e.stopPropagation(); flash(blockMsg); return; }
       if (e.target === ta && ta.selectionStart !== ta.selectionEnd) { ownClip = norm(ta.value.slice(ta.selectionStart, ta.selectionEnd)); return; }
@@ -2464,14 +2499,14 @@ loadAssignments();
     }, true);
   });
   document.addEventListener("paste", function (e) {
-    if (isTeacherNow()) return;
+    if (isTeacherNow() || slot === "free") return;   /* the sandbox is unrestricted: paste anything from anywhere */
     var txt = e.clipboardData ? norm(e.clipboardData.getData("text")) : "";
     if (e.target === ta && ownClip !== null && txt === ownClip) { pasteOK = true; return; }
     pasteOK = false; e.preventDefault(); e.stopPropagation(); flash(blockMsg);
   }, true);
-  document.addEventListener("drop", function (e) { if (isTeacherNow()) return; e.preventDefault(); e.stopPropagation(); flash(blockMsg); }, true);
+  document.addEventListener("drop", function (e) { if (isTeacherNow() || slot === "free") return; e.preventDefault(); e.stopPropagation(); flash(blockMsg); }, true);
   document.addEventListener("beforeinput", function (e) {
-    if (isTeacherNow()) return;
+    if (isTeacherNow() || slot === "free") return;
     if (e.inputType === "insertFromPaste" && pasteOK) { pasteOK = false; return; }
     if (/^insertFrom(Paste|Drop|Yank)/.test(e.inputType || "")) { e.preventDefault(); flash(blockMsg); }
   }, true);
