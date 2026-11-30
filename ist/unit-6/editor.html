@@ -788,7 +788,10 @@ ta.addEventListener("beforeinput", function (e) { if (e.inputType !== "historyUn
 ta.addEventListener("paste", function () { undoSync(true); }, true);
 /* the Back button: the same one-step undo as Ctrl + Z, so students can see it instead of remembering the shortcut */
 $("btnBack").addEventListener("mousedown", function (e) { e.preventDefault(); });
-$("btnBack").addEventListener("click", function () { if (needLogin()) return; undoGo(false); ta.focus(); });
+$("btnBack").setAttribute("tabindex", "-1");
+$("btnBack").addEventListener("keydown", function (e) { e.preventDefault(); ta.focus(); });   /* typing must never land on the Back button: Enter or Space on it would undo the code again and again */
+$("btnBack").addEventListener("keyup", function (e) { e.preventDefault(); });
+$("btnBack").addEventListener("click", function (e) { if (needLogin() || e.detail === 0) { ta.focus(); return; } undoGo(false); ta.focus(); });   /* only a real mouse or touch click, never a keyboard-triggered one */
 ta.addEventListener("copy", function () { clip = ta.value.slice(ta.selectionStart, ta.selectionEnd); });
 ta.addEventListener("cut", function () { clip = ta.value.slice(ta.selectionStart, ta.selectionEnd); });
 ta.addEventListener("paste", function (e) { var t = ""; try { t = (e.clipboardData || window.clipboardData).getData("text"); } catch (er) {} logPaste(t); touch(); });
