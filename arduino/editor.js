@@ -779,7 +779,7 @@
     project = validProject(pr) ? pr : defaultProject(); ta.value = cd != null ? cd : STARTER; hist = [serialize()]; redo = []; sel = null;
     loadAns(); $("out").textContent = ""; $("errbox").className = ""; errLines = {}; $("teach").className = "teach"; $("teach").innerHTML = "";
     buildStage(); fitView(); paintEditor(); showProps(); renderAssignment(); updateUndo(); status("Ready"); updatePins({ pins: {} }); $("warnbox").innerHTML = "";
-    afterSlot();
+    afterSlot(); applyLoginGate();
   }
   /* assignments listed in arduino/live.js are closed to students (the teacher account sees everything) */
   function closedSlot(id) { return (window.ARD_CLOSED || []).indexOf(id) > -1 && userEmail !== "randy.norman@socialcircleschools.org"; }
@@ -817,6 +817,12 @@
     showSignIn(); if (!CRED) google.accounts.id.prompt();
     setInterval(function () { if (CRED && credLeft(CRED) < 600) { try { google.accounts.id.prompt(); } catch (e) {} } }, 60000);
   }
+  /* assignments cannot be built until the student signs in, so every piece of work saves to an account (the free build stays open) */
+  function needLogin() { return !CRED && slot !== "free"; }
+  function applyLoginGate() {
+    var on = needLogin(); document.body.classList.toggle("needlogin", on); ta.readOnly = on;
+    if (on) { var g = $("agateBtn"); if (g) { g.innerHTML = ""; if (window.google && google.accounts && google.accounts.id) google.accounts.id.renderButton(g, { theme: "filled_blue", size: "large", text: "signin_with", shape: "rectangular" }); } }
+  }
   function showSignIn() { var g = $("gbtn"); g.innerHTML = ""; if (window.google && google.accounts && google.accounts.id) google.accounts.id.renderButton(g, { theme: "filled_blue", size: "medium", text: "signin_with", shape: "rectangular" }); }
   function onCredential(resp) {
     var p = decodeJwt(resp.credential); lsSet("cred", resp.credential);
@@ -825,6 +831,7 @@
     CRED = resp.credential; USER = p.name || p.email || ""; userEmail = String(p.email || "").toLowerCase();
     var owner = lsGet("owner"); if (owner && owner !== userEmail) { try { Object.keys(localStorage).filter(function (k) { return /^ard:(proj|code|pt|ct):/.test(k); }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} lsSet("owner", userEmail); loadSlot(slot); }
     lsSet("owner", userEmail);
+    applyLoginGate();
     $("who").innerHTML = "Signed in: " + esc(USER) + ' <a href="#" id="signOut">Sign out</a>'; $("gbtn").innerHTML = ""; $("signOut").onclick = function (e) { e.preventDefault(); signOut(); };
     api({ action: "mySlots" }).then(function (j) { if (j && j.ok) { (j.slots || []).forEach(function (x) { MY[x.slot] = x.submitted ? "sub" : "draft"; }); buildSlots(); if (pendingSlot && !closedSlot(pendingSlot)) { var ps = pendingSlot; pendingSlot = null; loadSlot(ps); $("slot").value = ps; } } });
     afterSlot(); updateSaveInd();
@@ -840,7 +847,7 @@
   function api(body) {
     body.credential = CRED;
     return fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (j) {
-      if (j && j.needLogin) { CRED = null; try { google.accounts.id.prompt(); } catch (e) {} $("who").textContent = "Sign-in timed out. Sign in again (your work is safe)."; showSignIn(); }
+      if (j && j.needLogin) { CRED = null; try { google.accounts.id.prompt(); } catch (e) {} $("who").textContent = "Sign-in timed out. Sign in again (your work is safe)."; showSignIn(); applyLoginGate(); }
       return j;
     });
   }

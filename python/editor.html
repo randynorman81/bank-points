@@ -33,6 +33,10 @@ input[type=number]{width:56px;padding:5px 6px;cursor:text}
 #gbtn{min-height:0}
 main{flex:1;min-height:0;display:grid;grid-template-columns:var(--aw,340px) 6px minmax(0,1fr) 6px var(--ow,minmax(0,1fr))}
 .sbonly{display:none}body.sandbox .sbonly{display:inline-block}body.sandbox .edwrap.filedrop{outline:3px dashed var(--acc);outline-offset:-6px}
+#paneCode{position:relative}
+.pygate{display:none;position:absolute;inset:0;z-index:30;background:var(--panel);color:var(--ink);flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
+.pygate h3{margin:0;font-size:20px}.pygate p{margin:0;max-width:340px;color:var(--soft);font-size:14px}
+body.needlogin .pygate{display:flex}
 body.noass main{grid-template-columns:minmax(0,1fr) 6px var(--ow,minmax(0,1fr))}
 body.noass #paneAss,body.noass #split0{display:none}
 #paneAss{background:var(--deep2);overflow:hidden}
@@ -507,6 +511,7 @@ body.wpmode #out{background:#0B1220;color:#E2E8F0}
     <div class="edwrap"><pre id="gut">1</pre><div class="edbox"><div id="marks" aria-hidden="true"><div id="marksIn"></div></div><pre id="hl" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python code" placeholder="Type your code here. Follow the steps on the left."></textarea></div></div>
     <div class="teach" id="teach"></div>
     <div class="tip"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> runs your code. <kbd>Tab</kbd> indents. Click any chip in the key to learn about it. <kbd>Ctrl</kbd> + <kbd>/</kbd> comments out the selected lines. Your work saves in this browser as you type.</div>
+    <div class="pygate" id="pygate" role="dialog" aria-label="Sign in to start"><h3>Sign in to start</h3><p>Sign in with your school Google account first. Your work then saves to your account on its own, so you never have to worry about losing it.</p><div id="pygateBtn"></div><p>Use your @socialcircleschools.org account.</p></div>
   </section>
   <div class="split" id="split1" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to make the output wider or narrower. Double-click to reset."></div>
   <section class="pane" id="paneOut">
@@ -1597,7 +1602,7 @@ var ASSIGN_READY = false;
 function renderAssignment() {
   try { sandboxUi(); } catch (e) {}
   try { updatePicBar(); } catch (e) {}
-  ta.readOnly = slot === "example"; document.body.classList.toggle("isExample", slot === "example");
+  ta.readOnly = slot === "example"; document.body.classList.toggle("isExample", slot === "example"); try { applyLoginGate(); } catch (e) {}
   var A = (window.PY_ASSIGN || {})[slot], body = $("assBody"), title = slotLabel(slot);
   document.body.classList.toggle("mconly", !!(A && A.mcOnly && A.mc && /\bquiz\b/i.test(A.title || "")) && MY[slot] !== "sub");   /* once the quiz is turned in (100%), the editor goes back to normal so they can move on */
   document.body.classList.toggle("hasquiz", !!(A && A.mc && A.mc.length && /\bquiz\b/i.test(A.title || "")));   /* a quiz is just the questions */
@@ -2112,6 +2117,7 @@ function onCredential(resp) {
   if (CRED && String(p.email || "").toLowerCase() === userEmail) { CRED = resp.credential; return; }
   if ((p.hd || "").toLowerCase() !== "socialcircleschools.org") { flash("Use your school account (@socialcircleschools.org)"); alert("Please sign in with your school account (@socialcircleschools.org)."); return; }
   CRED = resp.credential; USER = p.name || p.email || ""; userEmail = String(p.email || "").toLowerCase(); if (TEACHER_EMAILS.indexOf(userEmail) > -1) document.body.classList.add("teacher");
+  try { applyLoginGate(); } catch (e) {}
   try {
     var who = String(p.email || "").toLowerCase(), owner = lsGet("py:owner");
     if (owner && owner !== who) { Object.keys(localStorage).filter(function (k) { return /^py:(code|prog)/.test(k); }).forEach(function (k) { localStorage.removeItem(k); }); ta.value = starter(); gutter(); renderAssignment(); }
@@ -2136,7 +2142,7 @@ function signOut() {
 function api(body) {
   body.credential = CRED;
   return fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (j) {
-    if (j && j.needLogin) { CRED = null; try { google.accounts.id.prompt(); } catch (e) {} $("who").textContent = "Sign-in timed out. Sign in again (your code is safe)."; showSignIn(); }
+    if (j && j.needLogin) { CRED = null; try { google.accounts.id.prompt(); } catch (e) {} $("who").textContent = "Sign-in timed out. Sign in again (your code is safe)."; showSignIn(); try { applyLoginGate(); } catch (e) {} }
     return j;
   });
 }
@@ -2192,6 +2198,7 @@ function mcSig() { var m = getMc(); return m ? m.join(",") : ""; }
 function setMc(arr) { if (!arr) return; arr.forEach(function (v, i) { if (v < 0) return; var r = document.querySelector('input[name="mc' + i + '"][value="' + v + '"]'); if (r) r.checked = true; }); }
 function mcBind(A) {
   if (!A || !A.mc) return;
+  try { applyLoginGate(); } catch (e) {}
   try { setMc(JSON.parse(lsGet("py:mc:" + slot) || "null")); } catch (er) {}
   Array.prototype.forEach.call(document.querySelectorAll(".mcq input"), function (r) { r.addEventListener("change", function () { lsSet("py:mc:" + slot, JSON.stringify(getMc())); cloudSave(); quizChanged(r); }); });
   quizLockSubmit();
@@ -2453,6 +2460,22 @@ function loadAssignments() {
 }
 
 /* ---------- the sandbox: open a Python file, save your code as a .py file, drop a file on the code box ---------- */
+/* assignments, walkthroughs and quizzes (a1, a2, ...) cannot be worked on until the student signs in, so every piece of work saves to an account. The sandbox, the example and the practice walkthroughs stay open. */
+function needLogin() { return !CRED && /^a\d+$/.test(slot) && !isTeacherNow(); }
+function applyLoginGate() {
+  var on = needLogin(); document.body.classList.toggle("needlogin", on); ta.readOnly = on || slot === "example";
+  Array.prototype.forEach.call(document.querySelectorAll("#assBody .mcq input"), function (r) { if (on) { if (!r.disabled) { r.disabled = true; r.setAttribute("data-gl", "1"); } } else if (r.getAttribute("data-gl")) { r.disabled = false; r.removeAttribute("data-gl"); } });
+  if (on) { var g = $("pygateBtn"); if (g) { g.innerHTML = ""; if (window.google && google.accounts && google.accounts.id) google.accounts.id.renderButton(g, { theme: "filled_blue", size: "large", text: "signin_with", shape: "rectangular" }); } }
+}
+["keydown", "beforeinput", "paste", "cut", "drop"].forEach(function (ev) {
+  ta.addEventListener(ev, function (e) {
+    if (!needLogin()) return;
+    e.stopImmediatePropagation();   /* none of the editor's own handlers (Tab, auto-indent, undo) may change the code either */
+    var k = e.key || "";
+    if (ev === "keydown" && (/^(Arrow|Home|End|Page)/.test(k) || ((e.ctrlKey || e.metaKey) && /^[ac]$/i.test(k)))) return;   /* moving around and copying stay allowed */
+    e.preventDefault();
+  }, true);
+});
 function sandboxUi() { document.body.classList.toggle("sandbox", slot === "free"); }
 var fileName = lsGet("py:filename") || "";
 function openFileText(name, text) {
