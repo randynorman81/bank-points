@@ -144,7 +144,7 @@
   };
   CL.bonusText["6.21"] = CL.bonusText["6.22"] = CL.bonusText["6.20"];
   /* a finished example website students can open in a new tab and recreate (shown under the theme choices) */
-  CL.exampleSite = { "6.4": { url: "examples/6.4-ticket.html", label: "Open the finished example website (A concert ticket) in a new tab" } };
+  CL.exampleSite = { "6.4": { url: "examples/6.4-ticket.html", label: "Open the finished example website (A concert ticket) in a new tab" }, "6.7": { url: "examples/6.7-pawfect-park.html", label: "Open the finished example website (A dog park photo page) in a new tab" } };
   CL.famOrder = ["6.20", "6.3", "6.35", "6.4", "6.7", "6.75", "6.6"];
   /* the three 3.3 assignments share one family list (3.3 itself), and each later lesson pools every family before it */
   CL.poolFor = function (lesson) {
