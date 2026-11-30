@@ -18,6 +18,7 @@ function toRecord(w, o) {
   if (o.part) rec.part = o.part;
   if (o.passMin !== undefined) rec.passMin = o.passMin;
   if (w.autoRun) rec.autoRun = w.autoRun;
+  if (w.mc && w.mc.length) { rec.mc = w.mc; rec.mcKey = w.mcKey; }   /* multiple choice after the code (graded with it) */
   /* a check whose label starts "Bonus (+N): " is STRETCH work: it is worth N extra points beyond the 100 (see scoreCode in pycode.js) */
   rec.checks = rec.checks.map((c) => { const bm = /^Bonus \(\+(\d+)\):\s*/.exec(c.label || ""); return { label: bm ? c.label.slice(bm[0].length) : c.label, re: widenAug(widenPrint(c.re, c.where, /comma/i.test(JSON.stringify(rec.blocks)))),  flags: (c.flags || "").replace(/m/g, "") + "m", min: c.min || 1, pts: bm ? Number(bm[1]) : 1, where: c.where, box: c.box, bonus: bm ? true : undefined }; });
   if (rec.checks.some((c) => !c.re)) throw new Error(w.title + ": a check has no pattern (functions are not allowed in server checks)");

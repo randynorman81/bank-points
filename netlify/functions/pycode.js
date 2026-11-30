@@ -82,7 +82,7 @@ async function mine(body, user) {
     out.submission = await readJSON("sub:" + body.slot + ":" + enc(user.email), null);
     if (out.submission && out.submission.attempts) { out.submission = Object.assign({}, out.submission); delete out.submission.attempts; }
     out.draft = await readJSON("draft:" + body.slot + ":" + enc(user.email), null);
-    if (out.submission && out.submission.mcScore) { const asg = withPySettings(body.slot, await readJSON("assign:" + body.slot, null)); if (!isTeacherUser(user) && !(asg && (asg.mcReleased || (asg.passMin !== undefined && asg.passMin !== null)))) { out.submission = Object.assign({}, out.submission); delete out.submission.mcScore; } }
+    if (out.submission && out.submission.mcScore) { const asg = withPySettings(body.slot, await readJSON("assign:" + body.slot, null)); if (!isTeacherUser(user) && !(asg && (asg.mcReleased || (asg.passMin !== undefined && asg.passMin !== null && !asg.mcInGrade)))) { out.submission = Object.assign({}, out.submission); delete out.submission.mcScore; } }
   }
   return out;
 }
@@ -226,14 +226,17 @@ async function subPassed(slot, email, pre) {   /* pre: { sub, asg } already read
   if (!rec || !Array.isArray(rec.checks) || !rec.checks.length) return true;
   const r = scoreCode(rec.checks, sub.code || "", sub.gradeOutput != null ? sub.gradeOutput : sub.output); return r.pct === null || r.pct >= PASS;
 }
-async function autoGradeFor(slot, code, current, period, output) {
+async function autoGradeFor(slot, code, current, period, output, mcScore) {
   if (current && current.score !== null && current.score !== undefined && !current.auto) return null;
   const as = variantFor(withPySettings(slot, await readJSON("assign:" + slot, null)), period);
   if (!as || !Array.isArray(as.checks) || !as.checks.length) return null;
   const r = scoreCode(as.checks, code, output);
   if (r.pct === null) return null;
   const extra = r.pct >= 100 && r.bonus ? r.bonus.earned : 0;   /* stretch points only count once the regular work is complete */
-  return { score: r.pct + extra, bonus: extra || undefined, comment: current && current.comment ? current.comment : "", gradedAt: now(), auto: true, detail: { done: r.doneBoxes, total: r.totalBoxes, notDone: r.notDone.slice(0, 80) } };
+  /* mcInGrade: the code and the multiple choice that follows it are ONE assignment, so the grade is the average of the code percent and the multiple-choice percent (no multiple choice answered counts as 0) */
+  let base = r.pct, mcPct;
+  if (as.mcInGrade === true && Array.isArray(as.mcKey) && as.mcKey.length) { mcPct = mcScore && mcScore.total ? Math.round(mcScore.correct / mcScore.total * 100) : 0; base = Math.round((r.pct + mcPct) / 2); }
+  return { score: base + extra, mcPct, codePct: mcPct === undefined ? undefined : r.pct, bonus: extra || undefined, comment: current && current.comment ? current.comment : "", gradedAt: now(), auto: true, detail: { done: r.doneBoxes, total: r.totalBoxes, notDone: r.notDone.slice(0, 80) } };
 }
 /* ---------------- quizzes: grade as many times as needed, submit only at 100% ----------------
    A quiz (title starts with "Quiz") is graded with the "Grade my quiz" button (action gradeQuiz). That shows the
@@ -299,12 +302,12 @@ async function submit(body, user) {
   if (asg && slotPart(asg) === "quiz") { const graded = await readJSON("qtry:" + body.slot + ":" + enc(user.email), []); if (graded.length) tries = graded.slice(); }   /* a quiz: every "Grade my quiz" try is the history */
   if (rec.mcScore) tries.push(mkTry(rec, tries.length + 1));
   if (tries.length) rec.attempts = tries.slice(-60);
-  try { const g = await autoGradeFor(body.slot, code, rec.teacher, period, rec.gradeOutput != null ? rec.gradeOutput : rec.output); if (g) rec.teacher = g; } catch (e) { console.error("autograde failed", e); }
+  try { const g = await autoGradeFor(body.slot, code, rec.teacher, period, rec.gradeOutput != null ? rec.gradeOutput : rec.output, rec.mcScore); if (g) rec.teacher = g; } catch (e) { console.error("autograde failed", e); }
   await store().setJSON(key, rec);
   await logActivity(body.slot, user.email, code, period, true);
   const res = { ok: true, submittedAt: rec.submittedAt, count: rec.count }; if (asg && inChain(asg)) { res.unlock = { need: passMinOf(asg), passed: await subPassed(body.slot, user.email) }; if (asg.needBoth === true && asg.mcKey && asg.mcKey.length) { const bp = bothParts(asg, Object.assign({}, rec, { attempts: rec.attempts })); res.unlock.both = true; res.unlock.mcOk = bp.mcOk; res.unlock.codePct = bp.codePct; res.unlock.codeOk = bp.codeOk; } }
   const pmv = asg && asg.passMin !== undefined && asg.passMin !== null ? Number(asg.passMin) : null;
-  if (rec.mcScore && rec.mcScore.total && (pmv !== null || (asg && asg.mcReleased) || isTeacherUser(user))) res.mc = { correct: rec.mcScore.correct, total: rec.mcScore.total, pct: Math.round(rec.mcScore.correct / rec.mcScore.total * 100), need: pmv, wrong: (rec.mcScore.wrong || []).map((w) => w.q) };
+  if (rec.mcScore && rec.mcScore.total && ((pmv !== null && !(asg && asg.mcInGrade)) || (asg && asg.mcReleased) || isTeacherUser(user))) res.mc = { correct: rec.mcScore.correct, total: rec.mcScore.total, pct: Math.round(rec.mcScore.correct / rec.mcScore.total * 100), need: pmv, wrong: (rec.mcScore.wrong || []).map((w) => w.q) };
   return res;
 }
 
@@ -371,7 +374,7 @@ async function adminAutograde(body) {
   let graded = 0, keptByHand = 0;
   for (const k of await listPrefix("sub:" + body.slot + ":")) {
     const sub = await store().get(k, { type: "json" }); if (!sub) continue;
-    const g = await autoGradeFor(body.slot, sub.code || "", sub.teacher, sub.period, sub.gradeOutput != null ? sub.gradeOutput : sub.output);
+    const g = await autoGradeFor(body.slot, sub.code || "", sub.teacher, sub.period, sub.gradeOutput != null ? sub.gradeOutput : sub.output, sub.mcScore);
     if (!g) { if (sub.teacher && sub.teacher.score !== null && sub.teacher.score !== undefined && !sub.teacher.auto) keptByHand++; continue; }
     sub.teacher = g; await store().setJSON(k, sub); graded++;
   }

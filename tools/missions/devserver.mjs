@@ -7,7 +7,7 @@ import path from "path";
 import { fileURLToPath, pathToFileURL } from "url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const mem = new Map();
-let src = fs.readFileSync(path.join(ROOT, "netlify/functions/pycode.js"), "utf8");
+let src = fs.readFileSync(path.join(ROOT, "netlify/functions/pycode.js"), "utf8").replace(/\r\n/g, "\n");   /* a Windows checkout has CRLF line ends; the replacements below match LF */
 src = src.replace(/^import \{ getStore \} from "@netlify\/blobs";\n/m, "const getStore = () => globalThis.__STORE;\n")
   .replace(/^import \{ withPySettings, repoSlots, OPEN_EVERYTHING \} from "[^"]+";\n/m, "const withPySettings = (slot, rec) => rec;   /* the dev server ignores teacher-settings so tests control what is open */\nconst repoSlots = () => [];\nconst OPEN_EVERYTHING = process.env.OPEN_ALL === \"1\";   /* OPEN_ALL=1 turns on guest play for testing */\n")
   .replace('from "./gamebank.js"', 'from "' + pathToFileURL(path.join(ROOT, "netlify/functions/gamebank.js")).href + '"')

@@ -13,9 +13,9 @@ T.rows.forEach((row) => {
   const core = a.stages.filter((s) => !/^Stretch/.test(s.title)).length, total = a.stages.length;
   if (w.rv.length !== total) throw new Error(row.id + ": " + w.rv.length + " review lines for " + total + " steps");
   const first = w.boss[0].split(" ")[0];
-  const e = { match: a.name, core, brand: { name: w.brand[0], color: w.brand[1], head: w.brand[2], ink: w.brand[3], team: w.team, font: w.brand[4], spacing: w.brand[5] || "0" },
+  const e = { match: a.name, core, noStretch: core === total ? true : undefined, brand: { name: w.brand[0], color: w.brand[1], head: w.brand[2], ink: w.brand[3], team: w.team, font: w.brand[4], spacing: w.brand[5] || "0" },
     boss: { name: w.boss[0], title: w.boss[1], initials: w.boss[0].split(" ").map((x) => x.charAt(0)).join("") }, ticket: w.ticket, file: w.file,
-    email: { subject: w.subject, paras: [w.hi, w.job, w.filesNote, "Work through the steps below in order. When you have a version that runs, click **Send to " + first + "** and I'll look it over and reply.", "If you finish early and want to take on more, there are two stretch tasks at the bottom. They're optional, but I notice the people who go the extra mile."], sign: "Thanks, " + first },
+    email: { subject: w.subject, paras: [w.hi, w.job, w.filesNote, "Work through the steps below in order. When you have a version that runs, click **Send to " + first + "** and I'll look it over and reply.", ].concat(total > core ? ["If you finish early and want to take on more, there are two stretch tasks at the bottom. They're optional, but I notice the people who go the extra mile."] : []).slice(0), sign: "Thanks, " + first },
     files: w.docs.map((d) => ({ name: d[0], text: d[1] })),
     review: { open: w.open, stages: w.rv.map((r) => ({ ok: r[0], todo: r[1] })), approve: w.approve, moreStretch: "There are two stretch tasks at the bottom if you want to take them on.", allDone: w.done, changes: "Fix those and send it back, and I'll take another look." } };
   /* which checkboxes belong to which step (the new clear layout has several per step), so the boss's review can tell the steps apart */

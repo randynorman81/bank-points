@@ -3,45 +3,37 @@
 const { V, note, S, X, WK, def, PURPOSE, OUT, splice } = require("./asg-kit.js");
 
 /* ---------------------------------------------------------------- 4.1 */
-def("u4l1", "Instagram Account Flags", ["**You are an engineer on the Instagram accounts team.** Every account has a handful of yes or no facts (Booleans), and many features switch on or off by comparing a number, such as the follower count, with a limit."],
-  ["True and False", "comparisons make Booleans", "storing a comparison", "= stores and == asks", "not"], [
+def("u4l1", "Instagram Account Flags", ["**You are an engineer on the Instagram accounts team.** Every account has a few yes or no facts (Booleans), and Python can answer yes or no questions about the numbers. Your job is a short script that stores one account and prints the answers."],
+  ["True and False", "comparisons make Booleans", "= stores and == asks", "not"], [
   S("Store the account", ["Start the file with a comment that begins `# PURPOSE:` and says in at least five words what the program is for. Make four variables for one account: **`is_verified`** (`True`), **`is_private`** (`False`), **`followers`** (`12500`) and **`likes`** (`250`, the likes on one post)."],
     "Write the comment and the four variables.", `# PURPOSE: decide which features switch on for one Instagram account\nis_verified = True\nis_private = False\nfollowers = 12500\nlikes = 250`,
     [PURPOSE, ["is_verified is True", V("is_verified", "True\\s*$")], ["is_private is False", V("is_private", "False\\s*$")], ["followers is 12500", V("followers", "12500")], ["likes is 250", V("likes", "250")]],
     "Nothing prints yet."),
-  S("The follower limits", ["Under a heading comment, print `Over 10000:` followed by the **comparison** of the followers with `10000`, and `Under 1000:` followed by the comparison with `1000`. Do not type True or False yourself: let Python answer. Instagram lets an account go live at `1000` followers or more, and calls an account **mega** above `1000000` followers. Store those answers in **`can_go_live`** and **`is_mega`**, then print `Can go live:` and `Mega:` with each."],
-    "Print the two comparisons, then store and print the two saved ones.", `\n# Follower limits\nprint("Over 10000:", followers > 10000)\nprint("Under 1000:", followers < 1000)\ncan_go_live = followers >= 1000\nis_mega = followers > 1000000\nprint("Can go live:", can_go_live)\nprint("Mega:", is_mega)`,
-    [["a comparison with >", /print\(\s*["']Over 10000:["']\s*,\s*followers\s*>\s*10000\s*\)/], ["a comparison with <", /print\(\s*["']Under 1000:["']\s*,\s*followers\s*<\s*1000\s*\)/], ["can_go_live compares followers with 1000", /^\s*can_go_live\s*=\s*followers\s*>=\s*1000/m], ["is_mega compares followers with 1000000", /^\s*is_mega\s*=\s*followers\s*>\s*1000000/m]],
-    "Run it.", [["Over 10000: True", OUT("Over 10000: True")], ["Under 1000: False", OUT("Under 1000: False")], ["Can go live: True", OUT("Can go live: True")], ["Mega: False", OUT("Mega: False")]]),
-  S("Profile flags", ["Under a heading comment, print `Public account:` followed by the **opposite** of `is_private`, and `Not verified:` followed by the opposite of `is_verified`, using the word that flips a Boolean."],
-    "Print the two flipped values.", `\n# Profile\nprint("Public account:", not is_private)\nprint("Not verified:", not is_verified)`,
-    [["not applied to is_private", /print\(\s*["']Public account:["']\s*,\s*not\s+is_private\s*\)/], ["not applied to is_verified", /print\(\s*["']Not verified:["']\s*,\s*not\s+is_verified\s*\)/]],
-    "Run it.", [["Public account: True", OUT("Public account: True")], ["Not verified: False", OUT("Not verified: False")]]),
-  S("One equals or two", ["Under a heading comment, print `Hit 250:` followed by whether the likes **equal** 250. Then add a comment that begins `# EQUALS:` and explains in at least ten words the difference between one equals sign and two."],
-    "Print the check and write the comment.", `\n# The post\nprint("Hit 250:", likes == 250)\n# EQUALS: one equals sign stores a value in a variable but two equals signs ask whether two values are the same`,
-    [["comparing likes with == 250", /print\(\s*["']Hit 250:["']\s*,\s*likes\s*==\s*250\s*\)/], ["an EQUALS comment of ten or more words", note("EQUALS", 10), 1, "comments"]],
-    "Run it.", [["Hit 250: True", OUT("Hit 250: True")]]),
-  X("Reach a goal", ["Maya asks, if you have time: creators like a goal. Under a heading comment, make **`goal`** equal to `15000` and store in **`goal_reached`** whether `followers` has reached it (let Python decide). Print `Goal reached:` followed by it, and `Not yet:` followed by the **opposite**."],
-    "Write the goal, the comparison and the two prints.", `\n# Goal\ngoal = 15000\ngoal_reached = followers >= goal\nprint("Goal reached:", goal_reached)\nprint("Not yet:", not goal_reached)`,
-    [["goal is 15000", V("goal", "15000")], ["goal_reached compares followers with goal", /^\s*goal_reached\s*=\s*followers\s*>=\s*goal/m], ["not applied to goal_reached", /print\(\s*["']Not yet:["']\s*,\s*not\s+goal_reached\s*\)/]],
-    "Run it.", [["Goal reached: False", OUT("Goal reached: False")], ["Not yet: True", OUT("Not yet: True")]]),
-  X("Not equal and the type", ["Print `Likes not 250:` followed by whether `likes` is **not equal** to 250, and `Type:` followed by the **type** of `can_go_live`. Add a comment that begins `# BOOL:` and says in at least ten words why a Boolean is not the same as the text `\"True\"`."],
-    "Write the two prints and the comment.", `print("Likes not 250:", likes != 250)\nprint("Type:", type(can_go_live))\n# BOOL: a Boolean is a real True or False value but quotes around True turn it into plain text`,
-    [["likes compared with != 250", /print\(\s*["']Likes not 250:["']\s*,\s*likes\s*!=\s*250\s*\)/], ["the type of can_go_live", /print\(\s*["']Type:["']\s*,\s*type\(\s*can_go_live\s*\)\s*\)/], ["a BOOL comment of ten or more words", note("BOOL", 10), 1, "comments"]],
-    "Run it.", [["Likes not 250: False", OUT("Likes not 250: False")], ["Type: bool", /Type: <class 'bool'>/]])]);
+  S("Ask Python the questions", ["Under a heading comment, print five answers. **Do not type True or False yourself: let Python answer.** Then explain in a comment the difference between one equals sign and two."],
+    "Print the five answers and write the comment.", `\n# Questions about the account\nprint("Over 10000:", followers > 10000)\nprint("Under 1000:", followers < 1000)\nprint("Public account:", not is_private)\nprint("Hit 250:", likes == 250)\nprint("Likes not 250:", likes != 250)\n# EQUALS: one equals sign stores a value in a variable but two equals signs ask whether two values are the same`,
+    [["a comparison with >", /print\(\s*["']Over 10000:["']\s*,\s*followers\s*>\s*10000\s*\)/], ["a comparison with <", /print\(\s*["']Under 1000:["']\s*,\s*followers\s*<\s*1000\s*\)/], ["not applied to is_private", /print\(\s*["']Public account:["']\s*,\s*not\s+is_private\s*\)/], ["comparing likes with == 250", /print\(\s*["']Hit 250:["']\s*,\s*likes\s*==\s*250\s*\)/], ["likes compared with != 250", /print\(\s*["']Likes not 250:["']\s*,\s*likes\s*!=\s*250\s*\)/], ["an EQUALS comment of ten or more words", note("EQUALS", 10), 1, "comments"]],
+    "Run it.", [["Over 10000: True", OUT("Over 10000: True")], ["Under 1000: False", OUT("Under 1000: False")], ["Public account: True", OUT("Public account: True")], ["Hit 250: True", OUT("Hit 250: True")], ["Likes not 250: False", OUT("Likes not 250: False")]])],
+  undefined, { mc: [
+    { q: "What are the only two values a Boolean can have?", c: ["True and False", "0 and 1", "Yes and No in quotes", "Any whole number"] },
+    { q: "What does this program print?", code: "followers = 500\nprint(followers > 1000)", c: ["False", "True", "500", "1000"] },
+    { q: "Which line stores `True` in a variable named `is_open`?", c: ["is_open = True", "is_open == True", "is_open = \"True\"", "True = is_open"] },
+    { q: "In Python, what is the difference between `=` and `==`?", c: ["`=` stores a value in a variable. `==` asks whether two values are equal.", "`=` asks whether two values are equal. `==` stores a value in a variable.", "They mean exactly the same thing.", "`==` is only used with text."] },
+    { q: "What does this program print?", code: "score = 10\nprint(score == 7)", c: ["False", "True", "10", "7"] },
+    { q: "What does this program print?", code: "is_raining = True\nprint(not is_raining)", c: ["False", "True", "not True", "Nothing, it causes an error"] },
+    { q: "What does this program print?", code: "age = 15\nis_teen = age > 12\nprint(is_teen)", c: ["True", "False", "15", "12"] },
+    { q: "Which expression asks whether `likes` is **not equal** to 250?", c: ["likes != 250", "likes =! 250", "likes = 250", "likes <> 250"] },
+    { q: "What does `print(type(5 > 3))` show?", c: ["<class 'bool'>", "<class 'int'>", "<class 'str'>", "True"] },
+    { q: "Why is `\"True\"` (with quotes) different from `True`?", c: ["Quotes make it plain text, not a real Boolean value.", "There is no difference.", "Quotes make it a number.", "`True` only works inside `print`."] }
+  ] });
 WK("u4l1", { brand: ["Instagram", "#C13584", "#ffffff", "#C13584", "italic 700 26px Georgia,serif", "0"], team: "Accounts Platform", boss: ["Maya Torres", "Accounts Platform Engineer"], ticket: "ACC-5530", file: "account_flags.py",
   subject: "Account flags: which features switch on for an account?", hi: "Hi, and welcome to Accounts Platform!",
-  job: "Every account has a handful of yes or no facts, and many features switch on or off by comparing a number, such as the follower count, with a limit. I need a small script that stores an account's facts and shows which switches are on, using real True and False answers and nothing typed in by hand.",
-  filesNote: "The account to test is in `test_account.txt`, and `feature_limits.md` has the limit for each switch.",
-  docs: [["test_account.txt", "TEST ACCOUNT\n\n  is_verified        True\n  is_private         False\n  followers          12500\n  likes (one post)   250\n\nSTRETCH TASKS\n  a goal of 15000 followers\n  does the post miss 250 likes? what type is a True or False?"], ["feature_limits.md", "FEATURE LIMITS\n\n  Over 10000 followers    the account gets the growth chart\n  Under 1000 followers    the account is flagged as small\n  Can go live             1000 followers or more\n  Mega                    more than 1000000 followers\n  Public account          the opposite of private\n  Not verified            the opposite of verified\n\nNOTE\n  every answer comes from a comparison, never typed in"]],
+  job: "Every account has a few yes or no facts, and Python can answer yes or no questions about the numbers. I need a small script that stores one account and prints the answers, using real True and False answers and nothing typed in by hand.",
+  filesNote: "The account to test is in `test_account.txt`, and `feature_limits.md` lists the five answers to print.",
+  docs: [["test_account.txt", "TEST ACCOUNT\n\n  is_verified        True\n  is_private         False\n  followers          12500\n  likes (one post)   250"], ["feature_limits.md", "THE FIVE ANSWERS TO PRINT\n\n  Over 10000      is the follower count greater than 10000?\n  Under 1000      is the follower count smaller than 1000?\n  Public account  the opposite of private\n  Hit 250         do the likes equal 250?\n  Likes not 250   are the likes not equal to 250?\n\nNOTE\n  every answer comes from a comparison, never typed in"]],
   open: "Thanks, I ran your script on the test account.",
   rv: [["The account facts are stored with the right values.", "The account facts aren't all stored yet."],
-    ["All four follower checks come from real comparisons.", "The follower checks aren't right yet. Let Python answer True or False."],
-    ["not flips the right values.", "The not checks aren't right yet."],
-    ["You kept = and == apart, and your note explains the difference well.", "The likes check and the EQUALS comment aren't done yet."],
-    ["The goal check and its opposite both work.", "Stretch: the goal isn't done yet. It's optional."],
-    ["The != check and the type check work, and your BOOL note is correct.", "Stretch: the != and type part isn't done yet. Also optional."]],
-  approve: "Every switch for the test account is right.", done: "The goal feature is going into the next creator tools update." });
+    ["All five answers come from real comparisons, and your note explains = and ==.", "Some of the five answers or the EQUALS note aren't right yet. Let Python answer True or False."]],
+  approve: "Every answer for the test account is right.", done: "The account flags script is going into the next accounts update." });
 
 /* ---------------------------------------------------------------- 4.2 */
 def("u4l2", "Disney+ Access Rules", ["**You are on the Disney+ accounts team.** Whether a viewer can stream, gets a discount or lands on a teen profile is decided by combining Booleans with **and**, **or** and **not**. Disney World's ride gates use the same logic."],

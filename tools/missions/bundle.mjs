@@ -11,7 +11,7 @@ const call = async (body) => (await fetch(BASE, { method: "POST", headers: { "Co
 const recs = core.RECORDS.filter((r) => { const n = Number(r.slot.slice(1)); return n >= 101 && n <= 193; });
 for (const r of recs) {
   const rec = r.rec;
-  const up = await call({ action: "adminSetAssignment", slot: r.slot, title: rec.title, unit: rec.unit, num: rec.num, points: rec.points, blocks: rec.blocks, checks: rec.checks, tips: rec.tips, autoRun: rec.autoRun || [], game: rec.game, live: false });
+  const up = await call({ action: "adminSetAssignment", slot: r.slot, title: rec.title, unit: rec.unit, num: rec.num, points: rec.points, blocks: rec.blocks, checks: rec.checks, tips: rec.tips, autoRun: rec.autoRun || [], game: rec.game, mc: rec.mc, mcKey: rec.mcKey, live: false });
   if (!up.ok) { console.error(r.slot, "save failed", JSON.stringify(up)); process.exit(1); }
   const set = { action: "adminSetLive", slot: r.slot, live: false, points: rec.points, seq: rec.seq };
   if (rec.part) set.part = rec.part;

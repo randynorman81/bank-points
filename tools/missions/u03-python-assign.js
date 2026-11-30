@@ -7,6 +7,8 @@
 const M = require("./core.js");
 const T = require("./py-table.js");
 const { ASG } = require("./asg-kit.js");
+/* multiple choice written with the RIGHT answer first; it is moved to a different spot for each question so the answers are not all in one place */
+const mcOf = (qs) => { const mc = [], mcKey = []; qs.forEach((q, i) => { const pos = (i * 3 + 1) % q.c.length, right = q.c[0], rest = q.c.slice(1); mc.push({ q: q.q, code: q.code || "", choices: rest.slice(0, pos).concat([right], rest.slice(pos)) }); mcKey.push(pos); }); return { mc, mcKey }; };
 require("./asg-u3a.js");
 require("./asg-u3b.js");
 require("./asg-u3c.js");
@@ -25,6 +27,7 @@ T.rows.forEach((row) => {
   const a = ASG[row.id]; if (!a) throw new Error("no assignment written for " + row.id);
   const w = { title: "Assignment " + row.n + ": " + a.name, intro: a.intro.concat([a.scoring || ("**Scoring:** worth **" + row.pts[0] + " points**. There is no code to copy: read the job, then write the program yourself. Use the names in **bold** exactly. The auto-checker under each box turns green when your code (and its output) has what the step asks for. **100%** is full points.")]), learn: a.learn, how: a.how, fin: a.fin,
     stages: a.stages.map((s) => ({ title: s.title, say: s.say, type: s.type, ref: s.ref, refCode: s.refCode, chk: s.chk, run: s.run, runChk: s.runChk, inp: s.inp, goal: s.goal, table: s.table, see: s.see, do: s.do })), autoRun: a.auto };
+  if (a.mc) Object.assign(w, mcOf(a.mc));
   M.addMission(row.asg, w, { unit: row.UNIT, num: Math.floor(row.wt), points: row.pts[0], seq: row.wt + (row.wt % 1 ? 0.05 : 0.5), passMin: 0, part: "project" });
 });
 module.exports = { ASG };

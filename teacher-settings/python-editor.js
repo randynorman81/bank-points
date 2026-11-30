@@ -130,7 +130,7 @@ export const PY_SETTINGS = {
   a136: { live: true, lock: true, hold: true, fresh: false, passMin: 0 },
   a137: { live: true, lock: true, hold: true, fresh: false, passMin: 0 },
   a138: { live: true, lock: true, hold: true, fresh: false, passMin: 0 },
-  a139: { live: true, fresh: false, passMin: 0, ungated: true },
+  a139: { live: true, fresh: false, passMin: 0, ungated: true, mcInGrade: true },
   a140: { live: true, fresh: false, passMin: 0, ungated: true },
   a141: { live: true, fresh: false, passMin: 0, ungated: true },
   a142: { live: true, fresh: false, passMin: 0, ungated: true },
