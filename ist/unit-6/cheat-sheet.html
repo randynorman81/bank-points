@@ -32,6 +32,7 @@ h3.sec{font:700 12px "JetBrains Mono",monospace;letter-spacing:.06em;text-transf
 .exl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.05em;text-transform:uppercase;color:#0B0E14;background:var(--acc);display:inline-block;padding:3px 10px;border-radius:100px;margin-right:8px}
 .excap{font-weight:600;color:#fff;font-size:15.5px}
 .demo{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+.cpbtn{margin-left:10px;background:var(--acc);color:#0B0E14;border:0;border-radius:6px;padding:3px 10px;font:800 11px "JetBrains Mono",monospace;letter-spacing:.04em;cursor:pointer;text-transform:uppercase}.cpbtn:hover{filter:brightness(1.1)}
 .demo.one{grid-template-columns:minmax(0,1fr)}
 @media(max-width:760px){.demo{grid-template-columns:minmax(0,1fr)}}
 .bx h4{font:600 11px "JetBrains Mono",monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--acc-ink);margin:0 0 6px}
@@ -171,12 +172,20 @@ iframe.out{width:100%;border:1px solid var(--rule);border-radius:8px;background:
     if (e.parts.length) { h += '<h3 class="sec">Break it down</h3><div class="pts2">'; e.parts.forEach(function (p) { h += '<div class="pt"><code>' + colorSnippet(p[0]) + "</code><span>" + rich(p[1]) + "</span></div>"; }); h += "</div>"; }
     if (e.tip) h += '<div class="tip"><b>Watch out:</b> ' + rich(e.tip) + "</div>";
     e.ex.forEach(function (x, i) {
-      h += '<div class="ex"><span class="exl">Example ' + (i + 1) + '</span><span class="excap">' + esc(x.cap) + '</span><div class="demo' + (x.r ? "" : " one") + '"><div class="bx"><h4>Code</h4><pre class="code">' + arrowCode(x.c, x.a) + "</pre></div>";
+      h += '<div class="ex"><span class="exl">Example ' + (i + 1) + '</span><span class="excap">' + esc(x.cap) + '</span><div class="demo' + (x.r ? "" : " one") + '"><div class="bx"><h4>Code' + (x.cp ? ' <button class="cpbtn" type="button" data-t="' + esc(x.c).replace(/"/g, "&quot;") + '">Copy</button>' : "") + '</h4><pre class="code">' + arrowCode(x.c, x.a) + "</pre></div>";
       if (x.r) h += '<div class="bx"><h4>What the browser shows</h4><iframe class="out" sandbox="allow-same-origin" title="Result" data-src="' + esc(srcdoc(x.c)).replace(/"/g, "&quot;") + '"></iframe></div>';
       h += "</div></div>";
     });
     return h + "</article>";
   }
+
+  /* the Copy button on an example: copies the code so it can be pasted into the editor */
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest ? ev.target.closest(".cpbtn") : null; if (!b) return;
+    var text = b.getAttribute("data-t") || "", done = function () { b.textContent = "Copied!"; setTimeout(function () { b.textContent = "Copy"; }, 1600); };
+    function fallback() { var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) { b.textContent = "Select and copy it"; } ta.remove(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  });
 
   function fit(f) { try { var d = f.contentDocument; f.style.height = Math.min(Math.max(d.documentElement.scrollHeight, d.body.scrollHeight) + 4, 360) + "px"; } catch (e) {} }
   function mount() {

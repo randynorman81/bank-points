@@ -4,6 +4,7 @@
    Arrows point at the FIRST place the text appears in the code, so keep each arrowed piece unique on its line. */
 (function (root) {
   function E(cap, code, a, r) { return { cap: cap, c: code.replace(/^\n/, "").replace(/\n$/, ""), a: a || [], r: r !== false }; }
+  function CP(e) { e.cp = true; return e; }   /* this example gets a Copy button */
   function T(n, kind, al, k, say, parts, tip, ex) { return { n: n, kind: kind, al: al || [], k: k || "", say: say, parts: parts || [], tip: tip || "", ex: ex }; }
   var D = [
 
@@ -135,6 +136,23 @@ T("<link>", "tag", ["link", "stylesheet", "favicon", "google fonts"], "google fo
   [E("Load a Google font, then use it", `<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet"><h1 style="font-family: 'Pacifico';">Beach Day</h1>`, [["href=", "the Google Fonts address"], ["rel=\"stylesheet\"", "this link is for styles"], ["'Pacifico'", "now you can use the font"]]),
    E("Connect your own CSS file", `<link rel="stylesheet" href="style.css">`, [["rel=\"stylesheet\"", "it is a CSS file"], ["href=\"style.css\"", "the file name"]], false),
    E("Add a favicon (tab icon)", `<link rel="icon" href="logo.png">`, [["rel=\"icon\"", "this link is a tab icon"], ["logo.png", "the picture to use"]], false)]),
+
+T("<link rel=\"icon\">", "tag", ["favicon", "tab icon", "icon", "site icon", "link icon"], "favicon tab icon picture head paste my images copy url logo",
+  "A favicon is the tiny picture on a browser tab. This one line adds it. Copy it, paste it inside your <head>, then replace the placeholder with the web address of the picture you uploaded.",
+  [["rel=\"icon\"", "Tells the browser this link is the tab icon"], ["href=", "The web address of the picture"], ["PASTE-YOUR-IMAGE-LINK-HERE", "Replace this with your picture's link (keep the quotation marks)"]],
+  "It goes in the <head>, not the <body>. It has NO closing tag. To get your picture's link: Checks, then My images, then click Copy URL next to your picture. Use a small, simple, square picture.",
+  [CP(E("Copy this, paste it inside your <head>, then swap in your link", `<link rel="icon" href="PASTE-YOUR-IMAGE-LINK-HERE">`, [["rel=\"icon\"", "this link is a tab icon"], ["PASTE-YOUR-IMAGE-LINK-HERE", "replace with your picture's link"]], false)),
+   E("It looks like this after you paste your link over the placeholder", `<link rel="icon" href="https://schscomputerscience.com/api/code?img=abc123">`, [["href=", "the web address of your uploaded picture"]], false),
+   E("Where it goes in your page", `<!DOCTYPE html>
+<html>
+<head>
+  <title>My Page</title>
+  <link rel="icon" href="https://schscomputerscience.com/api/code?img=abc123">
+</head>
+<body>
+  <h1>Hello</h1>
+</body>
+</html>`, [["<head>", "the favicon link goes inside the head"], ["<link", "the favicon line"], ["<body>", "not in the body"]], false)]),
 
 T("<img> (image)", "tag", ["img", "image", "picture", "photo"], "picture photo show src alt",
   "<img> shows a picture on your page. You tell it where the picture file is (src) and describe it in words (alt) for people who cannot see it.",
