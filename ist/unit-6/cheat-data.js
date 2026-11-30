@@ -330,13 +330,40 @@ T("text-transform", "property", ["text transform", "letter case", "uppercase", "
   [E("All caps", `<h3 style="text-transform: uppercase;">breaking news</h3>`, [["uppercase", "shows as BREAKING NEWS"]]),
    E("Capitalize each word", `<p style="text-transform: capitalize;">the lord of the rings</p>`, [["capitalize", "shows as The Lord Of The Rings"]])]),
 
-T("font-family", "property", ["font family", "font", "fonts", "google font"], "font typeface style google",
-  "font-family chooses the font (the style of the letters). Write the font's name in quotes after it.",
-  [["font-family:", "The property"], ["'Pacifico'", "The font's name, in quotes"]],
-  "The font name uses single quotes because the style already uses double quotes. Load Google fonts with a link tag first.",
-  [E("A Google font", `<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
-<h1 style="font-family: 'Pacifico';">Beach Day</h1>`, [["family=Pacifico", "loads the font"], ["'Pacifico'", "uses the font"]]),
-   E("A built-in font", `<p style="font-family: Verdana;">Easy to read.</p>`, [["Verdana", "the font's name"]])]),
+T("google fonts", "property", ["google font", "font family", "font-family", "font", "fonts", "typeface", "embed code", "get embed code", "fonts.google.com"], "font typeface style google fonts embed link head family walkthrough add",
+  "A Google font is a free font you load into your page. It takes two parts: (1) get the <link> code from fonts.google.com and paste it in your <head>, then (2) use the font's name with font-family in a style. Follow the five steps below in order. Loading a font is not the same as using it, so you need both parts.",
+  [["fonts.google.com", "The free font library (open it in a new tab)"], ["<link>", "The code Google gives you. It goes in the <head>"], ["font-family:", "The style property that uses the font"], ["'Pacifico'", "The font's name, in single quotes"]],
+  "Pick the <link> option (NOT @import) when Google shows the embed code. The link goes in the <head>, never the <body>. The name in font-family must match Google's spelling exactly, and the style uses single quotes around the name because the style attribute already uses double quotes.",
+  [E("Steps 1 and 2: pick a font and get its embed code. Go to fonts.google.com. Click Filters and type your page's title into the preview box so every font shows your words. Browse by feeling (fancy, playful, calm, techy) and click a font. Click Get font, then Get embed code, and choose the <link> version. Google shows three lines like these", `<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">`, [["preconnect", "line 1 helps the font load quickly"], ["gstatic", "line 2 is part of the same setup"], ["family=Pacifico", "line 3 names your font"]], false),
+   E("Step 3: copy all three lines. Click the Copy code button so you get every line, not just one", `<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">`, [["preconnect", "copy all three lines together"]], false),
+   E("Step 4: paste the three lines inside your <head>, below the title. They never go in the <body>", `<!DOCTYPE html>
+<html>
+<head>
+  <title>Beach Day</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+</head>
+<body>
+  <h1>Beach Day</h1>
+</body>
+</html>`, [["<head>", "the links go inside the head"], ["family=Pacifico", "your font is now loaded"], ["<body>", "not in the body"]], false),
+   E("Step 5: use it. Loading the font does nothing until you write font-family with its exact name, in single quotes", `<h1 style="font-family: 'Pacifico';">Beach Day</h1>
+<p>This paragraph still uses the normal font.</p>`, [["font-family:", "the property"], ["'Pacifico'", "the font's name, in single quotes"]]),
+   E("Adding a second font: go back to fonts.google.com and pick it. Google shows your first font still in the list, so click the trash can to delete the first one. Get the embed code again, copy the three lines for the new font, and paste them in the head below the first three", `<head>
+  <title>Beach Day</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
+</head>`, [["family=Pacifico", "first font (already pasted)"], ["family=Lobster", "second font (new line)"]], false),
+   E("Using two fonts: a fancy font for the heading and a different one for a short accent", `<h1 style="font-family: 'Pacifico';">Beach Day</h1>
+<p>Come to the <span style="font-family: 'Lobster';">night market</span> tonight.</p>`, [["'Pacifico'", "heading font"], ["'Lobster'", "accent font on just two words"]]),
+   E("Not a Google font: built-in fonts like Verdana need no link at all", `<p style="font-family: Verdana;">Easy to read.</p>`, [["Verdana", "the font's name"]])]),
 
 T("border", "property", ["borders", "border-top", "border-bottom", "border-left", "border-right", "outline"], "border box line around frame",
   "border draws a line around an element. You give it three things in order: how thick, what style, and what color.",
