@@ -678,7 +678,8 @@ var TEACHER_EMAILS = ["randy.norman@socialcircleschools.org"];
 var TEACHER = /[?&](teacher|all=1)/.test(location.search);
 /* from 3.5 (Google Fonts) on, everyone can copy and paste freely (fonts links, text, code) */
 function pasteFree() { return SANDBOX || isTeacher() || (window.HTMLCheck && HTMLCheck.ORDER.indexOf(S.lesson) >= HTMLCheck.ORDER.indexOf("6.35")); }
-function isTeacher() { return TEACHER || (!!S.email && TEACHER_EMAILS.indexOf(S.email) > -1); }
+/* the teacher account only: signed in with the teacher's school email. An address ending in ?teacher or ?all=1 still shows every lesson, but no longer unlocks typing or pasting (a student could add it to the address). */
+function isTeacher() { return !!S.email && TEACHER_EMAILS.indexOf(S.email) > -1; }
 var blockMsg = "You can only paste code you copied from your own page. Type everything else yourself.";
 /* PASTING FROM OUTSIDE: plain text is fine (a paragraph copied from a website). Anything that looks like HTML tags, attributes, or CSS properties is not: students type those themselves.
    The only markup that may be pasted is the Google Fonts link code (3.5 and later). Code copied from the student's own page is always fine. */

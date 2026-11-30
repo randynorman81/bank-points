@@ -2380,7 +2380,9 @@ initGoogle();
 var TEACHER_EMAILS = ["randy.norman@socialcircleschools.org"];
 var userEmail = "";
 var TEACHER = /[?&]teacher/.test(location.search);
-function isTeacherNow() { return TEACHER || TEACHER_EMAILS.indexOf(userEmail) > -1; }
+/* the teacher account, or a ?teacher preview whose PIN the server accepted. The bare ?teacher address alone gives nothing (a student could add it). */
+var TEACHER_OK = false;
+function isTeacherNow() { return TEACHER_OK || TEACHER_EMAILS.indexOf(userEmail) > -1; }
 var loadSeq = 0;
 /* ===================== QUIZZES: Grade my quiz -> fix what you missed -> grade again -> 100% -> Submit ===================== */
 var QG = { slot: null, sig: null, perfect: false, wrong: [] };
@@ -2543,7 +2545,7 @@ if (/[?&]teacher/.test(location.search)) {
   var loadDrafts = function (pin) {
     return fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "adminAssignments", pin: pin }) }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.ok) { $("tmsg").textContent = (j && j.error) || "Could not load drafts"; try { sessionStorage.removeItem("pypin"); } catch (e) {} return; }
-      try { sessionStorage.setItem("pypin", pin); } catch (e) {}
+      try { sessionStorage.setItem("pypin", pin); } catch (e) {} TEACHER_OK = true; try { applyLoginGate(); } catch (e) {}
       window.PY_ASSIGN = window.PY_ASSIGN || {}; arcFix(j.assignments || {}); Object.keys(j.assignments || {}).forEach(function (k) { window.PY_ASSIGN[k] = j.assignments[k]; });
       buildSlots(); renderAssignment(); $("tmsg").textContent = "Drafts loaded: " + Object.keys(j.assignments || {}).length + ". Pick one in the Assignment box.";
     });
