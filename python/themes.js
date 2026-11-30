@@ -115,6 +115,36 @@
     buttons: [[".top .btn,.top select", "background:var(--t-card);color:var(--t-ink);border:1px solid var(--t-rule)"], [".top .btn:hover,.top select:hover", "background:var(--t-pop);border-color:var(--t-acc)"], [".top .btn.on", "background:var(--t-acct);border-color:var(--t-acc);color:var(--t-hi)"]],
     run: [[".btn.run,.top .btn.run", "background:var(--t-acc)!important;border-color:var(--t-acc)!important;color:var(--t-onacc)!important"], [".btn.go,.top .btn.go", "background:var(--t-ok)!important;border-color:var(--t-ok)!important;color:var(--t-onok)!important"]]
   };
+
+  /* ---------------- code color sets (like CodeHS): a background plus a color for every kind of code word */
+  /* [id, name, bg, text, lineNumbers, comment, string, number, keyword, def, builtin, operator, boolean, none, logic, call, list, dict] */
+  var CODESETS = [
+    ["monokai", "Monokai", "#272822", "#F8F8F2", "#75715E", "#75715E", "#E6DB74", "#AE81FF", "#F92672", "#A6E22E", "#66D9EF", "#F92672", "#AE81FF", "#AE81FF", "#F92672", "#A6E22E", "#66D9EF", "#FD971F"],
+    ["dracula", "Dracula", "#282A36", "#F8F8F2", "#6272A4", "#6272A4", "#F1FA8C", "#BD93F9", "#FF79C6", "#50FA7B", "#8BE9FD", "#FF79C6", "#BD93F9", "#BD93F9", "#FF79C6", "#50FA7B", "#8BE9FD", "#FFB86C"],
+    ["onedark", "One Dark", "#282C34", "#ABB2BF", "#4B5263", "#5C6370", "#98C379", "#D19A66", "#C678DD", "#61AFEF", "#E5C07B", "#56B6C2", "#D19A66", "#D19A66", "#C678DD", "#61AFEF", "#E06C75", "#56B6C2"],
+    ["nord", "Nord", "#2E3440", "#D8DEE9", "#4C566A", "#616E88", "#A3BE8C", "#B48EAD", "#81A1C1", "#88C0D0", "#8FBCBB", "#81A1C1", "#B48EAD", "#B48EAD", "#81A1C1", "#88C0D0", "#EBCB8B", "#D08770"],
+    ["tomorrow", "Tomorrow Night", "#1D1F21", "#C5C8C6", "#707880", "#969896", "#B5BD68", "#DE935F", "#B294BB", "#81A2BE", "#F0C674", "#8ABEB7", "#DE935F", "#DE935F", "#B294BB", "#81A2BE", "#CC6666", "#8ABEB7"],
+    ["cobalt", "Cobalt", "#002240", "#FFFFFF", "#5B84A8", "#4DA6FF", "#3AD900", "#FF628C", "#FF9D00", "#FFEE80", "#80FFBB", "#FF9D00", "#FF628C", "#FF628C", "#FF9D00", "#FFEE80", "#80FFBB", "#9EFFFF"],
+    ["solardark", "Solarized Dark", "#002B36", "#93A1A1", "#586E75", "#586E75", "#2AA198", "#D33682", "#859900", "#268BD2", "#B58900", "#859900", "#CB4B16", "#6C71C4", "#859900", "#268BD2", "#2AA198", "#6C71C4"],
+    ["sunset", "Sunset", "#2B1B2E", "#FFE8D6", "#7D5A6E", "#A07A8F", "#FFD166", "#FF9F68", "#FF6B8B", "#F7A072", "#72DDF7", "#FF6B8B", "#FF9F68", "#A07A8F", "#FF6B8B", "#FFD166", "#8EE3C9", "#C9A0FF"],
+    ["candy", "Candy", "#1E1B3A", "#F4F1FF", "#6B66A3", "#8F8BC2", "#7CFFB2", "#FFD166", "#FF70D1", "#6CE5FF", "#B69CFF", "#FF70D1", "#FFD166", "#8F8BC2", "#FF70D1", "#7CFFB2", "#6CE5FF", "#FFB86B"],
+    ["ocean", "Ocean", "#0B2530", "#D6EEF2", "#3F6B7A", "#5C8794", "#9BE5B8", "#FFC27A", "#7CC4FF", "#5EEAD4", "#A5B4FC", "#7CC4FF", "#FFC27A", "#5C8794", "#7CC4FF", "#5EEAD4", "#F0ABFC", "#FDBA74"],
+    ["retro", "Retro Terminal", "#0A0F0A", "#33FF33", "#1F7F1F", "#1F9E1F", "#A6FF00", "#66FFB3", "#00FF99", "#B3FF66", "#4DFFA6", "#33FF33", "#CCFF66", "#1F9E1F", "#00FF99", "#B3FF66", "#66FFB3", "#99FF33"],
+    ["contrast", "High Contrast (dark)", "#000000", "#FFFFFF", "#BBBBBB", "#A8A8A8", "#FFFF00", "#00FFFF", "#FF66FF", "#66FF66", "#66CCFF", "#FFFFFF", "#FFA500", "#FFA500", "#FF66FF", "#66FF66", "#00FFCC", "#FFB86C"],
+    ["colorblind", "Color-blind friendly", "#0F172A", "#E5E7EB", "#64748B", "#94A3B8", "#E69F00", "#56B4E9", "#CC79A7", "#F0E442", "#009E73", "#D55E00", "#56B4E9", "#94A3B8", "#CC79A7", "#F0E442", "#009E73", "#E69F00"],
+    ["github", "GitHub Light", "#FFFFFF", "#24292F", "#8C959F", "#6E7781", "#0A3069", "#0550AE", "#CF222E", "#8250DF", "#0550AE", "#CF222E", "#0550AE", "#0550AE", "#CF222E", "#8250DF", "#116329", "#953800"],
+    ["sollight", "Solarized Light", "#FDF6E3", "#586E75", "#93A1A1", "#93A1A1", "#2AA198", "#D33682", "#859900", "#268BD2", "#B58900", "#859900", "#CB4B16", "#6C71C4", "#859900", "#268BD2", "#2AA198", "#6C71C4"],
+    ["pastel", "Pastel", "#FFF8F0", "#5B4B49", "#B8A9A3", "#9C8F8A", "#2E8B6F", "#C2547A", "#7A5CC4", "#2F7DBA", "#B26A00", "#C2547A", "#C2547A", "#8A7F7B", "#7A5CC4", "#2F7DBA", "#1F8A8A", "#B26A00"],
+    ["contrastl", "High Contrast (light)", "#FFFFFF", "#000000", "#333333", "#4A4A4A", "#7A0000", "#004C99", "#6A00B8", "#005F00", "#004C99", "#000000", "#8A4500", "#8A4500", "#6A00B8", "#005F00", "#006666", "#8A4500"]
+  ];
+  var CSKEYS = ["--py-com", "--py-str", "--py-int", "--py-bool", "--py-kw", "--py-def", "--py-builtin", "--py-op", "--py-none", "--py-logic", "--py-func", "--py-list", "--py-dict"];
+  function codeSet(id) { for (var i = 0; i < CODESETS.length; i++) if (CODESETS[i][0] === id) return CODESETS[i]; return null; }
+  function codeCss(id) {
+    var s = codeSet(id); if (!s) return "";
+    var v = { "--py-com": s[5], "--py-str": s[6], "--py-int": s[7], "--py-float": s[7], "--py-kw": s[8], "--py-def": s[9], "--py-builtin": s[10], "--py-op": s[11], "--py-bool": s[12], "--py-none": s[13], "--py-logic": s[14], "--py-func": s[15], "--py-list": s[16], "--py-dict": s[17] }, d = "background:" + s[2] + ";--deep2:" + s[2] + ";--ink2:" + s[3] + ";--gutx:" + s[4] + ";", k;
+    for (k in v) d += k + ":" + v[k] + ";";
+    return ".edwrap,html body.wpmode .edwrap{" + d + "}\n.edwrap #code,html body.wpmode .edwrap #code{caret-color:" + s[3] + "}\n";
+  }
   var DEF_P = { base: null }, KEY = "py:themes2", OLDKEY = "py:theme", state = { p: {} };
   function find(name) { for (var i = 0; i < COLORS.length; i++) if (COLORS[i].name === name) return COLORS[i]; return null; }
   function declOf(part, p) {
@@ -147,18 +177,20 @@
       css += sels.map(function (s) { return s + "," + "html body.wpmode " + s; }).join(",") + "{" + declOf(part, pal) + "}\n";
       (part.sets || []).forEach(function (s) { on[s] = 1; });
     });
+    if (state.cs) css += codeCss(state.cs);
     Object.keys(on).forEach(function (s) { (SETS[s] || []).forEach(function (r) { css += r[0].split(",").map(function (x) { return "html body.wpmode " + x.trim(); }).join(",") + "{" + r[1] + "}\n"; }); });
     var el = document.getElementById("thParts"); if (!el) { el = document.createElement("style"); el.id = "thParts"; document.head.appendChild(el); }
     el.textContent = css;
-    var any = Object.keys(state.p).length > 0; if (any) de.setAttribute("data-th", Object.keys(state.p).join(" ")); else de.removeAttribute("data-th");
+    var any = Object.keys(state.p).length > 0 || !!state.cs; if (any) de.setAttribute("data-th", Object.keys(state.p).join(" ")); else de.removeAttribute("data-th");
   }
   function setPart(id, name, style) { if (!name || name === "default") delete state.p[id]; else state.p[id] = [name, style || "dark"]; save(); paint(); }
   function resetAll() { state = { p: {} }; save(); paint(); }
+  function setCode(id) { if (!id || id === "default" || !codeSet(id)) delete state.cs; else state.cs = id; save(); paint(); }
   /* the old single-theme call still works (it is the whole-editor choice) */
   function apply(name, style) { setPart("base", name, style); }
   try {
     var raw = localStorage.getItem(KEY);
-    if (raw) { var o = JSON.parse(raw); if (o && o.p) state = o; }
+    if (raw) { var o = JSON.parse(raw); if (o && o.p) state = o; }   /* state.cs = the chosen code color set */
     else { var old = localStorage.getItem(OLDKEY); if (old) { var sp = old.split("|"); state.p.base = [sp[0], sp[1] || "dark"]; } }
   } catch (e) { }
   paint();
@@ -174,11 +206,12 @@
       "#thPanel .thstyle{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}#thPanel .thstyle button{background:var(--card);color:var(--ink);border:0;border-right:1px solid var(--rule);padding:5px 12px;font:700 12px Manrope,sans-serif;cursor:pointer}#thPanel .thstyle button:last-child{border-right:0}#thPanel .thstyle button.on{background:var(--acc);color:var(--onacc)}" +
       "#thPanel .throw{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}#thSearch{flex:1;min-width:110px;background:var(--deep);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:6px 9px;font:12px Manrope,sans-serif}" +
       "#thGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:5px;min-height:150px;max-height:38vh;overflow:auto;padding:2px}#thGrid button{border:2px solid transparent;border-radius:8px;padding:0;cursor:pointer;text-align:left;overflow:hidden;font:700 10.5px Manrope,sans-serif}#thGrid button:hover{border-color:var(--acc)}#thGrid button.on{border-color:var(--hi)}#thGrid button span{display:block;padding:6px 7px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#thGrid button i{display:block;height:6px;margin:2px 7px 7px;border-radius:3px}" +
-      "#thPanel .thft{display:flex;gap:6px;flex-wrap:wrap;padding:9px 12px;border-top:1px solid var(--rule)}#thPanel .thft button{background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:7px;padding:6px 11px;font:700 12px Manrope,sans-serif;cursor:pointer}#thPanel .thft button:hover{border-color:var(--acc)}";
+      "#thTabs{display:flex;gap:6px;padding:8px 12px 0}#thTabs button{flex:1;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:8px 8px 0 0;padding:7px 8px;font:800 12px Manrope,sans-serif;cursor:pointer}#thTabs button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}#thCodeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px}#thCodeGrid button{border:2px solid transparent;border-radius:9px;padding:0;cursor:pointer;text-align:left;overflow:hidden}#thCodeGrid button:hover{border-color:var(--acc)}#thCodeGrid button.on{border-color:var(--hi)}#thCodeGrid .nm{display:block;padding:6px 9px 0;font:800 11px Manrope,sans-serif}#thCodeGrid pre{margin:0;padding:3px 9px 8px;font:11px/1.45 'JetBrains Mono',monospace;white-space:pre;overflow:hidden}#thPanel .thft{display:flex;gap:6px;flex-wrap:wrap;padding:9px 12px;border-top:1px solid var(--rule)}#thPanel .thft button{background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:7px;padding:6px 11px;font:700 12px Manrope,sans-serif;cursor:pointer}#thPanel .thft button:hover{border-color:var(--acc)}";
     document.head.appendChild(css);
     var m = document.createElement("div"); m.id = "thPanel"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Color themes");
     m.innerHTML = '<div class="thh"><b>&#127912; Color themes</b><button id="thSide" title="Move this panel to the other side">&#8646;</button><button id="thClose">Done</button></div>' +
-      '<div class="thb"><p class="thsub">Pick a <b>part</b> of the editor, then a color and a style. You can theme the <b>whole editor</b> and still give a part its own look. Your choices are remembered on this computer.</p>' +
+      '<div id="thTabs"><button data-t="parts" class="on">Parts of the editor</button><button data-t="code">Code color sets</button></div><div class="thb" id="thTabCode" style="display:none"><p class="thsub">Pick a set of colors for your code, the way many coding sites do. Each set gives the code window a background and a color for every kind of code word: <b>keywords</b>, <b>strings</b>, <b>numbers</b>, <b>comments</b>, and more. These sets win over "Code text colors" in the Parts tab.</p><div id="thCodeGrid"></div><div class="throw"><button id="thCodeNone" style="background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:7px;padding:6px 11px;font:700 12px Manrope,sans-serif;cursor:pointer">Use the default code colors</button></div></div>' +
+      '<div class="thb" id="thTabParts"><p class="thsub">Pick a <b>part</b> of the editor, then a color and a style. You can theme the <b>whole editor</b> and still give a part its own look. Your choices are remembered on this computer.</p>' +
       '<h4>1. Part of the editor</h4><div id="thParts2"></div><p class="thsub" id="thWhat" style="margin-top:6px"></p>' +
       '<h4>2. Style</h4><div class="throw"><div class="thstyle" id="thStyle"><button data-s="dark">Dark</button><button data-s="light">Light</button><button data-s="rich">Full color</button></div><input id="thSearch" type="search" placeholder="Search colors" aria-label="Search colors"></div>' +
       '<h4>3. Color</h4><div id="thGrid"></div></div>' +
@@ -198,6 +231,16 @@
       }).join("") || '<p class="thsub">No color has that name.</p>';
       Array.prototype.forEach.call(document.querySelectorAll("#thStyle button"), function (b) { b.className = b.getAttribute("data-s") === style ? "on" : ""; });
     }
+    var cg = document.getElementById("thCodeGrid"), tabs = document.getElementById("thTabs");
+    function drawCode() {
+      cg.innerHTML = CODESETS.map(function (s) {
+        var c = function (i, x) { return '<span style="color:' + s[i] + '">' + x + "</span>"; };
+        return '<button data-id="' + s[0] + '" class="' + (state.cs === s[0] ? "on" : "") + '" style="background:' + s[2] + ";color:" + s[3] + '"><span class="nm">' + s[1] + "</span><pre>" + c(5, "# say hi") + "\n" + c(8, "def") + " " + c(9, "greet") + "(name):\n  " + c(10, "print") + "(" + c(6, '"Hi"') + ", name, " + c(7, "5") + ")\n  " + c(8, "if") + " " + c(12, "True") + " " + c(14, "and") + " x " + c(11, "==") + " " + c(7, "3") + ":</pre></button>";
+      }).join("");
+    }
+    tabs.onclick = function (e) { var b = e.target.closest("button"); if (!b) return; var which = b.getAttribute("data-t"); Array.prototype.forEach.call(tabs.querySelectorAll("button"), function (x) { x.className = x === b ? "on" : ""; }); document.getElementById("thTabParts").style.display = which === "parts" ? "" : "none"; document.getElementById("thTabCode").style.display = which === "code" ? "" : "none"; document.getElementById("thNone").style.display = which === "code" ? "none" : ""; if (which === "code") drawCode(); };
+    cg.onclick = function (e) { var b = e.target.closest("button"); if (!b) return; setCode(b.getAttribute("data-id")); drawCode(); };
+    document.getElementById("thCodeNone").onclick = function () { setCode("default"); drawCode(); };
     function open() { m.className = (m.className.indexOf("left") > -1 ? "left " : "") + "show"; var ch = state.p[cur]; if (ch) style = ch[1]; draw(); }
     btn.onclick = function () { if (m.className.indexOf("show") > -1) m.className = m.className.replace("show", "").trim(); else open(); };
     document.getElementById("thClose").onclick = function () { m.className = m.className.replace("show", "").trim(); };
@@ -207,9 +250,9 @@
     document.getElementById("thSearch").oninput = draw;
     grid.onclick = function (e) { var b = e.target.closest("button"); if (!b) return; setPart(cur, b.getAttribute("data-n"), style); draw(); };
     document.getElementById("thNone").onclick = function () { setPart(cur, "default"); draw(); };
-    document.getElementById("thAll").onclick = function () { resetAll(); draw(); };
+    document.getElementById("thAll").onclick = function () { resetAll(); draw(); drawCode(); };
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && m.className.indexOf("show") > -1) m.className = m.className.replace("show", "").trim(); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ui); else ui();
-  root.PyThemes = { COLORS: COLORS, build: build, apply: apply, setPart: setPart, resetAll: resetAll, parts: PARTS, contrast: contrast };
+  root.PyThemes = { COLORS: COLORS, build: build, apply: apply, setPart: setPart, setCode: setCode, codeSets: CODESETS, resetAll: resetAll, parts: PARTS, contrast: contrast };
 })(typeof window !== "undefined" ? window : this);
