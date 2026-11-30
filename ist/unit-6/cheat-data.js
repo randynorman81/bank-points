@@ -137,7 +137,7 @@ T("<link>", "tag", ["link", "stylesheet", "favicon", "google fonts"], "google fo
    E("Connect your own CSS file", `<link rel="stylesheet" href="style.css">`, [["rel=\"stylesheet\"", "it is a CSS file"], ["href=\"style.css\"", "the file name"]], false),
    E("Add a favicon (tab icon)", `<link rel="icon" href="logo.png">`, [["rel=\"icon\"", "this link is a tab icon"], ["logo.png", "the picture to use"]], false)]),
 
-T("<link rel=\"icon\">", "tag", ["favicon", "tab icon", "icon", "site icon", "link icon"], "favicon tab icon picture head paste my images copy url logo",
+T("favicon", "tag", ["favicon", "tab icon", "icon", "site icon", "link icon", "link rel icon"], "favicon tab icon picture head paste my images copy url logo",
   "A favicon is the tiny picture on a browser tab. This one line adds it. Copy it, paste it inside your <head>, then replace the placeholder with the web address of the picture you uploaded.",
   [["rel=\"icon\"", "Tells the browser this link is the tab icon"], ["href=", "The web address of the picture"], ["PASTE-YOUR-IMAGE-LINK-HERE", "Replace this with your picture's link (keep the quotation marks)"]],
   "It goes in the <head>, not the <body>. It has NO closing tag. To get your picture's link: Checks, then My images, then click Copy URL next to your picture. Use a small, simple, square picture.",
