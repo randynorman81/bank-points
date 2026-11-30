@@ -66,16 +66,30 @@ iframe.out{width:100%;border:1px solid var(--rule);border-radius:8px;background:
 #res{scroll-margin-top:150px}
 .tolink .sm{display:none}
 @media(max-width:640px){.cgrp{display:block}.cgrp h4{margin:0 0 6px}.tolink .lg{display:none}.tolink .sm{display:inline}.tolink{margin-top:-28px;padding:4px 10px}}
+.qw{position:relative}
+#sp{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;background:#0F1420;border:2px solid var(--acc);border-radius:12px;padding:12px 14px 14px;max-height:55vh;overflow:auto;box-shadow:0 14px 40px #000a}
+#sp[hidden]{display:none}
+#sp .sh{font:700 11px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 9px}
+#sp .sb{display:flex;flex-wrap:wrap;gap:8px}
+#sp .cbtn{font-size:14px;padding:8px 13px}
+#sp .cbtn.first{border-color:var(--bc)}
+#sp .none{margin:0}
+#mdl{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow:auto}
+#mdl[hidden]{display:none}
+#mdl .mbk{position:fixed;inset:0;background:rgba(3,5,10,.78)}
+#mdl .mpn{position:relative;width:100%;max-width:980px;background:#0B0E14;border:2px solid var(--acc);border-radius:16px;padding:14px 20px 8px;box-shadow:0 24px 70px #000c}
+#mdl .mpn .card{margin:6px 0 16px;border:0;background:none;padding:0 4px 6px}
+#mdl .mx{position:sticky;top:0;float:right;z-index:2;font:800 12px "JetBrains Mono",monospace;letter-spacing:.05em;text-transform:uppercase;background:var(--acc);color:#0B0E14;border:0;border-radius:100px;padding:7px 14px;cursor:pointer}
 </style>
 </head>
 <body>
 <div class="top"><div class="wrapx">
   <h1>HTML Cheat Sheet</h1><a class="tolink" id="tolink" href="#cbar"><span class="lg">Concept buttons</span><span class="sm">&uarr; Buttons</span></a>
   <p>Type a tag, attribute, or value and see what it does, with examples.</p>
-  <input id="q" type="search" list="sugg" placeholder="Try:  p   href   color   border   ul" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus>
-  <datalist id="sugg"></datalist>
+  <div class="qw"><input id="q" type="search" placeholder="Try:  p   href   color   border   ul   or   center text" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus><div id="sp" hidden></div></div>
 </div></div>
 <main><div class="wrapx"><details id="cbar" open><summary id="cbarSum">Or click a concept</summary><div id="cgroups"></div></details></div><div class="wrapx" id="res"></div></main>
+<div id="mdl" hidden><div class="mbk" id="mbk"></div><div class="mpn" role="dialog" aria-modal="true" aria-label="Cheat sheet answer"><button class="mx" id="mx" type="button">Close &times;</button><div id="mbody"></div></div></div>
 
 <script src="html-check.js"></script>
 <script src="syntax-colors.js"></script>
@@ -95,8 +109,6 @@ iframe.out{width:100%;border:1px solid var(--rule);border-radius:8px;background:
     e.words = (e.k + " " + e.kind).toLowerCase().split(/\s+/).map(nrm2).filter(Boolean);
     e.pieces = main.split(/[,\s]+|\band\b/).map(nrm2).filter(function (x) { return x.length > 1 && x !== "to"; });
   });
-  var dl = $("sugg"), seen = {};
-  D.forEach(function (e) { e.al.concat([e.n.replace(/[<>]/g, "").replace(/\s*\(.*?\)\s*/, "")]).forEach(function (a) { a = a.trim(); if (a && a.length < 22 && !seen[a]) { seen[a] = 1; dl.insertAdjacentHTML("beforeend", '<option value="' + esc(a) + '">'); } }); });
 
   function score(e, q) {
     var best = 0, i;
@@ -241,10 +253,12 @@ iframe.out{width:100%;border:1px solid var(--rule);border-radius:8px;background:
     });
   }
 
-  var HINT = '<p class="hint">Type what you want to look up, and it shows up here.<br>Try a tag like <code>p</code> <code>img</code> <code>a</code> <code>ul</code>, an attribute like <code>href</code> <code>src</code> <code>class</code>, or a style like <code>color</code> <code>border</code> <code>padding</code> <code>center</code>.<br>You can type it with or without the &lt; &gt; marks. Or click any button above.</p>';
-  function run(raw) {
-    var res = $("res"), tagm = String(raw).match(/<\s*\/?\s*([a-zA-Z][a-zA-Z0-9]*)/), q = /^\s*%\s*$/.test(raw) ? "percent" : nrm2(tagm ? tagm[1] : raw);   /* "<p></p>" finds p */
-    if (!q) { res.innerHTML = HINT; return; }
+  var HINT = '<p class="hint">Type what you want to look up. A popup shows the matching buttons, and clicking one opens its answer.<br>Try a tag like <code>p</code> <code>img</code> <code>a</code> <code>ul</code>, an attribute like <code>href</code> <code>src</code> <code>class</code>, or a style like <code>color</code> <code>border</code> <code>padding</code> <code>center</code>.<br>You can type it with or without the &lt; &gt; marks, or even plain words like <code>center text</code>. Or click any concept button below.</p>';
+  $("res").innerHTML = HINT;
+  var spop = $("sp"), curHits = [];
+  function hitsFor(raw) {
+    var tagm = String(raw).match(/<\s*\/?\s*([a-zA-Z][a-zA-Z0-9]*)/), q = /^\s*%\s*$/.test(raw) ? "percent" : nrm2(tagm ? tagm[1] : raw);   /* "<p></p>" finds p */
+    if (!q) return null;
     function find(qq) { return D.map(function (e) { return { e: e, s: score(e, qq) }; }).filter(function (x) { return x.s > 0; }).sort(function (a, b) { return b.s - a.s; }); }
     var hits = /^\s*#[0-9a-f]{3}([0-9a-f]{3})?\s*$/i.test(raw) ? find("hex") : /^\s*\.[a-z]/i.test(raw) ? find("class") : /^\s*#[a-z]/i.test(raw) ? find("id") : find(q);   /* ".note" is a class selector, "#title" an id selector */
     if (!tagm && !/^\s*[#.%:]/.test(raw)) {   /* plain words: add the word-by-word matches and keep the best score for each entry */
@@ -252,14 +266,33 @@ iframe.out{width:100%;border:1px solid var(--rule);border-radius:8px;background:
       smart(raw).forEach(function (x) { var k = D.indexOf(x.e); if (!byE[k]) { byE[k] = x; hits.push(x); } else if (x.s > byE[k].s) byE[k].s = x.s; });
       hits.sort(function (a, b) { return b.s - a.s; });
     }
-    if (!hits.length) { res.innerHTML = '<p class="none">Nothing found for <b>' + esc(raw) + "</b>. Check the spelling, or try a shorter word like <code>img</code>, <code>color</code>, or <code>border</code>.</p>"; return; }
-    var gap = hits[0].s >= 90 ? 10 : 20, top = hits.filter(function (x) { return x.s >= hits[0].s - gap; }).slice(0, 3), rest = hits.filter(function (x) { return top.indexOf(x) < 0; }).slice(0, 8), h = "";
-    top.forEach(function (x) { h += card(x.e); });
-    if (rest.length) { h += '<p class="more">Also matches: '; rest.forEach(function (x) { h += '<a data-go="' + D.indexOf(x.e) + '">' + esc(x.e.n) + "</a>"; }); h += "</p>"; }
-    res.innerHTML = h; mount();
-    try { markBtn(hits[0].s >= 80 ? D.indexOf(hits[0].e) : -1); } catch (er) {}   /* light up the matching concept button */
+    return hits;
   }
-  $("res").addEventListener("click", function (ev) { var g = ev.target.getAttribute && ev.target.getAttribute("data-go"); if (g !== null && g !== undefined) { var e = D[+g]; $("q").value = e.al[0] || e.n.replace(/[<>]/g, "").replace(/\s*\(.*$/, ""); run($("q").value); markBtn(D.indexOf(e)); window.scrollTo(0, 0); } });
+  function colorOf(e) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].test(e)) return GROUPS[i].color; return "#E6EAF2"; }
+  function hideSugg() { spop.hidden = true; }
+  /* typing shows a popup of the matching buttons; clicking one opens its answer in a popup window */
+  function run(raw) {
+    var hits = hitsFor(raw);
+    if (!hits) { curHits = []; hideSugg(); return; }
+    if (!hits.length) { curHits = []; spop.innerHTML = '<p class="none">Nothing found for <b>' + esc(raw) + "</b>. Check the spelling, or try a shorter word like <code>img</code>, <code>color</code>, or <code>border</code>.</p>"; spop.hidden = false; return; }
+    curHits = hits.filter(function (x) { return x.s >= hits[0].s - 45; }).slice(0, 9);
+    var h = '<p class="sh">Click a button to open it</p><div class="sb">';
+    curHits.forEach(function (x, k) { h += '<button type="button" class="cbtn' + (k === 0 ? " first" : "") + '" style="--bc:' + colorOf(x.e) + '" data-go="' + D.indexOf(x.e) + '">' + esc(labelOf(x.e)) + "</button>"; });
+    spop.innerHTML = h + "</div>"; spop.hidden = false;
+  }
+  function openModal(i) {
+    var e = D[i]; if (!e) return;
+    $("mbody").innerHTML = card(e); mount(); hideSugg();
+    $("mdl").hidden = false; document.body.style.overflow = "hidden"; try { markBtn(i); } catch (er) {}
+    $("mdl").scrollTop = 0; $("mx").focus();
+  }
+  function closeModal() { $("mdl").hidden = true; $("mbody").innerHTML = ""; document.body.style.overflow = ""; $("q").focus(); }
+  spop.addEventListener("click", function (ev) { var b = ev.target.closest && ev.target.closest("[data-go]"); if (b) openModal(+b.getAttribute("data-go")); });
+  $("mx").addEventListener("click", closeModal); $("mbk").addEventListener("click", closeModal);
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") { if (!$("mdl").hidden) closeModal(); else hideSugg(); } });
+  document.addEventListener("click", function (ev) { if (!ev.target.closest || (!ev.target.closest("#sp") && !ev.target.closest("#q"))) hideSugg(); });
+  $("q").addEventListener("keydown", function (ev) { if (ev.key === "Enter" && curHits.length) { ev.preventDefault(); openModal(D.indexOf(curHits[0].e)); } });
+  $("q").addEventListener("focus", function () { if ($("q").value.trim()) run($("q").value); });
 
   /* ---- concept buttons: one per concept, right under the search bar ---- */
   var LABEL = {
@@ -302,14 +335,7 @@ iframe.out{width:100%;border:1px solid var(--rule);border-radius:8px;background:
   function markBtn(i) {
     btnFor.forEach(function (b, k) { if (b) { var on = k === i; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); } });
   }
-  function showConcept(i) {
-    var e = D[i], res = $("res"); if (!e) return;
-    $("q").value = e.al[0] || e.n.replace(/[<>]/g, "").replace(/\s*\(.*$/, "");
-    res.innerHTML = card(e); mount(); markBtn(i);
-    var top = res.getBoundingClientRect().top;
-    if (top > window.innerHeight * 0.5) window.scrollTo({ top: window.pageYOffset + top - 150, behavior: "smooth" });   /* only scroll when the answer would start low on the screen */
-  }
-  cg.addEventListener("click", function (ev) { var b = ev.target.closest && ev.target.closest(".cbtn"); if (b) showConcept(+b.getAttribute("data-c")); });
+  cg.addEventListener("click", function (ev) { var b = ev.target.closest && ev.target.closest(".cbtn"); if (b) openModal(+b.getAttribute("data-c")); });
   $("tolink").addEventListener("click", function (ev) { ev.preventDefault(); $("cbar").open = true; $("cbar").scrollIntoView({ behavior: "smooth", block: "start" }); });
   $("q").addEventListener("input", function () { markBtn(-1); });
   var t; $("q").addEventListener("input", function () { clearTimeout(t); var v = this.value; t = setTimeout(function () { run(v); }, 120); });
