@@ -410,7 +410,21 @@
     "attr-imgsize": function (c) { return c.all("img").filter(function (i) { return imgSize(i) || imgSizedByCss(c, i); }).length; },
     "attr-imglink": function (c) { return c.all("img").filter(function (i) { return !!c.ancestor(i, ["a"]); }).length; },
     "p-w": function (c) { return c.prop("width"); }, "p-radius": function (c) { return c.prop("border-radius"); },
-    "v-pct": function (c) { return valCount(c, ["width"], /^[\d.]+%$/); },
+    "v-pct": function (c) {
+      var PCT = /^[\d.]+%(\s*!important)?$/i, n = 0;
+      c.inline.forEach(function (d) { if (d.prop === "width" && PCT.test(String(d.value).replace(/;$/, "").trim())) n++; });
+      c.sheetRules.forEach(function (rl) { if (!PCT.test(valueOf(rl, "width"))) return; if (selParts(rl).some(function (s) { return /^img$|^\.([\w-]+)$|^img\.([\w-]+)$/i.test(s); })) return; n++; });
+      /* images whose % width comes from a shared class or img rule count once per image, and so do inline ones not already counted */
+      c.all("img").forEach(function (i) {
+        var inl = (i.attrs.style || "").split(";").some(function (p) { var k = p.split(":"); return k[0].trim().toLowerCase() === "width" && PCT.test((k[1] || "").trim()); });
+        if (inl) return;
+        var viaAttr = i.attrs.width !== undefined && /^[\d.]+%$/.test(String(i.attrs.width).trim());
+        var ks = classesOf(i);
+        var viaCss = c.sheetRules.some(function (rl) { return selParts(rl).some(function (s) { var m = /^img$|^\.([\w-]+)$|^img\.([\w-]+)$/i.exec(s); if (!m) return false; var k = m[1] || m[2]; if (k && ks.indexOf(k) < 0) return false; return PCT.test(valueOf(rl, "width")); }); });
+        if (viaAttr || viaCss) n++;
+      });
+      return n;
+    },
     "v-block": function (c) { return valCount(c, ["display"], /^block$/i); },
     "p-pad": function (c) { return sum(c, ["padding", "padding-top", "padding-right", "padding-bottom", "padding-left"]); },
     "p-mar": function (c) { return sum(c, ["margin", "margin-top", "margin-right", "margin-bottom", "margin-left"]); },

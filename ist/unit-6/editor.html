@@ -426,7 +426,7 @@ details summary{cursor:pointer;color:var(--soft);font-size:13px;margin:6px 0}
 <script src="answers-w.js?v=20261126"></script>
 <script src="answers-w2.js?v=20261126"></script>
 <script src="examples.js?v=20261118"></script>
-<script src="html-check.js?v=20261129a"></script>
+<script src="html-check.js?v=20261130c"></script>
 <script src="lab-lessons.js?v=20261127d"></script>
 <script src="step-checks.js?v=20261117"></script>
 <script src="step-checks-a.js?v=20261117"></script>
@@ -764,7 +764,9 @@ function undoSync(force) {
   if (k !== undoKey) { undoKey = k; undoS = []; redoS = []; undoCur = { v: ta.value, s: ta.selectionStart, e: ta.selectionEnd }; return; }
   if (ta.value === undoCur.v) return;
   var now = Date.now();
-  if (force || now - undoT > 700 || !undoS.length) { undoS.push(undoCur); if (undoS.length > 300) undoS.shift(); }
+  /* a new undo step starts after a real pause (3s) or when a whole line was added/removed, so slow typers aren't undone one letter at a time */
+  var lineChange = ta.value.split("\n").length !== undoCur.v.split("\n").length;
+  if (force || now - undoT > 3000 || lineChange || !undoS.length) { undoS.push(undoCur); if (undoS.length > 300) undoS.shift(); }
   undoT = now; redoS = []; undoCur = { v: ta.value, s: ta.selectionStart, e: ta.selectionEnd };
 }
 function undoGo(redo) {
