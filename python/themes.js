@@ -76,58 +76,140 @@
     return vars;
   }
 
-  /* ---------------- apply, remember */
-  var KEY = "py:theme", cur = null;
-  function apply(name, style) {
-    var de = document.documentElement, i, c = null;
-    if (!name || name === "default") { clear(); cur = null; try { localStorage.removeItem(KEY); } catch (e) { } return; }
-    for (i = 0; i < COLORS.length; i++) if (COLORS[i].name === name) c = COLORS[i];
-    if (!c) { clear(); return; }
-    var p = build(c.hex, style);
-    Object.keys(p).forEach(function (k) { if (k.charAt(0) === "-") { de.style.setProperty(k, p[k]); de.style.setProperty("--t-" + k.slice(2), p[k]); } });   /* --t-* are copies the portal skin reads, because the skin re-declares the plain names */
-    de.style.colorScheme = p._dark ? "dark" : "light"; de.setAttribute("data-theme", name + "-" + style);
-    cur = { name: name, style: style }; try { localStorage.setItem(KEY, name + "|" + style); } catch (e) { }
+  /* ================= PARTS: every part of the editor can have its own color theme =================
+     A part is a place on the page (a selector). Picking a theme for it sets the editor's color variables on that place only, so everything inside it
+     (and nothing outside it) changes. The company-portal look on assignments has some colors written straight into its styles, so each part also
+     switches on a few extra rules (SETS) that point those colors at the part's theme. */
+  var PARTS = [
+    { id: "base", label: "Whole editor", sub: "everything at once; the parts below can still be different", sel: "html", sets: ["top", "banner", "leftvars", "lefttext", "email", "cards", "tasks", "blocks", "quiz", "code", "tip", "term", "buttons", "run"] },
+    { id: "top", label: "Top bar", sub: "the strip across the top", sel: ".top", sets: ["top"], extra: "--wpc:var(--t-acc)!important;--wph:var(--t-panel)!important;--wpi:var(--t-ink2)!important;" },
+    { id: "banner", label: "Title and score bar", sub: "the line under the top bar", sel: "#topBanner", sets: ["banner"] },
+    { id: "left", label: "Whole left panel", sub: "the walkthrough or assignment column", sel: "#paneAss", sets: ["leftvars", "lefttext", "email", "cards", "tasks", "blocks", "quiz"], extra: "--wpc:var(--t-acc)!important;" },
+    { id: "email", label: "Email from your boss", sub: "the company card at the top of an assignment", sel: ".wp", sets: ["email"], extra: "--wpc:var(--t-acc)!important;--wph:var(--t-panel)!important;--wpi:var(--t-ink2)!important;" },
+    { id: "cards", label: "Step cards", sub: "each numbered step", sel: ".stepcard", sets: ["cards", "tasks", "blocks"], extra: "--wpc:var(--t-acc)!important;" },
+    { id: "tasks", label: "Task checkboxes", sub: "the checklist items", sel: "#assBody .cb label", sets: ["tasks"] },
+    { id: "blocks", label: "Code samples, tables and expected output", sub: "the dark boxes and tables in the instructions", sel: "#assBody pre,#assBody .asee,table.atbl", sets: ["blocks"] },
+    { id: "quiz", label: "Multiple choice", sub: "the question boxes", sel: "#assBody .mcq", sets: ["quiz"] },
+    { id: "code", label: "Code window", sub: "where you type", sel: "#paneCode", sets: ["code"], keep: "color" },
+    { id: "syntax", label: "Code text colors", sub: "the highlight colors and line numbers", sel: "#paneCode", only: "syntax" },
+    { id: "tip", label: "Hint bar", sub: "the tips under your code", sel: ".tip", sets: ["tip"] },
+    { id: "term", label: "Terminal (output)", sub: "where your program prints", sel: "#paneOut", sets: ["term"] },
+    { id: "buttons", label: "Buttons and menus", sub: "every button and dropdown", sel: ".btn,select,input[type=number]", sets: ["buttons"], noInk: true },
+    { id: "run", label: "Run and Submit buttons", sub: "the two big buttons", sel: ".btn.run,.btn.go", sets: ["run"], noInk: true },
+    { id: "popups", label: "Pop-up windows", sub: "Cheat sheet, Lessons, history and hints", sel: ".modal .box,.csbox,.qfbox", sets: [], bg: true }
+  ];
+  /* extra rules for the portal skin. Each entry is [selector, declarations]; "html body.wpmode " is put in front of every selector so they beat the skin's own rules. */
+  var SETS = {
+    top: [[".top", "--wpc:var(--t-acc)!important;--wph:var(--t-panel)!important;--wpi:var(--t-ink2)!important"], [".top .pbrand,.top .pbrand *", "color:var(--t-hi)!important"], [".top .btn.run", "color:var(--t-onacc);box-shadow:none"]],
+    banner: [["#assScore b", "color:var(--t-acc)"], ["#topBanner,#nameBar", "background:var(--t-panel);border-color:var(--t-rule)"], ["#nameBar h2", "color:var(--t-hi)"], ["#assScore", "color:var(--t-soft)"]],
+    leftvars: [["#paneAss", "--ink:var(--t-ink);--hi:var(--t-hi);--soft:var(--t-soft);--rule:var(--t-rule);--panel:var(--t-panel);--card:var(--t-card);--deep:var(--t-deep);--deep2:var(--t-deep2);--chip:var(--t-chip);--pop:var(--t-pop);--acc2:var(--t-acc2);--okl:var(--t-okl);--okt:var(--t-okt);--ok:var(--t-ok);--warnl:var(--t-warnl);--warnt:var(--t-warnt);--warn:var(--t-warn);--badl:var(--t-badl);--badt:var(--t-badt);--bad:var(--t-bad);--gutx:var(--t-gutx);color:var(--t-ink)"]],
+    lefttext: [["#assBody", "color:var(--t-ink)"], ["#assBody strong,#assBody b,#assBody h3", "color:var(--t-hi)"], ["#assBody code", "background:var(--t-chip);color:var(--t-hi);border-color:var(--t-rule)"], [".msg-lock", "background:var(--t-deep);color:var(--t-soft)"]],
+    email: [[".wp", "--wpc:var(--t-acc)!important;--wph:var(--t-panel)!important;--wpi:var(--t-ink2)!important"], ["#mWork .wpmodhead", "--wpc:var(--t-acc)!important;--wph:var(--t-panel)!important;--wpi:var(--t-ink2)!important;background:var(--t-panel)!important;color:var(--t-ink2)!important"], [".wp", "background:var(--t-card);border-color:var(--t-rule);color:var(--t-ink);box-shadow:none"], [".wpsubj", "color:var(--t-hi)"], [".wpf", "background:var(--t-card);border-color:var(--t-rule);color:var(--t-acc2)"], [".wpmark,.wpmark *", "color:var(--t-hi)!important"], [".wpsend,.wpav", "color:var(--t-onacc);text-shadow:none"]],
+    cards: [[".stepcard,.wpstretch", "--wpc:var(--t-acc)!important"], [".stepcard,.loadcard", "background:var(--t-card);border-color:var(--t-rule);color:var(--t-ink);box-shadow:none"], [".schead", "background:linear-gradient(90deg,color-mix(in srgb,var(--t-acc) 14%,var(--t-card)),var(--t-card) 75%);border-bottom-color:var(--t-rule)"], [".schead h3,.loadcard b,.bossnote,.goal", "color:var(--t-hi)"], [".snum", "color:var(--t-onacc)"], [".stepcard.isdone", "border-color:var(--t-ok)"], [".stepcard.stretch", "border-color:color-mix(in srgb,var(--t-acc) 55%,var(--t-card))"], [".stepcard.plain .snum", "background:color-mix(in srgb,var(--t-acc) 18%,var(--t-card));color:var(--t-acc)"], [".spill", "background:var(--t-deep);color:var(--t-soft)"], [".spill.part", "background:var(--t-warnt);color:var(--t-warnl)"], [".spill.done", "background:var(--t-okt);color:var(--t-okl)"], [".sopt,.helpstep", "background:var(--t-card);border-color:var(--t-rule);color:var(--t-acc2)"], [".bossnote", "background:color-mix(in srgb,var(--t-acc) 10%,var(--t-card));border-color:color-mix(in srgb,var(--t-acc) 30%,var(--t-card))"], [".goal", "background:color-mix(in srgb,var(--t-acc) 12%,var(--t-card));border-color:color-mix(in srgb,var(--t-acc) 32%,var(--t-card))"], [".howto", "background:var(--t-acct);border-color:var(--t-accb);color:var(--t-accl)"], [".howto>span", "color:var(--t-acc)"], [".wpstretch", "background:color-mix(in srgb,var(--t-acc) 8%,var(--t-card));color:var(--t-ink);border-color:var(--t-acc)"], [".ldspin", "border-color:var(--t-rule);border-top-color:var(--t-acc)"]],
+    tasks: [[".cb label", "background:var(--t-deep);border-color:var(--t-rule);color:var(--t-ink)"], [".cb label:hover", "border-color:var(--t-acc);background:color-mix(in srgb,var(--t-acc) 8%,var(--t-deep))"], [".cb label.done", "background:var(--t-okt);border-color:var(--t-ok)"]],
+    blocks: [["#assBody pre", "background:var(--t-deep);color:var(--t-ink);border:1px solid var(--t-rule)"], ["#assBody .asee", "background:var(--t-deep);border:1px solid var(--t-rule)"], [".asee .aseeh", "background:var(--t-panel)"], [".asee .aseeh span", "color:var(--t-soft)"], ["#assBody .asee pre,.asee pre", "background:transparent;border:0;color:var(--t-okl)"], [".asee pre u", "color:var(--t-accl)"], ["table.atbl", "border-color:var(--t-rule)"], ["table.atbl th", "background:color-mix(in srgb,var(--t-acc) 14%,var(--t-card));border-bottom-color:var(--t-rule);color:var(--t-hi)"], ["table.atbl td", "background:var(--t-card);border-bottom-color:var(--t-rule);color:var(--t-ink)"], ["table.atbl tr:nth-child(even) td", "background:var(--t-deep)"]],
+    quiz: [["#assBody .mcq,#assBody .playbox", "background:var(--t-card);border-color:var(--t-rule);color:var(--t-ink)"]],
+    code: [["#paneCode .ftab", "border-bottom-color:var(--t-acc)"], ["#paneCode", "background:var(--t-panel);border-color:var(--t-rule);box-shadow:none"], ["#paneCode h2", "background:var(--t-card);color:var(--t-ink2);border-bottom-color:var(--t-rule)"], ["#paneCode .ftab", "background:var(--t-panel);color:var(--t-hi)"], ["#paneCode .whost", "color:var(--t-soft)"]],
+    tip: [[".tip", "background:var(--t-card);color:var(--t-soft);border-top-color:var(--t-rule)"]],
+    term: [["#paneOut .ftab", "border-bottom-color:var(--t-acc)"], ["#paneOut", "background:var(--t-panel);border-color:var(--t-rule);box-shadow:none"], ["#paneOut h2", "background:var(--t-card);color:var(--t-ink2);border-bottom-color:var(--t-rule)"], ["#paneOut .ftab", "background:var(--t-panel);color:var(--t-hi)"], ["#paneOut .whost", "color:var(--t-soft)"], ["#out", "background:var(--t-deep);color:var(--t-ink)"]],
+    buttons: [[".top .btn,.top select", "background:var(--t-card);color:var(--t-ink);border:1px solid var(--t-rule)"], [".top .btn:hover,.top select:hover", "background:var(--t-pop);border-color:var(--t-acc)"], [".top .btn.on", "background:var(--t-acct);border-color:var(--t-acc);color:var(--t-hi)"]],
+    run: [[".btn.run,.top .btn.run", "background:var(--t-acc)!important;border-color:var(--t-acc)!important;color:var(--t-onacc)!important"], [".btn.go,.top .btn.go", "background:var(--t-ok)!important;border-color:var(--t-ok)!important;color:var(--t-onok)!important"]]
+  };
+  var DEF_P = { base: null }, KEY = "py:themes2", OLDKEY = "py:theme", state = { p: {} };
+  function find(name) { for (var i = 0; i < COLORS.length; i++) if (COLORS[i].name === name) return COLORS[i]; return null; }
+  function declOf(part, p) {
+    var d = "", k;
+    for (k in p) {
+      if (k.charAt(0) !== "-") continue;
+      if (part.only === "syntax" && !(k.indexOf("--py-") === 0 || k === "--gutx" || k === "--sk" || k === "--st" || k === "--sf" || k === "--sc" || k === "--ss" || k === "--sn" || k === "--sq")) continue;
+      d += k + ":" + p[k] + ";"; if (!part.only) d += "--t-" + k.slice(2) + ":" + p[k] + ";";
+    }
+    if (!part.only) { d += "color-scheme:" + (p._dark ? "dark" : "light") + ";"; if (!part.noInk && part.id !== "base") d += "color:var(--ink);"; if (part.bg) d += "background:var(--panel);"; if (part.extra) d += part.extra; }
+    return d;
   }
-  function clear() {
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { } }
+  function clearBase() {
     var de = document.documentElement, st = de.style, rm = [], i; for (i = 0; i < st.length; i++) if (st[i].indexOf("--") === 0) rm.push(st[i]);
     rm.forEach(function (k) { st.removeProperty(k); }); st.colorScheme = ""; de.removeAttribute("data-theme");
   }
-  try { var saved = localStorage.getItem(KEY); if (saved) { var sp = saved.split("|"); apply(sp[0], sp[1] || "dark"); } } catch (e) { }
+  /* put the saved choices on the page */
+  function paint() {
+    var de = document.documentElement, css = "", on = {}, i, id;
+    clearBase();
+    if (state.p.base) {
+      var c0 = find(state.p.base[0]);
+      if (c0) { var pb = build(c0.hex, state.p.base[1]); Object.keys(pb).forEach(function (k) { if (k.charAt(0) === "-") { de.style.setProperty(k, pb[k]); de.style.setProperty("--t-" + k.slice(2), pb[k]); } }); de.style.colorScheme = pb._dark ? "dark" : "light"; de.setAttribute("data-theme", state.p.base[0] + "-" + state.p.base[1]); }
+      else delete state.p.base;
+    }
+    PARTS.forEach(function (part) {
+      var ch = state.p[part.id]; if (!ch || part.id === "base") { if (part.id === "base" && state.p.base) part.sets.forEach(function (s) { on[s] = 1; }); return; }
+      var c = find(ch[0]); if (!c) return; var pal = build(c.hex, ch[1]), sels = part.sel.split(",");
+      css += sels.map(function (s) { return s + "," + "html body.wpmode " + s; }).join(",") + "{" + declOf(part, pal) + "}\n";
+      (part.sets || []).forEach(function (s) { on[s] = 1; });
+    });
+    Object.keys(on).forEach(function (s) { (SETS[s] || []).forEach(function (r) { css += r[0].split(",").map(function (x) { return "html body.wpmode " + x.trim(); }).join(",") + "{" + r[1] + "}\n"; }); });
+    var el = document.getElementById("thParts"); if (!el) { el = document.createElement("style"); el.id = "thParts"; document.head.appendChild(el); }
+    el.textContent = css;
+    var any = Object.keys(state.p).length > 0; if (any) de.setAttribute("data-th", Object.keys(state.p).join(" ")); else de.removeAttribute("data-th");
+  }
+  function setPart(id, name, style) { if (!name || name === "default") delete state.p[id]; else state.p[id] = [name, style || "dark"]; save(); paint(); }
+  function resetAll() { state = { p: {} }; save(); paint(); }
+  /* the old single-theme call still works (it is the whole-editor choice) */
+  function apply(name, style) { setPart("base", name, style); }
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) { var o = JSON.parse(raw); if (o && o.p) state = o; }
+    else { var old = localStorage.getItem(OLDKEY); if (old) { var sp = old.split("|"); state.p.base = [sp[0], sp[1] || "dark"]; } }
+  } catch (e) { }
+  paint();
 
-  /* ---------------- the picker window */
+  /* ---------------- the picker: a floating panel, so the editor changes while you pick */
   function ui() {
     var btn = document.getElementById("themeBtn"); if (!btn) return;
     var css = document.createElement("style");
-    css.textContent = "#themeModal .box{max-width:760px}#themeModal h3{margin:0 0 4px;font-size:16px}#themeModal p.sub{margin:0 0 10px;color:var(--soft);font-size:12.5px}" +
-      ".thbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.thstyle{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}" +
-      ".thstyle button{background:var(--card);color:var(--ink);border:0;border-right:1px solid var(--rule);padding:5px 12px;font:700 12px Manrope,sans-serif;cursor:pointer}.thstyle button:last-child{border-right:0}" +
-      ".thstyle button.on{background:var(--acc);color:var(--onacc)}#thSearch{flex:1;min-width:140px;background:var(--deep);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:6px 10px;font:13px Manrope,sans-serif}" +
-      "#thGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:6px;max-height:46vh;overflow:auto;padding:2px}" +
-      ".thsw{border:2px solid transparent;border-radius:9px;padding:0;cursor:pointer;text-align:left;overflow:hidden;font:700 11px Manrope,sans-serif}.thsw:hover{border-color:var(--acc)}.thsw.on{border-color:var(--hi);box-shadow:0 0 0 2px var(--acc)}" +
-      ".thsw span{display:block;padding:7px 8px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.thsw i{display:block;height:7px;margin:3px 8px 8px;border-radius:4px}";
+    css.textContent = "#thPanel{position:fixed;right:14px;bottom:14px;z-index:900;width:min(390px,calc(100vw - 28px));max-height:min(82vh,720px);display:none;flex-direction:column;background:var(--panel);color:var(--ink);border:2px solid var(--acc);border-radius:12px;box-shadow:0 14px 44px rgba(0,0,0,.5);font:13px Manrope,system-ui,sans-serif}#thPanel.show{display:flex}#thPanel.left{right:auto;left:14px}" +
+      "#thPanel .thh{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--rule)}#thPanel .thh b{font-size:14px;flex:1}#thPanel .thh button{background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:7px;padding:4px 9px;font:700 12px Manrope,sans-serif;cursor:pointer}#thPanel .thh button:hover{border-color:var(--acc)}" +
+      "#thPanel .thb{overflow:auto;padding:10px 12px}#thPanel .thsub{margin:0 0 8px;color:var(--soft);font-size:12px;line-height:1.4}#thPanel h4{margin:10px 0 5px;font:800 11px 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}" +
+      "#thParts2{display:flex;flex-wrap:wrap;gap:5px}#thParts2 button{display:inline-flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:99px;padding:4px 10px;font:700 11.5px Manrope,sans-serif;cursor:pointer}#thParts2 button i{width:11px;height:11px;border-radius:50%;border:1px solid rgba(128,128,128,.6);display:inline-block}#thParts2 button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}#thParts2 button:hover{border-color:var(--acc)}" +
+      "#thPanel .thstyle{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}#thPanel .thstyle button{background:var(--card);color:var(--ink);border:0;border-right:1px solid var(--rule);padding:5px 12px;font:700 12px Manrope,sans-serif;cursor:pointer}#thPanel .thstyle button:last-child{border-right:0}#thPanel .thstyle button.on{background:var(--acc);color:var(--onacc)}" +
+      "#thPanel .throw{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}#thSearch{flex:1;min-width:110px;background:var(--deep);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:6px 9px;font:12px Manrope,sans-serif}" +
+      "#thGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:5px;min-height:150px;max-height:38vh;overflow:auto;padding:2px}#thGrid button{border:2px solid transparent;border-radius:8px;padding:0;cursor:pointer;text-align:left;overflow:hidden;font:700 10.5px Manrope,sans-serif}#thGrid button:hover{border-color:var(--acc)}#thGrid button.on{border-color:var(--hi)}#thGrid button span{display:block;padding:6px 7px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#thGrid button i{display:block;height:6px;margin:2px 7px 7px;border-radius:3px}" +
+      "#thPanel .thft{display:flex;gap:6px;flex-wrap:wrap;padding:9px 12px;border-top:1px solid var(--rule)}#thPanel .thft button{background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:7px;padding:6px 11px;font:700 12px Manrope,sans-serif;cursor:pointer}#thPanel .thft button:hover{border-color:var(--acc)}";
     document.head.appendChild(css);
-    var m = document.createElement("div"); m.className = "modal"; m.id = "themeModal";
-    m.innerHTML = '<div class="box" role="dialog" aria-label="Color themes"><h3>&#127912; Color themes</h3><p class="sub">Pick a color and a style. The background, buttons, text and code colors all change to match, and the text always stays easy to read.</p>' +
-      '<div class="thbar"><div class="thstyle" id="thStyle"><button data-s="dark">Dark</button><button data-s="light">Light</button><button data-s="rich">Full color</button></div><input id="thSearch" type="search" placeholder="Search 140 colors..." aria-label="Search colors"><button class="btn" id="thDefault">Original theme</button></div>' +
-      '<div id="thGrid"></div><div class="row"><button class="btn" id="thClose">Done</button></div></div>';
+    var m = document.createElement("div"); m.id = "thPanel"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Color themes");
+    m.innerHTML = '<div class="thh"><b>&#127912; Color themes</b><button id="thSide" title="Move this panel to the other side">&#8646;</button><button id="thClose">Done</button></div>' +
+      '<div class="thb"><p class="thsub">Pick a <b>part</b> of the editor, then a color and a style. You can theme the <b>whole editor</b> and still give a part its own look. Your choices are remembered on this computer.</p>' +
+      '<h4>1. Part of the editor</h4><div id="thParts2"></div><p class="thsub" id="thWhat" style="margin-top:6px"></p>' +
+      '<h4>2. Style</h4><div class="throw"><div class="thstyle" id="thStyle"><button data-s="dark">Dark</button><button data-s="light">Light</button><button data-s="rich">Full color</button></div><input id="thSearch" type="search" placeholder="Search colors" aria-label="Search colors"></div>' +
+      '<h4>3. Color</h4><div id="thGrid"></div></div>' +
+      '<div class="thft"><button id="thNone">Use the default for this part</button><button id="thAll">Reset everything</button></div>';
     document.body.appendChild(m);
-    var style = (cur && cur.style) || "dark", grid = document.getElementById("thGrid");
+    var cur = "base", style = "dark", grid = document.getElementById("thGrid"), chips = document.getElementById("thParts2");
+    function partOf(id) { for (var i = 0; i < PARTS.length; i++) if (PARTS[i].id === id) return PARTS[i]; }
+    function drawChips() {
+      chips.innerHTML = PARTS.map(function (p) { var ch = state.p[p.id], c = ch && find(ch[0]), sw = c ? build(c.hex, ch[1])["--bg"] : "transparent"; return '<button data-id="' + p.id + '" class="' + (p.id === cur ? "on" : "") + '" title="' + p.sub.replace(/"/g, "&quot;") + '"><i style="background:' + sw + '"></i>' + p.label + "</button>"; }).join("");
+    }
     function draw() {
-      var q = (document.getElementById("thSearch").value || "").toLowerCase().replace(/\s/g, "");
+      var q = (document.getElementById("thSearch").value || "").toLowerCase().replace(/\s/g, ""), ch = state.p[cur], on = ch && ch[0];
+      drawChips(); document.getElementById("thWhat").textContent = partOf(cur).label + ": " + partOf(cur).sub + (ch ? ". Now: " + ch[0] + ", " + ch[1] + "." : ". Now: default.");
       grid.innerHTML = COLORS.filter(function (c) { return !q || c.name.toLowerCase().indexOf(q) > -1; }).map(function (c) {
-        var p = build(c.hex, style), on = cur && cur.name === c.name && cur.style === style;
-        return '<button class="thsw' + (on ? " on" : "") + '" data-n="' + c.name + '" style="background:' + p["--bg"] + ';color:' + p["--ink"] + '" title="' + c.name + '"><span>' + c.name + '</span><i style="background:' + p["--acc"] + '"></i></button>';
-      }).join("") || '<p class="sub">No color has that name.</p>';
+        var p = build(c.hex, style), sel = ch && ch[0] === c.name && ch[1] === style;
+        return '<button class="' + (sel ? "on" : "") + '" data-n="' + c.name + '" style="background:' + p["--bg"] + ";color:" + p["--ink"] + '" title="' + c.name + '"><span>' + c.name + '</span><i style="background:' + p["--acc"] + '"></i></button>';
+      }).join("") || '<p class="thsub">No color has that name.</p>';
       Array.prototype.forEach.call(document.querySelectorAll("#thStyle button"), function (b) { b.className = b.getAttribute("data-s") === style ? "on" : ""; });
     }
-    function open() { style = (cur && cur.style) || style; draw(); m.className = "modal show"; }
-    btn.onclick = open; document.getElementById("thClose").onclick = function () { m.className = "modal"; };
-    m.addEventListener("click", function (e) { if (e.target === m) m.className = "modal"; });
-    document.getElementById("thStyle").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; style = b.getAttribute("data-s"); if (cur) apply(cur.name, style); draw(); };
+    function open() { m.className = (m.className.indexOf("left") > -1 ? "left " : "") + "show"; var ch = state.p[cur]; if (ch) style = ch[1]; draw(); }
+    btn.onclick = function () { if (m.className.indexOf("show") > -1) m.className = m.className.replace("show", "").trim(); else open(); };
+    document.getElementById("thClose").onclick = function () { m.className = m.className.replace("show", "").trim(); };
+    document.getElementById("thSide").onclick = function () { m.className = m.className.indexOf("left") > -1 ? "show" : "left show"; };
+    chips.onclick = function (e) { var b = e.target.closest("button"); if (!b) return; cur = b.getAttribute("data-id"); var ch = state.p[cur]; if (ch) style = ch[1]; draw(); };
+    document.getElementById("thStyle").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; style = b.getAttribute("data-s"); var ch = state.p[cur]; if (ch) setPart(cur, ch[0], style); draw(); };
     document.getElementById("thSearch").oninput = draw;
-    document.getElementById("thDefault").onclick = function () { apply("default"); draw(); };
-    grid.onclick = function (e) { var b = e.target.closest(".thsw"); if (!b) return; apply(b.getAttribute("data-n"), style); draw(); };
+    grid.onclick = function (e) { var b = e.target.closest("button"); if (!b) return; setPart(cur, b.getAttribute("data-n"), style); draw(); };
+    document.getElementById("thNone").onclick = function () { setPart(cur, "default"); draw(); };
+    document.getElementById("thAll").onclick = function () { resetAll(); draw(); };
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && m.className.indexOf("show") > -1) m.className = m.className.replace("show", "").trim(); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ui); else ui();
-  root.PyThemes = { COLORS: COLORS, build: build, apply: apply, contrast: contrast };
+  root.PyThemes = { COLORS: COLORS, build: build, apply: apply, setPart: setPart, resetAll: resetAll, parts: PARTS, contrast: contrast };
 })(typeof window !== "undefined" ? window : this);
