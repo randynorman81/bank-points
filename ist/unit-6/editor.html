@@ -696,13 +696,17 @@ function googleFontsOnly(t) {
   if (hadImport) rest = rest.replace(/<\/?\s*style\b[^<>]*>/gi, ""); /* the <style> tags around an @import */
   return !markupIn(rest);
 }
-function pasteOK(t) { return SANDBOX || isTeacher() || ownText(t) || !markupIn(t) || (pasteFree() && googleFontsOnly(t)); }
+/* The ONE other piece of markup that may be pasted: a single favicon link, <link rel="icon" href="...">, copied from the cheat sheet (3.7 and later). Nothing else rides along. */
+var RE_FAV1 = /^\s*<link\s+rel\s*=\s*["']icon["']\s+href\s*=\s*["'][^"'<>]*["']\s*>\s*$/i, RE_FAV2 = /^\s*<link\s+href\s*=\s*["'][^"'<>]*["']\s+rel\s*=\s*["']icon["']\s*>\s*$/i;
+function faviconOnly(t) { return !!(window.HTMLCheck && HTMLCheck.ORDER.indexOf(S.lesson) >= HTMLCheck.ORDER.indexOf("6.7")) && (RE_FAV1.test(String(t || "")) || RE_FAV2.test(String(t || ""))); }
+function pasteOK(t) { return SANDBOX || isTeacher() || ownText(t) || !markupIn(t) || (pasteFree() && googleFontsOnly(t)) || faviconOnly(t); }
 /* NO PASTING BETWEEN ASSIGNMENTS: students may look at their older assignments, and copy and paste inside the SAME assignment,
    but code that came from a different assignment cannot be pasted into this one (students only; the sandbox and the teacher are free). */
 var crossMsg = "You can't paste code from a different assignment. Build this one fresh (you can still copy and paste inside this assignment).";
 function crossLesson(t) {
   if (SANDBOX || isTeacher()) return false;
   if (pasteFree() && googleFontsOnly(t)) return false;   /* Google Fonts links are allowed everywhere from 3.5 on, even if they were used in another assignment */
+  if (faviconOnly(t)) return false;                       /* so is the favicon link from the cheat sheet */
   var CR = String.fromCharCode(13), LF = String.fromCharCode(10);
   function norm(x) { return String(x || "").split(CR).join(""); }
   t = norm(t); if (!t.trim()) return false;

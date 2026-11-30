@@ -140,7 +140,7 @@ T("<link>", "tag", ["link", "stylesheet", "favicon", "google fonts"], "google fo
 T("favicon", "tag", ["favicon", "tab icon", "icon", "site icon", "link icon", "link rel icon"], "favicon tab icon picture head paste my images copy url logo",
   "A favicon is the tiny picture on a browser tab. This one line adds it. Copy it, paste it inside your <head>, then replace the placeholder with the web address of the picture you uploaded.",
   [["rel=\"icon\"", "Tells the browser this link is the tab icon"], ["href=", "The web address of the picture"], ["PASTE-YOUR-IMAGE-LINK-HERE", "Replace this with your picture's link (keep the quotation marks)"]],
-  "It goes in the <head>, not the <body>. It has NO closing tag. To get your picture's link: Checks, then My images, then click Copy URL next to your picture. Use a small, simple, square picture.",
+  "It goes in the <head>, not the <body>. It has NO closing tag. To get your picture's link: Checks, then My images, then click Copy URL next to your picture. You can upload an icon or a picture, but a favicon shows up really small, so icons and symbols tend to work best.",
   [CP(E("Copy this, paste it inside your <head>, then swap in your link", `<link rel="icon" href="PASTE-YOUR-IMAGE-LINK-HERE">`, [["rel=\"icon\"", "this link is a tab icon"], ["PASTE-YOUR-IMAGE-LINK-HERE", "replace with your picture's link"]], false)),
    E("It looks like this after you paste your link over the placeholder", `<link rel="icon" href="https://schscomputerscience.com/api/code?img=abc123">`, [["href=", "the web address of your uploaded picture"]], false),
    E("Where it goes in your page", `<!DOCTYPE html>
