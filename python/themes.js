@@ -84,7 +84,7 @@
     for (i = 0; i < COLORS.length; i++) if (COLORS[i].name === name) c = COLORS[i];
     if (!c) { clear(); return; }
     var p = build(c.hex, style);
-    Object.keys(p).forEach(function (k) { if (k.charAt(0) === "-") de.style.setProperty(k, p[k]); });
+    Object.keys(p).forEach(function (k) { if (k.charAt(0) === "-") { de.style.setProperty(k, p[k]); de.style.setProperty("--t-" + k.slice(2), p[k]); } });   /* --t-* are copies the portal skin reads, because the skin re-declares the plain names */
     de.style.colorScheme = p._dark ? "dark" : "light"; de.setAttribute("data-theme", name + "-" + style);
     cur = { name: name, style: style }; try { localStorage.setItem(KEY, name + "|" + style); } catch (e) { }
   }
