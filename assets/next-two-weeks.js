@@ -204,6 +204,24 @@ async function renderPreviousTwoWeeks(rootId, source) {
   }
 }
 
+// "This Week": just the current week from the pacing guide.
+async function renderThisWeek(rootId, source) {
+  const root = document.getElementById(rootId);
+  if (!root) return;
+  try {
+    const weeks = source.type === "api" ? await fetchApiWeeks(source.courseId) : await fetchStaticWeeks(source.url);
+    const { current, before, after } = pickCurrentAndNext(weeks);
+    if (!current) { root.innerHTML = '<div class="hint">No pacing data found yet.</div>'; return; }
+    let noteHtml = "";
+    if (before) noteHtml = '<p class="hint">The school year hasn\'t started yet &mdash; showing the first scheduled week.</p>';
+    if (after) noteHtml = '<p class="hint">This is the last week with a scheduled date on the pacing guide.</p>';
+    root.innerHTML = noteHtml + '<div class="ntw-grid">' + weekCardHtml(current, "This Week") + "</div>";
+  } catch (err) {
+    root.innerHTML = '<div class="alert alert-error">Could not load the pacing guide.</div>';
+  }
+}
+
+window.renderThisWeek = renderThisWeek;
 window.renderNextTwoWeeks = renderNextTwoWeeks;
 window.renderPreviousTwoWeeks = renderPreviousTwoWeeks;
 window.renderPreviousWeek = renderPreviousWeek;
