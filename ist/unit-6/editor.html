@@ -702,7 +702,7 @@ function googleFontsOnly(t) {
 /* The ONE other piece of markup that may be pasted: a single favicon link, <link rel="icon" href="...">, copied from the cheat sheet (3.7 and later). Nothing else rides along. */
 var RE_FAV1 = /^\s*<link\s+rel\s*=\s*["']icon["']\s+href\s*=\s*["'][^"'<>]*["']\s*>\s*$/i, RE_FAV2 = /^\s*<link\s+href\s*=\s*["'][^"'<>]*["']\s+rel\s*=\s*["']icon["']\s*>\s*$/i;
 function faviconOnly(t) { return !!(window.HTMLCheck && HTMLCheck.ORDER.indexOf(S.lesson) >= HTMLCheck.ORDER.indexOf("6.7")) && (RE_FAV1.test(String(t || "")) || RE_FAV2.test(String(t || ""))); }
-function pasteOK(t) { return SANDBOX || isTeacher() || !markupIn(t) || (pasteFree() && googleFontsOnly(t)) || faviconOnly(t); }
+function pasteOK(t) { return SANDBOX || isTeacher() || ownText(t) || !markupIn(t) || (pasteFree() && googleFontsOnly(t)) || faviconOnly(t); }
 /* NO PASTING BETWEEN ASSIGNMENTS: students may look at their older assignments, and copy and paste inside the SAME assignment,
    but code that came from a different assignment cannot be pasted into this one (students only; the sandbox and the teacher are free). */
 var crossMsg = "You can't paste code from a different assignment. Build this one fresh (you can still copy and paste inside this assignment).";
@@ -728,7 +728,7 @@ function ownText(t) {
   var CR = String.fromCharCode(13), LF = String.fromCharCode(10);
   function norm(x) { return String(x || "").split(CR).join(""); }
   t = norm(t); if (!t.trim()) return false;
-  var c = norm(clip || lsGet("u7:clip") || "");
+  var c = norm(clip || (lsGet("u7:cliplesson") === S.lesson ? lsGet("u7:clip") : "") || "");   /* only what was copied from THIS assignment's editor (never from the sandbox or another lesson) */
   if (c && (t === c || t.trim() === c.trim())) return true;
   var hay = norm([ta.value, S.buf.html, S.buf.css].join(LF));
   return hay.indexOf(t) > -1 || hay.indexOf(t.trim()) > -1;
@@ -757,7 +757,7 @@ function ownText(t) {
   document.addEventListener("dragover", function (e) { if (!pasteFree() && e.target !== ta) { e.preventDefault(); } }, true);
 }
 /* remember what was last copied from the editor, even after a page reload */
-["copy", "cut"].forEach(function (ev) { ta.addEventListener(ev, function () { var t = ta.value.slice(ta.selectionStart, ta.selectionEnd); if (t) { clip = t; try { lsSet("u7:clip", t.slice(0, 60000)); lsSet("u7:cliplesson", S.lesson); } catch (er) {} } }); });
+["copy", "cut"].forEach(function (ev) { ta.addEventListener(ev, function () { var t = ta.value.slice(ta.selectionStart, ta.selectionEnd); if (t && SANDBOX) { clip = ""; try { lsSet("u7:clip", ""); } catch (er) {} } else if (t) { clip = t; try { lsSet("u7:clip", t.slice(0, 60000)); lsSet("u7:cliplesson", S.lesson); } catch (er) {} } }); });
 /* Undo / redo (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z): our own history, because the browser's is wiped every time the editor adds a tab, auto-closes a tag, or presses Enter for you */
 var undoS = [], redoS = [], undoCur = { v: "", s: 0, e: 0 }, undoKey = null, undoT = 0, undoBusy = false;
 function undoSync(force) {
