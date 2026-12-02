@@ -13,6 +13,7 @@ import pysprint from "../../netlify/functions/pysprint.js";
 import pystorm from "../../netlify/functions/pystorm.js";
 import tagstorm from "../../netlify/functions/tagstorm.js";
 import istlab from "../../netlify/functions/istlab.js";
+import rubric from "../../netlify/functions/rubric.js";
 import gdoc from "./gdoc.js";
 import { runAwards } from "./awards.js";
 
@@ -30,6 +31,7 @@ export default {
     if (path === "/api/pystorm") return pystorm(req);
     if (path === "/api/tagstorm") return tagstorm(req);
     if (path === "/api/istlab") return istlab(req);
+    if (path === "/api/rubric") return rubric(req);
     if (path === "/api/gdoc") return gdoc(req);
     if (path.startsWith("/api/")) return data(req);
     if (path === "/sat") return env.ASSETS.fetch(new Request(new URL("/sat-english/", req.url), req));

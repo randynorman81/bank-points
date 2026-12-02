@@ -75,6 +75,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .steps li:before{content:counter(s);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
 svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .hide{display:none!important}
+#account{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#cdd6ea;min-height:40px}
+#account .who{color:#fff;font-weight:600}
+#account button{background:transparent;color:#fff;border:1px solid #4a5b86;padding:5px 10px;border-radius:6px;font:inherit;cursor:pointer}
+#account button:hover{background:#25355c}
+#account .bad{padding:3px 8px;border-radius:6px}
 </style>
 </head>
 <body>
@@ -85,15 +90,19 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
     <button data-act="nav" data-v="roster">Roster</button>
     <button data-act="nav" data-v="help">Help &amp; Backup</button>
   </nav>
+  <div id="account"><span id="gbtn"></span><span id="acctinfo"></span></div>
 </header>
 <main id="app"></main>
 <div id="modal"></div>
 <div id="toast"></div>
+<script src="merge.js?v=1"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 'use strict';
 /* =====================================================================
    Rubric Scanner — free, offline-friendly bubble-sheet rubric grader.
-   Photos are processed entirely in this browser. Nothing is uploaded.
+   Photos are processed entirely in this browser and are never uploaded.
+   A signed-in teacher's rubrics, roster and scores are saved to their account.
    ===================================================================== */
 const CDN={
   pdflib:'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',
@@ -115,10 +124,115 @@ function toast(msg,err){const t=$('#toast');t.textContent=msg;t.className='on'+(
 
 /* ---------------------------- storage ---------------------------- */
 const KEY='rubricScanner.v1';
-let DB={version:1,assignments:[],roster:[],settings:{cutoff:70,autoSave:true},lastBackup:null,lastChange:null};
+const blankDB=()=>({version:1,assignments:[],roster:[],settings:{cutoff:70,autoSave:true},lastBackup:null,lastChange:null,deleted:{},rosterAt:0,settingsAt:0,owner:null,unsynced:false});
+let DB=blankDB();
 let storageOK=true;
 function loadDB(){try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);if(d&&Array.isArray(d.assignments))DB=Object.assign(DB,d);DB.settings=Object.assign({cutoff:70,autoSave:true},DB.settings||{})}}catch(e){storageOK=false}}
-function saveDB(){DB.lastChange=Date.now();try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){storageOK=false;toast('Could not save on this device. Export a backup from Help & Backup!',true)}}
+function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){storageOK=false;toast(AUTH?'Could not keep a copy on this device.':'Could not save on this device. Export a backup from Help & Backup!',true)}}
+let dbRev=0;
+function saveDB(){DB.lastChange=Date.now();DB.unsynced=true;dbRev++;writeLocal();scheduleSync()}
+/* remember when things were removed or changed, so devices sharing one account don't undo each other */
+function dropResult(a,sid){delete a.results[sid];(a.gone=a.gone||{})[sid]=Date.now()}
+function dropAssignment(a){DB.assignments=DB.assignments.filter(x=>x!==a);(DB.deleted=DB.deleted||{})[a.id]=Date.now()}
+const rosterChanged=()=>{DB.rosterAt=Date.now()};
+const settingsChanged=()=>{DB.settingsAt=Date.now()};
+
+/* ------------------------ teacher account ------------------------- */
+const API='/api/rubric',GOOGLE_CLIENT_ID='735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com',AKEY='rubricScanner.auth';
+let AUTH=null,SYNC={state:'idle',msg:'',at:0},syncTimer=null,syncing=null,staleView=false;
+function loadAuth(){try{AUTH=JSON.parse(localStorage.getItem(AKEY))}catch(e){AUTH=null}}
+function setAuth(v){AUTH=v;try{v?localStorage.setItem(AKEY,JSON.stringify(v)):localStorage.removeItem(AKEY)}catch(e){}}
+async function api(body){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!j)throw new Error('The server did not answer ('+r.status+').');
+  return j;
+}
+function setSync(state,msg){SYNC.state=state;SYNC.msg=msg||'';if(state==='saved')SYNC.at=Date.now();drawAccount()}
+function scheduleSync(delay){if(!AUTH)return;clearTimeout(syncTimer);if(SYNC.state!=='saving')setSync('pending');syncTimer=setTimeout(syncNow,delay==null?1200:delay)}
+function syncNow(){
+  if(!AUTH)return Promise.resolve(false);
+  if(syncing)return syncing;
+  clearTimeout(syncTimer);
+  syncing=doSync().finally(()=>{syncing=null});
+  return syncing;
+}
+async function doSync(){
+  const token=AUTH.token,rev=dbRev;setSync('saving');
+  try{
+    const res=await api({action:'sync',token,data:{assignments:DB.assignments,roster:DB.roster,rosterAt:DB.rosterAt,settings:DB.settings,settingsAt:DB.settingsAt,deleted:DB.deleted}});
+    if(!AUTH||AUTH.token!==token)return false;
+    if(res.needLogin){setAuth(null);setSync('idle');showGoogleButton();toast(res.error,true);render();return false}
+    if(!res.ok){setSync('error',res.error);return false}
+    const changed=applyRemote(res.data);
+    if(dbRev===rev){DB.unsynced=false;setSync('saved')}else scheduleSync();
+    writeLocal();
+    if(changed)staleView=true;
+    refreshView();
+    return dbRev===rev;
+  }catch(e){setSync('error',navigator.onLine===false?'Offline. Will save when you reconnect.':'Could not reach your account. Will try again.');clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,20000);return false}
+}
+/* update the objects the screen is already using, so an open review keeps pointing at the right rubric */
+function applyRemote(remote){
+  const before=JSON.stringify([DB.assignments,DB.roster,DB.settings]);
+  const m=RSMerge.doc(DB,remote);const old=new Map(DB.assignments.map(a=>[a.id,a]));
+  DB.assignments=m.assignments.map(n=>{const o=old.get(n.id);if(!o)return n;
+    const res=o.results||{};for(const k in res)if(!n.results[k])delete res[k];Object.assign(res,n.results);
+    for(const k in o)if(!(k in n))delete o[k];return Object.assign(o,n,{results:res})});
+  DB.roster=m.roster;DB.rosterAt=m.rosterAt;DB.deleted=m.deleted;DB.settingsAt=m.settingsAt;DB.settings=Object.assign({cutoff:70,autoSave:true},m.settings);
+  return before!==JSON.stringify([DB.assignments,DB.roster,DB.settings]);
+}
+/* redraw after new data arrives, but never while the teacher is typing or has a window open */
+function refreshView(){
+  if(!staleView||V.name==='build'||$('#modal').classList.contains('on'))return;
+  const f=document.activeElement;if(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName))return;
+  const t=$('#rtext');if(t&&t.value.trim())return;
+  staleView=false;const y=window.scrollY;render();window.scrollTo(0,y);
+}
+function drawAccount(){
+  const el=$('#acctinfo');if(!el)return;
+  $('#gbtn').classList.toggle('hide',!!AUTH);
+  if(!AUTH){el.innerHTML='';return}
+  const st={pending:'Saving…',saving:'Saving…',saved:'Saved to your account ✓',error:'',idle:''}[SYNC.state];
+  el.innerHTML=`<span class="row" style="gap:10px"><span class="who" title="${esc(AUTH.email)}">${esc(AUTH.name||AUTH.email)}</span>${SYNC.state==='error'?`<span class="bad">${esc(SYNC.msg)}</span><button data-act="syncnow">Retry</button>`:`<span>${st}</span>`}<button data-act="signout">Sign out</button></span>`;
+}
+let gsiReady=false;
+function showGoogleButton(tries){
+  if(AUTH)return;
+  if(!(window.google&&google.accounts&&google.accounts.id)){
+    if((tries||0)<40)setTimeout(()=>showGoogleButton((tries||0)+1),250);
+    else $('#gbtn').textContent='Google sign-in did not load. Check your connection and reload.';
+    return;
+  }
+  if(!gsiReady){google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onCredential,hd:'socialcircleschools.org'});gsiReady=true}
+  const el=$('#gbtn');el.innerHTML='';google.accounts.id.renderButton(el,{type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'rectangular'});
+}
+async function onCredential(resp){
+  try{
+    const res=await api({action:'login',credential:resp.credential});
+    if(!res.ok){toast(res.error||'Could not sign in.',true);return}
+    await signedIn(res);
+  }catch(e){toast('Could not sign in. Check your connection and try again.',true)}
+}
+async function signedIn(res){
+  if(DB.owner&&DB.owner!==res.email){
+    if(!await ask(`This device holds data saved under <b>${esc(DB.owner)}</b>. Remove it from this device and sign in as <b>${esc(res.email)}</b>?`,'Remove and sign in',true)){api({action:'logout',token:res.token}).catch(()=>{});return}
+    DB=blankDB();QUEUE=[];builder=null;go('home');
+  }
+  setAuth({token:res.token,email:res.email,name:res.name});DB.owner=res.email;writeLocal();
+  drawAccount();render();
+  if(await syncNow())toast('Signed in. Your rubrics and scores are saved to your account.');
+}
+async function signOut(){
+  const saved=await syncNow();
+  showModal(`<div style="font-size:15px;margin-bottom:8px"><b>Sign out</b></div><p class="small">${saved?'Everything is saved to your account. On a shared or classroom computer, also remove the copy on this device.':'<span style="color:var(--bad)">Some changes have not reached your account yet, so the copy on this device will be kept.</span>'}</p>
+  <div class="row" style="justify-content:flex-end"><button class="b" id="so0">Cancel</button><button class="b" id="so1">Sign out, keep copy here</button>${saved?'<button class="b p" id="so2">Sign out and remove from this device</button>':''}</div>`,'sm');
+  const done=wipe=>{const token=AUTH&&AUTH.token;closeModal();clearTimeout(syncTimer);setAuth(null);if(token)api({action:'logout',token}).catch(()=>{});
+    if(wipe){DB=blankDB();QUEUE=[];builder=null;writeLocal()}
+    if(window.google&&google.accounts)google.accounts.id.disableAutoSelect();
+    setSync('idle');showGoogleButton();go('home');toast('Signed out')};
+  $('#so0').onclick=closeModal;$('#so1').onclick=()=>done(false);if(saved)$('#so2').onclick=()=>done(true);
+}
 const getA=id=>DB.assignments.find(a=>a.id===id);
 const getAByCode=c=>DB.assignments.find(a=>a.code===c);
 const normId=s=>String(s??'').replace(/\D/g,'').replace(/^0+(?=\d)/,'');
@@ -482,10 +596,11 @@ function afterRender(){
   if(V.name==='assign'&&V.tab==='scan')bindDrop();
 }
 function storageBanner(){
+  if(AUTH)return'';
   if(!storageOK)return`<div class="banner bad">This browser isn't letting the app save data. Your work lasts only until you close this page. Use <b>Help &amp; Backup → Export backup</b> before leaving.</div>`;
   const hasData=DB.assignments.some(a=>Object.keys(a.results||{}).length);
   const stale=hasData&&(!DB.lastBackup||DB.lastChange-DB.lastBackup>3*86400000);
-  return stale?`<div class="banner warn">Grades are saved only in this browser on this device. <a href="#" data-act="nav" data-v="help">Export a backup</a> now and then so nothing is lost.</div>`:'';
+  return stale?`<div class="banner warn">Grades are saved only in this browser on this device. <b>Sign in with Google</b> (top right) to save them to your account, or <a href="#" data-act="nav" data-v="help">export a backup</a>.</div>`:'';
 }
 
 /* ------------------------------ HOME ------------------------------ */
@@ -505,7 +620,7 @@ function homeHTML(){
     ${DB.assignments.length?'<button class="b p" data-act="new">+ New rubric</button>':''}</div></div>
     ${DB.assignments.length?`<div class="alist">${cards}</div>`:`<div class="card"><h2>Welcome! Here's how it works</h2>
     <ol class="steps"><li><b>Build a rubric</b>: criteria, score levels, and points.</li><li><b>Print bubble sheets</b>: blank, or with each student's ID already filled in from your roster.</li>
-    <li><b>Grade by hand</b>: fill one bubble per row.</li><li><b>Take photos or scan</b> the stack and upload them. The app reads every bubble <b>on this device</b>. Nothing is uploaded, and it's free.</li>
+    <li><b>Grade by hand</b>: fill one bubble per row.</li><li><b>Take photos or scan</b> the stack and upload them. The app reads every bubble <b>on this device</b>. Photos are never uploaded, and it's free.</li>
     <li><b>Review only what's flagged</b>, then see class analytics and download an Excel gradebook.</li></ol>
     <button class="b p" data-act="new">+ Create your first rubric</button></div>`}`;
 }
@@ -590,9 +705,9 @@ function saveBuilder(){
   if(a.levels.some(l=>!String(l.label).trim())){msg.textContent='Every level needs a label.';return}
   if(isFpz(a)&&a.criteria.some(c=>!(+c.full>0))){msg.textContent='Every criterion needs full credit points (more than 0).';return}
   if(a.code<1){msg.textContent='Too many rubrics on this device (max 1023). Delete some old ones.';return}
-  DB.settings.teacher=a.teacher;
-  const i=DB.assignments.findIndex(x=>x.id===a.id);const copy=JSON.parse(JSON.stringify(a));
-  if(i>=0){copy.results=DB.assignments[i].results;DB.assignments[i]=copy}else DB.assignments.push(copy);
+  if(DB.settings.teacher!==a.teacher){DB.settings.teacher=a.teacher;settingsChanged()}
+  const i=DB.assignments.findIndex(x=>x.id===a.id);const copy=JSON.parse(JSON.stringify(a));copy.updated=Date.now();
+  if(i>=0){copy.results=DB.assignments[i].results;copy.gone=DB.assignments[i].gone;DB.assignments[i]=copy}else DB.assignments.push(copy);
   saveDB();builder=null;toast('Rubric saved');go('assign',{aid:a.id,tab:'print'});
 }
 
@@ -806,7 +921,7 @@ function saveReview(){
   const{a,q}=RV;const roster=rosterById();const st=roster.get(normId(RV.id));
   if(validateRV(st,a.results[RV.id]&&RV.id!==RV.origId).length)return;
   const sid=RV.id.padStart(a.idDigits,'0');
-  if(RV.origId&&RV.origId!==sid)delete a.results[RV.origId];
+  if(RV.origId&&RV.origId!==sid)dropResult(a,RV.origId);
   const per=a.usePeriod?(+RV.period||+(st&&st.period)||null):(+(st&&st.period)||null);
   a.results[sid]={sid,period:per,choices:RV.choices.map(v=>v==null?-1:v),at:Date.now(),src:RV.mode==='scan'?(q.status==='saved'?'edited':'scan-reviewed'):RV.mode==='edit'?'edited':'manual'};
   saveDB();
@@ -943,25 +1058,25 @@ function rosterHTML(){
   <textarea id="rtext" rows="9" style="width:100%" placeholder="104523, Jordan Smith, 2&#10;104588, Ava Lopez, 2&#10;104601, Liam Chen, 4"></textarea>
   <div class="row" style="margin-top:8px"><button class="b p" data-act="radd">Add / update</button><label class="b">Upload CSV<input type="file" accept=".csv,.txt,text/csv" class="hide" data-chg="rosterFile"></label>
   ${R.length?'<button class="b d" data-act="rclear">Clear roster</button>':''}</div><div id="rmsg" class="small" style="margin-top:6px"></div>
-  <p class="tiny mut">Students with the same ID are updated, not duplicated. The roster is stored only in this browser.</p></div>
+  <p class="tiny mut">Students with the same ID are updated, not duplicated. ${AUTH?'The roster is saved to your account.':'The roster is stored only in this browser unless you sign in.'}</p></div>
   <div class="card"><h2>${R.length} students</h2>${R.length?`<div class="tw" style="max-height:60vh"><table><thead><tr><th>ID</th><th>Name</th><th>Per</th><th></th></tr></thead><tbody>${R.map(s=>`<tr><td>${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.period||'')}</td><td><button class="b sm d" data-act="rdel" data-sid="${esc(s.id)}">✕</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="small mut">No students yet.</p>'}</div></div>`;
 }
 function addRoster(text){
-  const{out,errs}=parseRoster(text);const m=new Map(DB.roster.map(s=>[normId(s.id),s]));out.forEach(s=>m.set(s.id,s));DB.roster=[...m.values()];saveDB();render();
+  const{out,errs}=parseRoster(text);const m=new Map(DB.roster.map(s=>[normId(s.id),s]));out.forEach(s=>m.set(s.id,s));DB.roster=[...m.values()];if(out.length)rosterChanged();saveDB();render();
   const msg=$('#rmsg');if(msg)msg.innerHTML=`<span style="color:var(--ok)">Added/updated ${out.length} student(s).</span>${errs.length?`<br><span style="color:var(--bad)">Skipped ${errs.length} line(s) with no numeric ID: ${esc(errs.slice(0,3).join(' | '))}${errs.length>3?'…':''}</span>`:''}`;
 }
 
 /* ------------------------------- HELP ------------------------------- */
 function helpHTML(){
   return`<h1>Help &amp; Backup</h1><div class="grid2"><div>
-  <div class="card"><h2>Backup &amp; restore</h2><p class="small">Everything (rubrics, roster, grades) is saved <b>only in this browser on this device</b>. Clearing browser data or switching computers will lose it unless you have a backup.</p>
+  <div class="card"><h2>Backup &amp; restore</h2><p class="small">${AUTH?`You're signed in as <b>${esc(AUTH.email)}</b>. Rubrics, roster and grades are <b>saved to your account</b>, so you can sign in on another computer or phone and see them. A backup file is an extra copy.`:'Everything (rubrics, roster, grades) is saved <b>only in this browser on this device</b>. <b>Sign in with Google</b> (top right) to save it to your teacher account, or keep a backup file.'}</p>
   <div class="row"><button class="b p" data-act="backup">Export backup</button><label class="b">Restore from backup<input type="file" accept=".json,application/json" class="hide" data-chg="restore"></label></div>
-  <p class="tiny mut">Last backup: ${DB.lastBackup?new Date(DB.lastBackup).toLocaleString():'never'}. Restoring <b>replaces</b> everything in this browser.</p></div>
+  <p class="tiny mut">Last backup: ${DB.lastBackup?new Date(DB.lastBackup).toLocaleString():'never'}. Restoring <b>replaces</b> everything in this browser${AUTH?' and in your account':''}.</p></div>
   <div class="card"><h2>Getting great scans</h2><ul class="small" style="padding-left:18px;margin:0">
   <li>Lay the sheet <b>flat</b> on a darker table. Shoot from straight above with all <b>6 black squares</b> visible.</li>
   <li>Use even light and avoid your phone's shadow. No flash glare.</li><li>Or scan the whole stack on the copier to one PDF. That's the fastest and most reliable method.</li>
   <li>iPhone photos: if uploads fail, set Settings → Camera → Formats → <b>Most Compatible</b>.</li></ul></div>
-  <div class="card"><h2>Sharing with other teachers</h2><p class="small">Open a rubric and click <b>Share rubric file</b>. Another teacher uses <b>Import rubric</b> on the Rubrics page. Sheets printed from either copy scan correctly on both, because they share the same code bar. Each teacher keeps their own grades on their own device.</p></div>
+  <div class="card"><h2>Sharing with other teachers</h2><p class="small">Open a rubric and click <b>Share rubric file</b>. Another teacher uses <b>Import rubric</b> on the Rubrics page. Sheets printed from either copy scan correctly on both, because they share the same code bar. Each teacher keeps their own grades.</p></div>
   </div><div>
   <div class="card"><h2>How it keeps grading accurate</h2><ul class="small" style="padding-left:18px;margin:0">
   <li><b>Code bar</b>: every sheet is tied to its rubric, so a sheet can't be graded with the wrong rubric.</li>
@@ -970,14 +1085,24 @@ function helpHTML(){
   <li><b>Nothing is guessed.</b> A row with no mark, two marks, or a faint or odd mark (check, X, circle, highlighter) is <b>flagged</b> and waits for you.</li>
   <li>Unreadable ID digits, IDs not on your roster, and students already scored are all flagged before saving.</li>
   <li>The picture is shown with what the app read circled, so you can check any sheet in seconds.</li></ul></div>
-  <div class="card"><h2>Privacy &amp; cost</h2><p class="small">Free, with no accounts and no AI. Photos are processed inside your browser and never uploaded. Helper libraries (PDF and Excel) load from public CDNs.</p></div></div></div>`;
+  <div class="card"><h2>Privacy &amp; cost</h2><p class="small">Free, with no AI. Photos are processed inside your browser and never uploaded. If a teacher signs in, rubrics, the roster and scores (not photos) are saved to that teacher's account on the class website. Only approved teacher accounts can sign in. Helper libraries (PDF and Excel) load from public CDNs.</p></div></div></div>`;
 }
 async function doBackup(){DB.lastBackup=Date.now();saveDB();await saveFile(`rubric_scanner_backup_${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(DB),'application/json');render()}
 async function readJSONFile(f){try{return JSON.parse(await f.text())}catch(e){toast('That file isn\'t a valid backup/rubric file.',true);return null}}
 
+/* a restore replaces everything, including what is saved in the account */
+function restoreDB(d){
+  const old=DB,now=Date.now();DB=Object.assign(blankDB(),d,{owner:old.owner,deleted:Object.assign({},old.deleted,d.deleted),rosterAt:now,settingsAt:now});
+  const was=new Map(old.assignments.map(a=>[a.id,a]));
+  for(const a of DB.assignments){const o=was.get(a.id);was.delete(a.id);delete DB.deleted[a.id];a.updated=now;a.results=a.results||{};
+    a.gone=Object.assign({},o&&o.gone,a.gone);for(const sid in a.results){a.results[sid].mod=now;delete a.gone[sid]}
+    if(o)for(const sid in o.results)if(!a.results[sid])a.gone[sid]=now}
+  for(const id of was.keys())DB.deleted[id]=now;
+}
+
 /* ------------------------------ MODALS ------------------------------ */
 function showModal(html,size){const m=$('#modal');m.innerHTML=`<div class="mbox ${size==='sm'?'sm':''}">${html}</div>`;m.classList.add('on');document.body.style.overflow='hidden'}
-function closeModal(){const m=$('#modal');m.classList.remove('on');m.innerHTML='';document.body.style.overflow='';RV=null}
+function closeModal(){const m=$('#modal');m.classList.remove('on');m.innerHTML='';document.body.style.overflow='';RV=null;setTimeout(()=>refreshView(),300)}
 function ask(msg,ok,danger){return new Promise(res=>{showModal(`<div style="font-size:15px;margin-bottom:16px">${msg}</div><div class="row" style="justify-content:flex-end"><button class="b" id="mno">Cancel</button><button class="b ${danger?'d':'p'}" id="myes">${esc(ok||'OK')}</button></div>`,'sm');
   $('#mno').onclick=()=>{closeModal();res(false)};$('#myes').onclick=()=>{closeModal();res(true)}})}
 
@@ -993,8 +1118,8 @@ document.addEventListener('click',async e=>{
     case'new':builder=blankRubric();go('build');break;
     case'edit':builder=JSON.parse(JSON.stringify(getA(t.dataset.id)));go('build');break;
     case'open':go('assign',{aid:t.dataset.id,tab:Object.keys(getA(t.dataset.id).results||{}).length?'grades':'print'});break;
-    case'dup':{const s=getA(t.dataset.id);const c=JSON.parse(JSON.stringify(s));c.id='a'+Date.now().toString(36);c.code=newCode();c.name=s.name+' (copy)';c.results={};c.created=Date.now();DB.assignments.push(c);saveDB();toast('Duplicated. It has its own new code, so print new sheets for it.');render();break}
-    case'del':{const s=getA(t.dataset.id);const n=Object.keys(s.results||{}).length;if(await ask(`Delete <b>${esc(s.name)}</b>${n?` and its <b>${n} saved score(s)</b>`:''}? This can't be undone.`,'Delete',true)){DB.assignments=DB.assignments.filter(x=>x!==s);saveDB();render()}break}
+    case'dup':{const s=getA(t.dataset.id);const c=JSON.parse(JSON.stringify(s));c.id='a'+Date.now().toString(36);c.code=newCode();c.name=s.name+' (copy)';c.results={};delete c.gone;c.created=c.updated=Date.now();DB.assignments.push(c);saveDB();toast('Duplicated. It has its own new code, so print new sheets for it.');render();break}
+    case'del':{const s=getA(t.dataset.id);const n=Object.keys(s.results||{}).length;if(await ask(`Delete <b>${esc(s.name)}</b>${n?` and its <b>${n} saved score(s)</b>`:''}? This can't be undone.`,'Delete',true)){dropAssignment(s);saveDB();render()}break}
     case'exportAll':exportAllXLSX();break;
     case'tab':V.tab=t.dataset.v;render();break;
     case'cadd':builder.criteria.push(isFpz(builder)?{name:'',full:10,partial:true}:{name:''});render();break;
@@ -1013,15 +1138,17 @@ document.addEventListener('click',async e=>{
     case'rvclose':closeModal();break;
     case'rvsave':saveReview();break;
     case'rvdiscard':{const q=RV.q;closeModal();if(await ask('Discard this sheet without saving a score?','Discard',true)){q.status='discarded';refreshScan()}else openReview(q);break}
-    case'rvdelete':{const sid=RV.origId,aa=RV.a;closeModal();if(await ask(`Delete the score for <b>${esc(sid)}</b>?`,'Delete',true)){delete aa.results[sid];saveDB();render()}break}
+    case'rvdelete':{const sid=RV.origId,aa=RV.a;closeModal();if(await ask(`Delete the score for <b>${esc(sid)}</b>?`,'Delete',true)){dropResult(aa,sid);saveDB();render()}break}
     case'gsort':gbSort={k:t.dataset.v,dir:gbSort.k===t.dataset.v?-gbSort.dir:(t.dataset.v==='pct'?-1:1)};render();break;
     case'gedit':openReview(null,{aid:V.aid,existing:a.results[t.dataset.sid]});break;
     case'csv':exportCSV(a);break;
     case'xlsx':exportXLSX(a);break;
     case'radd':addRoster($('#rtext').value);break;
-    case'rclear':if(await ask('Remove all students from the roster? (Saved grades are kept.)','Clear',true)){DB.roster=[];saveDB();render()}break;
-    case'rdel':DB.roster=DB.roster.filter(s=>normId(s.id)!==normId(t.dataset.sid));saveDB();render();break;
+    case'rclear':if(await ask('Remove all students from the roster? (Saved grades are kept.)','Clear',true)){DB.roster=[];rosterChanged();saveDB();render()}break;
+    case'rdel':DB.roster=DB.roster.filter(s=>normId(s.id)!==normId(t.dataset.sid));rosterChanged();saveDB();render();break;
     case'backup':doBackup();break;
+    case'syncnow':syncNow();break;
+    case'signout':signOut();break;
   }
 });
 document.addEventListener('input',e=>{const el=e.target;
@@ -1036,25 +1163,32 @@ document.addEventListener('change',async e=>{const el=e.target;
     updateReview();return}
   const k=el.dataset.chg;if(!k)return;
   if(k==='scanFiles'){const f=[...el.files];el.value='';if(f.length)scanFiles(f)}
-  else if(k==='autoSave'){DB.settings.autoSave=el.checked;saveDB()}
+  else if(k==='autoSave'){DB.settings.autoSave=el.checked;settingsChanged();saveDB()}
   else if(k==='statPer'){statPer=el.value;render()}
-  else if(k==='cutoff'){DB.settings.cutoff=Math.max(0,Math.min(100,+el.value||0));saveDB();render()}
+  else if(k==='cutoff'){DB.settings.cutoff=Math.max(0,Math.min(100,+el.value||0));settingsChanged();saveDB();render()}
   else if(k==='rosterFile'){const f=el.files[0];el.value='';if(f)addRoster(await f.text())}
   else if(k==='restore'){const f=el.files[0];el.value='';if(!f)return;const d=await readJSONFile(f);if(!d)return;
     if(!Array.isArray(d.assignments)){toast('That isn\'t a Rubric Scanner backup.',true);return}
-    if(await ask(`Replace everything in this browser with the backup (${d.assignments.length} rubric(s), ${(d.roster||[]).length} students)?`,'Replace',true)){DB=Object.assign({version:1,assignments:[],roster:[],settings:{cutoff:70,autoSave:true}},d);saveDB();toast('Backup restored');go('home')}}
+    if(await ask(`Replace everything in this browser with the backup (${d.assignments.length} rubric(s), ${(d.roster||[]).length} students)?`,'Replace',true)){restoreDB(d);saveDB();toast('Backup restored');go('home')}}
   else if(k==='importRubric'){const f=el.files[0];el.value='';if(!f)return;const d=await readJSONFile(f);if(!d)return;const r=d.rubric||d;
     if(!r||!Array.isArray(r.criteria)||!Array.isArray(r.levels)||!r.code){toast('That isn\'t a Rubric Scanner rubric file.',true);return}
-    const ex=getAByCode(r.code);r.results={};r.created=Date.now();r.id='a'+Date.now().toString(36);
+    const ex=getAByCode(r.code);r.results={};delete r.gone;r.created=r.updated=Date.now();r.id='a'+Date.now().toString(36);
     if(ex){if(!await ask(`You already have a rubric with code #${r.code} (<b>${esc(ex.name)}</b>). Replace its rubric? Its saved scores are kept only if the layout matches.`,'Replace',true))return;
       const same=ex.criteria.length===r.criteria.length&&ex.levels.length===r.levels.length&&ex.idDigits===r.idDigits&&!!ex.usePeriod===!!r.usePeriod;
-      r.id=ex.id;r.results=same?ex.results:{};DB.assignments[DB.assignments.indexOf(ex)]=r}
+      r.id=ex.id;r.results=same?ex.results:{};r.gone=Object.assign({},ex.gone);if(!same)for(const sid in ex.results)r.gone[sid]=Date.now();DB.assignments[DB.assignments.indexOf(ex)]=r}
     else DB.assignments.push(r);saveDB();toast('Rubric imported');render()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').classList.contains('on')&&!RV)closeModal()});
 window.addEventListener('beforeunload',e=>{if(QUEUE.some(q=>q.status==='review'||q.status==='proc')){e.preventDefault();e.returnValue=''}});
 
-loadDB();render();
+window.addEventListener('online',()=>syncNow());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden||DB.unsynced)syncNow()});
+document.addEventListener('focusout',()=>setTimeout(refreshView,200));
+window.addEventListener('storage',e=>{if(e.key===AKEY){loadAuth();drawAccount();showGoogleButton();if(AUTH)syncNow()}});
+window.addEventListener('beforeunload',e=>{if(AUTH&&DB.unsynced&&!storageOK){e.preventDefault();e.returnValue=''}});
+
+loadDB();loadAuth();render();drawAccount();
+if(AUTH)syncNow();else showGoogleButton();
 // test hooks
 window.__RS={G,drawSheet,canvasDrawer,prepWork,locateSheet,readSheet,renderRectified,codeBits,bitsToCode,blankRubric,DB:()=>DB,scanFiles,QUEUE:()=>QUEUE,maxTotal,scoreOf,buildSheetsPdf};
 </script>
