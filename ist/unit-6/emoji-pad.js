@@ -21,5 +21,11 @@
     ["Symbols: Shapes", "\u25A0 \u25A1 \u25A2 \u25A3 \u25A4 \u25A5 \u25A6 \u25A7 \u25A8 \u25A9 \u25AA \u25AB \u25AC \u25B2 \u25B3 \u25B4 \u25B5 \u25B6 \u25B7 \u25B8 \u25B9 \u25BA \u25BB \u25BC \u25BD \u25BE \u25BF \u25C0 \u25C1 \u25C2 \u25C3 \u25C4 \u25C5 \u25C6 \u25C7 \u25C8 \u25C9 \u25CA \u25CB \u25CC \u25CD \u25CE \u25CF \u25D0 \u25D1 \u25D2 \u25D3 \u25D4 \u25D5 \u25D6 \u25D7 \u25D8 \u25D9 \u25DA \u25DB \u25DC \u25DD \u25DE \u25DF \u2B1B \u2B1C \u2B50 \u2B55 \u2BC3 \u2B22 \u2B23 \u2B24 "],
     ["Symbols: Lines &amp; Blocks", "\u2500 \u2502 \u250C \u2510 \u2514 \u2518 \u251C \u2524 \u252C \u2534 \u253C \u2550 \u2551 \u2554 \u2557 \u255A \u255D \u2560 \u2563 \u2566 \u2569 \u256C \u2591 \u2592 \u2593 \u2588 \u2580 \u2584 \u258C \u2590 \u2581 \u2582 \u2583 \u2585 \u2586 \u2587 \u258F \u258E \u258D \u2576 \u2574 \u2577 \u2575 \u2022 \u00B7 \u2219 \u22C5 \u2014 \u2013 \u2015 \u2012 \u2010 \u2018 \u2019 \u201C \u201D \u201E \u201A \u2039 \u203A "]
   ];
+  /* Some emojis (sun, heart, airplane...) are drawn as plain black symbols unless the invisible "show as emoji" mark
+     (U+FE0F) follows them, so add it to those in the emoji groups. The "Symbols" groups stay plain, so they can take a color. */
+  G.forEach(function (g) {
+    if (/^Symbols/.test(g[0])) return;
+    g[1] = g[1].trim().split(/\s+/).map(function (c) { return /^\p{Emoji}$/u.test(c) && !/\p{Emoji_Presentation}/u.test(c) ? c + "\uFE0F" : c; }).join(" ");
+  });
   root.EMOJI_PAD = G;
 })(window);
