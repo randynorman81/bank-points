@@ -74,7 +74,7 @@ async function sync(body, user) {
   if (!isObj(d) || !Array.isArray(d.assignments) || !Array.isArray(d.roster)) return { error: "Nothing to save." };
   if (d.assignments.length > MAX_RUBRICS || !d.assignments.every(goodRubric)) return { error: "One of the rubrics looks damaged and could not be saved." };
   const M = globalThis.RSMerge, who = enc(user.email), prefix = "a:" + who + ":";
-  const incoming = { roster: d.roster, rosterAt: d.rosterAt, settings: isObj(d.settings) ? d.settings : {}, settingsAt: d.settingsAt, deleted: isObj(d.deleted) ? d.deleted : {} };
+  const incoming = { roster: d.roster, rosterAt: d.rosterAt, settings: isObj(d.settings) ? d.settings : {}, settingsAt: d.settingsAt, deleted: isObj(d.deleted) ? d.deleted : {}, renumbers: Array.isArray(d.renumbers) ? d.renumbers.slice(-100) : [] };
   const core = await update("core:" + who, (cur) => (cur ? M.core(incoming, cur) : M.core(incoming, {})));
   const mine = new Map(d.assignments.map((a) => [a.id, a]));
   const stored = ((await store().list({ prefix })).blobs || []).map((b) => b.key.slice(prefix.length));

@@ -20,7 +20,10 @@
       if (!all[sid] || resStamp(r) > resStamp(all[sid])) all[sid] = r;
     }
     for (const sid in all) if ((gone[sid] || 0) >= resStamp(all[sid])) delete all[sid];
-    return Object.assign({}, base, { results: all, gone });
+    const out = Object.assign({}, base, { results: all, gone });
+    const printed = Math.max(+(x && x.rosterPrintedAt) || 0, +(y && y.rosterPrintedAt) || 0);
+    if (printed) out.rosterPrintedAt = printed;
+    return out;
   }
 
   /* a rubric deleted on one device stays deleted, unless it was edited or scored again afterwards */
@@ -40,10 +43,17 @@
     return { roster: [...m.values()], rosterAt: tx };
   }
 
+  /* the history of roster renumbering, from both copies, oldest first */
+  function renumbers(x, y) {
+    const m = new Map();
+    for (const e of (x || []).concat(y || [])) if (e && e.at && e.map) m.set(e.at, e);
+    return [...m.values()].sort((p, q) => p.at - q.at).slice(-100);
+  }
+
   function core(x, y) {
     const tx = +x.settingsAt || 0, ty = +y.settingsAt || 0;
     const settings = ty > tx ? Object.assign({}, x.settings, y.settings) : Object.assign({}, y.settings, x.settings);
-    return Object.assign({ settings, settingsAt: Math.max(tx, ty), deleted: maxMap(x.deleted, y.deleted) }, roster(x, y));
+    return Object.assign({ settings, settingsAt: Math.max(tx, ty), deleted: maxMap(x.deleted, y.deleted), renumbers: renumbers(x.renumbers, y.renumbers) }, roster(x, y));
   }
 
   function doc(x, y) {

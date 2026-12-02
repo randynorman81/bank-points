@@ -18,8 +18,11 @@ main{max-width:1180px;margin:0 auto;padding:18px 14px 80px}
 h1{font-size:22px;margin:4px 0 14px}h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:14px 0 6px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.grid2.ros{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.ract{display:flex;gap:4px;justify-content:flex-end;flex-wrap:nowrap}
+@media(max-width:1000px){.ract{flex-wrap:wrap;min-width:104px}}
+@media(max-width:820px){.grid2,.grid2.ros{grid-template-columns:minmax(0,1fr)}}
 .mut{color:var(--mut)}.small{font-size:13px}.tiny{font-size:12px}
 button.b,label.b{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 13px;border-radius:7px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
 button.b:hover,label.b:hover{border-color:#b9c2d0}
@@ -95,7 +98,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 <main id="app"></main>
 <div id="modal"></div>
 <div id="toast"></div>
-<script src="merge.js?v=1"></script>
+<script src="merge.js?v=2"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 'use strict';
@@ -124,9 +127,10 @@ function toast(msg,err){const t=$('#toast');t.textContent=msg;t.className='on'+(
 
 /* ---------------------------- storage ---------------------------- */
 const KEY='rubricScanner.v1';
-const blankDB=()=>({version:1,assignments:[],roster:[],settings:{cutoff:70,autoSave:true},lastBackup:null,lastChange:null,deleted:{},rosterAt:0,settingsAt:0,owner:null,unsynced:false});
+const blankDB=()=>({version:1,assignments:[],roster:[],settings:{cutoff:70,autoSave:true},lastBackup:null,lastChange:null,deleted:{},renumbers:[],rosterAt:0,settingsAt:0,owner:null,unsynced:false});
 let DB=blankDB();
 let storageOK=true;
+function tidyRoster(){for(const s of DB.roster)s.id=normId(s.id)}
 function loadDB(){try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);if(d&&Array.isArray(d.assignments))DB=Object.assign(DB,d);DB.settings=Object.assign({cutoff:70,autoSave:true},DB.settings||{})}}catch(e){storageOK=false}}
 function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){storageOK=false;toast(AUTH?'Could not keep a copy on this device.':'Could not save on this device. Export a backup from Help & Backup!',true)}}
 let dbRev=0;
@@ -160,7 +164,7 @@ function syncNow(){
 async function doSync(){
   const token=AUTH.token,rev=dbRev;setSync('saving');
   try{
-    const res=await api({action:'sync',token,data:{assignments:DB.assignments,roster:DB.roster,rosterAt:DB.rosterAt,settings:DB.settings,settingsAt:DB.settingsAt,deleted:DB.deleted}});
+    const res=await api({action:'sync',token,data:{assignments:DB.assignments,roster:DB.roster,rosterAt:DB.rosterAt,settings:DB.settings,settingsAt:DB.settingsAt,deleted:DB.deleted,renumbers:DB.renumbers}});
     if(!AUTH||AUTH.token!==token)return false;
     if(res.needLogin){setAuth(null);setSync('idle');showGoogleButton();toast(res.error,true);render();return false}
     if(!res.ok){setSync('error',res.error);return false}
@@ -179,7 +183,7 @@ function applyRemote(remote){
   DB.assignments=m.assignments.map(n=>{const o=old.get(n.id);if(!o)return n;
     const res=o.results||{};for(const k in res)if(!n.results[k])delete res[k];Object.assign(res,n.results);
     for(const k in o)if(!(k in n))delete o[k];return Object.assign(o,n,{results:res})});
-  DB.roster=m.roster;DB.rosterAt=m.rosterAt;DB.deleted=m.deleted;DB.settingsAt=m.settingsAt;DB.settings=Object.assign({cutoff:70,autoSave:true},m.settings);
+  DB.roster=m.roster;tidyRoster();DB.rosterAt=m.rosterAt;DB.deleted=m.deleted;DB.renumbers=m.renumbers;DB.settingsAt=m.settingsAt;DB.settings=Object.assign({cutoff:70,autoSave:true},m.settings);
   return before!==JSON.stringify([DB.assignments,DB.roster,DB.settings]);
 }
 /* redraw after new data arrives, but never while the teacher is typing or has a window open */
@@ -594,6 +598,7 @@ function afterRender(){
   if(V.name==='build')drawBuilderPreview();
   if(V.name==='assign'&&V.tab==='print')drawPrintPreview();
   if(V.name==='assign'&&V.tab==='scan')bindDrop();
+  if(V.name==='roster')bindRosterDrag();
 }
 function storageBanner(){
   if(AUTH)return'';
@@ -748,7 +753,8 @@ async function doPdf(kind){
     if(!students.length){toast('No students to print.',true);return}label=p?'P'+p:'roster'}
   else{copies=Math.max(1,Math.min(200,+$('#pcopies').value||1));label='blank'}
   toast('Building PDF…');
-  try{const bytes=await buildSheetsPdf(a,students,copies);await saveFile(`${fileSafe(a.name)}_sheets_${label}.pdf`,new Blob([bytes],{type:'application/pdf'}))}
+  try{const bytes=await buildSheetsPdf(a,students,copies);const ok=await saveFile(`${fileSafe(a.name)}_sheets_${label}.pdf`,new Blob([bytes],{type:'application/pdf'}));
+    if(ok&&students){const now=Date.now();if(!label.startsWith('P'))a.rosterPrintedAt=now;else if(!staleNumbers(a))a.rosterPrintedAt=now;saveDB()}}
   catch(e){toast(e.message||'Could not build the PDF.',true)}
 }
 
@@ -818,9 +824,11 @@ function issuesFor(q,a){
 }
 function decideItem(q,a){
   const r=q.read;const iss=issuesFor(q,a);const roster=rosterById();const notes=[];
+  q.moved=r.id.ok?movedFrom(a,r.id.value):null;
+  if(q.moved)notes.push('Roster numbers changed after these sheets were printed');
   if(iss.length)notes.push(iss.length+' item(s) to check');
   (q.warnings||[]).forEach(w=>notes.push(WARN_TEXT[w]));
-  let blocked=iss.length>0||(q.warnings||[]).some(w=>w==='nomid'||w==='contrast');
+  let blocked=!!q.moved||iss.length>0||(q.warnings||[]).some(w=>w==='nomid'||w==='contrast');
   if(r.id.ok){
     const sid=r.id.value;const st=roster.get(normId(sid));q.sname=st?st.name:'';
     if(DB.roster.length&&!st){notes.push('ID not on roster');blocked=true}
@@ -861,7 +869,7 @@ function reviewHTML(){
     <select data-rv="row" data-i="${i}"><option value="">- choose -</option>${a.levels.map((l,j)=>hasLevel(a,i,j)?`<option value="${j}">${esc(l.label)} (${pts(a,i,j)} pts)</option>`:'').join('')}<option value="-1">Not scored (0 pts)</option></select></div>`).join('');
   return`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">${title}</h2><button class="b sm" data-act="rvclose">Close</button></div>
   <div class="${q&&q.img?'rv':''}">${q&&q.img?`<div><canvas id="rvc"></canvas><div class="tiny mut" style="margin-top:4px">Tip: tap any bubble on the picture to choose it. <span style="color:#16794a">■</span> read as filled · <span style="color:#d97706">■</span> needs your decision</div></div>`:''}
-  <div>${warns}<div class="rrow ${RV.idFlag?'flag':''}" id="rrid"><div class="row" style="justify-content:space-between"><b class="small">Student ID</b><span id="rbid"></span></div>
+  <div>${warns}${movedBanner()}<div class="rrow ${RV.idFlag?'flag':''}" id="rrid"><div class="row" style="justify-content:space-between"><b class="small">Student ID</b><span id="rbid"></span></div>
   <div class="row" style="margin-top:4px"><input id="rvid" inputmode="numeric" maxlength="${a.idDigits}" value="${esc(RV.id)}" data-rv="id" style="width:140px;font-size:17px;letter-spacing:2px">
   ${a.usePeriod?`<select data-rv="per" id="rvper"><option value="">Period…</option>${[1,2,3,4,5,6,7,8].map(p=>`<option ${String(RV.period)===String(p)?'selected':''} value="${p}">Period ${p}</option>`).join('')}</select>`:''}</div>
   <div class="small" id="rvname" style="margin-top:4px"></div></div>
@@ -1052,18 +1060,184 @@ function parseRoster(text){
   return{out,errs};
 }
 function rosterHTML(){
-  const R=DB.roster.slice().sort((x,y)=>(x.period||0)-(y.period||0)||String(x.name).localeCompare(String(y.name)));
-  return`<h1>Roster</h1><div class="grid2"><div class="card"><h2>Add students</h2>
+  const R=DB.roster.slice().sort((x,y)=>(x.period||0)-(y.period||0)||(+x.id)-(+y.id));
+  const periods=[...new Set(R.map(s=>s.period||''))];
+  if(rPer!==null&&!periods.some(p=>String(p)===rPer))rPer=null;
+  const shown=periods.filter(p=>rPer===null||String(p)===rPer);
+  const rows=shown.map(p=>{const L=periodList(p);return`<tr><td colspan="4" style="background:var(--acc2)"><div class="row" style="justify-content:space-between"><b>${p?'Period '+esc(p):'No period'} <span class="mut small">(${L.length})</span></b><button class="b sm" data-act="rsort" data-p="${esc(p)}">Sort A–Z by last name</button></div></td></tr>`+
+    L.map((s,i)=>`<tr draggable="true" data-sid="${esc(s.id)}"><td><b>${esc(s.id)}</b></td><td>${esc(s.name)}</td><td>${esc(s.period||'')}</td><td><div class="ract">
+    <button class="b sm" data-act="rup" data-sid="${esc(s.id)}" title="Move up" ${i===0?'disabled':''}>↑</button><button class="b sm" data-act="rdown" data-sid="${esc(s.id)}" title="Move down" ${i===L.length-1?'disabled':''}>↓</button>
+    <button class="b sm" data-act="rins" data-sid="${esc(s.id)}" title="Insert a new student above this one">+ Above</button><button class="b sm" data-act="redit" data-sid="${esc(s.id)}">Edit</button>
+    <button class="b sm d" data-act="rdel" data-sid="${esc(s.id)}" title="Remove">✕</button></div></td></tr>`).join('')}).join('');
+  return`<h1>Roster</h1><div class="grid2 ros"><div class="card"><h2>Add students</h2>
   <p class="small">Paste one student per line as <b>ID, Name, Period</b> (copy straight from a spreadsheet; tabs or commas both work). Period is optional (1–8).</p>
   <textarea id="rtext" rows="9" style="width:100%" placeholder="104523, Jordan Smith, 2&#10;104588, Ava Lopez, 2&#10;104601, Liam Chen, 4"></textarea>
   <div class="row" style="margin-top:8px"><button class="b p" data-act="radd">Add / update</button><label class="b">Upload CSV<input type="file" accept=".csv,.txt,text/csv" class="hide" data-chg="rosterFile"></label>
   ${R.length?'<button class="b d" data-act="rclear">Clear roster</button>':''}</div><div id="rmsg" class="small" style="margin-top:6px"></div>
   <p class="tiny mut">Students with the same ID are updated, not duplicated. ${AUTH?'The roster is saved to your account.':'The roster is stored only in this browser unless you sign in.'}</p></div>
-  <div class="card"><h2>${R.length} students</h2>${R.length?`<div class="tw" style="max-height:60vh"><table><thead><tr><th>ID</th><th>Name</th><th>Per</th><th></th></tr></thead><tbody>${R.map(s=>`<tr><td>${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.period||'')}</td><td><button class="b sm d" data-act="rdel" data-sid="${esc(s.id)}">✕</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="small mut">No students yet.</p>'}</div></div>`;
+  <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">${R.length} students</h2><div class="row">
+  ${periods.length>1?`<select data-chg="rper"><option value="all">All periods</option>${periods.map(p=>`<option value="${esc(p)}" ${rPer===String(p)?'selected':''}>${p?'Period '+esc(p):'No period'}</option>`).join('')}</select>`:''}
+  <button class="b p sm" data-act="rins">+ New student</button></div></div>
+  ${R.length?`<p class="tiny mut" style="margin:0 0 8px">Use ↑ ↓ or drag a row to move a student. The ID numbers stay in order and the students slide between them. Saved scores always stay with the student.</p>
+  <div class="tw" style="max-height:60vh" id="rtable"><table><thead><tr><th>ID</th><th>Name</th><th>Per</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="small mut">No students yet.</p>'}</div></div>`;
 }
 function addRoster(text){
   const{out,errs}=parseRoster(text);const m=new Map(DB.roster.map(s=>[normId(s.id),s]));out.forEach(s=>m.set(s.id,s));DB.roster=[...m.values()];if(out.length)rosterChanged();saveDB();render();
   const msg=$('#rmsg');if(msg)msg.innerHTML=`<span style="color:var(--ok)">Added/updated ${out.length} student(s).</span>${errs.length?`<br><span style="color:var(--bad)">Skipped ${errs.length} line(s) with no numeric ID: ${esc(errs.slice(0,3).join(' | '))}${errs.length>3?'…':''}</span>`:''}`;
+}
+
+/* ------------------------- editing the roster ------------------------- */
+let rPer=null;
+const periodList=p=>DB.roster.filter(s=>String(s.period||'')===String(p||'')).sort((x,y)=>(+x.id)-(+y.id));
+function nameKey(n){
+  n=String(n||'').trim();let last,first;
+  if(n.includes(',')){[last,first]=n.split(/,(.*)/s)}
+  else{const w=n.split(/\s+/);if(w.length>1&&/^(jr|sr|ii|iii|iv)\.?$/i.test(w[w.length-1]))w.pop();last=w.pop()||'';first=w.join(' ')}
+  return(last.trim()+' '+(first||'').trim()).toLowerCase();
+}
+const byName=(x,y)=>nameKey(x.name).localeCompare(nameKey(y.name));
+
+/* what each old number became, across every renumber since this rubric's sheets were printed */
+function numberChanges(a){
+  const since=a.rosterPrintedAt||a.created||0;let total=new Map();
+  for(const e of DB.renumbers||[]){if(e.at<=since)continue;
+    const next=new Map();for(const[from,to]of total)next.set(from,e.map[to]??to);
+    const taken=new Set(total.values());for(const k in e.map)if(!total.has(k)&&!taken.has(k))next.set(k,e.map[k]);
+    total=next}
+  for(const[k,v]of total)if(k===v)total.delete(k);
+  return total;
+}
+const staleNumbers=a=>numberChanges(a).size>0;
+function movedFrom(a,sid){
+  const old=normId(sid),now=numberChanges(a).get(old);if(!now)return null;
+  const st=rosterById().get(now);return{old,now,name:st?st.name:''};
+}
+function movedBanner(){
+  const m=RV.q&&RV.q.status!=='saved'&&RV.q.moved;if(!m)return'';
+  return`<div class="banner warn small">The roster was renumbered after these sheets were printed. Check the name on the sheet. If it is an <b>older sheet</b>, number ${esc(m.old)} was <b>${esc(m.name||'a student')}</b>, who is now number <b>${esc(m.now)}</b>.
+  <div style="margin-top:6px"><button class="b sm" data-act="rvmoved">Use ID ${esc(m.now)}</button></div></div>`;
+}
+
+/* Work out a change to the roster before making it.
+   map: old number -> new number. Saved scores in every rubric move with their students. */
+function planScores(map){
+  const moves=[];
+  for(const a of DB.assignments){
+    const list=Object.keys(a.results||{}).filter(k=>map[normId(k)]!==undefined).map(k=>({from:k,to:String(map[normId(k)]).padStart(a.idDigits,'0')}));
+    if(!list.length)continue;
+    const leaving=new Set(list.map(m=>m.from));
+    for(const m of list){const clash=Object.keys(a.results).find(k=>!leaving.has(k)&&normId(k)===normId(m.to));
+      if(clash)return{error:`"${a.name}" has a saved score under ID ${clash} that doesn't belong to anyone being moved. Edit or delete that score first.`}}
+    moves.push({a,list});
+  }
+  return{moves};
+}
+function changeRoster(roster,map){
+  map=Object.assign({},map);for(const k in map)if(String(map[k])===k)delete map[k];
+  const plan=planScores(map);if(plan.error){toast(plan.error,true);return false}
+  const now=Date.now();
+  for(const{a,list}of plan.moves){
+    const taken=list.map(m=>({m,r:a.results[m.from]}));
+    for(const{m}of taken)dropResult(a,m.from);
+    for(const{m,r}of taken){a.results[m.to]=Object.assign({},r,{sid:m.to,mod:now+1});delete a.gone[m.to]}
+  }
+  /* a changed class period follows the student's scores too */
+  const before=rosterById(),back=new Map(Object.keys(map).map(k=>[String(map[k]),k]));
+  for(const s of roster){const was=before.get(back.get(s.id)||s.id);if(!was||(was.period||null)===(s.period||null))continue;
+    for(const a of DB.assignments)for(const k in a.results)if(normId(k)===s.id&&a.results[k].period)Object.assign(a.results[k],{period:s.period||null,mod:now+1})}
+  DB.roster=roster;rosterChanged();
+  if(Object.keys(map).length){(DB.renumbers=DB.renumbers||[]).push({at:now,map});DB.renumbers=DB.renumbers.slice(-100);
+    QUEUE=QUEUE.filter(q=>q.status!=='saved');
+    for(const q of QUEUE)if(q.status==='review'&&q.read&&q.read.id.ok){const a=getA(q.aid);if(a)q.moved=movedFrom(a,q.read.id.value)}}
+  saveDB();return true;
+}
+/* put these students (all one period) in this order, handing out the same numbers lowest first */
+function reorder(ordered){
+  const ids=ordered.map(s=>s.id).sort((x,y)=>x-y),map={},next=new Map();
+  ordered.forEach((s,i)=>{map[s.id]=ids[i];next.set(s,Object.assign({},s,{id:ids[i]}))});
+  return{roster:DB.roster.map(s=>next.get(s)||s),map};
+}
+function moveStudent(sid,toIndex){
+  const s=DB.roster.find(x=>x.id===sid);if(!s)return;const L=periodList(s.period),i=L.indexOf(s);
+  if(toIndex<0||toIndex>=L.length||toIndex===i)return;L.splice(i,1);L.splice(toIndex,0,s);
+  const{roster,map}=reorder(L);const box=$('#rtable'),y=box?box.scrollTop:0,wy=window.scrollY;
+  if(changeRoster(roster,map)){render();const b=$('#rtable');if(b)b.scrollTop=y;window.scrollTo(0,wy);toast(`${s.name} is now number ${map[sid]}`)}
+}
+function bindRosterDrag(){
+  const box=$('#rtable');if(!box)return;let from=null;
+  box.ondragstart=e=>{const tr=e.target.closest('tr[data-sid]');from=tr?tr.dataset.sid:null;if(from)e.dataTransfer.setData('text/plain',from)};
+  box.ondragover=e=>{if(from&&e.target.closest('tr[data-sid]'))e.preventDefault()};
+  box.ondrop=e=>{e.preventDefault();const tr=e.target.closest('tr[data-sid]');if(!tr||!from)return;
+    const a=DB.roster.find(s=>s.id===from),b=DB.roster.find(s=>s.id===tr.dataset.sid);from=null;if(!a||!b)return;
+    if((a.period||'')!==(b.period||'')){toast('Drag within the same period. To change a period, use Edit.',true);return}
+    moveStudent(a.id,periodList(b.period).indexOf(b))};
+}
+function sortPeriod(p){
+  const L=periodList(p),{roster,map}=reorder(L.slice().sort(byName));
+  const changed=L.filter(s=>map[s.id]!==s.id);if(!changed.length){toast('Already in A–Z order.');return}
+  confirmRoster(`Sort ${p?'Period '+esc(p):'these students'} A–Z by last name?`,changed.map(s=>({name:s.name,from:s.id,to:map[s.id]})),roster,map,'Sort');
+}
+function confirmRoster(title,changes,roster,map,okLabel){
+  const plan=planScores(Object.fromEntries(Object.entries(map).filter(([k,v])=>k!==v)));
+  if(plan.error){closeModal();toast(plan.error,true);return}
+  const scores=plan.moves.reduce((t,m)=>t+m.list.length,0);
+  const long=DB.assignments.filter(a=>roster.some(s=>s.id.length>a.idDigits));
+  showModal(`<div style="font-size:15px;margin-bottom:8px"><b>${title}</b></div>
+  <div class="tw" style="max-height:40vh"><table><thead><tr><th>Student</th><th>Old number</th><th>New number</th></tr></thead><tbody>${changes.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.from?esc(c.from):'<span class="pill info">new</span>'}</td><td><b>${esc(c.to)}</b></td></tr>`).join('')}</tbody></table></div>
+  <ul class="small" style="padding-left:18px">${scores?`<li><b>${scores} saved score(s)</b> will move with their students.</li>`:''}
+  ${changes.some(c=>c.from)&&DB.assignments.length?'<li><b>Sheets already printed show the old numbers.</b> Print new ones for anything not graded yet. If you scan an old sheet, it will be held for you to check.</li>':''}
+  ${long.length?`<li style="color:var(--bad)">A new number is too long for ${esc(long.map(a=>a.name).join(', '))}. Edit the ID digits before printing.</li>`:''}</ul>
+  <div class="row" style="justify-content:flex-end"><button class="b" id="cr0">Cancel</button><button class="b p" id="cr1">${esc(okLabel)}</button></div>`,'sm');
+  $('#cr0').onclick=closeModal;
+  $('#cr1').onclick=()=>{closeModal();if(changeRoster(roster,map)){render();toast('Roster updated')}};
+}
+/* a new student takes a number; whoever had it, and everyone numbered right after, moves down one */
+function planInsert(name,period,beforeId){
+  const L=periodList(period);let at;
+  if(beforeId==='az'){const t=L.find(s=>nameKey(s.name).localeCompare(nameKey(name))>0);beforeId=t?t.id:'end'}
+  if(beforeId==='end')at=L.length?+L[L.length-1].id+1:DB.roster.reduce((m,s)=>Math.max(m,+s.id),0)+1;
+  else at=+beforeId;
+  const used=new Set(DB.roster.map(s=>s.id)),map={};
+  for(let n=at;used.has(String(n));n++)map[String(n)]=String(n+1);
+  const roster=DB.roster.map(s=>map[s.id]?Object.assign({},s,{id:map[s.id]}):s).concat({id:String(at),name,period:period||null});
+  const changes=[{name,from:null,to:String(at)}].concat(DB.roster.filter(s=>map[s.id]).sort((x,y)=>x.id-y.id).map(s=>({name:s.name,from:s.id,to:map[s.id]})));
+  return{roster,map,changes};
+}
+const periodOptions=sel=>`<option value="">No period</option>${[1,2,3,4,5,6,7,8].map(p=>`<option value="${p}" ${String(sel||'')===String(p)?'selected':''}>Period ${p}</option>`).join('')}`;
+function insertDialog(beforeId){
+  const t=beforeId?DB.roster.find(s=>s.id===beforeId):null;
+  const period=t?t.period:(rPer!==null?rPer:(DB.roster[0]&&DB.roster[0].period)||'');
+  showModal(`<div style="font-size:15px;margin-bottom:10px"><b>New student</b></div>
+  <label class="f">Name<input id="ni_name" maxlength="60" placeholder="Jordan Adams"></label>
+  <label class="f" style="margin-top:8px">Class period<select id="ni_per">${periodOptions(period)}</select></label>
+  <label class="f" style="margin-top:8px">Where do they go?<select id="ni_pos"></select></label>
+  <p class="tiny mut">The new student takes that spot's number, and the students after it move down one.</p>
+  <div id="ni_msg" class="small" style="color:var(--bad)"></div>
+  <div class="row" style="justify-content:flex-end"><button class="b" id="ni0">Cancel</button><button class="b p" id="ni1">Next</button></div>`,'sm');
+  const fill=sel=>{$('#ni_pos').innerHTML=`<option value="az">Alphabetically by last name</option>${periodList($('#ni_per').value).map(s=>`<option value="${esc(s.id)}">Above ${esc(s.name)} (number ${esc(s.id)})</option>`).join('')}<option value="end">At the end</option>`;if(sel)$('#ni_pos').value=sel};
+  fill(beforeId);$('#ni_per').onchange=()=>fill();$('#ni_name').focus();
+  $('#ni0').onclick=closeModal;
+  const next=()=>{const name=$('#ni_name').value.trim();if(!name){$('#ni_msg').textContent='Type the student\'s name.';return}
+    const per=+$('#ni_per').value||null,p=planInsert(name,per,$('#ni_pos').value);
+    confirmRoster(`Add ${esc(name)}?`,p.changes,p.roster,p.map,'Add student')};
+  $('#ni1').onclick=next;$('#ni_name').onkeydown=e=>{if(e.key==='Enter')next()};
+}
+function editDialog(sid){
+  const s=DB.roster.find(x=>x.id===sid);if(!s)return;
+  showModal(`<div style="font-size:15px;margin-bottom:10px"><b>Edit student</b></div>
+  <label class="f">Name<input id="ed_name" maxlength="60" value="${esc(s.name)}"></label>
+  <label class="f" style="margin-top:8px">ID number<input id="ed_id" inputmode="numeric" maxlength="10" value="${esc(s.id)}"></label>
+  <label class="f" style="margin-top:8px">Class period<select id="ed_per">${periodOptions(s.period)}</select></label>
+  <div id="ed_msg" class="small" style="color:var(--bad);margin-top:6px"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="b" id="ed0">Cancel</button><button class="b p" id="ed1">Save</button></div>`,'sm');
+  $('#ed0').onclick=closeModal;
+  $('#ed1').onclick=()=>{const name=$('#ed_name').value.trim(),raw=$('#ed_id').value.trim(),id=normId(raw),msg=$('#ed_msg');
+    if(!name){msg.textContent='Type the student\'s name.';return}
+    if(!/^\d{1,10}$/.test(raw)){msg.textContent='The ID must be 1 to 10 digits.';return}
+    const other=DB.roster.find(x=>x!==s&&x.id===id);if(other){msg.textContent=`Number ${id} belongs to ${other.name}. To shift students, use the arrows or "+ Above".`;return}
+    const roster=DB.roster.map(x=>x===s?{id,name,period:+$('#ed_per').value||null}:x),map=id!==s.id?{[s.id]:id}:{};
+    if(id!==s.id){confirmRoster(`Change ${esc(name)}'s number?`,[{name,from:s.id,to:id}],roster,map,'Save');return}
+    closeModal();if(changeRoster(roster,map)){render();toast('Saved')}};
 }
 
 /* ------------------------------- HELP ------------------------------- */
@@ -1118,7 +1292,7 @@ document.addEventListener('click',async e=>{
     case'new':builder=blankRubric();go('build');break;
     case'edit':builder=JSON.parse(JSON.stringify(getA(t.dataset.id)));go('build');break;
     case'open':go('assign',{aid:t.dataset.id,tab:Object.keys(getA(t.dataset.id).results||{}).length?'grades':'print'});break;
-    case'dup':{const s=getA(t.dataset.id);const c=JSON.parse(JSON.stringify(s));c.id='a'+Date.now().toString(36);c.code=newCode();c.name=s.name+' (copy)';c.results={};delete c.gone;c.created=c.updated=Date.now();DB.assignments.push(c);saveDB();toast('Duplicated. It has its own new code, so print new sheets for it.');render();break}
+    case'dup':{const s=getA(t.dataset.id);const c=JSON.parse(JSON.stringify(s));c.id='a'+Date.now().toString(36);c.code=newCode();c.name=s.name+' (copy)';c.results={};delete c.gone;delete c.rosterPrintedAt;c.created=c.updated=Date.now();DB.assignments.push(c);saveDB();toast('Duplicated. It has its own new code, so print new sheets for it.');render();break}
     case'del':{const s=getA(t.dataset.id);const n=Object.keys(s.results||{}).length;if(await ask(`Delete <b>${esc(s.name)}</b>${n?` and its <b>${n} saved score(s)</b>`:''}? This can't be undone.`,'Delete',true)){dropAssignment(s);saveDB();render()}break}
     case'exportAll':exportAllXLSX();break;
     case'tab':V.tab=t.dataset.v;render();break;
@@ -1148,6 +1322,11 @@ document.addEventListener('click',async e=>{
     case'rdel':DB.roster=DB.roster.filter(s=>normId(s.id)!==normId(t.dataset.sid));rosterChanged();saveDB();render();break;
     case'backup':doBackup();break;
     case'syncnow':syncNow();break;
+    case'rup':case'rdown':{const s=DB.roster.find(x=>x.id===t.dataset.sid);if(s)moveStudent(s.id,periodList(s.period).indexOf(s)+(act==='rup'?-1:1));break}
+    case'rins':insertDialog(t.dataset.sid);break;
+    case'redit':editDialog(t.dataset.sid);break;
+    case'rsort':sortPeriod(t.dataset.p);break;
+    case'rvmoved':{RV.id=RV.q.moved.now.padStart(RV.a.idDigits,'0');RV.idConfirmed=true;RV.ack={};const el=$('#rvid');el.value=RV.id;const st=rosterById().get(RV.q.moved.now);if(st&&st.period&&$('#rvper')){RV.period=st.period;$('#rvper').value=st.period}updateReview();break}
     case'signout':signOut();break;
   }
 });
@@ -1165,6 +1344,7 @@ document.addEventListener('change',async e=>{const el=e.target;
   if(k==='scanFiles'){const f=[...el.files];el.value='';if(f.length)scanFiles(f)}
   else if(k==='autoSave'){DB.settings.autoSave=el.checked;settingsChanged();saveDB()}
   else if(k==='statPer'){statPer=el.value;render()}
+  else if(k==='rper'){rPer=el.value==='all'?null:el.value;render()}
   else if(k==='cutoff'){DB.settings.cutoff=Math.max(0,Math.min(100,+el.value||0));settingsChanged();saveDB();render()}
   else if(k==='rosterFile'){const f=el.files[0];el.value='';if(f)addRoster(await f.text())}
   else if(k==='restore'){const f=el.files[0];el.value='';if(!f)return;const d=await readJSONFile(f);if(!d)return;
@@ -1187,7 +1367,7 @@ document.addEventListener('focusout',()=>setTimeout(refreshView,200));
 window.addEventListener('storage',e=>{if(e.key===AKEY){loadAuth();drawAccount();showGoogleButton();if(AUTH)syncNow()}});
 window.addEventListener('beforeunload',e=>{if(AUTH&&DB.unsynced&&!storageOK){e.preventDefault();e.returnValue=''}});
 
-loadDB();loadAuth();render();drawAccount();
+loadDB();tidyRoster();loadAuth();render();drawAccount();
 if(AUTH)syncNow();else showGoogleButton();
 // test hooks
 window.__RS={G,drawSheet,canvasDrawer,prepWork,locateSheet,readSheet,renderRectified,codeBits,bitsToCode,blankRubric,DB:()=>DB,scanFiles,QUEUE:()=>QUEUE,maxTotal,scoreOf,buildSheetsPdf};
