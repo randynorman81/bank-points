@@ -80,6 +80,15 @@ iframe.out{width:100%;border:1px solid var(--rule);border-radius:8px;background:
 #mdl .mpn{position:relative;width:100%;max-width:980px;background:#0B0E14;border:2px solid var(--acc);border-radius:16px;padding:14px 20px 8px;box-shadow:0 24px 70px #000c}
 #mdl .mpn .card{margin:6px 0 16px;border:0;background:none;padding:0 4px 6px}
 #mdl .mx{position:sticky;top:0;float:right;z-index:2;font:800 12px "JetBrains Mono",monospace;letter-spacing:.05em;text-transform:uppercase;background:var(--acc);color:#0B0E14;border:0;border-radius:100px;padding:7px 14px;cursor:pointer}
+/* the click-to-copy emoji and symbol pad */
+.padsec .ptabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.padsec .ptabs button{background:var(--card);border:1px solid var(--rule);color:var(--ink-soft);border-radius:100px;padding:6px 12px;font:700 12px "JetBrains Mono",monospace;cursor:pointer}
+.padsec .ptabs button.on{background:var(--acc);border-color:var(--acc);color:#0B0E14}
+.padsec .pinfo{background:#05070B;border:1px solid var(--rule);border-radius:8px;padding:10px 14px;font-size:14.5px;color:#E8ECF3;margin:0 0 10px;min-height:34px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.padsec .pinfo .ch{font-size:28px;line-height:1}
+.padsec .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:7px;max-height:340px;overflow:auto;padding:2px;margin:0 0 14px}
+.padsec .pgrid button{font-size:27px;line-height:1;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:11px 0;cursor:pointer;color:#fff;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.padsec .pgrid button:hover,.padsec .pgrid button.got{border-color:var(--acc);background:var(--acc-tint)}
 </style>
 </head>
 <body>
@@ -94,6 +103,7 @@ iframe.out{width:100%;border:1px solid var(--rule);border-radius:8px;background:
 <script src="html-check.js"></script>
 <script src="syntax-colors.js"></script>
 <script src="cheat-data.js?v=20261130g"></script>
+<script src="emoji-pad.js?v=20261202"></script>
 <script>
 (function () {
   var D = window.CHEAT, $ = function (id) { return document.getElementById(id); };
@@ -225,8 +235,33 @@ iframe.out{width:100%;border:1px solid var(--rule);border-radius:8px;background:
     return '<!doctype html><meta charset="utf-8"><base target="_blank"><link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Lobster&family=Special+Elite&display=swap" rel="stylesheet"><style>body{font:16px Georgia,serif;margin:12px;color:#111;background:#fff}</style>' + code;
   }
 
+  /* ---- the emoji and symbol pad, shown on the "Emojis and symbols" answer: click a character to copy it ---- */
+  var PADFOR = "Emojis and symbols", PAD = (window.EMOJI_PAD || []).map(function (g) {
+    var seen = {}; return { name: g[0].replace(/&amp;/g, "&"), chars: g[1].trim().split(/\s+/).filter(function (c) { return c && !seen[c] && (seen[c] = 1); }) };
+  });
+  var attr = function (s) { return esc(s).replace(/"/g, "&quot;"); };
+  function padButtons(i) { return PAD[i].chars.map(function (c) { return '<button type="button" data-ch="' + attr(c) + '" aria-label="Copy ' + attr(c) + '">' + esc(c) + "</button>"; }).join(""); }
+  function padHtml() {
+    if (!PAD.length) return "";
+    return '<div class="padsec"><h3 class="sec">Click a character to copy it</h3><div class="ptabs">' + PAD.map(function (g, i) { return '<button type="button" data-pg="' + i + '"' + (i === 0 ? ' class="on"' : "") + ">" + esc(g.name) + "</button>"; }).join("") +
+      '</div><div class="pinfo" aria-live="polite">Pick a group, then click an emoji or a symbol.</div><div class="pgrid">' + padButtons(0) + "</div></div>";
+  }
+  function copyText(text, ok, bad) {
+    function fallback() { var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); var done = false; try { done = document.execCommand("copy"); } catch (e) {} ta.remove(); (done ? ok : bad)(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest ? ev.target.closest(".padsec button") : null; if (!b) return;
+    var sec = b.closest(".padsec"), info = sec.querySelector(".pinfo");
+    if (b.hasAttribute("data-pg")) { [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle("on", x === b); }); var g = sec.querySelector(".pgrid"); g.innerHTML = padButtons(+b.getAttribute("data-pg")); g.scrollTop = 0; return; }
+    var ch = b.getAttribute("data-ch"), say = function (lead, rest) { info.innerHTML = "<b>" + lead + '</b> <span class="ch">' + esc(ch) + "</span> <span>" + rest + "</span>"; };
+    [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle("got", x === b); });
+    copyText(ch, function () { say("Copied:", "Click in your code, between the tags, and press Ctrl + V (Cmd + V on a Mac)."); }, function () { say("Could not copy:", "Select this character and copy it."); });
+  });
+
   function card(e) {
     var h = '<article class="card"><span class="kind">' + esc(e.kind) + "</span><h2>" + colorTitle(e) + '</h2><p class="say">' + rich(e.say) + "</p>";
+    if (e.n === PADFOR) h += padHtml();
     if (e.parts.length) { h += '<h3 class="sec">Break it down</h3><div class="pts2">'; e.parts.forEach(function (p) { h += '<div class="pt"><code>' + colorSnippet(p[0]) + "</code><span>" + rich(p[1]) + "</span></div>"; }); h += "</div>"; }
     if (e.tip) h += '<div class="tip"><b>Watch out:</b> ' + rich(e.tip) + "</div>";
     e.ex.forEach(function (x, i) {

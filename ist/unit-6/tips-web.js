@@ -356,7 +356,7 @@
   ]);
   add("pasteemoji", EMO, "How do I paste an emoji or a symbol?", [
     { p: "Emojis and symbols are **text characters**, not pictures. You copy one and paste it **between your tags**, just like a word." },
-    { steps: ["Open the **notes** for this lesson and find the **character pad**. Click any character to copy it.", "Click inside your code, **between** the opening and closing tags (for example after the words in a heading).", "Press **Ctrl + V** (Command + V on a Mac) to paste it."] },
+    { steps: ["Click **Cheat sheet**, open **Emojis + symbols**, and find the **character pad**. Click any character to copy it.", "Click inside your code, **between** the opening and closing tags (for example after the words in a heading).", "Press **Ctrl + V** (Command + V on a Mac) to paste it."] },
     { ex: ["<h2>Pizza Night 🍕</h2>", "<p>Rating: ★★★★ and 72° outside</p>"] },
     { list: ["Paste **between** the tags, never inside a tag's angle brackets.", "A symbol like ★ ♥ → ° © is a plain character, so it can take a color. An emoji keeps its own colors.", "Need more? Search for \"emoji list\" in your browser, then copy and paste from there."] },
     { warn: "Do not use an img tag for an emoji. It is just text." }
