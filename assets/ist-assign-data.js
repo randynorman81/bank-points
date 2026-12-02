@@ -311,7 +311,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "6.1",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-3-1-skeleton.html",
@@ -329,7 +329,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "6.2",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-3-2-color-lab.html",
@@ -347,7 +347,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "6.20",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-3-3-type-lab.html",
@@ -365,7 +365,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "6.3",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-3-4-tag-lab.html",
@@ -383,7 +383,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "6.35",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-3-5-font-lab.html",
@@ -401,7 +401,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "6.4",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-3-6-border-lab.html",
@@ -419,7 +419,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "6.7",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-3-7-image-lab.html",
@@ -437,7 +437,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "6.75",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-3-8-emoji-lab.html",
@@ -455,7 +455,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "6.6",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-3-9-link-lab.html",
@@ -473,7 +473,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "6.5",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-3-10-list-lab.html",
@@ -491,7 +491,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "7.1",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-4-1-box-lab.html",
@@ -509,7 +509,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "7.2",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-4-2-color-lab.html",
@@ -527,7 +527,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "7.3",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-4-3-display-lab.html",
@@ -545,7 +545,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "7.4",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-4-4-div-lab.html",
@@ -563,7 +563,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "7.5",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-4-5-table-lab.html",
@@ -581,7 +581,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "8.1",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-5-1-class-lab.html",
@@ -599,7 +599,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "8.2",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-5-2-id-lab.html",
@@ -617,7 +617,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "8.3",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-5-3-specificity-lab.html",
@@ -635,7 +635,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "8.4",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-5-4-hover-lab.html",
@@ -653,7 +653,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "8.5",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-5-5-flex-lab.html",
@@ -671,7 +671,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "8.6",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-5-6-grid-lab.html",
@@ -689,7 +689,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "9.1",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-6-1-setup-lab.html",
@@ -707,7 +707,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "9.2",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-6-2-grid-lab.html",
@@ -725,7 +725,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "9.3",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-6-3-style-lab.html",
@@ -743,7 +743,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "9.4",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-6-4-navbar-lab.html",
@@ -761,7 +761,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "9.5",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-6-5-card-lab.html",
@@ -779,7 +779,7 @@ window.ISTASSIGN = {
    "w": null,
    "a": "9.6",
    "base": "../unit-6/editor.html?lesson=",
-   "live": "../unit-6/live.js?v=20261129"
+   "live": "../unit-6/live.js?v=20261202"
   },
   "play": {
    "href": "play-6-6-form-lab.html",
