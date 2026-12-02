@@ -1,10 +1,13 @@
 import { getStore } from "@netlify/blobs";
+import "../../tools/tag-storm/packs.js";
 
 // TAG STORM backend (tools/tag-storm/). An HTML & CSS arcade game for the IST classes.
 //   - Students sign in with their school Google account (same setup as Packet Quest and the Python editor).
 //   - Every finished run (win or lose) is recorded under the student: score, level reached, time, accuracy, difficulty.
-//   - The teacher dashboard (tools/tag-storm/teacher.html, ADMIN_PIN) shows them by class (3A, 3B, 4A).
+//   - The teacher page (tools/tag-storm/teacher.html; teacher Google account or ADMIN_PIN) tracks each class (3A, 3B, 4A)
+//     and sets the game options, for all classes or for one class.
 // Keys in the "tag-storm" store:
+//   config    { all: settings, classes: { "3A": settings, ... }, updated }   (a class without its own entry uses "all")
 //   p:EMAIL   { email, name, period, runs: [ ...last 60 runs... ], live: the run in progress (level, score, per-level server timestamps), created, updated }
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
@@ -12,6 +15,8 @@ const GOOGLE_CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.goo
 const SCHOOL_EMAIL_DOMAIN = "socialcircleschools.org";
 const PERIODS = ["3A", "3B", "4A"];   /* the IST classes (same as IST_PERIODS in code.js) */
 const DIFFS = ["freshman", "deans", "insane"];
+const TEACHER_EMAILS = ["randy.norman@socialcircleschools.org"];
+const isTeacher = (user) => !!user && TEACHER_EMAILS.indexOf(user.email) > -1;
 
 const store = () => getStore({ name: "tag-storm", consistency: "strong" });
 const enc = (s) => encodeURIComponent(s);
@@ -56,19 +61,58 @@ async function periodFor(user, doc) {
   return { period: rp || cleanPeriod(doc.period), fromRoster: !!rp };
 }
 
+/* ---------------- game settings ---------------- */
+const T = () => globalThis.TAGSTORM;
+async function readConfig() {
+  const c = (await store().get("config", { type: "json" })) || {};
+  return { all: Object.assign(T().defaults(), c.all || {}), classes: c.classes || {}, updated: c.updated || "" };
+}
+async function configFor(period) {
+  const c = await readConfig();
+  return period && c.classes[period] ? Object.assign(T().defaults(), c.classes[period]) : c.all;
+}
+/* keep only known settings, with sensible limits */
+function cleanConfig(x) {
+  const d = T().defaults(); x = x && typeof x === "object" ? x : {};
+  const str = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+  const list = (v, n) => (Array.isArray(v) ? v : []).slice(0, n);
+  const num = (v, lo, hi, def) => (Number.isFinite(Number(v)) ? Math.max(lo, Math.min(hi, Number(v))) : def);
+  const modes = x.modes || {};
+  return {
+    open: x.open !== false,
+    title: str(x.title, 40) || d.title,
+    message: str(x.message, 200),
+    packs: list(x.packs, 20).filter((k) => T().PACKS[k]),
+    off: list(x.off, 300).map((v) => str(v, 120)).filter(Boolean),
+    offTags: list(x.offTags, 100).map((v) => str(v, 30).toLowerCase()).filter((v) => /^[a-z][a-z0-9-]*$/.test(v)),
+    customValid: list(x.customValid, 80).map((v) => ({ code: str(v && v.code, 60), cat: str(v && v.cat, 30) || "Custom" })).filter((v) => v.code),
+    customBroken: list(x.customBroken, 80).map((v) => ({ code: str(v && v.code, 60), reason: str(v && v.reason, 160) || "Syntax error in this snippet." })).filter((v) => v.code),
+    customOnly: x.customOnly === true,
+    modes: { VALID: modes.VALID !== false, CATEGORY: modes.CATEGORY !== false, BUILD: modes.BUILD !== false, BOSS: modes.BOSS !== false },
+    theme: T().THEMES[x.theme] ? x.theme : d.theme,
+    speedMult: Math.round(num(x.speedMult, 0.6, 1.5, 1) * 10) / 10,
+    diffLock: DIFFS.indexOf(x.diffLock) > -1 ? x.diffLock : "unlock",
+    ecEnabled: x.ecEnabled !== false,
+    ecFreshmanMax: Math.round(num(x.ecFreshmanMax, 1, 100, 5)),
+    ecDeansMax: Math.round(num(x.ecDeansMax, 1, 100, 10)),
+    ecInsaneMax: Math.round(num(x.ecInsaneMax, 1, 100, 15))
+  };
+}
+const ecMax = (cfg, diff) => (!cfg.ecEnabled ? 0 : diff === "freshman" ? cfg.ecFreshmanMax : diff === "deans" ? cfg.ecDeansMax : cfg.ecInsaneMax);
+
 /* ---------------- student actions ---------------- */
 async function me(user) {
   const { doc } = await readPlayer(user);
   const { period, fromRoster } = await periodFor(user, doc);
-  return { ok: true, name: user.name, email: user.email, period, fromRoster, periods: PERIODS, runs: (doc.runs || []).length };
+  return { ok: true, name: user.name, email: user.email, period, fromRoster, periods: PERIODS, runs: (doc.runs || []).length, teacher: isTeacher(user), config: await configFor(period) };
 }
 async function setPeriod(body, user) {
   const p = cleanPeriod(body.period);
   if (!p) return { error: "Pick your class." };
   const r = await rosterEntry(user.email);
-  if (r && cleanPeriod(r.period)) return { ok: true, period: cleanPeriod(r.period) };   /* the roster wins */
+  if (r && cleanPeriod(r.period)) return { ok: true, period: cleanPeriod(r.period), config: await configFor(cleanPeriod(r.period)) };   /* the roster wins */
   await updatePlayer(user, (d) => { d.period = p; });
-  return { ok: true, period: p };
+  return { ok: true, period: p, config: await configFor(p) };
 }
 /* A run is timed by the SERVER: "start" opens it, "level" logs each cleared level, "run" finishes it.
    A win only counts (verified, EC points) if all of levels 1-9 were logged in order with realistic gaps,
@@ -79,7 +123,13 @@ async function start(body, user) {
   const id = Math.random().toString(36).slice(2, 12);
   const { doc } = await readPlayer(user);
   const { period } = await periodFor(user, doc);
-  await updatePlayer(user, (d) => { if (period && !d.period) d.period = period; d.live = { id, diff, t0: now(), levels: [], level: 1, score: 0, at: now() }; });
+  const cfg = await configFor(period);
+  if (!isTeacher(user)) {
+    if (!cfg.open) return { error: "Tag Storm is closed for your class right now." };
+    if (cfg.diffLock !== "unlock" && diff !== cfg.diffLock) return { error: "Your teacher has locked the difficulty. Go back to the lobby and start again." };
+  }
+  const max = ecMax(cfg, diff);
+  await updatePlayer(user, (d) => { if (period && !d.period) d.period = period; d.live = { id, diff, ecMax: max, t0: now(), levels: [], level: 1, score: 0, at: now() }; });
   return { ok: true, id };
 }
 async function level(body, user) {
@@ -105,6 +155,12 @@ function verifyWin(live, secs) {
   const elapsed = (Date.now() - new Date(live.t0).getTime()) / 1000;
   return elapsed >= MIN_WIN_SECS && secs <= elapsed + 3;
 }
+/* correct and wrong clicks per topic */
+function cleanTally(by) {
+  const out = {}, keys = Object.keys(T().PACKS).concat("custom", "build");
+  if (by && typeof by === "object") keys.forEach((k) => { if (Array.isArray(by[k])) out[k] = [0, 1].map((i) => Math.max(0, Math.min(2000, Math.round(Number(by[k][i]) || 0)))); });
+  return out;
+}
 async function run(body, user) {
   const { doc } = await readPlayer(user);
   const { period } = await periodFor(user, doc);
@@ -123,7 +179,9 @@ async function run(body, user) {
     verified,
     secs,
     acc: num(body.acc, 0, 100),
-    ec: won && verified ? num(body.ec, 0, 100) : 0
+    ec: won && verified ? num(body.ec, 0, live && live.ecMax != null ? live.ecMax : 100) : 0,
+    miss: (Array.isArray(body.miss) ? body.miss : []).slice(0, 40).map((v) => String(v).slice(0, 60)),
+    by: cleanTally(body.by)
   };
   if (!won && live) rec.level = Math.min(rec.level, live.levels.length + 1);   /* can't claim a level the server never saw */
   await updatePlayer(user, (d) => { if (period && !d.period) d.period = period; d.runs = (d.runs || []).concat(rec).slice(-60); if (d.live && live && d.live.id === live.id) d.live = null; });
@@ -133,11 +191,26 @@ async function run(body, user) {
 /* ---------------- teacher actions ---------------- */
 async function adminAll() {
   const res = await store().list({ prefix: "p:" });
-  const players = (await Promise.all((res.blobs || []).map((b) => store().get(b.key, { type: "json" })))).filter(Boolean);
+  const players = (await Promise.all((res.blobs || []).map((b) => store().get(b.key, { type: "json" })))).filter((p) => p && !isTeacher(p));   /* the teacher's own test runs stay out of the class numbers */
   const r = (await roster()).filter((s) => PERIODS.indexOf(cleanPeriod(s.period)) > -1).map((s) => ({ name: s.name, email: String(s.email || "").toLowerCase(), period: cleanPeriod(s.period) }));
   const byEmail = {}; r.forEach((s) => { if (s.email) byEmail[s.email] = s; });
   players.forEach((p) => { const s = byEmail[p.email]; if (s) { p.period = s.period; p.rosterName = s.name; } });
-  return { ok: true, players, roster: r, periods: PERIODS };
+  return { ok: true, players, roster: r.filter((s) => !isTeacher(s)), periods: PERIODS, config: await readConfig() };
+}
+/* save settings for every class ("all") or for one class; { remove: true } puts a class back on the shared settings */
+async function adminSaveConfig(body) {
+  const target = body.target === "all" ? "all" : cleanPeriod(body.target);
+  if (!target) return { error: "Unknown class" };
+  const cfg = await readConfig();
+  if (body.remove === true && target !== "all") delete cfg.classes[target];
+  else {
+    const next = cleanConfig(body.config), bank = T().bank(next);
+    if (bank.valid.length < T().MIN_VALID || bank.broken.length < T().MIN_BROKEN) return { error: "Too much is turned off. The game needs at least " + T().MIN_VALID + " correct and " + T().MIN_BROKEN + " broken snippets." };
+    if (target === "all") cfg.all = next; else cfg.classes[target] = next;
+  }
+  cfg.updated = now();
+  await store().setJSON("config", cfg);
+  return { ok: true, config: cfg };
 }
 async function adminReset(body) {
   const email = String(body.email || "").toLowerCase();
@@ -154,8 +227,9 @@ export default async (req) => {
     let body;
     try { body = await req.json(); } catch (e) { return ok({ error: "Malformed request" }); }
     const action = body.action;
-    if (["adminAll", "adminReset"].indexOf(action) > -1) {
-      if (!isAdmin(body)) return ok({ error: "Invalid PIN" });
+    if (["adminAll", "adminReset", "adminSaveConfig"].indexOf(action) > -1) {
+      if (!(body.pin ? isAdmin(body) : isTeacher(await verifyGoogleToken(body.credential)))) return ok({ error: body.pin ? "Invalid PIN" : "Sign in with the teacher account.", needLogin: true });
+      if (action === "adminSaveConfig") return ok(await adminSaveConfig(body));
       return ok(action === "adminAll" ? await adminAll() : await adminReset(body));
     }
     const user = await verifyGoogleToken(body.credential);

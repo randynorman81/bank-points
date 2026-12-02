@@ -6,6 +6,7 @@
   <title>TAG STORM — HTML5 &amp; CSS Arcade</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="packs.js?v=20261202"></script>
   <!-- Tone.js for procedural arcade synth audio -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <!-- Fonts -->
@@ -57,7 +58,7 @@
   <header class="shrink-0 z-20 bg-slate-950/95 border-b border-slate-800/90 px-2.5 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 shadow-lg">
     <!-- Left: Brand + Level + Speedrun Timer -->
     <div class="flex items-center gap-2 sm:gap-3">
-      <button id="logo-trigger" type="button" title="Triple-click for Teacher Studio" class="flex items-center gap-2 rounded-xl bg-cyan-500/15 border border-cyan-400/35 px-2.5 py-1.5 hover:bg-cyan-500/25 transition">
+      <button id="logo-trigger" type="button" title="Tag Storm" class="flex items-center gap-2 rounded-xl bg-cyan-500/15 border border-cyan-400/35 px-2.5 py-1.5 hover:bg-cyan-500/25 transition">
         <span class="font-mono font-extrabold text-sm sm:text-base tracking-tight text-cyan-400">&lt;/&gt;</span>
         <div class="text-left leading-tight">
           <div id="hdr-title" class="font-extrabold text-xs sm:text-sm tracking-wide text-white">TAG STORM</div>
@@ -137,7 +138,6 @@
   <!-- ==================== START / LOBBY MODAL ==================== -->
   <div id="modal-start" class="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/90 backdrop-blur-md p-3 sm:p-5 overflow-y-auto">
     <div class="w-full max-w-md bg-slate-900/95 border border-slate-700/80 rounded-3xl shadow-2xl p-6 sm:p-8 my-auto text-center">
-      <span id="start-custom-badge" class="hidden inline-block mb-2 px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 font-mono text-[11px] font-bold">CUSTOM LESSON</span>
       <h1 id="start-title" class="text-4xl sm:text-5xl font-black tracking-tight text-white">TAG STORM</h1>
       <p id="start-subtitle" class="text-sm text-slate-300 mt-2">Click only the correct code.</p>
 
@@ -164,6 +164,9 @@
         </div>
       </div>
 
+      <div id="class-note" class="hidden mt-4 rounded-xl px-3 py-2 bg-amber-950/40 border border-amber-400/45 text-amber-200 text-sm"></div>
+      <a id="teacher-link" href="teacher.html" class="hidden btn-arcade block w-full mt-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-sm">&#9881; Teacher options &amp; class tracker</a>
+
       <!-- Difficulty -->
       <div id="diff-wrap" class="mt-5 hidden">
         <div id="diff-grid" class="grid grid-cols-3 gap-2"></div>
@@ -181,7 +184,6 @@
       <!-- kept for the game code, never shown on the lobby -->
       <div class="hidden">
         <input id="inp-name" type="text" />
-        <button id="btn-open-studio" type="button">Teacher Studio</button>
         <div id="ec-bank-banner"><div id="ec-bank-details"></div><div id="ec-bank-total"></div></div>
       </div>
     </div>
@@ -316,176 +318,6 @@
     </div>
   </div>
 
-  <!-- ==================== TEACHER STUDIO MODAL ==================== -->
-  <div id="modal-studio" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 backdrop-blur-md p-3 sm:p-5 overflow-y-auto">
-    <div class="w-full max-w-3xl bg-slate-900 border border-amber-400/45 rounded-3xl p-5 sm:p-6 shadow-2xl my-auto max-h-[92vh] overflow-y-auto custom-scroll">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <div>
-          <span class="font-mono text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Instructor Backend</span>
-          <h2 class="text-xl sm:text-2xl font-black text-white">&#9881; Teacher Studio — TAG STORM</h2>
-        </div>
-        <button id="btn-close-studio" type="button" class="btn-arcade bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-xl px-3 py-1.5 font-mono text-xs font-bold">Cancel</button>
-      </div>
-
-      <!-- Tabs -->
-      <div class="flex flex-wrap gap-1.5 mb-4 border-b border-slate-800 pb-3">
-        <button id="tab-topics" type="button" class="studio-tab px-3 py-1.5 rounded-xl font-mono text-xs font-bold bg-amber-400 text-slate-950">1. Tags &amp; Styles</button>
-        <button id="tab-custom" type="button" class="studio-tab px-3 py-1.5 rounded-xl font-mono text-xs font-bold bg-slate-800 text-slate-300 hover:text-white">2. Custom Code Bank</button>
-        <button id="tab-theme" type="button" class="studio-tab px-3 py-1.5 rounded-xl font-mono text-xs font-bold bg-slate-800 text-slate-300 hover:text-white">3. Theme, Speed &amp; EC</button>
-        <button id="tab-share" type="button" class="studio-tab px-3 py-1.5 rounded-xl font-mono text-xs font-bold bg-slate-800 text-slate-300 hover:text-white">4. Publish / Share</button>
-      </div>
-
-      <!-- TAB 1: Tags & Styles -->
-      <div id="panel-topics" class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-mono text-[11px] text-slate-400 mb-1">Assignment / Game Title</label>
-            <input id="tc-title" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white" />
-          </div>
-          <div>
-            <label class="block font-mono text-[11px] text-slate-400 mb-1">Default Course / Section Label</label>
-            <input id="tc-section" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white" />
-          </div>
-        </div>
-
-        <div>
-          <div class="font-mono text-[11px] font-bold uppercase text-slate-400 mb-2">Active HTML5 &amp; CSS Curriculum Packs</div>
-          <div id="tc-packs-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-        </div>
-
-        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5">
-          <div class="font-mono text-[11px] font-bold uppercase text-slate-400 mb-2">Active Wave Modes</div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
-            <label class="flex items-center gap-2 cursor-pointer"><input id="tc-mode-valid" type="checkbox" class="accent-cyan-400" /> Valid vs Bugs</label>
-            <label class="flex items-center gap-2 cursor-pointer"><input id="tc-mode-category" type="checkbox" class="accent-cyan-400" /> Target Hunt</label>
-            <label class="flex items-center gap-2 cursor-pointer"><input id="tc-mode-build" type="checkbox" class="accent-cyan-400" /> Build Code</label>
-            <label class="flex items-center gap-2 cursor-pointer"><input id="tc-mode-boss" type="checkbox" class="accent-cyan-400" /> Boss Levels</label>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 2: Custom Code Bank -->
-      <div id="panel-custom" class="hidden space-y-4">
-        <label class="flex items-center gap-2 bg-amber-500/10 border border-amber-400/35 rounded-xl p-3 text-xs font-mono text-amber-200 cursor-pointer">
-          <input id="tc-custom-only" type="checkbox" class="accent-amber-400" />
-          <span>Use ONLY my custom items below (ignore built-in packs when custom items exist)</span>
-        </label>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Valid Custom -->
-          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-2">
-            <div class="font-mono text-xs font-bold text-emerald-300">+ Add Valid HTML / CSS Snippet</div>
-            <input id="tc-add-valid-code" type="text" placeholder="e.g., <nav>...</nav> or gap: 1rem;" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white" />
-            <div class="flex gap-2">
-              <input id="tc-add-valid-cat" type="text" placeholder="Topic (e.g., CSS Flex)" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white" />
-              <button id="btn-add-valid" type="button" class="btn-arcade bg-emerald-500 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg">Add</button>
-            </div>
-            <div id="tc-valid-list" class="space-y-1.5 max-h-40 overflow-y-auto custom-scroll"></div>
-          </div>
-
-          <!-- Broken Custom -->
-          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-2">
-            <div class="font-mono text-xs font-bold text-rose-300">+ Add Broken Syntax Bug</div>
-            <input id="tc-add-bug-code" type="text" placeholder="e.g., <a herf='home.html'>" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white" />
-            <div class="flex gap-2">
-              <input id="tc-add-bug-reason" type="text" placeholder="Why is it wrong?" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white" />
-              <button id="btn-add-bug" type="button" class="btn-arcade bg-rose-500 text-white font-bold text-xs px-3 py-1.5 rounded-lg">Add</button>
-            </div>
-            <div id="tc-bug-list" class="space-y-1.5 max-h-40 overflow-y-auto custom-scroll"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 3: Theme, Speed & Extra Credit -->
-      <div id="panel-theme" class="hidden space-y-4">
-        <div>
-          <div class="font-mono text-[11px] font-bold uppercase text-slate-400 mb-2">Arena Theme Presets</div>
-          <div id="tc-themes-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950/90 border border-slate-800 rounded-xl p-3.5">
-          <label class="flex items-center justify-between gap-2 text-xs font-mono text-slate-300">
-            <span>Code Capsule Color (Both Directions)</span>
-            <input id="tc-color-top" type="color" value="#22d3ee" class="w-9 h-8 rounded bg-transparent border border-slate-700 cursor-pointer" />
-          </label>
-          <label class="flex items-center justify-between gap-2 text-xs font-mono text-slate-300">
-            <span>Arena Background</span>
-            <input id="tc-color-bg" type="color" value="#050814" class="w-9 h-8 rounded bg-transparent border border-slate-700 cursor-pointer" />
-          </label>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950/90 border border-slate-800 rounded-xl p-3.5">
-          <div>
-            <div class="flex items-center justify-between text-xs font-mono text-slate-300 mb-1">
-              <span>Speed Multiplier</span>
-              <span id="tc-speed-val" class="text-cyan-300 font-bold">1.0x</span>
-            </div>
-            <input id="tc-speed" type="range" min="0.6" max="1.5" step="0.1" value="1.0" class="w-full accent-cyan-400" />
-          </div>
-          <div>
-            <label class="block text-xs font-mono text-slate-300 mb-1">Difficulty Lock</label>
-            <select id="tc-diff-lock" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white">
-              <option value="unlock">Students Choose Any Difficulty</option>
-              <option value="freshman">Lock to Freshman</option>
-              <option value="deans">Lock to Dean's List</option>
-              <option value="insane">Lock to 404 Insane</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="bg-slate-950/90 border border-amber-400/35 rounded-xl p-3.5 space-y-3">
-          <label class="flex items-center gap-2 text-xs font-mono font-bold text-amber-300 cursor-pointer">
-            <input id="tc-ec-enabled" type="checkbox" class="accent-amber-400" />
-            <span>Enable Speedrun Extra Credit Bank (Max EC per Difficulty)</span>
-          </label>
-          <div class="grid grid-cols-3 gap-2 text-xs font-mono">
-            <label class="block">
-              <span class="text-slate-400 text-[10px]">Freshman Max</span>
-              <input id="tc-ec-freshman" type="number" min="1" max="100" value="5" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white" />
-            </label>
-            <label class="block">
-              <span class="text-slate-400 text-[10px]">Dean's List Max</span>
-              <input id="tc-ec-deans" type="number" min="1" max="100" value="10" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white" />
-            </label>
-            <label class="block">
-              <span class="text-slate-400 text-[10px]">404 Insane Max</span>
-              <input id="tc-ec-insane" type="number" min="1" max="100" value="15" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white" />
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 4: Publish / Share -->
-      <div id="panel-share" class="hidden space-y-4">
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-          <div class="font-mono text-xs font-bold text-cyan-300">Option 1: 1-Click Student Assignment Link (?cfg=...)</div>
-          <p class="text-xs text-slate-400">Share this URL in Canvas, Blackboard, or Google Classroom once hosted on Cloudflare Pages. Students automatically get your custom tags, CSS packs, colors, and Extra Credit rules—and the Teacher Studio button stays hidden.</p>
-          <div class="flex gap-2">
-            <input id="tc-share-url" type="text" readonly class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-[11px] font-mono text-cyan-200" />
-            <button id="btn-copy-share" type="button" class="btn-arcade bg-cyan-400 text-slate-950 font-bold text-xs px-3.5 py-2 rounded-xl shrink-0">Copy Link</button>
-          </div>
-        </div>
-
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div class="font-mono text-xs font-bold text-emerald-300">Option 2: Site-Wide config.json</div>
-            <p class="text-xs text-slate-400 mt-0.5">Drop this file next to index.html on Cloudflare Pages to apply your config to every visitor.</p>
-          </div>
-          <div class="flex gap-2">
-            <button id="btn-download-cfg" type="button" class="btn-arcade bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-mono font-bold text-xs px-3.5 py-2 rounded-xl">Download config.json</button>
-            <button id="btn-reset-cfg" type="button" class="btn-arcade bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-mono font-bold text-xs px-3.5 py-2 rounded-xl">Reset Defaults</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Studio Footer -->
-      <div class="mt-5 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
-        <div id="tc-summary" class="font-mono text-[11px] text-slate-400"></div>
-        <button id="btn-save-studio" type="button" class="btn-arcade bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl">Save &amp; Apply Changes</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Toast Notification -->
   <div id="toast-msg" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200 bg-slate-900 border border-cyan-400/60 text-cyan-100 font-mono text-xs font-bold px-4 py-2 rounded-full shadow-2xl"></div>
 
@@ -497,169 +329,12 @@
       /* ============================================================
          1. HTML5 & CSS CURRICULUM PACKS & BLUEPRINTS
          ============================================================ */
-      const HTML_PACKS = {
-        basics: {
-          name: 'HTML5 Basics & Text',
-          catLabel: 'HTML Basics',
-          valid: [
-            { code: '<h1>Welcome</h1>', cat: 'HTML Basics' },
-            { code: '<p>Hello World</p>', cat: 'HTML Basics' },
-            { code: '<strong>Important</strong>', cat: 'HTML Basics' },
-            { code: '<em>Emphasis</em>', cat: 'HTML Basics' },
-            { code: '<h2>Subheading</h2>', cat: 'HTML Basics' },
-            { code: '<br>', cat: 'HTML Basics' },
-            { code: '<hr>', cat: 'HTML Basics' },
-            { code: '<!-- HTML note -->', cat: 'HTML Basics' },
-            { code: '<span class="hi">Hi</span>', cat: 'HTML Basics' }
-          ],
-          broken: [
-            { code: '<h1>Title</h2>', reason: 'Mismatched closing tag: <h1> must close with </h1>, not </h2>.' },
-            { code: '<p>Hello<p>', reason: 'Missing slash in closing tag: should end with </p>.' },
-            { code: '</br>', reason: '<br> is a void element and never uses a closing </br> tag.' },
-            { code: '<h7>Tiny Title</h7>', reason: 'HTML headings only go from <h1> to <h6>—there is no <h7>.' },
-            { code: '<b><i>Mix</b></i>', reason: 'Improper nesting: close inner <i> before closing outer <b>.' },
-            { code: '<!- broken comment ->', reason: 'HTML comments require two dashes on each side: <!-- ... -->.' }
-          ]
-        },
-        links_images: {
-          name: 'Links & Accessible Images',
-          catLabel: 'Links & Images',
-          valid: [
-            { code: '<a href="about.html">About</a>', cat: 'Links & Images' },
-            { code: '<a href="#top">Back Up</a>', cat: 'Links & Images' },
-            { code: '<img src="cat.jpg" alt="Cat">', cat: 'Links & Images' },
-            { code: '<a href="mailto:a@b.edu">Mail</a>', cat: 'Links & Images' },
-            { code: '<figure><figcaption>Art</figcaption></figure>', cat: 'Links & Images' },
-            { code: '<a href="https://w3.org" target="_blank">W3</a>', cat: 'Links & Images' }
-          ],
-          broken: [
-            { code: '<a herf="index.html">Home</a>', reason: 'Typo in attribute: links use href, not herf.' },
-            { code: '<img scr="logo.png" alt="Logo">', reason: 'Typo in attribute: images use src, not scr.' },
-            { code: '<img src="dog.png"></img>', reason: '<img> is a void element and cannot have a closing </img> tag.' },
-            { code: '<img src="hero.jpg">', reason: 'Accessibility bug: informative <img> tags require an alt attribute.' },
-            { code: '<a src="page.html">Go</a>', reason: 'Anchor tags use href for URLs, not src.' },
-            { code: '<link href="home.html">Home</link>', reason: 'Clickable page links use <a>, not <link>.' }
-          ]
-        },
-        lists_tables: {
-          name: 'Lists & Data Tables',
-          catLabel: 'Lists & Tables',
-          valid: [
-            { code: '<ul><li>Item 1</li></ul>', cat: 'Lists & Tables' },
-            { code: '<ol><li>Step 1</li></ol>', cat: 'Lists & Tables' },
-            { code: '<tr><th>Name</th><th>Grade</th></tr>', cat: 'Lists & Tables' },
-            { code: '<tr><td>Ada</td><td>A+</td></tr>', cat: 'Lists & Tables' },
-            { code: '<thead><tr><th>ID</th></tr></thead>', cat: 'Lists & Tables' },
-            { code: '<caption>Fall Schedule</caption>', cat: 'Lists & Tables' }
-          ],
-          broken: [
-            { code: '<ul><p>Bullet</p></ul>', reason: 'Only <li> elements are valid direct children of <ul> or <ol>.' },
-            { code: '<td><tr>Data</tr></td>', reason: 'Inverted nesting: table cells <td> belong inside rows <tr>.' },
-            { code: '<ol><li>First</ol>', reason: 'Unclosed <li> inside <ol>—always close </li>.' },
-            { code: '<list><li>One</li></list>', reason: 'There is no <list> tag in HTML; use <ul> or <ol>.' },
-            { code: '<table><td>Cell</td></table>', reason: 'Table cells must be wrapped inside a <tr> row element.' }
-          ]
-        },
-        forms: {
-          name: 'Forms & Inputs',
-          catLabel: 'Forms',
-          valid: [
-            { code: '<form action="/login" method="post">', cat: 'Forms' },
-            { code: '<label for="email">Email</label>', cat: 'Forms' },
-            { code: '<input id="email" type="email" required>', cat: 'Forms' },
-            { code: '<button type="submit">Send</button>', cat: 'Forms' },
-            { code: '<textarea name="bio"></textarea>', cat: 'Forms' },
-            { code: '<select><option value="1">One</option></select>', cat: 'Forms' }
-          ],
-          broken: [
-            { code: '<input type="text"></input>', reason: '<input> is a void element and must not have a closing </input>.' },
-            { code: '<form href="/submit">', reason: 'Forms send data using action="...", not href.' },
-            { code: '<button href="next.html">Next</button>', reason: 'Buttons do not use href; use an <a> tag for navigation.' },
-            { code: '<input type="email" require>', reason: 'Boolean validation attribute is spelled required, not require.' },
-            { code: '<label to="user">User</label>', reason: 'Labels connect to input IDs using for="...", not to.' }
-          ]
-        },
-        semantic: {
-          name: 'Semantic HTML5 Landmarks',
-          catLabel: 'Semantic HTML5',
-          valid: [
-            { code: '<header><h1>Site</h1></header>', cat: 'Semantic HTML5' },
-            { code: '<nav><a href="/">Home</a></nav>', cat: 'Semantic HTML5' },
-            { code: '<main><article>Post</article></main>', cat: 'Semantic HTML5' },
-            { code: '<section><h2>FAQ</h2></section>', cat: 'Semantic HTML5' },
-            { code: '<aside>Sidebar</aside>', cat: 'Semantic HTML5' },
-            { code: '<footer>&copy; 2026</footer>', cat: 'Semantic HTML5' }
-          ],
-          broken: [
-            { code: '<header>Logo<header>', reason: 'Missing slash on closing tag: should end with </header>.' },
-            { code: '<footer/>Copyright', reason: '<footer> is a container element, not self-closing.' },
-            { code: '<navs><a href="/">Home</a></navs>', reason: 'The HTML5 landmark is singular <nav>, not <navs>.' },
-            { code: '<article><section></article></section>', reason: 'Overlapping tags: close <section> before closing <article>.' },
-            { code: '<main-body>Content</main-body>', reason: 'Use the standard HTML5 landmark <main> instead of <main-body>.' }
-          ]
-        },
-        css_styles: {
-          name: 'CSS Styles & Selectors',
-          catLabel: 'CSS Styles',
-          valid: [
-            { code: 'color: #38bdf8;', cat: 'CSS Styles' },
-            { code: 'display: flex;', cat: 'CSS Styles' },
-            { code: '.card { padding: 16px; }', cat: 'CSS Styles' },
-            { code: '#hero { margin: 0 auto; }', cat: 'CSS Styles' },
-            { code: 'background-color: navy;', cat: 'CSS Styles' },
-            { code: 'font-weight: 700;', cat: 'CSS Styles' },
-            { code: 'gap: 12px;', cat: 'CSS Styles' },
-            { code: 'border-radius: 8px;', cat: 'CSS Styles' }
-          ],
-          broken: [
-            { code: 'colour: red;', reason: 'CSS uses US spelling: write color: red;, not colour.' },
-            { code: 'padding: 16 px;', reason: 'Do not put a space between a number and its CSS unit (16px).' },
-            { code: 'display = flex;', reason: 'CSS declarations use a colon (:), not an equals sign (=).' },
-            { code: 'font-size: 16;', reason: 'Non-zero CSS lengths require a unit like 16px or 1rem.' },
-            { code: 'background-color #000;', reason: 'Missing colon (:) between CSS property and value.' },
-            { code: '.btn { color: white', reason: 'Missing closing curly brace } in CSS rule.' }
-          ]
-        }
-      };
-
-      const BUILD_BLUEPRINTS = [
-        {
-          title: 'Build a Semantic Hero Section',
-          packs: ['semantic', 'basics'],
-          steps: ['<header>', '  <h1>Web 101</h1>', '  <p>Build the web.</p>', '</header>']
-        },
-        {
-          title: 'Build an Accessible Image Figure',
-          packs: ['links_images', 'basics'],
-          steps: ['<figure>', '  <img src="lab.jpg" alt="Lab">', '  <figcaption>Web Lab</figcaption>', '</figure>']
-        },
-        {
-          title: 'Build a Navigation Menu',
-          packs: ['semantic', 'lists_tables', 'links_images'],
-          steps: ['<nav>', '  <ul>', '    <li><a href="/">Home</a></li>', '  </ul></nav>']
-        },
-        {
-          title: 'Build an Accessible Form Field',
-          packs: ['forms'],
-          steps: ['<form action="/go">', '  <label for="u">User</label>', '  <input id="u" type="text">', '</form>']
-        },
-        {
-          title: 'Build a Flexbox CSS Card Rule',
-          packs: ['css_styles'],
-          steps: ['.card {', '  display: flex;', '  gap: 12px;', '}']
-        }
-      ];
+      const HTML_PACKS = TAGSTORM.PACKS;
 
       /* ============================================================
          2. THEMES, DIFFICULTIES & STORAGE KEYS
          ============================================================ */
-      const ARENA_THEMES = {
-        cyber:   { label: 'Cyber Neon',   bg: '#050814', top: '#22d3ee', grid: 'rgba(30, 41, 59, 0.35)' },
-        matrix:  { label: 'Matrix Dev',   bg: '#020b05', top: '#4ade80', grid: 'rgba(34, 197, 94, 0.16)' },
-        synth:   { label: 'Synthwave',    bg: '#130522', top: '#f472b6', grid: 'rgba(244, 114, 182, 0.18)' },
-        crimson: { label: 'Varsity Gold', bg: '#14060b', top: '#fbbf24', grid: 'rgba(251, 113, 133, 0.16)' },
-        slate:   { label: 'Classroom',    bg: '#0f172a', top: '#38bdf8', grid: 'rgba(148, 163, 184, 0.2)' }
-      };
+      const ARENA_THEMES = TAGSTORM.THEMES;
 
       const DIFFICULTIES = {
         freshman: {
@@ -718,38 +393,14 @@
         }
       };
 
-      const TEACHER_CFG_STORAGE_KEY = 'tag_storm_teacher_cfg_v1';
       const STORAGE_KEY = 'tag_storm_arcade_v1';
       const MAX_LEVELS = 10;
-
-      function getDefaultTeacherConfig() {
-        return {
-          title: 'TAG STORM',
-          section: 'INTRO TO WEB',
-          packs: ['basics', 'links_images', 'lists_tables', 'forms', 'semantic', 'css_styles'],
-          modes: { VALID: true, CATEGORY: true, BUILD: true, BOSS: true },
-          customOnly: false,
-          customValid: [],
-          customBroken: [],
-          theme: 'cyber',
-          topColor: '#22d3ee',
-          botColor: '#22d3ee',
-          bgColor: '#050814',
-          speedMult: 1.0,
-          diffLock: 'unlock',
-          ecEnabled: true,
-          ecFreshmanMax: 5,
-          ecDeansMax: 10,
-          ecInsaneMax: 15
-        };
-      }
 
       /* ============================================================
          3. STATE & PERSISTENCE
          ============================================================ */
-      let teacherConfig = getDefaultTeacherConfig();
-      let studioDraft = getDefaultTeacherConfig();
-      let isStudentLockedLink = false;
+      /* the settings come from the teacher page, through the server */
+      let teacherConfig = TAGSTORM.defaults();
       let activeBank = { valid: [], broken: [], categories: [], blueprints: [] };
 
       let playerProfile = loadProfile();
@@ -929,37 +580,33 @@
          6. BUILD ACTIVE QUESTION BANK FROM TEACHER CONFIG
          ============================================================ */
       function rebuildActiveBank() {
-        let valid = [];
-        let broken = [];
-        const activePacks = Array.isArray(teacherConfig.packs) && teacherConfig.packs.length
-          ? teacherConfig.packs
-          : Object.keys(HTML_PACKS);
+        const b = TAGSTORM.bank(teacherConfig);
+        if (!b.valid.length) b.valid = TAGSTORM.PACKS.basics.valid.map(v => Object.assign({ pack: 'basics' }, v));
+        if (!b.broken.length) b.broken = TAGSTORM.PACKS.basics.broken.map(v => Object.assign({ pack: 'basics' }, v));
+        if (!b.categories.length) b.categories = Array.from(new Set(b.valid.map(v => v.cat)));
+        activeBank = b;
+      }
 
-        const customV = Array.isArray(teacherConfig.customValid) ? teacherConfig.customValid : [];
-        const customB = Array.isArray(teacherConfig.customBroken) ? teacherConfig.customBroken : [];
+      function applyConfig(cfg) {
+        teacherConfig = Object.assign(TAGSTORM.defaults(), cfg || {});
+        const th = ARENA_THEMES[teacherConfig.theme] || ARENA_THEMES.cyber;
+        teacherConfig.topColor = th.top;
+        teacherConfig.bgColor = th.bg;
+        rebuildActiveBank();
+        renderLobbyBankAndDiffs();
+      }
 
-        if (teacherConfig.customOnly && customV.length > 0 && customB.length > 0) {
-          valid = customV.map(v => ({ code: v.code, cat: v.cat || 'Custom' }));
-          broken = customB.map(b => ({ code: b.code, reason: b.reason || 'Syntax error in custom code snippet.' }));
-        } else {
-          activePacks.forEach(pk => {
-            const pack = HTML_PACKS[pk];
-            if (!pack) return;
-            valid.push(...pack.valid);
-            broken.push(...pack.broken);
-          });
-          customV.forEach(v => valid.push({ code: v.code, cat: v.cat || 'Custom' }));
-          customB.forEach(b => broken.push({ code: b.code, reason: b.reason || 'Syntax error in custom code snippet.' }));
-        }
-
-        if (!valid.length) valid = [...HTML_PACKS.basics.valid];
-        if (!broken.length) broken = [...HTML_PACKS.basics.broken];
-
-        const categories = Array.from(new Set(valid.map(v => v.cat))).filter(Boolean);
-        let blueprints = BUILD_BLUEPRINTS.filter(bp => bp.packs.some(p => activePacks.includes(p)));
-        if (!blueprints.length) blueprints = [...BUILD_BLUEPRINTS];
-
-        activeBank = { valid, broken, categories, blueprints };
+      /* which topic a snippet belongs to, for the class tracker */
+      function packOf(code) {
+        if (game.mode === 'BUILD') return 'build';
+        const hit = activeBank.valid.find(v => v.code === code) || activeBank.broken.find(v => v.code === code);
+        return hit ? hit.pack : '';
+      }
+      function tally(code, wrong) {
+        const k = packOf(code);
+        if (!k) return;
+        const t = game.byPack[k] || (game.byPack[k] = [0, 0]);
+        t[wrong ? 1 : 0]++;
       }
 
       /* ============================================================
@@ -1018,6 +665,7 @@
         clicksTotal: 0,
         clicksCorrect: 0,
         mistakes: [],
+        byPack: {},
         capsules: [],
         particles: [],
         lasers: [],
@@ -1036,7 +684,7 @@
         const pool = [];
         if (m.VALID) pool.push('VALID');
         if (m.CATEGORY && activeBank.categories.length >= 2) pool.push('CATEGORY');
-        if (m.BUILD && !teacherConfig.customOnly) pool.push('BUILD');
+        if (m.BUILD && activeBank.blueprints.length) pool.push('BUILD');
         if (!pool.length) return 'VALID';
 
         const preferred = ['VALID', 'CATEGORY', 'BUILD', 'VALID', 'BOSS', 'CATEGORY', 'BUILD', 'VALID', 'CATEGORY', 'BOSS'][lvl - 1];
@@ -1331,6 +979,7 @@
          9. HIT HANDLING, POWER-UPS & LEVEL PROGRESSION
          ============================================================ */
       function handleCorrectHit(c, cx, cy) {
+        tally(c.text, false);
         game.clicksCorrect++;
         game.combo++;
         game.maxCombo = Math.max(game.maxCombo, game.combo);
@@ -1396,6 +1045,7 @@
         spawnShockwave(cx, cy, '#fb7185', 90);
         spawnPopup(cx, cy, 'SYNTAX BUG! -1 ♥', '#fb7185', 15);
 
+        tally(c.text, true);
         const reason = c.reason || 'Broken HTML/CSS syntax — skip bugs like this!';
         game.mistakes.push({ code: c.text, reason, level: game.wave });
         showFeedback(`✗ ${c.text} — ${reason}`, false);
@@ -1957,7 +1607,11 @@
         cred: '', user: null, runId: '', chain: Promise.resolve(),
         jwtExp(c) { try { return JSON.parse(atob(c.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000; } catch (e) { return 0; } },
         credOk() { return !!this.cred && this.jwtExp(this.cred) > Date.now() + 10 * 60 * 1000; },
-        ready() { return !!this.user && this.credOk() && !!this.user.period; },
+        ready() { const u = this.user; return !!u && this.credOk() && (u.teacher || (!!u.period && teacherConfig.open !== false)); },
+        use(me) {
+          this.user = { name: me.name, email: me.email, period: me.period, fromRoster: me.fromRoster, teacher: !!me.teacher };
+          applyConfig(me.config);
+        },
         async post(action, extra) {
           try {
             const r = await fetch(this.API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ action, credential: this.cred }, extra || {})) });
@@ -1966,7 +1620,7 @@
         },
         begin(diff) {
           this.runId = '';
-          this.chain = this.post('start', { diff }).then(r => { this.runId = (r && r.id) || ''; });
+          this.chain = this.post('start', { diff }).then(r => { this.runId = (r && r.id) || ''; if (r && r.error) showToast(r.error); });
         },
         level(lvl, score) {
           this.chain = this.chain.then(() => this.runId ? this.post('level', { id: this.runId, level: lvl, score }) : null);
@@ -1980,6 +1634,7 @@
         },
         signOut() {
           this.cred = ''; this.user = null;
+          applyConfig(null);
           try { sessionStorage.removeItem('ts_cred'); } catch (e) {}
           try { if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); } catch (e) {}
           this.refreshUi();
@@ -1995,7 +1650,7 @@
             return;
           }
           try { sessionStorage.setItem('ts_cred', this.cred); } catch (e) {}
-          this.user = { name: me.name, email: me.email, period: me.period, fromRoster: me.fromRoster };
+          this.use(me);
           this.refreshUi();
         },
         refreshUi() {
@@ -2010,6 +1665,12 @@
             sel.disabled = !!this.user.fromRoster;
           }
           document.getElementById('btn-start-game').disabled = !this.ready();
+          document.getElementById('teacher-link').classList.toggle('hidden', !(inn && this.user.teacher));
+          const note = document.getElementById('class-note');
+          const closed = inn && !this.user.teacher && !!this.user.period && teacherConfig.open === false;
+          const text = closed ? 'Your teacher has Tag Storm closed for class ' + this.user.period + ' right now.' : (inn ? teacherConfig.message : '');
+          note.textContent = text || '';
+          note.classList.toggle('hidden', !text);
         },
         init() {
           document.getElementById('btn-signout').addEventListener('click', () => this.signOut());
@@ -2017,7 +1678,7 @@
             const v = e.target.value;
             if (!v) { this.user.period = ''; this.refreshUi(); return; }
             const r = await this.post('setPeriod', { period: v });
-            if (r && r.ok) { this.user.period = r.period; }
+            if (r && r.ok) { this.user.period = r.period; applyConfig(r.config); }
             this.refreshUi();
           });
           let saved = '';
@@ -2042,7 +1703,13 @@
       /* ============================================================
          12. START, PAUSE & END GAME / RECEIPT / EXTRA CREDIT
          ============================================================ */
-      function startGame() {
+      let starting = false;
+      async function startGame() {
+        if (starting) return;
+        starting = true;
+        try {
+          if (TS.user && TS.credOk()) { const me = await TS.post('me'); if (me && me.ok) TS.use(me); }
+        } finally { starting = false; }
         if (!TS.ready()) { document.getElementById('modal-pause').classList.add('hidden'); document.getElementById('modal-end').classList.add('hidden'); document.getElementById('modal-start').classList.remove('hidden'); game.running = false; TS.refreshUi(); return; }
         playerProfile.name = TS.user.name || 'Student';
         playerProfile.section = TS.user.period || 'IST';
@@ -2075,6 +1742,7 @@
         game.clicksTotal = 0;
         game.clicksCorrect = 0;
         game.mistakes = [];
+        game.byPack = {};
         game.particles = [];
         game.lasers = [];
         game.shockwaves = [];
@@ -2211,7 +1879,8 @@ SHA-256:    ${hash.slice(0, 32).toUpperCase()}`;
         savedEl.className = 'mb-4 text-xs font-mono rounded-xl px-3 py-2 bg-slate-950 border border-slate-800 text-slate-400';
         savedEl.textContent = 'Saving your run…';
         const earnedEc = won && teacherConfig.ecEnabled ? (playerProfile.ecBank[game.diff.key] || {}).points || 0 : 0;
-        const saved = await TS.finish({ diff: game.diff.key, won, level: won ? MAX_LEVELS : game.wave, score: game.score, secs: Math.round(game.runElapsed), acc, ec: earnedEc });
+        const miss = game.mistakes.map(m => m.code).filter(code => activeBank.broken.some(b => b.code === code)).slice(0, 40);
+        const saved = await TS.finish({ diff: game.diff.key, won, level: won ? MAX_LEVELS : game.wave, score: game.score, secs: Math.round(game.runElapsed), acc, ec: earnedEc, miss, by: game.byPack });
         if (saved && saved.ok) {
           if (won && !saved.run.verified) {
             savedEl.className = 'mb-4 text-xs font-mono rounded-xl px-3 py-2 bg-amber-950/40 border border-amber-400/45 text-amber-200';
@@ -2278,191 +1947,6 @@ SHA-256:    ${hash.slice(0, 32).toUpperCase()}`;
           grid.appendChild(btn);
         });
 
-        document.getElementById('start-custom-badge').classList.toggle('hidden', !isStudentLockedLink);
-      }
-
-      function switchStudioTab(tabName) {
-        const tabs = ['topics', 'custom', 'theme', 'share'];
-        tabs.forEach(t => {
-          document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tabName);
-          const btn = document.getElementById(`tab-${t}`);
-          if (t === tabName) {
-            btn.className = 'studio-tab px-3 py-1.5 rounded-xl font-mono text-xs font-bold bg-amber-400 text-slate-950';
-          } else {
-            btn.className = 'studio-tab px-3 py-1.5 rounded-xl font-mono text-xs font-bold bg-slate-800 text-slate-300 hover:text-white';
-          }
-        });
-        if (tabName === 'share') updateTeacherSummaryAndShare();
-      }
-
-      function renderTeacherPacks() {
-        const grid = document.getElementById('tc-packs-grid');
-        grid.innerHTML = '';
-        Object.entries(HTML_PACKS).forEach(([key, pack]) => {
-          const checked = studioDraft.packs.includes(key);
-          const lbl = document.createElement('label');
-          lbl.className = `flex items-center justify-between gap-2 p-2.5 rounded-xl border cursor-pointer text-xs font-mono ${
-            checked ? 'bg-cyan-500/15 border-cyan-400/50 text-white' : 'bg-slate-950 border-slate-800 text-slate-400'
-          }`;
-          lbl.innerHTML = `
-            <span class="flex items-center gap-2">
-              <input type="checkbox" ${checked ? 'checked' : ''} class="accent-cyan-400" />
-              <span class="font-bold">${pack.name}</span>
-            </span>
-            <span class="text-[10px] text-slate-400">${pack.valid.length}✓ / ${pack.broken.length}✗</span>
-          `;
-          lbl.querySelector('input').addEventListener('change', (e) => {
-            if (e.target.checked) {
-              if (!studioDraft.packs.includes(key)) studioDraft.packs.push(key);
-            } else {
-              studioDraft.packs = studioDraft.packs.filter(p => p !== key);
-            }
-            renderTeacherPacks();
-            updateTeacherSummaryAndShare();
-          });
-          grid.appendChild(lbl);
-        });
-      }
-
-      function renderCustomLists() {
-        const vList = document.getElementById('tc-valid-list');
-        vList.innerHTML = studioDraft.customValid.length
-          ? studioDraft.customValid.map((item, idx) => `
-              <div class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-[11px] font-mono">
-                <span class="truncate text-emerald-300">${escapeHtml(item.code)} <span class="text-slate-500">(${escapeHtml(item.cat)})</span></span>
-                <button data-rm-v="${idx}" type="button" class="text-rose-400 hover:text-rose-300 font-bold">✕</button>
-              </div>`).join('')
-          : '<div class="text-[11px] text-slate-500 font-mono">No custom valid snippets yet.</div>';
-
-        const bList = document.getElementById('tc-bug-list');
-        bList.innerHTML = studioDraft.customBroken.length
-          ? studioDraft.customBroken.map((item, idx) => `
-              <div class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-[11px] font-mono">
-                <span class="truncate text-rose-300">${escapeHtml(item.code)}</span>
-                <button data-rm-b="${idx}" type="button" class="text-rose-400 hover:text-rose-300 font-bold">✕</button>
-              </div>`).join('')
-          : '<div class="text-[11px] text-slate-500 font-mono">No custom bugs yet.</div>';
-
-        vList.querySelectorAll('[data-rm-v]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            studioDraft.customValid.splice(Number(btn.dataset.rmV), 1);
-            renderCustomLists();
-            updateTeacherSummaryAndShare();
-          });
-        });
-        bList.querySelectorAll('[data-rm-b]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            studioDraft.customBroken.splice(Number(btn.dataset.rmB), 1);
-            renderCustomLists();
-            updateTeacherSummaryAndShare();
-          });
-        });
-      }
-
-      function renderTeacherThemes() {
-        const grid = document.getElementById('tc-themes-grid');
-        grid.innerHTML = '';
-        Object.entries(ARENA_THEMES).forEach(([key, th]) => {
-          const active = studioDraft.theme === key;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `p-2.5 rounded-xl border text-left transition ${
-            active ? 'bg-slate-800 border-amber-400 ring-1 ring-amber-400/50' : 'bg-slate-950 border-slate-800 hover:border-slate-600'
-          }`;
-          btn.innerHTML = `
-            <div class="flex items-center gap-1.5 mb-1.5">
-              <span class="w-3.5 h-3.5 rounded-full border border-white/20" style="background:${th.bg}"></span>
-              <span class="w-3.5 h-3.5 rounded-full" style="background:${th.top}"></span>
-            </div>
-            <div class="font-mono text-[11px] font-bold text-white">${th.label}</div>
-          `;
-          btn.addEventListener('click', () => {
-            studioDraft.theme = key;
-            studioDraft.topColor = th.top;
-            studioDraft.botColor = th.top;
-            studioDraft.bgColor = th.bg;
-            document.getElementById('tc-color-top').value = th.top;
-            document.getElementById('tc-color-bg').value = th.bg;
-            renderTeacherThemes();
-            updateTeacherSummaryAndShare();
-          });
-          grid.appendChild(btn);
-        });
-      }
-
-      function readTeacherFormToDraft() {
-        studioDraft.title = document.getElementById('tc-title').value.trim() || 'TAG STORM';
-        studioDraft.section = document.getElementById('tc-section').value.trim();
-        studioDraft.modes = {
-          VALID: document.getElementById('tc-mode-valid').checked,
-          CATEGORY: document.getElementById('tc-mode-category').checked,
-          BUILD: document.getElementById('tc-mode-build').checked,
-          BOSS: document.getElementById('tc-mode-boss').checked
-        };
-        studioDraft.customOnly = document.getElementById('tc-custom-only').checked;
-        const unifiedColor = document.getElementById('tc-color-top').value;
-        studioDraft.topColor = unifiedColor;
-        studioDraft.botColor = unifiedColor;
-        studioDraft.bgColor = document.getElementById('tc-color-bg').value;
-        studioDraft.speedMult = parseFloat(document.getElementById('tc-speed').value) || 1.0;
-        studioDraft.diffLock = document.getElementById('tc-diff-lock').value;
-        studioDraft.ecEnabled = document.getElementById('tc-ec-enabled').checked;
-        studioDraft.ecFreshmanMax = Math.max(1, parseInt(document.getElementById('tc-ec-freshman').value, 10) || 5);
-        studioDraft.ecDeansMax = Math.max(1, parseInt(document.getElementById('tc-ec-deans').value, 10) || 10);
-        studioDraft.ecInsaneMax = Math.max(1, parseInt(document.getElementById('tc-ec-insane').value, 10) || 15);
-      }
-
-      function encodeCfgBase64Url(obj) {
-        const json = JSON.stringify(obj);
-        const bytes = new TextEncoder().encode(json);
-        let bin = '';
-        bytes.forEach(b => { bin += String.fromCharCode(b); });
-        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      }
-
-      function decodeCfgBase64Url(str) {
-        const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
-        const bin = atob(b64);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return JSON.parse(new TextDecoder().decode(bytes));
-      }
-
-      function updateTeacherSummaryAndShare() {
-        readTeacherFormToDraft();
-        document.getElementById('tc-speed-val').textContent = `${studioDraft.speedMult.toFixed(1)}x`;
-        const summary = `${studioDraft.packs.length} Packs • ${studioDraft.customValid.length} Custom ✓ / ${studioDraft.customBroken.length} Custom ✗ • Speed ${studioDraft.speedMult.toFixed(1)}x`;
-        document.getElementById('tc-summary').textContent = summary;
-
-        const baseUrl = window.location.href.split('?')[0];
-        const shareUrl = `${baseUrl}?cfg=${encodeCfgBase64Url(studioDraft)}`;
-        document.getElementById('tc-share-url').value = shareUrl;
-      }
-
-      function openTeacherStudio() {
-        studioDraft = JSON.parse(JSON.stringify(teacherConfig));
-        document.getElementById('tc-title').value = studioDraft.title || 'TAG STORM';
-        document.getElementById('tc-section').value = studioDraft.section || 'INTRO TO WEB';
-        document.getElementById('tc-mode-valid').checked = studioDraft.modes?.VALID !== false;
-        document.getElementById('tc-mode-category').checked = studioDraft.modes?.CATEGORY !== false;
-        document.getElementById('tc-mode-build').checked = studioDraft.modes?.BUILD !== false;
-        document.getElementById('tc-mode-boss').checked = studioDraft.modes?.BOSS !== false;
-        document.getElementById('tc-custom-only').checked = !!studioDraft.customOnly;
-        document.getElementById('tc-color-top').value = studioDraft.topColor || '#22d3ee';
-        document.getElementById('tc-color-bg').value = studioDraft.bgColor || '#050814';
-        document.getElementById('tc-speed').value = String(studioDraft.speedMult || 1.0);
-        document.getElementById('tc-diff-lock').value = studioDraft.diffLock || 'unlock';
-        document.getElementById('tc-ec-enabled').checked = studioDraft.ecEnabled !== false;
-        document.getElementById('tc-ec-freshman').value = studioDraft.ecFreshmanMax || 5;
-        document.getElementById('tc-ec-deans').value = studioDraft.ecDeansMax || 10;
-        document.getElementById('tc-ec-insane').value = studioDraft.ecInsaneMax || 15;
-
-        renderTeacherPacks();
-        renderCustomLists();
-        renderTeacherThemes();
-        updateTeacherSummaryAndShare();
-        switchStudioTab('topics');
-        document.getElementById('modal-studio').classList.remove('hidden');
       }
 
       /* ============================================================
@@ -2531,95 +2015,6 @@ SHA-256:    ${hash.slice(0, 32).toUpperCase()}`;
           copyToClipboard(document.getElementById('end-receipt-text').textContent, 'LMS Receipt copied! Paste into Canvas / Classroom.');
         });
 
-        // Teacher Studio triggers
-        document.getElementById('btn-open-studio').addEventListener('click', openTeacherStudio);
-        let logoClicks = 0;
-        let logoTimer = null;
-        document.getElementById('logo-trigger').addEventListener('click', () => {
-          logoClicks++;
-          clearTimeout(logoTimer);
-          logoTimer = setTimeout(() => { logoClicks = 0; }, 700);
-          if (logoClicks >= 3) {
-            logoClicks = 0;
-            if (game.running && !game.paused) togglePause();
-            openTeacherStudio();
-          }
-        });
-
-        document.getElementById('btn-close-studio').addEventListener('click', () => {
-          document.getElementById('modal-studio').classList.add('hidden');
-        });
-        document.getElementById('tab-topics').addEventListener('click', () => switchStudioTab('topics'));
-        document.getElementById('tab-custom').addEventListener('click', () => switchStudioTab('custom'));
-        document.getElementById('tab-theme').addEventListener('click', () => switchStudioTab('theme'));
-        document.getElementById('tab-share').addEventListener('click', () => switchStudioTab('share'));
-
-        document.getElementById('btn-add-valid').addEventListener('click', () => {
-          const code = document.getElementById('tc-add-valid-code').value.trim();
-          const cat = document.getElementById('tc-add-valid-cat').value.trim() || 'Custom';
-          if (!code) return;
-          studioDraft.customValid.push({ code, cat });
-          document.getElementById('tc-add-valid-code').value = '';
-          renderCustomLists();
-          updateTeacherSummaryAndShare();
-        });
-
-        document.getElementById('btn-add-bug').addEventListener('click', () => {
-          const code = document.getElementById('tc-add-bug-code').value.trim();
-          const reason = document.getElementById('tc-add-bug-reason').value.trim() || 'Syntax error in HTML/CSS snippet.';
-          if (!code) return;
-          studioDraft.customBroken.push({ code, reason });
-          document.getElementById('tc-add-bug-code').value = '';
-          document.getElementById('tc-add-bug-reason').value = '';
-          renderCustomLists();
-          updateTeacherSummaryAndShare();
-        });
-
-        ['tc-title', 'tc-section', 'tc-mode-valid', 'tc-mode-category', 'tc-mode-build', 'tc-mode-boss',
-          'tc-custom-only', 'tc-color-top', 'tc-color-bg', 'tc-speed', 'tc-diff-lock',
-          'tc-ec-enabled', 'tc-ec-freshman', 'tc-ec-deans', 'tc-ec-insane'].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.addEventListener('input', updateTeacherSummaryAndShare);
-          if (el) el.addEventListener('change', updateTeacherSummaryAndShare);
-        });
-
-        document.getElementById('btn-copy-share').addEventListener('click', () => {
-          updateTeacherSummaryAndShare();
-          copyToClipboard(document.getElementById('tc-share-url').value, 'Student Assignment Link copied!');
-        });
-
-        document.getElementById('btn-download-cfg').addEventListener('click', () => {
-          updateTeacherSummaryAndShare();
-          const blob = new Blob([JSON.stringify(studioDraft, null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'config.json';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          showToast('Downloaded config.json!');
-        });
-
-        document.getElementById('btn-reset-cfg').addEventListener('click', () => {
-          studioDraft = getDefaultTeacherConfig();
-          teacherConfig = getDefaultTeacherConfig();
-          try { localStorage.removeItem(TEACHER_CFG_STORAGE_KEY); } catch (e) {}
-          openTeacherStudio();
-          showToast('Teacher Studio reset to HTML5 & CSS defaults.');
-        });
-
-        document.getElementById('btn-save-studio').addEventListener('click', () => {
-          readTeacherFormToDraft();
-          teacherConfig = JSON.parse(JSON.stringify(studioDraft));
-          try { localStorage.setItem(TEACHER_CFG_STORAGE_KEY, JSON.stringify(teacherConfig)); } catch (e) {}
-          rebuildActiveBank();
-          renderLobbyBankAndDiffs();
-          document.getElementById('modal-studio').classList.add('hidden');
-          showToast('Custom HTML/CSS lesson saved!');
-        });
-
         // Keyboard controls
         window.addEventListener('keydown', (e) => {
           const tag = (e.target && e.target.tagName) || '';
@@ -2640,41 +2035,11 @@ SHA-256:    ${hash.slice(0, 32).toUpperCase()}`;
         });
       }
 
-      async function loadConfigAndBoot() {
-        const params = new URLSearchParams(window.location.search);
-        const cfgParam = params.get('cfg');
-        const forceTeacher = params.get('teacher') === '1';
-
-        if (cfgParam) {
-          try {
-            teacherConfig = Object.assign(getDefaultTeacherConfig(), decodeCfgBase64Url(cfgParam));
-            isStudentLockedLink = !forceTeacher;
-          } catch (e) {}
-        } else {
-          let loadedExternal = false;
-          if (window.location.protocol.startsWith('http')) {
-            try {
-              const resp = await fetch('./config.json', { cache: 'no-store' });
-              if (resp.ok) {
-                const json = await resp.json();
-                teacherConfig = Object.assign(getDefaultTeacherConfig(), json);
-                loadedExternal = true;
-              }
-            } catch (e) {}
-          }
-          if (!loadedExternal) {
-            try {
-              const saved = localStorage.getItem(TEACHER_CFG_STORAGE_KEY);
-              if (saved) teacherConfig = Object.assign(getDefaultTeacherConfig(), JSON.parse(saved));
-            } catch (e) {}
-          }
-        }
-
-        TS.init();
-        TS.refreshUi();
-
+      function loadConfigAndBoot() {
         rebuildActiveBank();
         renderLobbyBankAndDiffs();
+        TS.init();
+        TS.refreshUi();
         resizeCanvas();
         bindEvents();
         requestAnimationFrame(gameLoop);
