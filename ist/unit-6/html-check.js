@@ -50,7 +50,7 @@
   function styleBroken(str) {
     if (!/(^|[\s"'])style\s*=/i.test(str)) return false;
     if (/(^|[\s"'])style\s*=\s*(?!")/i.test(str)) return true;
-    return /["']/.test(str.replace(/"[^"<]*"|'[^'<]*'/g, ""));
+    return /["']/.test(str.replace(/"data:[^"\n]*"|"[^"<]*"|'[^'<]*'/g, ""));
   }
   function parseAttrs(str, line, warnings, errors, tag) {
     var attrs = {}, re = /([^\s=\/"']+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g, m;
@@ -72,7 +72,7 @@
   function parse(src) {
     var root = { tag: "#root", attrs: {}, children: [], parent: null, line: 1 };
     var errors = [], warnings = [], stack = [root], text = [], forced = {}, openRaw = null;
-    var re = /<!--[\s\S]*?-->|<!doctype[^>]*>|<\/\s*([a-zA-Z][a-zA-Z0-9-]*)\s*>|<([a-zA-Z][a-zA-Z0-9-]*)((?:"[^"<]*"|'[^'<]*'|[^>"']|["'])*)>/gi;
+    var re = /<!--[\s\S]*?-->|<!doctype[^>]*>|<\/\s*([a-zA-Z][a-zA-Z0-9-]*)\s*>|<([a-zA-Z][a-zA-Z0-9-]*)((?:"data:[^"\n]*"|"[^"<]*"|'[^'<]*'|[^>"']|["'])*)>/gi;
     var last = 0, m, hasDoctype = false;
 
     function cur() { return stack[stack.length - 1]; }
@@ -802,7 +802,7 @@ r("Uses display: inline-block at least 2 times", function (c) { return TESTS["v-
   var CSS_LINK = /<link\b[^>]*\bhref\s*=\s*["']?style\.css["']?[^>]*>/i;
   function check(lesson, src, css) {
     src = String(src || ""); css = String(css || "");
-    src = src.replace(/(<link\b[^<>]*?)(\s*)(?=<)/gi, function (m, a, b) { return a + ">" + b; });   /* same repair as in context(): an unclosed link tag still loads */
+    src = src.replace(/(<link\b(?:"data:[^"\n]*"|(?!"data:[^"\n]*")[^<>])*?)(\s*)(?=<)/gi, function (m, a, b) { return a + ">" + b; });   /* same repair as in context(): an unclosed link tag still loads */
     var linked = CSS_LINK.test(src);
     var merged = (linked && css.trim()) ? src.replace(CSS_LINK, function () { return "<style>" + css.replace(/<\/style/gi, "<\\/style") + "</style>"; }) : src;
     var c = analyze(merged), rules = rulesFor(lesson), results = [];
@@ -819,7 +819,7 @@ r("Uses display: inline-block at least 2 times", function (c) { return TESTS["v-
     var empty = !String(src || "").trim();
     var errs = c.errors;
     if (LESSONS[lesson] && /^[6789]\./.test(lesson)) {   /* Units 3 and 4 (every lesson, old and new) teach empty tags WITHOUT a slash (<br>, <hr>, <img ...>): a slash works in a browser but is not the way this course writes them, so it is a Problem here */
-      var vre = /<(br|hr|img|link|meta)\b(?:"[^"<]*"|'[^'<]*'|[^>"'])*\/\s*>/gi, vm; errs = errs.slice();
+      var vre = /<(br|hr|img|link|meta)\b(?:"data:[^"\n]*"|"[^"<]*"|'[^'<]*'|[^>"'])*\/\s*>/gi, vm; errs = errs.slice();
       while ((vm = vre.exec(String(src || "")))) errs.push({ line: lineOf(String(src), vm.index), msg: "<" + vm[1].toLowerCase() + "> is an empty tag. Write it without a slash: <" + vm[1].toLowerCase() + (vm[1].toLowerCase() === "img" || vm[1].toLowerCase() === "link" ? " ...>" : ">") + "." });
     }
     return { lesson: lesson, results: results, errors: errs, warnings: c.warnings, tags: c.tags, score: empty ? 0 : score, total: TOTAL_POINTS, passed: results.filter(function (x) { return x.ok; }).length, count: results.length, empty: empty };
@@ -833,9 +833,9 @@ r("Uses display: inline-block at least 2 times", function (c) { return TESTS["v-
   function previewDoc(html, css) {
     html = String(html || ""); css = String(css || "");
     // a style attribute that is not exactly style="..." does nothing in the preview, same as the checker
-    html = html.replace(/<([a-zA-Z][a-zA-Z0-9-]*)((?:"[^"<]*"|'[^'<]*'|[^>"']|["'])*)>/g, function (all, tg, at) {
+    html = html.replace(/<([a-zA-Z][a-zA-Z0-9-]*)((?:"data:[^"\n]*"|"[^"<]*"|'[^'<]*'|[^>"']|["'])*)>/g, function (all, tg, at) {
       if (!styleBroken(at)) return all;
-      return "<" + tg + at.replace(/(^|[\s"'])style\s*=\s*(?:"[^"<]*"|'[^'<]*'|[^\s"'>]*)/ig, "$1") + ">";
+      return "<" + tg + at.replace(/(^|[\s"'])style\s*=\s*(?:"data:[^"\n]*"|"[^"<]*"|'[^'<]*'|[^\s"'>]*)/ig, "$1") + ">";
     });
     if (css.trim()) html = html.replace(/<link\b[^>]*\bhref\s*=\s*["']?style\.css["']?[^>]*>/i, function () { return "<style>" + css.replace(/<\/style/gi, "<\\/style") + "</style>"; });
     if (/<head\b[^>]*>/i.test(html)) return html.replace(/<head\b[^>]*>/i, function (m) { return m + BASE_STYLE; });
@@ -845,7 +845,7 @@ r("Uses display: inline-block at least 2 times", function (c) { return TESTS["v-
   function context(src, css) {
     src = String(src || ""); css = String(css || "");
     /* a <link ...> typed without its closing > (the next tag starts right after it) still loads in a real browser, so the checks treat it as closed */
-    src = src.replace(/(<link\b[^<>]*?)(\s*)(?=<)/gi, function (m, a, b) { return a + ">" + b; });
+    src = src.replace(/(<link\b(?:"data:[^"\n]*"|(?!"data:[^"\n]*")[^<>])*?)(\s*)(?=<)/gi, function (m, a, b) { return a + ">" + b; });
     var linked = CSS_LINK.test(src);
     var merged = (linked && css.trim()) ? src.replace(CSS_LINK, function () { return "<style>" + css.replace(/<\/style/gi, "<\\/style") + "</style>"; }) : src;
     var c = analyze(merged); c.cssLinked = linked; c.cssFile = css; c.rawSrc = src;
