@@ -78,6 +78,18 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .steps li:before{content:counter(s);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
 svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .hide{display:none!important}
+.insg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+button.ins{display:flex;flex-direction:column;gap:4px;text-align:left;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:9px;padding:12px;font:inherit;color:var(--ink);cursor:pointer}
+button.ins:hover{border-color:var(--acc);background:var(--acc2)}
+button.ins span:not(.pill){font-size:13px;color:var(--mut)}
+button.lnk{background:none;border:0;padding:0;font:inherit;color:var(--acc);cursor:pointer;text-align:inherit;text-transform:inherit;letter-spacing:inherit}
+button.lnk:hover{text-decoration:underline}
+.names{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;font-size:14px}
+th.hc,td.hc{text-align:center;font-variant-numeric:tabular-nums;border:1px solid #fff}
+.key{display:inline-block;width:16px;height:12px;border-radius:3px}
+.bar{height:10px;background:#eef1f6;border-radius:3px;overflow:hidden}.bar span{display:block;height:100%;background:var(--acc)}.bar.old span{background:#9aa4b6}
+summary{cursor:pointer}
+g[data-act]{cursor:pointer}g[data-act]:hover,g[data-act]:focus-visible{opacity:.75}
 #account{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#cdd6ea;min-height:40px}
 #account .who{color:#fff;font-weight:600}
 #account button{background:transparent;color:#fff;border:1px solid #4a5b86;padding:5px 10px;border-radius:6px;font:inherit;cursor:pointer}
@@ -99,6 +111,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 <div id="modal"></div>
 <div id="toast"></div>
 <script src="merge.js?v=2"></script>
+<script src="analytics.js?v=1"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 'use strict';
@@ -950,8 +963,8 @@ function gradesHTML(a){
   const th=(key,l,cls)=>`<th class="${cls||''}" style="cursor:pointer" data-act="gsort" data-v="${key}">${l}${gbSort.k===key?(gbSort.dir>0?' ▲':' ▼'):''}</th>`;
   return`<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="small mut">${list.length} scored${DB.roster.length?` · ${missing.length} on roster not yet scored`:''}</div>
   <div class="row"><button class="b sm" data-act="manual">+ Enter by hand</button><button class="b sm" data-act="csv" ${list.length?'':'disabled'}>Download CSV</button><button class="b p sm" data-act="xlsx" ${list.length?'':'disabled'}>Download Excel</button></div></div>
-  ${list.length?`<div class="tw"><table><thead><tr>${th('id','Student ID')}${th('name','Name')}${th('period','Per','n')}${a.criteria.map((c,i)=>`<th class="n" title="${esc(c.name)}">${i+1}. ${esc(c.name.slice(0,14))}${c.name.length>14?'…':''}</th>`).join('')}${th('pct','Total','n')}<th class="n">%</th><th></th></tr></thead><tbody>
-  ${list.map(x=>`<tr><td>${esc(x.sid)}</td><td>${esc(x.name)||'<span class="mut">-</span>'}</td><td class="n">${esc(x.period)}</td>
+  ${list.length?`<div class="tw"><table><thead><tr>${th('id','Student ID')}${th('name','Name')}${th('period','Per','n')}${a.criteria.map((c,i)=>`<th class="n" title="${esc(c.name)} - click to see who got each score"><button class="lnk" data-act="an-crit" data-i="${i}">${i+1}. ${esc(c.name.slice(0,14))}${c.name.length>14?'…':''}</button></th>`).join('')}${th('pct','Total','n')}<th class="n">%</th><th></th></tr></thead><tbody>
+  ${list.map(x=>`<tr><td>${esc(x.sid)}</td><td>${x.name?anStudent(x.sid,x.name):'<span class="mut">-</span>'}</td><td class="n">${esc(x.period)}</td>
   ${a.criteria.map((_,i)=>{const j=x.r.choices[i];return`<td class="n">${j>=0?pts(a,i,j):'<span class="mut">0</span>'}</td>`}).join('')}
   <td class="n"><b>${x.score}</b>/${maxTotal(a)}</td><td class="n">${r1(x.pct)}%</td><td><button class="b sm" data-act="gedit" data-sid="${esc(x.sid)}">Edit</button></td></tr>`).join('')}</tbody></table></div>`
   :`<div class="card mut">No scores yet. Go to <a href="#" data-act="tab" data-v="scan">Scan graded sheets</a>.</div>`}
@@ -979,12 +992,12 @@ function statsHTML(a){
   const below=list.filter(x=>x.pct<cut).sort((x,y)=>x.pct-y.pct);
   // per-criterion bars
   const bw=560,rowH=30;const bars=`<svg viewBox="0 0 ${bw+260} ${crit.length*rowH+10}" width="100%" role="img" aria-label="Average percent by criterion">${weakest.map((c,k)=>{const y=k*rowH+4,w=c.pct/100*bw;const col=c.pct<cut?'#d97706':'#2f62d0';
-    return`<text x="250" y="${y+17}" text-anchor="end" font-size="13" fill="#1c2333">${esc(c.name.length>34?c.name.slice(0,33)+'…':c.name)}</text><rect x="260" y="${y+3}" width="${bw}" height="18" rx="3" fill="#eef1f6"/><rect x="260" y="${y+3}" width="${Math.max(2,w)}" height="18" rx="3" fill="${col}"/><text x="${266+Math.max(2,w)}" y="${y+17}" font-size="12" font-weight="700" fill="#1c2333">${r1(c.pct)}%</text>`}).join('')}</svg>`;
+    return`<g data-act="an-crit" data-i="${c.i}" tabindex="0" role="button"><rect x="0" y="${y}" width="${bw+260}" height="${rowH-4}" fill="transparent"/><text x="250" y="${y+17}" text-anchor="end" font-size="13" fill="#1c2333">${esc(c.name.length>34?c.name.slice(0,33)+'…':c.name)}</text><rect x="260" y="${y+3}" width="${bw}" height="18" rx="3" fill="#eef1f6"/><rect x="260" y="${y+3}" width="${Math.max(2,w)}" height="18" rx="3" fill="${col}"/><text x="${266+Math.max(2,w)}" y="${y+17}" font-size="12" font-weight="700" fill="#1c2333">${r1(c.pct)}%</text></g>`}).join('')}</svg>`;
   // stacked distribution
   const nL=a.levels.length;const dist=`<div class="row small" style="margin-bottom:6px">${a.levels.map((l,j)=>`<span><span style="display:inline-block;width:11px;height:11px;border-radius:2px;background:${LVCOL[Math.round(j*(LVCOL.length-1)/Math.max(1,nL-1))]}"></span> ${esc(l.label)}</span>`).join(' ')} <span><span style="display:inline-block;width:11px;height:11px;border-radius:2px;background:#cfd5de"></span> Not scored</span></div>
   <svg viewBox="0 0 ${bw+260} ${crit.length*rowH+10}" width="100%" role="img" aria-label="Level distribution by criterion">${crit.map((c,k)=>{const y=k*rowH+4;let x=260;const n=list.length;
-    const segs=c.counts.map((ct,j)=>{const w=ct/n*bw;const s=w>0?`<rect x="${x}" y="${y+3}" width="${w}" height="18" fill="${LVCOL[Math.round(j*(LVCOL.length-1)/Math.max(1,nL-1))]}"><title>${esc(a.levels[j].label)}: ${ct}</title></rect>${w>22?`<text x="${x+w/2}" y="${y+16}" text-anchor="middle" font-size="11" fill="${j<nL/2?'#fff':'#1c2333'}">${ct}</text>`:''}`:'';x+=w;return s}).join('');
-    const nw=c.none/n*bw;return`<text x="250" y="${y+17}" text-anchor="end" font-size="13">${esc(c.name.length>34?c.name.slice(0,33)+'…':c.name)}</text>${segs}${nw>0?`<rect x="${x}" y="${y+3}" width="${nw}" height="18" fill="#cfd5de"/>`:''}`}).join('')}</svg>`;
+    const segs=c.counts.map((ct,j)=>{const w=ct/n*bw;const s=w>0?`<g data-act="an-crit" data-i="${c.i}" data-j="${j}" tabindex="0" role="button"><rect x="${x}" y="${y+3}" width="${w}" height="18" fill="${LVCOL[Math.round(j*(LVCOL.length-1)/Math.max(1,nL-1))]}"><title>${esc(a.levels[j].label)}: ${ct}</title></rect>${w>22?`<text x="${x+w/2}" y="${y+16}" text-anchor="middle" font-size="11" fill="${j<nL/2?'#fff':'#1c2333'}">${ct}</text>`:''}</g>`:'';x+=w;return s}).join('');
+    const nw=c.none/n*bw;return`<g data-act="an-crit" data-i="${c.i}" tabindex="0" role="button"><text x="250" y="${y+17}" text-anchor="end" font-size="13">${esc(c.name.length>34?c.name.slice(0,33)+'…':c.name)}</text></g>${segs}${nw>0?`<g data-act="an-crit" data-i="${c.i}" data-j="-1"><rect x="${x}" y="${y+3}" width="${nw}" height="18" fill="#cfd5de"/></g>`:''}`}).join('')}</svg>`;
   // histogram
   const bins=Array(10).fill(0);list.forEach(x=>bins[Math.min(9,Math.floor(x.pct/10))]++);const hm=Math.max(...bins,1);const hw=760,hh=140;
   const hist=`<svg viewBox="0 0 ${hw} ${hh+30}" width="100%" role="img" aria-label="Score distribution">${bins.map((b,k)=>{const w=hw/10-8,x=k*hw/10+4,h=b/hm*(hh-18);return`<rect x="${x}" y="${hh-h}" width="${w}" height="${h}" rx="3" fill="${(k+1)*10<=cut?'#d97706':'#2f62d0'}"/>${b?`<text x="${x+w/2}" y="${hh-h-4}" text-anchor="middle" font-size="12" font-weight="700">${b}</text>`:''}<text x="${x+w/2}" y="${hh+16}" text-anchor="middle" font-size="11" fill="#5d6677">${k*10}${k===9?'–100':'s'}</text>`}).join('')}</svg>`;
@@ -998,12 +1011,13 @@ function statsHTML(a){
   const trend=same.length>1?`<div class="card"><h2>Trend across ${esc(a.course||'this course')} rubrics</h2><div class="tw"><table><thead><tr><th>Rubric</th><th class="n">Scored</th><th class="n">Class average</th><th style="width:45%"></th></tr></thead><tbody>${same.map(x=>{const L=resultsList(x).filter(y=>!statPer||String(y.period)===String(statPer));const s=stats(L.map(y=>y.pct));
     return`<tr><td>${x.id===a.id?'<b>':''}${esc(x.name)}${x.id===a.id?'</b>':''}</td><td class="n">${s?s.n:0}</td><td class="n">${s?r1(s.mean)+'%':'-'}</td><td>${s?`<div style="height:12px;border-radius:3px;background:#2f62d0;width:${s.mean}%"></div>`:''}</td></tr>`}).join('')}</tbody></table></div></div>`:'';
   return head+`<div class="kpis">${kpi(S.n,'Students')}${kpi(r1(S.mean)+'%','Class average')}${kpi(r1(S.med)+'%','Median')}${kpi(r1(S.max)+'%','Highest')}${kpi(r1(S.min)+'%','Lowest')}${kpi(r1(S.sd),'Spread (std dev)')}${kpi(below.length,'Below '+cut+'%')}</div>
-  <div class="card"><h2>What to reteach</h2><p class="small">Lowest-scoring criteria: <b>${weakest.slice(0,2).map(c=>esc(c.name)+' ('+r1(c.pct)+'%)').join('</b> and <b>')}</b>. Bars in orange are below your ${cut}% line.</p>${bars}</div>
-  <div class="card"><h2>How students scored on each criterion</h2>${dist}</div>
+  ${insightsHTML(a)}
+  <div class="card"><h2>What to reteach</h2><p class="small">Lowest-scoring criteria: <b>${weakest.slice(0,2).map(c=>esc(c.name)+' ('+r1(c.pct)+'%)').join('</b> and <b>')}</b>. Bars in orange are below your ${cut}% line. <b>Click a criterion</b> to see who got each score.</p>${bars}</div>
+  <div class="card"><h2>How students scored on each criterion</h2><p class="small"><b>Click a color</b> to see the students who got that score.</p>${dist}</div>
   <div class="card"><h2>Score distribution</h2>${hist}<p class="small mut" style="margin:4px 0 0">Total score as % of ${M} pts. Max possible.</p></div>
   ${byPer}<div class="card"><h2>Students below ${cut}% (${below.length})</h2>${below.length?`<div class="tw"><table><thead><tr><th>ID</th><th>Name</th><th>Per</th><th class="n">%</th><th>Lowest criteria</th></tr></thead><tbody>${below.map(x=>{
     const low=a.criteria.map((c,i)=>({c,v:(x.r.choices[i]>=0?pts(a,i,x.r.choices[i]):0)/(rowMax(a,i)||1)})).sort((p,q)=>p.v-q.v).slice(0,2).map(o=>esc(o.c.name)).join(', ');
-    return`<tr><td>${esc(x.sid)}</td><td>${esc(x.name)}</td><td>${esc(x.period)}</td><td class="n"><b>${r1(x.pct)}%</b></td><td class="small">${low}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="small mut">Nobody. 🎉</p>'}</div>${trend}`;
+    return`<tr><td>${esc(x.sid)}</td><td>${anStudent(x.sid)}</td><td>${esc(x.period)}</td><td class="n"><b>${r1(x.pct)}%</b></td><td class="small">${low}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="small mut">Nobody. 🎉</p>'}</div>${trend}`;
 }
 
 /* ------------------------------ EXPORTS ------------------------------ */
