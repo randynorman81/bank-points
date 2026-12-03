@@ -10,7 +10,9 @@ function anOpen(view) { if (!anOpenNow()) AN = []; AN.push(view); anDraw(); }
 function anDraw(keepScroll) {
   const view = AN[AN.length - 1]; if (!view) return;
   const m = $('#modal'), y = m.scrollTop;
-  const [title, body] = view.fn(view);
+  let [title, body] = view.fn(view);
+  const A = getA(view.aid);
+  if (A && isTest(A)) body = body.replace(/ criterion/g, ' question').replace(/ criteria/g, ' questions').replace(/>Criteria /g, '>Questions ').replace(/moving up one level on one question/g, 'getting one more question right').replace(/Class average on this row/g, 'Class average on this question');
   showModal(`<div class="row" style="justify-content:space-between;margin-bottom:10px;flex-wrap:nowrap;align-items:flex-start"><div class="row">${AN.length > 1 ? '<button class="b sm" data-act="an-back">← Back</button>' : ''}<h2 style="margin:0">${title}</h2></div><button class="b sm" data-act="rvclose">Close</button></div>${body}`, 'lg');
   m.scrollTop = keepScroll ? y : 0;
 }
@@ -25,7 +27,7 @@ const anPerNote = () => (anPer() ? `<span class="pill info">Period ${esc(anPer()
 const got = (a, r, i) => (r.choices[i] >= 0 ? pts(a, i, r.choices[i]) : 0);
 const frac = (a, r, i) => (rowMax(a, i) ? got(a, r, i) / rowMax(a, i) : 0);
 const isFull = (a, r, i) => got(a, r, i) >= rowMax(a, i);
-const levelName = (a, j) => (j >= 0 && a.levels[j] ? a.levels[j].label : 'Not scored');
+const levelName = (a, j, i) => optName(a, i, j);
 const avgOf = (arr) => (arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : 0);
 const skillKey = (n) => String(n || '').trim().replace(/\s+/g, ' ').toLowerCase();
 const signed = (v) => (v > 0 ? '+' : '') + r1(v);
@@ -52,8 +54,8 @@ function critView(view) {
   const levels = a.levels.map((l, j) => j).filter((j) => hasLevel(a, i, j));
   const groups = levels.concat(-1).map((j) => ({ j, who: list.filter((x) => (j < 0 ? !(x.r.choices[i] >= 0) : x.r.choices[i] === j)) })).filter((g) => g.j >= 0 || g.who.length);
   const shown = view.j == null ? groups : groups.filter((g) => g.j === view.j);
-  const chips = `<div class="row" style="margin-bottom:12px"><button class="b sm ${view.j == null ? 'p' : ''}" data-act="an-level" data-j="">All</button>${groups.map((g) => `<button class="b sm ${view.j === g.j ? 'p' : ''}" data-act="an-level" data-j="${g.j}">${esc(levelName(a, g.j))} (${g.who.length})</button>`).join('')}</div>`;
-  const body = shown.map((g) => `<div class="rrow"><b>${esc(levelName(a, g.j))}</b> <span class="mut small">${g.j >= 0 ? pts(a, i, g.j) + ' of ' + rowMax(a, i) + ' pts · ' : ''}${g.who.length} student(s)</span>
+  const chips = `<div class="row" style="margin-bottom:12px"><button class="b sm ${view.j == null ? 'p' : ''}" data-act="an-level" data-j="">All</button>${groups.map((g) => `<button class="b sm ${view.j === g.j ? 'p' : ''}" data-act="an-level" data-j="${g.j}">${esc(levelName(a, g.j, i))} (${g.who.length})</button>`).join('')}</div>`;
+  const body = shown.map((g) => `<div class="rrow"><b>${esc(levelName(a, g.j, i))}</b> <span class="mut small">${g.j >= 0 ? pts(a, i, g.j) + ' of ' + rowMax(a, i) + ' pts · ' : ''}${g.who.length} student(s)</span>
     <div class="names">${g.who.map((x) => `<span>${anStudent(x.sid)}${x.period ? `<span class="mut tiny"> P${esc(x.period)}</span>` : ''}</span>`).join('') || '<span class="mut small">Nobody</span>'}</div></div>`).join('');
   return [`${i + 1}. ${esc(c.name)}`, `<p class="small">${anPerNote()}Class average on this row: <b>${r1(avgOf(list.map((x) => frac(a, x.r, i))) * 100)}%</b></p>${chips}${body}`];
 }
@@ -67,7 +69,7 @@ function reteachView(view) {
   const a = getA(view.aid), total = anList(a).length, groups = reteachData(a), need = groups.filter((g) => g.who.length), fine = groups.filter((g) => !g.who.length);
   return ['Reteach groups', `<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="small">${anPerNote()}Students who did not get full credit on each criterion, biggest group first.</span><button class="b sm" data-act="an-csv-reteach" ${need.length ? '' : 'disabled'}>Download CSV</button></div>
     ${need.map((g) => `<details class="rrow" ${g === need[0] ? 'open' : ''}><summary><b>${esc(g.c.name)}</b> <span class="pill warn">${g.who.length} of ${total}</span></summary>
-    <div class="names">${g.who.map((x) => `<span>${anStudent(x.sid)} <span class="mut tiny">${esc(levelName(a, x.r.choices[g.i]))}</span></span>`).join('')}</div></details>`).join('') || none('Everyone got full credit on every criterion. 🎉')}
+    <div class="names">${g.who.map((x) => `<span>${anStudent(x.sid)} <span class="mut tiny">${esc(levelName(a, x.r.choices[g.i], g.i))}</span></span>`).join('')}</div></details>`).join('') || none('Everyone got full credit on every criterion. 🎉')}
     ${fine.length && need.length ? `<p class="small mut">Everyone got full credit on: ${fine.map((g) => esc(g.c.name)).join(', ')}.</p>` : ''}`];
 }
 
@@ -86,7 +88,7 @@ function oneStepView(view) {
   const below = anList(a).filter((x) => x.pct < cut).map((x) => ({ x, steps: stepsToPass(a, x.r, cut) })).sort((p, q) => q.x.pct - p.x.pct);
   const close = below.filter((b) => b.steps.length), far = below.filter((b) => !b.steps.length);
   return ['One step from passing', `<p class="small">${anPerNote()}Below your <b>${cut}%</b> line, but moving up <b>one level on one criterion</b> would pass.</p>
-    ${close.length ? table('<th>Student</th><th class="n">Now</th><th>Any one of these would pass</th>', close.map((b) => `<tr><td>${anStudent(b.x.sid)}</td><td class="n"><b>${r1(b.x.pct)}%</b></td><td class="small">${b.steps.map((s) => `${esc(a.criteria[s.i].name)}: ${esc(levelName(a, b.x.r.choices[s.i]))} → <b>${esc(levelName(a, s.j))}</b> <span class="mut">(${r1(s.pct)}%)</span>`).join('<br>')}</td></tr>`).join('')) : none('Nobody is one step away right now.')}
+    ${close.length ? table('<th>Student</th><th class="n">Now</th><th>Any one of these would pass</th>', close.map((b) => `<tr><td>${anStudent(b.x.sid)}</td><td class="n"><b>${r1(b.x.pct)}%</b></td><td class="small">${b.steps.map((s) => `${esc(a.criteria[s.i].name)}: ${esc(levelName(a, b.x.r.choices[s.i], s.i))} → <b>${esc(levelName(a, s.j, s.i))}</b> <span class="mut">(${r1(s.pct)}%)</span>`).join('<br>')}</td></tr>`).join('')) : none('Nobody is one step away right now.')}
     ${far.length ? `<h3>Need more than one step (${far.length})</h3><div class="names">${far.map((b) => `<span>${anStudent(b.x.sid)} <span class="mut tiny">${r1(b.x.pct)}%</span></span>`).join('')}</div>` : ''}`];
 }
 
@@ -99,7 +101,7 @@ function safetyView(view) {
   const a = getA(view.aid), any = a.criteria.some((c) => c.mustPass), misses = safetyMisses(a);
   return ['Safety-critical alerts', `<p class="small">Tick the criteria every student <b>must get full credit on</b>. Anyone who missed one is listed, whatever their total score.</p>
     <div class="rrow">${a.criteria.map((c, i) => `<label class="small" style="display:flex;gap:8px;padding:3px 0;cursor:pointer"><input type="checkbox" data-an="must" data-i="${i}" ${c.mustPass ? 'checked' : ''} style="width:auto"> ${esc(c.name)}</label>`).join('')}</div>
-    ${!any ? none('No criteria are marked yet.') : misses.length ? `<div class="banner bad small">${anPerNote()}<b>${misses.length} student(s)</b> missed a must-pass criterion.</div>${table('<th>Student</th><th>Per</th><th class="n">Total</th><th>Missed</th>', misses.map((m) => `<tr><td>${anStudent(m.x.sid)}</td><td>${esc(m.x.period)}</td><td class="n">${r1(m.x.pct)}%</td><td class="small">${m.missed.map((i) => `${esc(a.criteria[i].name)} <span class="mut">(${esc(levelName(a, m.x.r.choices[i]))})</span>`).join('<br>')}</td></tr>`).join(''))}` : `<div class="banner" style="background:var(--okbg);color:var(--ok)">${anPerNote()}Everyone got full credit on every must-pass criterion.</div>`}`];
+    ${!any ? none('No criteria are marked yet.') : misses.length ? `<div class="banner bad small">${anPerNote()}<b>${misses.length} student(s)</b> missed a must-pass criterion.</div>${table('<th>Student</th><th>Per</th><th class="n">Total</th><th>Missed</th>', misses.map((m) => `<tr><td>${anStudent(m.x.sid)}</td><td>${esc(m.x.period)}</td><td class="n">${r1(m.x.pct)}%</td><td class="small">${m.missed.map((i) => `${esc(a.criteria[i].name)} <span class="mut">(${esc(levelName(a, m.x.r.choices[i], i))})</span>`).join('<br>')}</td></tr>`).join(''))}` : `<div class="banner" style="background:var(--okbg);color:var(--ok)">${anPerNote()}Everyone got full credit on every must-pass criterion.</div>`}`];
 }
 
 /* ------------------------------ heat map ------------------------------ */
@@ -107,7 +109,7 @@ function heatView(view) {
   const a = getA(view.aid), list = anList(a);
   if (view.sort === 'low') list.sort((x, y) => x.pct - y.pct); else if (view.sort === 'high') list.sort((x, y) => y.pct - x.pct); else if (view.sort === 'per') list.sort((x, y) => (+x.period || 0) - (+y.period || 0));
   const head = `<th>Student</th>${a.criteria.map((c, i) => `<th class="hc"><button class="lnk" data-act="an-crit" data-i="${i}" title="${esc(c.name)}">${i + 1}. ${esc(c.name.length > 16 ? c.name.slice(0, 15) + '…' : c.name)}</button></th>`).join('')}<th class="hc">Total</th>`;
-  const rows = list.map((x) => `<tr><td>${anStudent(x.sid)}</td>${a.criteria.map((c, i) => `<td class="hc" style="${heat(frac(a, x.r, i))}" title="${esc(c.name)}: ${esc(levelName(a, x.r.choices[i]))}">${got(a, x.r, i)}</td>`).join('')}<td class="hc" style="${heat(x.pct / 100)}"><b>${r1(x.pct)}%</b></td></tr>`).join('')
+  const rows = list.map((x) => `<tr><td>${anStudent(x.sid)}</td>${a.criteria.map((c, i) => `<td class="hc" style="${heat(frac(a, x.r, i))}" title="${esc(c.name)}: ${esc(levelName(a, x.r.choices[i], i))}">${got(a, x.r, i)}</td>`).join('')}<td class="hc" style="${heat(x.pct / 100)}"><b>${r1(x.pct)}%</b></td></tr>`).join('')
     + `<tr><td><b>Class average</b></td>${a.criteria.map((c, i) => { const f = avgOf(list.map((x) => frac(a, x.r, i))); return `<td class="hc" style="${heat(f)}"><b>${r1(f * 100)}%</b></td>`; }).join('')}<td class="hc" style="${heat(avgOf(list.map((x) => x.pct)) / 100)}"><b>${r1(avgOf(list.map((x) => x.pct)))}%</b></td></tr>`;
   return ['Heat map', `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="row small">${anPerNote()}<label>Sort <select data-an="sort">${[['name', 'By name'], ['low', 'Lowest first'], ['high', 'Highest first'], ['per', 'By period']].map(([k, l]) => `<option value="${k}" ${view.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <span class="row" style="gap:4px">Low <span class="key" style="${heat(0)}"></span><span class="key" style="${heat(0.5)}"></span><span class="key" style="${heat(0.75)}"></span><span class="key" style="${heat(1)}"></span> Full credit</span></div><button class="b sm" data-act="csv">Download grades CSV</button></div>
@@ -143,7 +145,7 @@ function studentView(view) {
     ${!mine.length ? none('No scores for this student in these rubrics.') : `<div class="kpis"><div class="kpi"><div class="v">${r1(avgOf(points.map((p) => p.pct)))}%</div><div class="l">Average</div></div><div class="kpi"><div class="v">${r1(points[points.length - 1].pct)}%</div><div class="l">Latest</div></div>${points.length > 1 ? `<div class="kpi"><div class="v">${signed(points[points.length - 1].pct - points[points.length - 2].pct)}</div><div class="l">Since the one before</div></div>` : ''}</div>
     ${trendSvg(points)}
     <h3>Skills they keep missing</h3>${missing.length ? table('<th>Skill</th><th class="n">Missed full credit</th><th class="n">Average</th>', missing.map((s) => `<tr><td>${esc(s.name)}</td><td class="n">${s.missed} of ${s.tries}</td><td class="n">${r1(avgOf(s.f) * 100)}%</td></tr>`).join('')) : none('Full credit on everything. 🎉')}
-    <h3>Every rubric score</h3>${mine.slice().reverse().map((m) => `<details class="rrow"><summary><b>${esc(m.x.name)}</b> · ${scoreOf(m.x, m.r)}/${maxTotal(m.x)} (${r1(pctOf(m.x, m.r))}%)</summary><div class="small">${m.x.criteria.map((c, i) => `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:3px 0;flex-wrap:nowrap"><span>${esc(c.name)}</span><span class="pill" style="${heat(frac(m.x, m.r, i))}">${esc(levelName(m.x, m.r.choices[i]))} · ${got(m.x, m.r, i)}/${rowMax(m.x, i)}</span></div>`).join('')}</div></details>`).join('')}`}`];
+    <h3>Every rubric score</h3>${mine.slice().reverse().map((m) => `<details class="rrow"><summary><b>${esc(m.x.name)}</b> · ${scoreOf(m.x, m.r)}/${maxTotal(m.x)} (${r1(pctOf(m.x, m.r))}%)</summary><div class="small">${m.x.criteria.map((c, i) => `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:3px 0;flex-wrap:nowrap"><span>${esc(c.name)}</span><span class="pill" style="${heat(frac(m.x, m.r, i))}">${esc(levelName(m.x, m.r.choices[i], i))} · ${got(m.x, m.r, i)}/${rowMax(m.x, i)}</span></div>`).join('')}</div></details>`).join('')}`}`];
 }
 
 /* ------------------------------- movers ------------------------------- */
@@ -241,7 +243,7 @@ document.addEventListener('click', (e) => {
   else if (act === 'an-skill') anOpen({ fn: skillView, aid, key: t.dataset.k, all: top && top.all });
   else if (act === 'an-level') { top.j = t.dataset.j === '' ? null : +t.dataset.j; anDraw(true); }
   else if (act === 'an-back') { AN.pop(); anDraw(); }
-  else if (act === 'an-csv-reteach') { const a = getA(top.aid); anCsv(a.name + ' reteach groups', [['Criterion', 'Student', 'ID', 'Period', 'Score level']].concat(...reteachData(a).map((g) => g.who.map((x) => [g.c.name, anName(x.sid), x.sid, x.period, levelName(a, x.r.choices[g.i])])))); }
+  else if (act === 'an-csv-reteach') { const a = getA(top.aid); anCsv(a.name + ' reteach groups', [['Criterion', 'Student', 'ID', 'Period', 'Score level']].concat(...reteachData(a).map((g) => g.who.map((x) => [g.c.name, anName(x.sid), x.sid, x.period, levelName(a, x.r.choices[g.i], g.i)])))); }
 });
 document.addEventListener('keydown', (e) => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('g[data-act]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }

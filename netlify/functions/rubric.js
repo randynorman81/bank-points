@@ -53,7 +53,7 @@ async function session(token) {
 
 const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const goodId = (id) => typeof id === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(id);
-const goodRubric = (a) => isObj(a) && goodId(a.id) && Number.isInteger(a.code) && Array.isArray(a.criteria) && a.criteria.length <= 20 && Array.isArray(a.levels) && a.levels.length <= 8 && isObj(a.results || {});
+const goodRubric = (a) => isObj(a) && goodId(a.id) && Number.isInteger(a.code) && Array.isArray(a.criteria) && a.criteria.length <= (a.kind === "test" ? 100 : 20) && Array.isArray(a.levels) && a.levels.length <= 8 && isObj(a.results || {});
 
 /* read, combine, write; tries again if another device wrote in between */
 async function update(key, combine) {

@@ -66,6 +66,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .rrow{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px}
 .rrow.flag{border-color:#f0b35a;background:#fffaf1}.rrow.done{border-color:#a8d9bd;background:#f6fcf8}
 .rrow select{width:100%;margin-top:4px}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;max-height:48vh;overflow:auto;padding-right:4px}.qgrid .rrow{margin:0;padding:6px 8px}
+.tqs{max-height:56vh;overflow:auto;border-top:1px solid var(--line)}.tq{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:6px 2px;border-bottom:1px solid var(--line)}.tq.nokey .tqn{color:var(--bad)}.tqn{width:28px;text-align:right}.tqk{display:flex;gap:4px;min-width:176px}.kb{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-weight:700;cursor:pointer}.kb.on{background:#16794a;border-color:#16794a;color:#fff}.tqtf{display:flex;align-items:center;gap:4px}.tqtf input{width:auto}.tqp{width:64px}.tqt{flex:1;min-width:110px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c2333;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;max-width:90vw}
 #toast.on{opacity:1}#toast.err{background:var(--bad)}
 .crit{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -111,7 +113,7 @@ g[data-act]{cursor:pointer}g[data-act]:hover,g[data-act]:focus-visible{opacity:.
 <div id="modal"></div>
 <div id="toast"></div>
 <script src="merge.js?v=2"></script>
-<script src="analytics.js?v=1"></script>
+<script src="analytics.js?v=2"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 'use strict';
@@ -259,9 +261,15 @@ const rosterById=()=>{const m=new Map();for(const s of DB.roster)m.set(normId(s.
 /* Scoring style "fpz" = Full / Partial / No credit: each criterion has its own full points, and either allows partial credit (default: half) or not.
    A row that does not allow partial credit has no bubble in the Partial column (and the scanner ignores that spot). */
 const isFpz=a=>a.style==='fpz';
-function hasLevel(a,i,j){return !(isFpz(a)&&j===1&&a.criteria[i].partial===false)}
+/* Tests and quizzes ("scantron" answer sheets): each question is a row, the answer choices are the columns, and only the keyed bubble earns the question's points. */
+const isTest=a=>a.kind==='test';
+const nOpts=(a,i)=>a.criteria[i].tf?2:a.levels.length;
+const optLetter=(a,i,j)=>a.criteria[i].tf?['T','F'][j]:'ABCDE'[j];
+const optName=(a,i,j)=>!isTest(a)?(j>=0&&a.levels[j]?a.levels[j].label:'Not scored'):(j>=0?(a.criteria[i].tf?['True','False'][j]:'ABCDE'[j])+(j===a.criteria[i].key?' ✓':''):'No answer');
+function hasLevel(a,i,j){if(isTest(a))return j<nOpts(a,i);return !(isFpz(a)&&j===1&&a.criteria[i].partial===false)}
 function critLabel(a,i){const nm=a.criteria[i].name||('Criterion '+(i+1));return isFpz(a)?nm+' ('+rowMax(a,i)+' pts)':nm}
 function pts(a,i,j){const c=a.criteria[i];
+  if(isTest(a))return j===c.key?(+c.pts||0):0;
   if(isFpz(a)){const f=+c.full||0;if(j===0)return f;if(j===1)return(c.partialPts!=null&&c.partialPts!=='')?+c.partialPts:f/2;return 0}
   const v=(c.points&&c.points[j]!=null&&c.points[j]!=='')?+c.points[j]:+a.levels[j].points;return isFinite(v)?v:0}
 function rowMax(a,i){let m=0;for(let j=0;j<a.levels.length;j++)m=Math.max(m,pts(a,i,j));return m}
@@ -280,6 +288,11 @@ const G={W:8.5,H:11,MK:0.42,SPLIT:5.0,
 const idPos=(c,d)=>[G.ID.x0+c*G.ID.dx,G.ID.y0+d*G.ID.dy];
 const perPos=p=>[G.PER.x,G.PER.y0+(p-1)*G.PER.dy];
 const rubPos=(i,j)=>[G.RUB.x0+j*G.RUB.dx,G.RUB.y0+i*G.RUB.dy];
+/* test sheets: up to 75 questions in 1-3 columns of up to 25 rows */
+const TG={y0:5.55,dy:0.19,r:0.082,x0:1.05,colW:2.3,bx:0.55,dx:0.32,perCol:25,max:75};
+const testPer=a=>Math.ceil(a.criteria.length/Math.max(1,Math.ceil(a.criteria.length/TG.perCol)));
+function bpos(a,i,j){if(!isTest(a))return rubPos(i,j);const per=testPer(a),c=Math.floor(i/per),r=i%per;return[TG.x0+c*TG.colW+TG.bx+j*TG.dx,TG.y0+r*TG.dy]}
+const brad=a=>isTest(a)?TG.r:G.RUB.r;
 function codeBits(code){const b=[1,1,0];for(let k=9;k>=0;k--)b.push((code>>k)&1);const cs=(code*5+3)&7;b.push((cs>>2)&1,(cs>>1)&1,cs&1);return b}
 function bitsToCode(b){if(b[0]!==1||b[1]!==1||b[2]!==0)return -1;let c=0;for(let k=3;k<13;k++)c=c*2+b[k];const cs=b[13]*4+b[14]*2+b[15];if(c<1||((c*5+3)&7)!==cs)return -1;return c}
 
@@ -319,7 +332,7 @@ function drawSheet(d,a,opt){
   opt=opt||{};const st=opt.student||null;
   for(const k of['TL','TR','BR','BL','ML','MR']){const[x,y]=G.M[k];d.rect(x-G.MK/2,y-G.MK/2,G.MK,G.MK,{fill:0})}
   // header
-  d.text('RUBRIC SCORE SHEET',1.05,0.5,{size:8,bold:true,color:0.4});
+  d.text(isTest(a)?'ANSWER SHEET':'RUBRIC SCORE SHEET',1.05,0.5,{size:8,bold:true,color:0.4});
   d.text(wrap(d,a.name||'Untitled rubric',15,true,4.4,1)[0],1.05,0.82,{size:15,bold:true});
   if(a.teacher)d.text(wrap(d,a.teacher,9,false,2.4,1)[0],7.45,0.5,{size:9,align:'right',color:0.35});
   if(a.course)d.text(wrap(d,a.course,10,true,2.4,1)[0],7.45,0.82,{size:10,bold:true,align:'right'});
@@ -348,6 +361,7 @@ function drawSheet(d,a,opt){
       else{d.circle(x,y,G.PER.r,{stroke:0.35,lw:0.8});d.text(String(p),x,y+0.026,{size:6.5,color:0.6,align:'center'})}}
   }
   drawInstructions(d,a);
+  if(isTest(a)){drawTestGrid(d,a);return}
   // rubric grid
   d.text('CRITERIA',1.05,5.3,{size:8,bold:true});
   for(let j=0;j<a.levels.length;j++){const[x]=rubPos(0,j);const L=wrap(d,a.levels[j].label||('Level '+(j+1)),7,true,0.76,2);
@@ -365,17 +379,34 @@ function drawSheet(d,a,opt){
   d.text('Comments (optional - not scanned)',1.12,9.8,{size:7,color:0.5});
   d.text('Keep all 6 black squares in the photo.  Fill bubbles completely.  Max score: '+maxTotal(a)+' pts',4.25,10.5,{size:7,align:'center',color:0.45});
 }
+function drawTestGrid(d,a){
+  d.text('ANSWERS',1.05,5.3,{size:8,bold:true});
+  d.text(a.criteria.length+' questions - fill one bubble for each',7.45,5.3,{size:7,align:'right',color:0.45});
+  a.criteria.forEach((c,i)=>{
+    const[x0,y]=bpos(a,i,0);
+    if(i%5===4&&(i+1)%testPer(a)!==0)d.line(x0-0.5,y+TG.dy/2,x0+(a.levels.length-1)*TG.dx+0.16,y+TG.dy/2,{stroke:0.8,lw:0.5});
+    d.text((i+1)+'.',x0-0.2,y+0.035,{size:8.5,bold:true,align:'right'});
+    for(let j=0;j<nOpts(a,i);j++){const[x]=bpos(a,i,j);d.circle(x,y,TG.r,{stroke:0.3,lw:0.8});d.text(optLetter(a,i,j),x,y+0.027,{size:6.5,color:0.55,align:'center'})}
+  });
+  d.text('Keep all 6 black squares in the photo.  Fill bubbles completely.  Do not write near the bubbles.',4.25,10.5,{size:7,align:'center',color:0.45});
+}
 function drawInstructions(d,a){
   const x0=4.25,y0=1.85,w=3.65,h=2.9;d.rect(x0,y0,w,h,{stroke:0.45,lw:0.8});
-  d.text('HOW TO SCORE - read before grading',x0+0.14,y0+0.24,{size:9,bold:true});
+  d.text(isTest(a)?'HOW TO ANSWER - read before you start':'HOW TO SCORE - read before grading',x0+0.14,y0+0.24,{size:9,bold:true});
   const items=['1. Use a dark pencil or pen. FILL exactly one bubble completely in every rubric row.',
     '2. Do NOT use check marks, X marks, circles, underlines, or highlighter. Only filled bubbles count.',
     '3. Changed your mind? Erase completely. If two bubbles look dark, the app stops and asks which one counts.',
     '4. Fill one bubble in EVERY Student ID column. Write the digits in the boxes too.'+(a.usePeriod?' Fill the class period.':''),
     '5. Never write on the black squares or the code bar.',
     '6. Photo: page flat, good light, all 6 black squares in the picture.'];
+  const testItems=['1. Use a dark pencil or pen. FILL exactly one bubble completely for each question.',
+    '2. Do NOT use check marks, X marks, circles, underlines, or highlighter. Only filled bubbles count.',
+    '3. Changed your answer? Erase the old bubble completely.',
+    '4. Write your name. Fill one bubble in EVERY Student ID column'+(a.usePeriod?', and fill your class period.':'.'),
+    '5. Never write on the black squares or the code bar.',
+    '6. Keep the page flat and unfolded.'];
   let y=y0+0.46;const size=7.6,lh=0.128;
-  for(const it of items){for(const ln of wrap(d,it,size,false,w-0.3)){d.text(ln,x0+0.15,y,{size});y+=lh}y+=0.035}
+  for(const it of (isTest(a)?testItems:items)){for(const ln of wrap(d,it,size,false,w-0.3)){d.text(ln,x0+0.15,y,{size});y+=lh}y+=0.035}
   // examples
   const ey=y0+h-0.36,xs=[x0+0.45,x0+1.3,x0+2.15,x0+3.0],r=0.085;
   d.circle(xs[0],ey,r,{fill:0});
@@ -509,7 +540,7 @@ function classify(adj){
 }
 /** Read every bubble for assignment a */
 function readSheet(L,a){
-  const rows=a.criteria.map((_,i)=>a.levels.map((_,j)=>hasLevel(a,i,j)?bubbleFill(L,...rubPos(i,j),G.RUB.r):0));
+  const rows=a.criteria.map((_,i)=>isTest(a)?Array.from({length:nOpts(a,i)},(_,j)=>bubbleFill(L,...bpos(a,i,j),brad(a))):a.levels.map((_,j)=>hasLevel(a,i,j)?bubbleFill(L,...rubPos(i,j),G.RUB.r):0));
   const idc=[];for(let c=0;c<a.idDigits;c++){const col=[];for(let d=0;d<10;d++)col.push(bubbleFill(L,...idPos(c,d),G.ID.r));idc.push(col)}
   const per=a.usePeriod?[1,2,3,4,5,6,7,8].map(p=>bubbleFill(L,...perPos(p),G.PER.r)):null;
   const all=rows.flat().concat(idc.flat(),per||[]).filter(v=>v===v).sort((x,y)=>x-y);
@@ -627,20 +658,20 @@ function homeHTML(){
     const res=Object.values(a.results||{});const avg=res.length?r1(res.reduce((s,r)=>s+pctOf(a,r),0)/res.length):null;
     return`<div class="acard"><div class="row" style="justify-content:space-between"><h3>${esc(a.name||'Untitled')}</h3><span class="pill info">#${a.code}</span></div>
       <div class="small mut">${esc(a.course||'')}${a.course&&a.teacher?' · ':''}${esc(a.teacher||'')}</div>
-      <div class="small">${a.criteria.length} criteria · ${maxTotal(a)} pts max · <b>${res.length}</b> scored${avg!=null?` · avg <b>${avg}%</b>`:''}</div>
+      <div class="small">${isTest(a)?'<span class="pill info">Test / quiz</span> ':''}${a.criteria.length} ${isTest(a)?'questions':'criteria'} · ${maxTotal(a)} pts max · <b>${res.length}</b> scored${avg!=null?` · avg <b>${avg}%</b>`:''}</div>
       <div class="row"><button class="b p sm" data-act="open" data-id="${a.id}">Open</button>
-      <button class="b sm" data-act="edit" data-id="${a.id}">Edit rubric</button>
+      <button class="b sm" data-act="edit" data-id="${a.id}">${isTest(a)?'Edit test':'Edit rubric'}</button>
       <button class="b sm" data-act="dup" data-id="${a.id}">Duplicate</button>
       <button class="b sm d" data-act="del" data-id="${a.id}">Delete</button></div></div>`}).join('');
   return`${storageBanner()}<div class="row" style="justify-content:space-between;margin-bottom:8px"><h1>Your rubrics</h1>
     <div class="row"><label class="b sm">Import rubric<input type="file" accept=".json,application/json" class="hide" data-chg="importRubric"></label>
     ${DB.assignments.length?'<button class="b sm" data-act="exportAll">Export all grades (Excel)</button>':''}
-    ${DB.assignments.length?'<button class="b p" data-act="new">+ New rubric</button>':''}</div></div>
+    ${DB.assignments.length?'<button class="b p" data-act="new">+ New rubric</button><button class="b p" data-act="newtest">+ New test / quiz</button>':''}</div></div>
     ${DB.assignments.length?`<div class="alist">${cards}</div>`:`<div class="card"><h2>Welcome! Here's how it works</h2>
     <ol class="steps"><li><b>Build a rubric</b>: criteria, score levels, and points.</li><li><b>Print bubble sheets</b>: blank, or with each student's ID already filled in from your roster.</li>
     <li><b>Grade by hand</b>: fill one bubble per row.</li><li><b>Take photos or scan</b> the stack and upload them. The app reads every bubble <b>on this device</b>. Photos are never uploaded, and it's free.</li>
     <li><b>Review only what's flagged</b>, then see class analytics and download an Excel gradebook.</li></ol>
-    <button class="b p" data-act="new">+ Create your first rubric</button></div>`}`;
+    <div class="row"><button class="b p" data-act="new">+ Create your first rubric</button><button class="b p" data-act="newtest">+ Make a test / quiz answer sheet</button></div></div>`}`;
 }
 
 /* ----------------------------- BUILDER ----------------------------- */
@@ -648,8 +679,50 @@ function blankRubric(){return{id:'a'+Date.now().toString(36)+Math.random().toStr
   levels:[{label:'Exemplary',points:4},{label:'Proficient',points:3},{label:'Developing',points:2},{label:'Beginning',points:1}],
   criteria:[{name:''},{name:''},{name:''}],idDigits:6,usePeriod:true,results:{},created:Date.now()}}
 function locked(a){return Object.keys((getA(a.id)||{}).results||{}).length>0}
+function blankTest(){return Object.assign(blankRubric(),{kind:'test',levels:['A','B','C','D'].map(l=>({label:l,points:0})),criteria:Array.from({length:20},(_,i)=>({name:'Q'+(i+1),key:-1,pts:1}))})}
+const testName=(c,i)=>'Q'+(i+1)+(c.topic&&c.topic.trim()?' '+c.topic.trim():'');
+function testBuilderHTML(){
+  const a=builder,lk=locked(a),n=a.criteria.length,missing=a.criteria.filter(c=>!(c.key>=0)).length;
+  const opt=(v,cur,l)=>`<option value="${v}" ${v===cur?'selected':''}>${l==null?v:l}</option>`;
+  const qs=a.criteria.map((c,i)=>`<div class="tq${c.key>=0?'':' nokey'}"><b class="tqn">${i+1}.</b>
+    <div class="tqk">${Array.from({length:nOpts(a,i)},(_,j)=>`<button type="button" class="kb${c.key===j?' on':''}" data-act="tkey" data-i="${i}" data-j="${j}">${optLetter(a,i,j)}</button>`).join('')}</div>
+    <label class="tiny tqtf"><input type="checkbox" data-bind="ttf" data-i="${i}" ${c.tf?'checked':''} ${lk?'disabled':''}> T/F</label>
+    <label class="tiny">pts <input type="number" min="0" step="0.5" value="${esc(c.pts)}" data-bind="tpts" data-i="${i}" class="tqp"></label>
+    <input value="${esc(c.topic||'')}" placeholder="Topic (optional)" data-bind="ttopic" data-i="${i}" maxlength="40" class="tqt"></div>`).join('');
+  return`<h1>${getA(a.id)?'Edit test / quiz':'New test / quiz'}</h1>
+  ${lk?`<div class="banner warn">This test already has scored sheets, so its <b>layout is locked</b> (number of questions, choices, T/F, ID digits, period). You can still change the <b>answer key</b> and points, and every saved score updates automatically.</div>`:''}
+  <div class="grid2"><div>
+  <div class="card"><h2>Basics</h2><div class="row" style="align-items:stretch">
+    <label class="f" style="flex:2;min-width:220px">Test / quiz name<input value="${esc(a.name)}" data-bind="name" maxlength="60" placeholder="e.g. Unit 4 Quiz"></label>
+    <label class="f" style="flex:1;min-width:140px">Course<input value="${esc(a.course)}" data-bind="course" maxlength="40" placeholder="e.g. AP CSP"></label>
+    <label class="f" style="flex:1;min-width:140px">Teacher<input value="${esc(a.teacher)}" data-bind="teacher" maxlength="40"></label></div>
+    <div class="row" style="margin-top:10px;align-items:stretch">
+    <label class="f">Number of questions<select data-bind="tn" ${lk?'disabled':''}>${Array.from({length:TG.max},(_,i)=>opt(i+1,n)).join('')}</select></label>
+    <label class="f">Multiple choice letters<select data-bind="tchoices" ${lk?'disabled':''}>${[2,3,4,5].map(k=>opt(k,a.levels.length,'A to '+'ABCDE'[k-1])).join('')}</select></label>
+    <label class="f">Student ID digits<select data-bind="idDigits" ${lk?'disabled':''}>${[1,2,3,4,5,6,7,8,9,10].map(k=>opt(k,a.idDigits)).join('')}</select></label>
+    <label class="f">Class period bubbles<select data-bind="usePeriod" ${lk?'disabled':''}><option value="1" ${a.usePeriod?'selected':''}>Yes (1–8)</option><option value="0" ${!a.usePeriod?'selected':''}>No</option></select></label></div>
+    <label class="f" style="margin-top:10px">Note to students (printed small under the title, optional)<input value="${esc(a.note||'')}" data-bind="note" maxlength="220" placeholder="e.g. Written answers go on the test paper."></label></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Answer key</h2><span class="small ${missing?'':'mut'}" ${missing?'style="color:var(--bad)"':''}>${missing?missing+' question(s) still need an answer':'Every question has an answer'}</span></div>
+    <div class="row" style="margin:8px 0;align-items:flex-end"><label class="f" style="flex:1;min-width:200px">Type or paste the whole key (for example ABDCA TF…)<input id="tkeys" maxlength="200" placeholder="ABCDABCD…" autocapitalize="characters" spellcheck="false"></label><button class="b" data-act="tfill">Fill key</button>
+    <label class="f">Points for every question<input type="number" id="tallp" min="0" step="0.5" placeholder="1" style="width:90px"></label><button class="b" data-act="tallpts">Apply</button></div>
+    <div class="tqs">${qs}</div></div>
+  <div class="row"><button class="b p" data-act="bsave">Save test</button><button class="b" data-act="bcancel">Cancel</button><span id="bmsg" class="small" style="color:var(--bad)"></span></div>
+  </div><div><div class="card" style="position:sticky;top:70px"><h2>Answer sheet preview</h2><canvas id="bprev" class="preview"></canvas>
+  <p class="small mut">Max score: <b>${maxTotal(a)}</b> pts · Sheet code #${a.code} · The answer key is never printed.</p></div></div></div>`;
+}
+function rerenderKeep(){const y=window.scrollY;render();window.scrollTo(0,y)}
+/* typing a whole key: letters in order, one per question; T and F answer true/false questions */
+function fillKey(text){
+  const a=builder,s=String(text||'').toUpperCase().replace(/[^A-F T]/g,'').replace(/\s+/g,'');let i=0,bad=[];
+  for(const ch of s){if(i>=a.criteria.length)break;const c=a.criteria[i];
+    const j=c.tf?['T','F'].indexOf(ch):'ABCDE'.slice(0,a.levels.length).indexOf(ch);
+    if(j>=0)c.key=j;else bad.push(i+1);i++}
+  rerenderKeep();
+  if(!i)toast('Type the answers first, for example ABCDA.',true);else if(bad.length)toast('Filled '+(i-bad.length)+'. These letters did not fit question(s) '+bad.slice(0,10).join(', '),true);else toast('Filled '+i+' answer(s)'+(s.length>a.criteria.length?' (extra letters ignored)':''));
+}
 function builderHTML(){
   const a=builder,lk=locked(a);
+  if(isTest(a))return testBuilderHTML();
   const lv=a.levels.map((l,j)=>`<div class="row" style="margin-bottom:6px"><span class="mut small" style="width:52px">Col ${j+1}</span>
     <input value="${esc(l.label)}" placeholder="Label" data-bind="level" data-j="${j}" data-k="label" maxlength="24" style="flex:1;min-width:120px">
     <input type="number" step="0.5" value="${esc(l.points)}" data-bind="level" data-j="${j}" data-k="points" style="width:80px" title="Points"><span class="small mut">pts</span></div>`).join('');
@@ -700,7 +773,12 @@ function drawBuilderPreview(){const cv=$('#bprev');if(!cv)return;drawSheetPrevie
 function drawSheetPreview(cv,a,st){const ppi=80;cv.width=G.W*ppi;cv.height=G.H*ppi;const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);drawSheet(canvasDrawer(ctx,ppi),a,{student:st})}
 function onBind(el){
   const a=builder;if(!a)return;const k=el.dataset.bind;
+  if(k==='tn'){const n=+el.value;while(a.criteria.length<n)a.criteria.push({name:'Q'+(a.criteria.length+1),key:-1,pts:+(a.criteria[a.criteria.length-1]||{}).pts||1});a.criteria.length=n;rerenderKeep();return}
+  if(k==='tchoices'){const n=+el.value;a.levels='ABCDE'.slice(0,n).split('').map(l=>({label:l,points:0}));a.criteria.forEach(c=>{if(!c.tf&&c.key>=n)c.key=-1});rerenderKeep();return}
+  if(k==='ttf'){const c=a.criteria[+el.dataset.i];if(!!c.tf===el.checked)return;if(el.checked)c.tf=true;else delete c.tf;c.key=-1;rerenderKeep();return}
   if(k==='name'||k==='course'||k==='teacher'||k==='note')a[k]=el.value;
+  else if(k==='tpts'){a.criteria[+el.dataset.i].pts=el.value===''?0:Math.max(0,+el.value)}
+  else if(k==='ttopic'){const i=+el.dataset.i,c=a.criteria[i];c.topic=el.value;c.name=testName(c,i)}
   else if(k==='style'){
     if(el.value==='fpz'){a.style='fpz';a.levels=[{label:'Full credit',points:0},{label:'Partial credit',points:0},{label:'No credit',points:0}];a.criteria=a.criteria.map(c=>({name:c.name,full:c.full!=null?c.full:10,partial:true}))}
     else{delete a.style;a.levels=[{label:'Exemplary',points:4},{label:'Proficient',points:3},{label:'Developing',points:2},{label:'Beginning',points:1}];a.criteria=a.criteria.map(c=>({name:c.name}))}
@@ -718,7 +796,10 @@ function onBind(el){
 }
 function saveBuilder(){
   const a=builder,msg=$('#bmsg');
-  if(!a.name.trim()){msg.textContent='Give the rubric a name.';return}
+  if(!a.name.trim()){msg.textContent=isTest(a)?'Give the test a name.':'Give the rubric a name.';return}
+  if(isTest(a)){a.criteria.forEach((c,i)=>{c.name=testName(c,i)});const miss=a.criteria.map((c,i)=>c.key>=0&&c.key<nOpts(a,i)?0:i+1).filter(Boolean);
+    if(miss.length){msg.textContent='Pick the correct answer for question(s) '+miss.slice(0,12).join(', ')+(miss.length>12?'…':'');return}
+    if(!(maxTotal(a)>0)){msg.textContent='Give the questions points (more than 0).';return}}
   if(a.criteria.some(c=>!c.name.trim())){msg.textContent='Every criterion needs a name (or remove empty rows).';return}
   if(a.levels.some(l=>!String(l.label).trim())){msg.textContent='Every level needs a label.';return}
   if(isFpz(a)&&a.criteria.some(c=>!(+c.full>0))){msg.textContent='Every criterion needs full credit points (more than 0).';return}
@@ -726,17 +807,17 @@ function saveBuilder(){
   if(DB.settings.teacher!==a.teacher){DB.settings.teacher=a.teacher;settingsChanged()}
   const i=DB.assignments.findIndex(x=>x.id===a.id);const copy=JSON.parse(JSON.stringify(a));copy.updated=Date.now();
   if(i>=0){copy.results=DB.assignments[i].results;copy.gone=DB.assignments[i].gone;DB.assignments[i]=copy}else DB.assignments.push(copy);
-  saveDB();builder=null;toast('Rubric saved');go('assign',{aid:a.id,tab:'print'});
+  saveDB();builder=null;toast(isTest(copy)?'Test saved':'Rubric saved');go('assign',{aid:a.id,tab:'print'});
 }
 
 /* ---------------------------- ASSIGNMENT ---------------------------- */
 function assignHTML(a){
   const n=Object.keys(a.results||{}).length;
-  const tabs=[['print','1. Print sheets'],['scan','2. Scan graded sheets'],['grades',`3. Gradebook (${n})`],['stats','4. Class analytics']];
+  const tabs=[['print','1. Print sheets'],['scan',isTest(a)?'2. Scan answer sheets':'2. Scan graded sheets'],['grades',`3. Gradebook (${n})`],['stats','4. Class analytics']];
   let body='';if(V.tab==='print')body=printHTML(a);else if(V.tab==='scan')body=scanHTML(a);else if(V.tab==='grades')body=gradesHTML(a);else body=statsHTML(a);
   return`${storageBanner()}<div class="row" style="justify-content:space-between"><div><div class="small mut"><a href="#" data-act="nav" data-v="home">← All rubrics</a></div>
-  <h1 style="margin-bottom:2px">${esc(a.name)}</h1><div class="small mut">${esc(a.course||'')} · ${a.criteria.length} criteria · ${maxTotal(a)} pts · code #${a.code}</div></div>
-  <div class="row"><button class="b sm" data-act="edit" data-id="${a.id}">Edit rubric</button><button class="b sm" data-act="shareRubric">Share rubric file</button></div></div>
+  <h1 style="margin-bottom:2px">${esc(a.name)}</h1><div class="small mut">${esc(a.course||'')} · ${a.criteria.length} ${isTest(a)?'questions':'criteria'} · ${maxTotal(a)} pts · code #${a.code}</div></div>
+  <div class="row"><button class="b sm" data-act="edit" data-id="${a.id}">${isTest(a)?'Edit test / answer key':'Edit rubric'}</button><button class="b sm" data-act="shareRubric">${isTest(a)?'Share test file':'Share rubric file'}</button></div></div>
   <div class="tabs" style="margin-top:12px">${tabs.map(([k,l])=>`<button class="${V.tab===k?'on':''}" data-act="tab" data-v="${k}">${l}</button>`).join('')}</div>${body}`;
 }
 function rosterFor(a,period){return DB.roster.filter(s=>!period||String(s.period)===String(period))}
@@ -774,7 +855,7 @@ async function doPdf(kind){
 /* ------------------------------ SCAN ------------------------------ */
 function scanHTML(a){
   const counts={saved:0,review:0,error:0,proc:0};QUEUE.forEach(q=>{if(q.status==='saved')counts.saved++;else if(q.status==='review')counts.review++;else if(q.status==='error')counts.error++;else if(q.status!=='discarded')counts.proc++});
-  return`<div class="card"><div class="drop" id="drop"><div style="font-size:17px;font-weight:700;margin-bottom:6px">Upload photos or scans of graded sheets</div>
+  return`<div class="card"><div class="drop" id="drop"><div style="font-size:17px;font-weight:700;margin-bottom:6px">Upload photos or scans of ${isTest(a)?'completed answer sheets':'graded sheets'}</div>
   <div class="small mut" style="margin-bottom:12px">Select many at once: JPG, PNG, or a multi-page PDF from the copier. On a phone you can take photos directly.</div>
   <label class="b p">Choose photos / PDF<input type="file" accept="image/*,application/pdf,.pdf,.heic" multiple class="hide" data-chg="scanFiles"></label>
   <div class="tiny mut" style="margin-top:10px">🔒 Photos are read on this device and never uploaded.</div></div>
@@ -830,7 +911,8 @@ function thumbOf(W){const c=document.createElement('canvas');const s=80/Math.max
   const id=new ImageData(new Uint8ClampedArray(W.rgba),W.w,W.h);t.getContext('2d').putImageData(id,0,0);c.getContext('2d').drawImage(t,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.7)}
 function issuesFor(q,a){
   const r=q.read,iss=[];
-  r.rows.forEach((x,i)=>{if(x.status!=='ok')iss.push({type:'row',i,status:x.status})});
+  const blanksOk=isTest(a)&&r.rows.filter(x=>x.status==='blank').length<=r.rows.length/2;
+  r.rows.forEach((x,i)=>{if(x.status!=='ok'&&!(blanksOk&&x.status==='blank'))iss.push({type:'row',i,status:x.status})});
   if(!r.id.ok)iss.push({type:'id'});
   if(a.usePeriod&&r.period&&r.period.status!=='ok'){const st=r.id.ok?rosterById().get(normId(r.id.value)):null;if(!(r.period.status==='blank'&&st&&st.period))iss.push({type:'period'})}
   return iss;
@@ -840,6 +922,7 @@ function decideItem(q,a){
   q.moved=r.id.ok?movedFrom(a,r.id.value):null;
   if(q.moved)notes.push('Roster numbers changed after these sheets were printed');
   if(iss.length)notes.push(iss.length+' item(s) to check');
+  if(isTest(a)){const nb=r.rows.map((x,i)=>x.status==='blank'?i+1:0).filter(Boolean);if(nb.length)notes.push(nb.length+' left blank (#'+nb.slice(0,8).join(', ')+(nb.length>8?'…':'')+')')}
   (q.warnings||[]).forEach(w=>notes.push(WARN_TEXT[w]));
   let blocked=!!q.moved||iss.length>0||(q.warnings||[]).some(w=>w==='nomid'||w==='contrast');
   if(r.id.ok){
@@ -869,6 +952,7 @@ function openReview(q,opts){
     id:ex?ex.sid:read?read.id.value:'',idFlag:read?!read.id.ok:false,idConfirmed:ex?true:read?read.id.ok:false,
     period:ex?(ex.period||''):read&&read.period&&read.period.status==='ok'?read.period.sel:'',
     perFlag:read&&a.usePeriod&&read.period?read.period.status!=='ok':false,origId:ex?ex.sid:null,ack:{}};
+  if(RV.mode==='scan'&&isTest(a)&&issuesFor(q,a).every(s=>s.type!=='row'||s.status!=='blank'))read.rows.forEach((x,i)=>{if(x.status==='blank'){RV.choices[i]=-1;RV.confirmed[i]=true;RV.flags[i]='ok'}});
   if(RV.mode==='scan'&&q.status==='saved'){RV.confirmed=RV.confirmed.map(()=>true);RV.idConfirmed=true;const ex2=a.results[read.id.value];if(ex2){RV.choices=ex2.choices.slice();RV.period=ex2.period||'';RV.origId=ex2.sid}}
   if(RV.choices.some(v=>v===null))RV.choices=RV.choices.map((v,i)=>v===null?(RV.confirmed[i]?-1:null):v);
   showModal(reviewHTML(),'lg');
@@ -878,8 +962,9 @@ function openReview(q,opts){
 function reviewHTML(){
   const{a,q}=RV;const title=RV.mode==='scan'?'Check this sheet':RV.mode==='edit'?'Edit score':'Enter a score by hand';
   const warns=q?(q.warnings||[]).map(w=>`<div class="banner warn small">${esc(WARN_TEXT[w])}</div>`).join(''):'';
-  const rows=a.criteria.map((c,i)=>`<div class="rrow" id="rr${i}"><div class="row" style="justify-content:space-between"><b class="small">${i+1}. ${esc(c.name)}</b><span id="rb${i}"></span></div>
-    <select data-rv="row" data-i="${i}"><option value="">- choose -</option>${a.levels.map((l,j)=>hasLevel(a,i,j)?`<option value="${j}">${esc(l.label)} (${pts(a,i,j)} pts)</option>`:'').join('')}<option value="-1">Not scored (0 pts)</option></select></div>`).join('');
+  let rows=a.criteria.map((c,i)=>`<div class="rrow" id="rr${i}"><div class="row" style="justify-content:space-between"><b class="small">${i+1}. ${esc(isTest(a)?(c.topic||''):c.name)}</b><span id="rb${i}"></span></div>
+    <select data-rv="row" data-i="${i}"><option value="">- choose -</option>${a.levels.map((l,j)=>hasLevel(a,i,j)?(isTest(a)?`<option value="${j}">${esc(optName(a,i,j))}</option>`:`<option value="${j}">${esc(l.label)} (${pts(a,i,j)} pts)</option>`):'').join('')}<option value="-1">${isTest(a)?'No answer':'Not scored (0 pts)'}</option></select></div>`).join('');
+  if(isTest(a))rows=`<div class="qgrid">${rows}</div>`;
   return`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">${title}</h2><button class="b sm" data-act="rvclose">Close</button></div>
   <div class="${q&&q.img?'rv':''}">${q&&q.img?`<div><canvas id="rvc"></canvas><div class="tiny mut" style="margin-top:4px">Tip: tap any bubble on the picture to choose it. <span style="color:#16794a">■</span> read as filled · <span style="color:#d97706">■</span> needs your decision</div></div>`:''}
   <div>${warns}${movedBanner()}<div class="rrow ${RV.idFlag?'flag':''}" id="rrid"><div class="row" style="justify-content:space-between"><b class="small">Student ID</b><span id="rbid"></span></div>
@@ -896,7 +981,7 @@ function updateReview(){
   a.criteria.forEach((_,i)=>{const sel=document.querySelector(`[data-rv=row][data-i="${i}"]`);const v=RV.choices[i];
     sel.value=v===null||v===undefined?'':String(v);const el=$('#rr'+i);const fl=RV.flags[i]!=='ok'&&RV.flags[i]!=='manual'&&RV.mode==='scan';
     el.className='rrow'+(fl&&!RV.confirmed[i]?' flag':(fl&&RV.confirmed[i]?' done':''));
-    $('#rb'+i).innerHTML=fl?(RV.confirmed[i]?'<span class="pill ok">Checked</span>':`<span class="pill warn">${STATUS_TXT[RV.flags[i]]}: choose one</span>`):''});
+    $('#rb'+i).innerHTML=fl?(RV.confirmed[i]?'<span class="pill ok">Checked</span>':`<span class="pill warn">${STATUS_TXT[RV.flags[i]]}${isTest(a)?'':': choose one'}</span>`):(isTest(a)&&v>=0?(v===a.criteria[i].key?'<span class="pill ok">Right</span>':'<span class="pill bad">Wrong</span>'):'')});
   const idEl=$('#rvid');if(document.activeElement!==idEl)idEl.value=RV.id;
   const roster=rosterById();const st=RV.id&&/^\d+$/.test(RV.id)?roster.get(normId(RV.id)):null;
   let nameHtml='';if(st)nameHtml=`<span class="pill ok">${esc(st.name)}${st.period?' · P'+esc(st.period):''}</span>`;
@@ -913,7 +998,7 @@ function updateReview(){
 }
 function validateRV(st,dupe){
   const{a}=RV,p=[];
-  const open=a.criteria.filter((_,i)=>RV.choices[i]==null||!RV.confirmed[i]).length;if(open)p.push(`choose a level for ${open} row(s)`);
+  const open=a.criteria.filter((_,i)=>RV.choices[i]==null||!RV.confirmed[i]).length;if(open)p.push(isTest(a)?`choose an answer for ${open} question(s)`:`choose a level for ${open} row(s)`);
   if(!new RegExp(`^\\d{1,${a.idDigits}}$`).test(RV.id))p.push(`enter a student ID (up to ${a.idDigits} digits)`);
   if(a.usePeriod&&!RV.period&&!(st&&st.period))p.push('pick the period');
   if(DB.roster.length&&/^\d+$/.test(RV.id)&&!st&&!RV.ack.roster)p.push('ID not on roster: check "Save anyway"');
@@ -924,9 +1009,9 @@ function drawReview(){
   const cv=$('#rvc');if(!cv||!RV.img)return;const im=RV.img,{a}=RV;const ppi=im.width/G.W;
   cv.width=im.width;cv.height=im.height;const ctx=cv.getContext('2d');ctx.drawImage(im,0,0);
   const ring=(x,y,r,color,w)=>{ctx.beginPath();ctx.arc(x*ppi,y*ppi,r*ppi,0,7);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()};
-  a.criteria.forEach((_,i)=>{const fl=RV.flags[i]!=='ok'&&RV.flags[i]!=='manual'&&!RV.confirmed[i];const[,y]=rubPos(i,0);
-    if(fl){ctx.fillStyle='rgba(245,158,11,.18)';ctx.fillRect(0.95*ppi,(y-0.2)*ppi,7.1*ppi,0.4*ppi)}
-    a.levels.forEach((_,j)=>{const[x]=rubPos(i,j);if(RV.choices[i]===j&&hasLevel(a,i,j))ring(x,y,G.RUB.r+0.035,RV.confirmed[i]?'#16794a':'#d97706',3)})});
+  a.criteria.forEach((c,i)=>{const fl=RV.flags[i]!=='ok'&&RV.flags[i]!=='manual'&&!RV.confirmed[i];const[x0,y]=bpos(a,i,0);
+    if(fl){ctx.fillStyle='rgba(245,158,11,.22)';if(isTest(a))ctx.fillRect((x0-0.48)*ppi,(y-TG.dy/2)*ppi,((nOpts(a,i)-1)*TG.dx+0.66)*ppi,TG.dy*ppi);else ctx.fillRect(0.95*ppi,(y-0.2)*ppi,7.1*ppi,0.4*ppi)}
+    a.levels.forEach((_,j)=>{const[x]=bpos(a,i,j);if(RV.choices[i]===j&&hasLevel(a,i,j))ring(x,y,brad(a)+(isTest(a)?0.015:0.035),!RV.confirmed[i]?'#d97706':isTest(a)&&j!==c.key?'#c62828':'#16794a',isTest(a)?2.5:3)})});
   const ids=RV.id.padStart(a.idDigits,' ');
   for(let c=0;c<a.idDigits;c++){const d=+ids[c];if(ids[c]>='0'&&ids[c]<='9'){const[x,y]=idPos(c,d);ring(x,y,G.ID.r+0.03,'#16794a',2.5)}
     if(RV.q&&RV.q.read&&RV.q.read.id.digits[c].status!=='ok'&&!RV.idConfirmed){const[x]=idPos(c,0);ctx.fillStyle='rgba(245,158,11,.2)';ctx.fillRect((x-0.12)*ppi,(G.ID.y0-0.14)*ppi,0.24*ppi,2.22*ppi)}}
@@ -934,7 +1019,7 @@ function drawReview(){
 }
 function reviewClick(ev){
   const cv=$('#rvc');if(!cv||!RV)return;const rc=cv.getBoundingClientRect();const x=(ev.clientX-rc.left)/rc.width*G.W,y=(ev.clientY-rc.top)/rc.height*G.H;const a=RV.a;
-  for(let i=0;i<a.criteria.length;i++)for(let j=0;j<a.levels.length;j++){if(!hasLevel(a,i,j))continue;const[bx,by]=rubPos(i,j);if(Math.hypot(bx-x,by-y)<G.RUB.r*1.6){RV.choices[i]=j;RV.confirmed[i]=true;updateReview();return}}
+  for(let i=0;i<a.criteria.length;i++)for(let j=0;j<a.levels.length;j++){if(!hasLevel(a,i,j))continue;const[bx,by]=bpos(a,i,j);if(Math.hypot(bx-x,by-y)<brad(a)*(isTest(a)?1.15:1.6)){RV.choices[i]=j;RV.confirmed[i]=true;updateReview();return}}
   for(let c=0;c<a.idDigits;c++)for(let d=0;d<10;d++){const[bx,by]=idPos(c,d);if(Math.hypot(bx-x,by-y)<G.ID.r*1.3){const arr=RV.id.padEnd(a.idDigits,'?').split('');arr[c]=String(d);RV.id=arr.join('').replace(/\?+$/,'');RV.idConfirmed=true;updateReview();return}}
   if(a.usePeriod)for(let p=1;p<=8;p++){const[bx,by]=perPos(p);if(Math.hypot(bx-x,by-y)<G.PER.r*1.3){RV.period=p;const s=$('#rvper');if(s)s.value=p;updateReview();return}}
 }
@@ -961,22 +1046,23 @@ function gradesHTML(a){
   const scored=new Set(Object.keys(a.results).map(normId));
   const missing=DB.roster.filter(s=>!scored.has(normId(s.id)));
   const th=(key,l,cls)=>`<th class="${cls||''}" style="cursor:pointer" data-act="gsort" data-v="${key}">${l}${gbSort.k===key?(gbSort.dir>0?' ▲':' ▼'):''}</th>`;
-  return`<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="small mut">${list.length} scored${DB.roster.length?` · ${missing.length} on roster not yet scored`:''}</div>
+  const T=isTest(a);const out=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="small mut">${list.length} scored${DB.roster.length?` · ${missing.length} on roster not yet scored`:''}</div>
   <div class="row"><button class="b sm" data-act="manual">+ Enter by hand</button><button class="b sm" data-act="csv" ${list.length?'':'disabled'}>Download CSV</button><button class="b p sm" data-act="xlsx" ${list.length?'':'disabled'}>Download Excel</button></div></div>
   ${list.length?`<div class="tw"><table><thead><tr>${th('id','Student ID')}${th('name','Name')}${th('period','Per','n')}${a.criteria.map((c,i)=>`<th class="n" title="${esc(c.name)} - click to see who got each score"><button class="lnk" data-act="an-crit" data-i="${i}">${i+1}. ${esc(c.name.slice(0,14))}${c.name.length>14?'…':''}</button></th>`).join('')}${th('pct','Total','n')}<th class="n">%</th><th></th></tr></thead><tbody>
   ${list.map(x=>`<tr><td>${esc(x.sid)}</td><td>${x.name?anStudent(x.sid,x.name):'<span class="mut">-</span>'}</td><td class="n">${esc(x.period)}</td>
-  ${a.criteria.map((_,i)=>{const j=x.r.choices[i];return`<td class="n">${j>=0?pts(a,i,j):'<span class="mut">0</span>'}</td>`}).join('')}
+  ${a.criteria.map((c,i)=>{const j=x.r.choices[i];if(T)return`<td class="n">${j>=0?`<span style="font-weight:700;color:${j===c.key?'#16794a':'#c62828'}">${optLetter(a,i,j)}</span>`:'<span class="mut">-</span>'}</td>`;return`<td class="n">${j>=0?pts(a,i,j):'<span class="mut">0</span>'}</td>`}).join('')}
   <td class="n"><b>${x.score}</b>/${maxTotal(a)}</td><td class="n">${r1(x.pct)}%</td><td><button class="b sm" data-act="gedit" data-sid="${esc(x.sid)}">Edit</button></td></tr>`).join('')}</tbody></table></div>`
   :`<div class="card mut">No scores yet. Go to <a href="#" data-act="tab" data-v="scan">Scan graded sheets</a>.</div>`}
   ${missing.length&&list.length?`<div class="card" style="margin-top:14px"><h2>Not scored yet (${missing.length})</h2><div class="small">${missing.sort((x,y)=>(x.period||0)-(y.period||0)).map(s=>`${esc(s.name)} <span class="mut">(${esc(s.id)}${s.period?', P'+esc(s.period):''})</span>`).join(' · ')}</div></div>`:''}`;
-}
+  return T?out.replace(/>Criteria/g,'>Questions'):out}
 
 /* ---------------------------- ANALYTICS ---------------------------- */
 let statPer='';
 function stats(arr){if(!arr.length)return null;const s=arr.slice().sort((a,b)=>a-b),n=s.length,mean=s.reduce((x,y)=>x+y,0)/n;
   const med=n%2?s[n>>1]:(s[n/2-1]+s[n/2])/2;const sd=Math.sqrt(s.reduce((x,y)=>x+(y-mean)**2,0)/n);return{n,mean,med,sd,min:s[0],max:s[n-1]}}
 const LVCOL=['#1e3a8a','#2f62d0','#6c9cf0','#a9c4f7','#d6e3fb'];
-function statsHTML(a){
+function statsHTML(a){const h=statsBody(a);return isTest(a)?h.replace(/How students scored on each criterion/g,'Which answer students chose (T/F: A = True, B = False)').replace(/Lowest-scoring criteria/g,'Most-missed questions').replace(/Lowest criteria/g,'Missed most').replace(/Weakest criterion/g,'Most missed').replace(/Click a color<\/b> to see the students who got that score/g,'Click a color</b> to see who chose that answer').replace(/Click a criterion/g,'Click a question').replace(/each criterion/g,'each question').replace(/by criterion/g,'by question').replace(/Not scored/g,'No answer').replace(/rubrics/g,'tests and rubrics').replace(/ criteria([ ,.])/g,' questions$1'):h}
+function statsBody(a){
   let list=resultsList(a);const periods=[...new Set(list.map(x=>x.period).filter(Boolean))].sort((x,y)=>x-y);
   if(statPer)list=list.filter(x=>String(x.period)===String(statPer));
   const cut=DB.settings.cutoff;
@@ -1022,15 +1108,15 @@ function statsHTML(a){
 
 /* ------------------------------ EXPORTS ------------------------------ */
 function gradeRows(a){const list=resultsList(a).sort((x,y)=>(+x.period||0)-(+y.period||0)||String(x.name||x.sid).localeCompare(String(y.name||y.sid)));
-  const head=['Student ID','Name','Period',...a.criteria.map((c,i)=>`${c.name} (/${rowMax(a,i)})`),'Total','Max','Percent','Entered','Date'];
-  const rows=list.map(x=>[x.sid,x.name,x.period?+x.period:'',...a.criteria.map((_,i)=>{const j=x.r.choices[i];return j>=0?pts(a,i,j):0}),x.score,maxTotal(a),r1(x.pct),({scan:'Scanned','scan-reviewed':'Scanned + reviewed',edited:'Edited',manual:'Typed in'})[x.r.src]||'',new Date(x.r.at).toLocaleString()]);
+  const head=['Student ID','Name','Period',...a.criteria.map((c,i)=>isTest(a)?`${c.name} (key ${optLetter(a,i,c.key)})`:`${c.name} (/${rowMax(a,i)})`),'Total','Max','Percent','Entered','Date'];
+  const rows=list.map(x=>[x.sid,x.name,x.period?+x.period:'',...a.criteria.map((_,i)=>{const j=x.r.choices[i];if(isTest(a))return j>=0?optLetter(a,i,j):'';return j>=0?pts(a,i,j):0}),x.score,maxTotal(a),r1(x.pct),({scan:'Scanned','scan-reviewed':'Scanned + reviewed',edited:'Edited',manual:'Typed in'})[x.r.src]||'',new Date(x.r.at).toLocaleString()]);
   return[head,...rows]}
 function csvOf(aoa){return aoa.map(r=>r.map(v=>{const s=String(v??'');return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\r\n')}
 async function exportCSV(a){await saveFile(`${fileSafe(a.name)}_grades.csv`,'﻿'+csvOf(gradeRows(a)),'text/csv')}
 function analyticsSheets(a){
   const list=resultsList(a);const S=stats(list.map(x=>x.pct))||{n:0,mean:0,med:0,sd:0,min:0,max:0};
   const summary=[['Rubric',a.name],['Course',a.course||''],['Teacher',a.teacher||''],['Max points',maxTotal(a)],[],['Students scored',S.n],['Class average %',r1(S.mean)],['Median %',r1(S.med)],['Highest %',r1(S.max)],['Lowest %',r1(S.min)],['Std. deviation',r1(S.sd)],['Below '+DB.settings.cutoff+'%',list.filter(x=>x.pct<DB.settings.cutoff).length]];
-  const crit=[['Criterion','Max pts','Average pts','Average %',...a.levels.map(l=>'# '+l.label),'# Not scored']];
+  const crit=[[isTest(a)?'Question':'Criterion','Max pts','Average pts',isTest(a)?'% correct':'Average %',...a.levels.map(l=>(isTest(a)?'# chose ':'# ')+l.label),isTest(a)?'# no answer':'# Not scored']];
   a.criteria.forEach((c,i)=>{const vals=list.map(x=>x.r.choices[i]>=0?pts(a,i,x.r.choices[i]):0);const avg=vals.length?vals.reduce((s,v)=>s+v,0)/vals.length:0;
     crit.push([c.name,rowMax(a,i),r1(avg),rowMax(a,i)?r1(avg/rowMax(a,i)*100):0,...a.levels.map((_,j)=>list.filter(x=>x.r.choices[i]===j).length),list.filter(x=>!(x.r.choices[i]>=0)).length])});
   const pers=[...new Set(list.map(x=>x.period).filter(Boolean))].sort((x,y)=>x-y);
@@ -1264,6 +1350,7 @@ function helpHTML(){
   <li>Lay the sheet <b>flat</b> on a darker table. Shoot from straight above with all <b>6 black squares</b> visible.</li>
   <li>Use even light and avoid your phone's shadow. No flash glare.</li><li>Or scan the whole stack on the copier to one PDF. That's the fastest and most reliable method.</li>
   <li>iPhone photos: if uploads fail, set Settings → Camera → Formats → <b>Most Compatible</b>.</li></ul></div>
+  <div class="card"><h2>Tests and quizzes</h2><p class="small">Click <b>+ New test / quiz</b> for a bubble answer sheet: up to 75 questions, multiple choice (A–E) or True/False. Set the answer key and points, print the sheets, and give them out with your paper test. Scan the finished sheets and each one is scored against the key. Blank questions score 0; double marks and faint marks wait for you. Fixing a key later rescores everyone.</p></div>
   <div class="card"><h2>Sharing with other teachers</h2><p class="small">Open a rubric and click <b>Share rubric file</b>. Another teacher uses <b>Import rubric</b> on the Rubrics page. Sheets printed from either copy scan correctly on both, because they share the same code bar. Each teacher keeps their own grades.</p></div>
   </div><div>
   <div class="card"><h2>How it keeps grading accurate</h2><ul class="small" style="padding-left:18px;margin:0">
@@ -1304,6 +1391,10 @@ document.addEventListener('click',async e=>{
   switch(act){
     case'nav':closeModal();go(t.dataset.v);break;
     case'new':builder=blankRubric();go('build');break;
+    case'newtest':builder=blankTest();go('build');break;
+    case'tkey':{const c=builder.criteria[+t.dataset.i];c.key=+t.dataset.j;rerenderKeep();break}
+    case'tfill':fillKey($('#tkeys').value);break;
+    case'tallpts':{const v=$('#tallp').value;if(v===''||!(+v>0)){toast('Type the points first.',true);break}builder.criteria.forEach(c=>c.pts=+v);rerenderKeep();break}
     case'edit':builder=JSON.parse(JSON.stringify(getA(t.dataset.id)));go('build');break;
     case'open':go('assign',{aid:t.dataset.id,tab:Object.keys(getA(t.dataset.id).results||{}).length?'grades':'print'});break;
     case'dup':{const s=getA(t.dataset.id);const c=JSON.parse(JSON.stringify(s));c.id='a'+Date.now().toString(36);c.code=newCode();c.name=s.name+' (copy)';c.results={};delete c.gone;delete c.rosterPrintedAt;c.created=c.updated=Date.now();DB.assignments.push(c);saveDB();toast('Duplicated. It has its own new code, so print new sheets for it.');render();break}
@@ -1368,7 +1459,7 @@ document.addEventListener('change',async e=>{const el=e.target;
     if(!r||!Array.isArray(r.criteria)||!Array.isArray(r.levels)||!r.code){toast('That isn\'t a Rubric Scanner rubric file.',true);return}
     const ex=getAByCode(r.code);r.results={};delete r.gone;r.created=r.updated=Date.now();r.id='a'+Date.now().toString(36);
     if(ex){if(!await ask(`You already have a rubric with code #${r.code} (<b>${esc(ex.name)}</b>). Replace its rubric? Its saved scores are kept only if the layout matches.`,'Replace',true))return;
-      const same=ex.criteria.length===r.criteria.length&&ex.levels.length===r.levels.length&&ex.idDigits===r.idDigits&&!!ex.usePeriod===!!r.usePeriod;
+      const same=(ex.kind||'')===(r.kind||'')&&ex.criteria.length===r.criteria.length&&ex.criteria.every((c,i)=>!!c.tf===!!r.criteria[i].tf)&&ex.levels.length===r.levels.length&&ex.idDigits===r.idDigits&&!!ex.usePeriod===!!r.usePeriod;
       r.id=ex.id;r.results=same?ex.results:{};r.gone=Object.assign({},ex.gone);if(!same)for(const sid in ex.results)r.gone[sid]=Date.now();DB.assignments[DB.assignments.indexOf(ex)]=r}
     else DB.assignments.push(r);saveDB();toast('Rubric imported');render()}
 });
@@ -1384,7 +1475,7 @@ window.addEventListener('beforeunload',e=>{if(AUTH&&DB.unsynced&&!storageOK){e.p
 loadDB();tidyRoster();loadAuth();render();drawAccount();
 if(AUTH)syncNow();else showGoogleButton();
 // test hooks
-window.__RS={G,drawSheet,canvasDrawer,prepWork,locateSheet,readSheet,renderRectified,codeBits,bitsToCode,blankRubric,DB:()=>DB,scanFiles,QUEUE:()=>QUEUE,maxTotal,scoreOf,buildSheetsPdf};
+window.__RS={bpos,blankTest,pctOf,issuesFor,G,drawSheet,canvasDrawer,prepWork,locateSheet,readSheet,renderRectified,codeBits,bitsToCode,blankRubric,DB:()=>DB,scanFiles,QUEUE:()=>QUEUE,maxTotal,scoreOf,buildSheetsPdf};
 </script>
 </body>
 </html>
