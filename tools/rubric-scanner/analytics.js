@@ -107,7 +107,7 @@ function safetyView(view) {
 /* ------------------------------ heat map ------------------------------ */
 function heatView(view) {
   const a = getA(view.aid), list = anList(a);
-  if (view.sort === 'low') list.sort((x, y) => x.pct - y.pct); else if (view.sort === 'high') list.sort((x, y) => y.pct - x.pct); else if (view.sort === 'per') list.sort((x, y) => (+x.period || 0) - (+y.period || 0));
+  if (view.sort === 'low') list.sort((x, y) => x.pct - y.pct); else if (view.sort === 'high') list.sort((x, y) => y.pct - x.pct); else if (view.sort === 'per') list.sort((x, y) => perCmp(x.period, y.period));
   const head = `<th>Student</th>${a.criteria.map((c, i) => `<th class="hc"><button class="lnk" data-act="an-crit" data-i="${i}" title="${esc(c.name)}">${i + 1}. ${esc(c.name.length > 16 ? c.name.slice(0, 15) + '…' : c.name)}</button></th>`).join('')}<th class="hc">Total</th>`;
   const rows = list.map((x) => `<tr><td>${anStudent(x.sid)}</td>${a.criteria.map((c, i) => `<td class="hc" style="${heat(frac(a, x.r, i))}" title="${esc(c.name)}: ${esc(levelName(a, x.r.choices[i], i))}">${got(a, x.r, i)}</td>`).join('')}<td class="hc" style="${heat(x.pct / 100)}"><b>${r1(x.pct)}%</b></td></tr>`).join('')
     + `<tr><td><b>Class average</b></td>${a.criteria.map((c, i) => { const f = avgOf(list.map((x) => frac(a, x.r, i))); return `<td class="hc" style="${heat(f)}"><b>${r1(f * 100)}%</b></td>`; }).join('')}<td class="hc" style="${heat(avgOf(list.map((x) => x.pct)) / 100)}"><b>${r1(avgOf(list.map((x) => x.pct)))}%</b></td></tr>`;

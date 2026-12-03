@@ -113,7 +113,7 @@ g[data-act]{cursor:pointer}g[data-act]:hover,g[data-act]:focus-visible{opacity:.
 <div id="modal"></div>
 <div id="toast"></div>
 <script src="merge.js?v=2"></script>
-<script src="analytics.js?v=2"></script>
+<script src="analytics.js?v=3"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 'use strict';
@@ -343,6 +343,7 @@ function drawSheet(d,a,opt){
   // name / date
   d.text('Name',1.05,1.68,{size:9,bold:true});d.line(1.5,1.7,4.0,1.7,{stroke:0.2,lw:0.6});
   if(st&&st.name)d.text(wrap(d,st.name,11,false,2.4,1)[0],1.58,1.64,{size:11});
+  if(st&&st.period)d.text(wrap(d,'Period '+st.period,10,true,2.6,1)[0],4.25,1.68,{size:10,bold:true});
   // student ID
   const nd=a.idDigits;
   d.text('STUDENT ID',G.ID.x0-0.1,1.98,{size:8,bold:true});
@@ -677,7 +678,7 @@ function homeHTML(){
 /* ----------------------------- BUILDER ----------------------------- */
 function blankRubric(){return{id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),code:newCode(),name:'',course:'',teacher:DB.settings.teacher||'',
   levels:[{label:'Exemplary',points:4},{label:'Proficient',points:3},{label:'Developing',points:2},{label:'Beginning',points:1}],
-  criteria:[{name:''},{name:''},{name:''}],idDigits:6,usePeriod:true,results:{},created:Date.now()}}
+  criteria:[{name:''},{name:''},{name:''}],idDigits:6,usePeriod:false,results:{},created:Date.now()}}
 function locked(a){return Object.keys((getA(a.id)||{}).results||{}).length>0}
 function blankTest(){return Object.assign(blankRubric(),{kind:'test',levels:['A','B','C','D'].map(l=>({label:l,points:0})),criteria:Array.from({length:20},(_,i)=>({name:'Q'+(i+1),key:-1,pts:1}))})}
 const testName=(c,i)=>'Q'+(i+1)+(c.topic&&c.topic.trim()?' '+c.topic.trim():'');
@@ -699,8 +700,7 @@ function testBuilderHTML(){
     <div class="row" style="margin-top:10px;align-items:stretch">
     <label class="f">Number of questions<select data-bind="tn" ${lk?'disabled':''}>${Array.from({length:TG.max},(_,i)=>opt(i+1,n)).join('')}</select></label>
     <label class="f">Multiple choice letters<select data-bind="tchoices" ${lk?'disabled':''}>${[2,3,4,5].map(k=>opt(k,a.levels.length,'A to '+'ABCDE'[k-1])).join('')}</select></label>
-    <label class="f">Student ID digits<select data-bind="idDigits" ${lk?'disabled':''}>${[1,2,3,4,5,6,7,8,9,10].map(k=>opt(k,a.idDigits)).join('')}</select></label>
-    <label class="f">Class period bubbles<select data-bind="usePeriod" ${lk?'disabled':''}><option value="1" ${a.usePeriod?'selected':''}>Yes (1–8)</option><option value="0" ${!a.usePeriod?'selected':''}>No</option></select></label></div>
+    <label class="f">Student ID digits<select data-bind="idDigits" ${lk?'disabled':''}>${[1,2,3,4,5,6,7,8,9,10].map(k=>opt(k,a.idDigits)).join('')}</select></label></div>
     <label class="f" style="margin-top:10px">Note to students (printed small under the title, optional)<input value="${esc(a.note||'')}" data-bind="note" maxlength="220" placeholder="e.g. Written answers go on the test paper."></label></div>
   <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Answer key</h2><span class="small ${missing?'':'mut'}" ${missing?'style="color:var(--bad)"':''}>${missing?missing+' question(s) still need an answer':'Every question has an answer'}</span></div>
     <div class="row" style="margin:8px 0;align-items:flex-end"><label class="f" style="flex:1;min-width:200px">Type or paste the whole key (for example ABDCA TF…)<input id="tkeys" maxlength="200" placeholder="ABCDABCD…" autocapitalize="characters" spellcheck="false"></label><button class="b" data-act="tfill">Fill key</button>
@@ -758,8 +758,7 @@ function builderHTML(){
     <label class="f" style="flex:1;min-width:140px">Course<input value="${esc(a.course)}" data-bind="course" maxlength="40" placeholder="e.g. IST"></label>
     <label class="f" style="flex:1;min-width:140px">Teacher<input value="${esc(a.teacher)}" data-bind="teacher" maxlength="40"></label></div>
     <div class="row" style="margin-top:10px;align-items:stretch">
-    <label class="f">Student ID digits<select data-bind="idDigits" ${lk?'disabled':''}>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option ${n===a.idDigits?'selected':''}>${n}</option>`).join('')}</select></label>
-    <label class="f">Class period bubbles<select data-bind="usePeriod" ${lk?'disabled':''}><option value="1" ${a.usePeriod?'selected':''}>Yes (1–8)</option><option value="0" ${!a.usePeriod?'selected':''}>No</option></select></label></div>
+    <label class="f">Student ID digits<select data-bind="idDigits" ${lk?'disabled':''}>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option ${n===a.idDigits?'selected':''}>${n}</option>`).join('')}</select></label></div>
     <label class="f" style="margin-top:10px">Grading note (printed small under the title, optional)<input value="${esc(a.note||'')}" data-bind="note" maxlength="220" placeholder="e.g. Safety-critical skills are graded correct or incorrect."></label>
     <p class="tiny mut" style="margin:8px 0 0">Tip: use the same ID numbers that are in your Roster (school ID or roster number). Pick enough digits for the longest ID. Shorter IDs get leading zeros.</p></div>
   ${styleCard}${levelsCard}
@@ -820,14 +819,20 @@ function assignHTML(a){
   <div class="row"><button class="b sm" data-act="edit" data-id="${a.id}">${isTest(a)?'Edit test / answer key':'Edit rubric'}</button><button class="b sm" data-act="shareRubric">${isTest(a)?'Share test file':'Share rubric file'}</button></div></div>
   <div class="tabs" style="margin-top:12px">${tabs.map(([k,l])=>`<button class="${V.tab===k?'on':''}" data-act="tab" data-v="${k}">${l}</button>`).join('')}</div>${body}`;
 }
+/* A class period is whatever the teacher types (1A, 1B, 4th block...). Typing an existing one in different capitals reuses the saved spelling. */
+const perCmp=(x,y)=>String(x||'').localeCompare(String(y||''),undefined,{numeric:true,sensitivity:'base'});
+const allClasses=()=>[...new Set(DB.roster.map(s=>String(s.period||'')).filter(Boolean))].sort(perCmp);
+function classPer(v){const t=String(v==null?'':v).trim().replace(/\s+/g,' ').slice(0,16);if(!t)return null;return allClasses().find(c=>c.toLowerCase()===t.toLowerCase())||t}
+const classDatalist=()=>`<datalist id="classlist">${allClasses().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
+function rosterGate(){const el=$('#rnewper');if(!el)return;const ok=!!el.value.trim();$('#raddbtn').disabled=!ok;$('#rcsv').disabled=!ok;const l=$('#rcsvlbl');l.style.opacity=ok?'':'.5';l.style.pointerEvents=ok?'':'none';const m=$('#rmsg');if(m&&ok&&/Step 1/.test(m.textContent))m.innerHTML=''}
 function rosterFor(a,period){return DB.roster.filter(s=>!period||String(s.period)===String(period))}
 function printHTML(a){
-  const periods=[...new Set(DB.roster.map(s=>s.period).filter(Boolean))].sort((x,y)=>x-y);
+  const periods=allClasses();
   const tooLong=DB.roster.filter(s=>normId(s.id).length>a.idDigits);
   return`<div class="grid2"><div>
   <div class="card"><h2>Personalized sheets (recommended)</h2>
   <p class="small">One page per student with their <b>name and ID already filled in</b>, so there's no ID bubbling and no ID mistakes.</p>
-  ${DB.roster.length?`<div class="row"><label class="f">Which students<select id="pper"><option value="">All roster students (${DB.roster.length})</option>${periods.map(p=>`<option value="${p}">Period ${p} (${rosterFor(a,p).length})</option>`).join('')}</select></label>
+  ${DB.roster.length?`<div class="row"><label class="f">Which students<select id="pper"><option value="">All roster students (${DB.roster.length})</option>${periods.map(p=>`<option value="${esc(p)}">Period ${esc(p)} (${rosterFor(a,p).length})</option>`).join('')}</select></label>
   <button class="b p" data-act="pdfRoster" style="align-self:flex-end">Download PDF</button></div>
   ${tooLong.length?`<div class="banner bad small" style="margin-top:8px">${tooLong.length} roster ID(s) are longer than this rubric's ${a.idDigits}-digit ID (e.g. ${esc(tooLong[0].id)}). Edit the rubric's ID digits before printing.</div>`:''}`
   :`<div class="banner info small">Add your students on the <a href="#" data-act="nav" data-v="roster">Roster</a> page to print personalized sheets.</div>`}</div>
@@ -843,11 +848,11 @@ async function doPdf(kind){
   const a=getA(V.aid);let students=null,copies=1,label;
   if(kind==='roster'){const p=$('#pper').value;const list=rosterFor(a,p);
     const bad=list.filter(s=>normId(s.id).length>a.idDigits);if(bad.length){toast('Some IDs are too long for this rubric. Edit the rubric\'s ID digits.',true);return}
-    students=list.slice().sort((x,y)=>(x.period||0)-(y.period||0)||String(x.name).localeCompare(String(y.name))).map(s=>({id:normId(s.id),name:s.name,period:a.usePeriod?s.period:null}));
+    students=list.slice().sort((x,y)=>perCmp(x.period,y.period)||String(x.name).localeCompare(String(y.name))).map(s=>({id:normId(s.id),name:s.name,period:s.period||null}));
     if(!students.length){toast('No students to print.',true);return}label=p?'P'+p:'roster'}
   else{copies=Math.max(1,Math.min(200,+$('#pcopies').value||1));label='blank'}
   toast('Building PDF…');
-  try{const bytes=await buildSheetsPdf(a,students,copies);const ok=await saveFile(`${fileSafe(a.name)}_sheets_${label}.pdf`,new Blob([bytes],{type:'application/pdf'}));
+  try{const bytes=await buildSheetsPdf(a,students,copies);const ok=await saveFile(`${fileSafe(a.name)}_sheets_${fileSafe(label)}.pdf`,new Blob([bytes],{type:'application/pdf'}));
     if(ok&&students){const now=Date.now();if(!label.startsWith('P'))a.rosterPrintedAt=now;else if(!staleNumbers(a))a.rosterPrintedAt=now;saveDB()}}
   catch(e){toast(e.message||'Could not build the PDF.',true)}
 }
@@ -914,7 +919,6 @@ function issuesFor(q,a){
   const blanksOk=isTest(a)&&r.rows.filter(x=>x.status==='blank').length<=r.rows.length/2;
   r.rows.forEach((x,i)=>{if(x.status!=='ok'&&!(blanksOk&&x.status==='blank'))iss.push({type:'row',i,status:x.status})});
   if(!r.id.ok)iss.push({type:'id'});
-  if(a.usePeriod&&r.period&&r.period.status!=='ok'){const st=r.id.ok?rosterById().get(normId(r.id.value)):null;if(!(r.period.status==='blank'&&st&&st.period))iss.push({type:'period'})}
   return iss;
 }
 function decideItem(q,a){
@@ -935,8 +939,8 @@ function decideItem(q,a){
   q.score=`${scoreOf(a,{choices})}/${maxTotal(a)}`+(iss.some(x=>x.type==='row')?' (incomplete)':'');
   q.msg=notes.join(' · ');
   if(!blocked&&DB.settings.autoSave){
-    const per=a.usePeriod&&r.period&&r.period.status==='ok'?r.period.sel:(roster.get(normId(r.id.value))||{}).period||null;
-    a.results[r.id.value]={sid:r.id.value,period:per?+per:null,choices,at:Date.now(),src:'scan'};saveDB();q.status='saved';q.msg='Read perfectly'+(notes.length?' · '+notes.join(' · '):'')}
+    const per=(roster.get(normId(r.id.value))||{}).period||(a.usePeriod&&r.period&&r.period.status==='ok'?String(r.period.sel):null);
+    a.results[r.id.value]={sid:r.id.value,period:per||null,choices,at:Date.now(),src:'scan'};saveDB();q.status='saved';q.msg='Read perfectly'+(notes.length?' · '+notes.join(' · '):'')}
   else q.status='review';
 }
 
@@ -969,7 +973,7 @@ function reviewHTML(){
   <div class="${q&&q.img?'rv':''}">${q&&q.img?`<div><canvas id="rvc"></canvas><div class="tiny mut" style="margin-top:4px">Tip: tap any bubble on the picture to choose it. <span style="color:#16794a">■</span> read as filled · <span style="color:#d97706">■</span> needs your decision</div></div>`:''}
   <div>${warns}${movedBanner()}<div class="rrow ${RV.idFlag?'flag':''}" id="rrid"><div class="row" style="justify-content:space-between"><b class="small">Student ID</b><span id="rbid"></span></div>
   <div class="row" style="margin-top:4px"><input id="rvid" inputmode="numeric" maxlength="${a.idDigits}" value="${esc(RV.id)}" data-rv="id" style="width:140px;font-size:17px;letter-spacing:2px">
-  ${a.usePeriod?`<select data-rv="per" id="rvper"><option value="">Period…</option>${[1,2,3,4,5,6,7,8].map(p=>`<option ${String(RV.period)===String(p)?'selected':''} value="${p}">Period ${p}</option>`).join('')}</select>`:''}</div>
+  <input data-rv="per" id="rvper" list="classlist" maxlength="16" placeholder="Period" value="${esc(RV.period||'')}" style="width:100px">${classDatalist()}</div>
   <div class="small" id="rvname" style="margin-top:4px"></div></div>
   ${rows}<div class="row" style="justify-content:space-between;margin-top:10px"><div style="font-size:18px">Total: <b id="rvtot"></b></div>
   <div class="row">${RV.mode==='scan'&&q.status!=='saved'?'<button class="b sm d" data-act="rvdiscard">Discard sheet</button>':''}${RV.mode==='edit'?'<button class="b sm d" data-act="rvdelete">Delete score</button>':''}
@@ -984,7 +988,7 @@ function updateReview(){
     $('#rb'+i).innerHTML=fl?(RV.confirmed[i]?'<span class="pill ok">Checked</span>':`<span class="pill warn">${STATUS_TXT[RV.flags[i]]}${isTest(a)?'':': choose one'}</span>`):(isTest(a)&&v>=0?(v===a.criteria[i].key?'<span class="pill ok">Right</span>':'<span class="pill bad">Wrong</span>'):'')});
   const idEl=$('#rvid');if(document.activeElement!==idEl)idEl.value=RV.id;
   const roster=rosterById();const st=RV.id&&/^\d+$/.test(RV.id)?roster.get(normId(RV.id)):null;
-  let nameHtml='';if(st)nameHtml=`<span class="pill ok">${esc(st.name)}${st.period?' · P'+esc(st.period):''}</span>`;
+  let nameHtml='';if(st)nameHtml=`<span class="pill ok">${esc(st.name)}${st.period?' · Period '+esc(st.period):''}</span>`;
   else if(DB.roster.length&&/^\d+$/.test(RV.id))nameHtml=`<span class="pill warn">Not on roster</span> <label class="tiny"><input type="checkbox" data-rv="ackRoster" ${RV.ack.roster?'checked':''}> Save anyway</label>`;
   const dupe=/^\d+$/.test(RV.id)&&a.results[RV.id]&&RV.id!==RV.origId;
   if(dupe)nameHtml+=` <div style="margin-top:4px"><span class="pill bad">Already scored (${r1(pctOf(a,a.results[RV.id]))}%)</span> <label class="tiny"><input type="checkbox" data-rv="ackDupe" ${RV.ack.dupe?'checked':''}> Replace the old score</label></div>`;
@@ -1000,7 +1004,6 @@ function validateRV(st,dupe){
   const{a}=RV,p=[];
   const open=a.criteria.filter((_,i)=>RV.choices[i]==null||!RV.confirmed[i]).length;if(open)p.push(isTest(a)?`choose an answer for ${open} question(s)`:`choose a level for ${open} row(s)`);
   if(!new RegExp(`^\\d{1,${a.idDigits}}$`).test(RV.id))p.push(`enter a student ID (up to ${a.idDigits} digits)`);
-  if(a.usePeriod&&!RV.period&&!(st&&st.period))p.push('pick the period');
   if(DB.roster.length&&/^\d+$/.test(RV.id)&&!st&&!RV.ack.roster)p.push('ID not on roster: check "Save anyway"');
   if(dupe&&!RV.ack.dupe)p.push('ID already scored: check "Replace"');
   return p;
@@ -1015,7 +1018,7 @@ function drawReview(){
   const ids=RV.id.padStart(a.idDigits,' ');
   for(let c=0;c<a.idDigits;c++){const d=+ids[c];if(ids[c]>='0'&&ids[c]<='9'){const[x,y]=idPos(c,d);ring(x,y,G.ID.r+0.03,'#16794a',2.5)}
     if(RV.q&&RV.q.read&&RV.q.read.id.digits[c].status!=='ok'&&!RV.idConfirmed){const[x]=idPos(c,0);ctx.fillStyle='rgba(245,158,11,.2)';ctx.fillRect((x-0.12)*ppi,(G.ID.y0-0.14)*ppi,0.24*ppi,2.22*ppi)}}
-  if(a.usePeriod&&RV.period){const[x,y]=perPos(+RV.period);ring(x,y,G.PER.r+0.03,'#16794a',2.5)}
+  if(a.usePeriod&&+RV.period>=1&&+RV.period<=8){const[x,y]=perPos(+RV.period);ring(x,y,G.PER.r+0.03,'#16794a',2.5)}
 }
 function reviewClick(ev){
   const cv=$('#rvc');if(!cv||!RV)return;const rc=cv.getBoundingClientRect();const x=(ev.clientX-rc.left)/rc.width*G.W,y=(ev.clientY-rc.top)/rc.height*G.H;const a=RV.a;
@@ -1028,7 +1031,7 @@ function saveReview(){
   if(validateRV(st,a.results[RV.id]&&RV.id!==RV.origId).length)return;
   const sid=RV.id.padStart(a.idDigits,'0');
   if(RV.origId&&RV.origId!==sid)dropResult(a,RV.origId);
-  const per=a.usePeriod?(+RV.period||+(st&&st.period)||null):(+(st&&st.period)||null);
+  const per=(st&&st.period)||classPer(RV.period);
   a.results[sid]={sid,period:per,choices:RV.choices.map(v=>v==null?-1:v),at:Date.now(),src:RV.mode==='scan'?(q.status==='saved'?'edited':'scan-reviewed'):RV.mode==='edit'?'edited':'manual'};
   saveDB();
   if(q){q.status='saved';q.sid=sid;q.sname=st?st.name:'';q.score=`${scoreOf(a,a.results[sid])}/${maxTotal(a)}`;q.msg='Reviewed & saved'}
@@ -1039,10 +1042,10 @@ function saveReview(){
 /* ---------------------------- GRADEBOOK ---------------------------- */
 let gbSort={k:'id',dir:1};
 function resultsList(a){const roster=rosterById();return Object.values(a.results||{}).map(r=>{const st=roster.get(normId(r.sid));
-  return{r,sid:r.sid,name:st?st.name:'',period:r.period||(st&&st.period)||'',score:scoreOf(a,r),pct:pctOf(a,r)}})}
+  return{r,sid:r.sid,name:st?st.name:'',period:(st&&st.period)||r.period||'',score:scoreOf(a,r),pct:pctOf(a,r)}})}
 function gradesHTML(a){
   const list=resultsList(a);const k=gbSort.k,d=gbSort.dir;
-  list.sort((x,y)=>{const vx=k==='id'?x.sid:k==='name'?x.name:k==='period'?+x.period||0:x.pct,vy=k==='id'?y.sid:k==='name'?y.name:k==='period'?+y.period||0:y.pct;return(vx>vy?1:vx<vy?-1:0)*d});
+  list.sort((x,y)=>{if(k==='period')return perCmp(x.period,y.period)*d;const vx=k==='id'?x.sid:k==='name'?x.name:x.pct,vy=k==='id'?y.sid:k==='name'?y.name:y.pct;return(vx>vy?1:vx<vy?-1:0)*d});
   const scored=new Set(Object.keys(a.results).map(normId));
   const missing=DB.roster.filter(s=>!scored.has(normId(s.id)));
   const th=(key,l,cls)=>`<th class="${cls||''}" style="cursor:pointer" data-act="gsort" data-v="${key}">${l}${gbSort.k===key?(gbSort.dir>0?' ▲':' ▼'):''}</th>`;
@@ -1053,7 +1056,7 @@ function gradesHTML(a){
   ${a.criteria.map((c,i)=>{const j=x.r.choices[i];if(T)return`<td class="n">${j>=0?`<span style="font-weight:700;color:${j===c.key?'#16794a':'#c62828'}">${optLetter(a,i,j)}</span>`:'<span class="mut">-</span>'}</td>`;return`<td class="n">${j>=0?pts(a,i,j):'<span class="mut">0</span>'}</td>`}).join('')}
   <td class="n"><b>${x.score}</b>/${maxTotal(a)}</td><td class="n">${r1(x.pct)}%</td><td><button class="b sm" data-act="gedit" data-sid="${esc(x.sid)}">Edit</button></td></tr>`).join('')}</tbody></table></div>`
   :`<div class="card mut">No scores yet. Go to <a href="#" data-act="tab" data-v="scan">Scan graded sheets</a>.</div>`}
-  ${missing.length&&list.length?`<div class="card" style="margin-top:14px"><h2>Not scored yet (${missing.length})</h2><div class="small">${missing.sort((x,y)=>(x.period||0)-(y.period||0)).map(s=>`${esc(s.name)} <span class="mut">(${esc(s.id)}${s.period?', P'+esc(s.period):''})</span>`).join(' · ')}</div></div>`:''}`;
+  ${missing.length&&list.length?`<div class="card" style="margin-top:14px"><h2>Not scored yet (${missing.length})</h2><div class="small">${missing.sort((x,y)=>perCmp(x.period,y.period)).map(s=>`${esc(s.name)} <span class="mut">(${esc(s.id)}${s.period?', P'+esc(s.period):''})</span>`).join(' · ')}</div></div>`:''}`;
   return T?out.replace(/>Criteria/g,'>Questions'):out}
 
 /* ---------------------------- ANALYTICS ---------------------------- */
@@ -1063,10 +1066,10 @@ function stats(arr){if(!arr.length)return null;const s=arr.slice().sort((a,b)=>a
 const LVCOL=['#1e3a8a','#2f62d0','#6c9cf0','#a9c4f7','#d6e3fb'];
 function statsHTML(a){const h=statsBody(a);return isTest(a)?h.replace(/How students scored on each criterion/g,'Which answer students chose (T/F: A = True, B = False)').replace(/Lowest-scoring criteria/g,'Most-missed questions').replace(/Lowest criteria/g,'Missed most').replace(/Weakest criterion/g,'Most missed').replace(/Click a color<\/b> to see the students who got that score/g,'Click a color</b> to see who chose that answer').replace(/Click a criterion/g,'Click a question').replace(/each criterion/g,'each question').replace(/by criterion/g,'by question').replace(/Not scored/g,'No answer').replace(/rubrics/g,'tests and rubrics').replace(/ criteria([ ,.])/g,' questions$1'):h}
 function statsBody(a){
-  let list=resultsList(a);const periods=[...new Set(list.map(x=>x.period).filter(Boolean))].sort((x,y)=>x-y);
+  let list=resultsList(a);const periods=[...new Set(list.map(x=>String(x.period||'')).filter(Boolean))].sort(perCmp);
   if(statPer)list=list.filter(x=>String(x.period)===String(statPer));
   const cut=DB.settings.cutoff;
-  const head=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="row"><label class="f">Show<select data-chg="statPer"><option value="">All periods</option>${periods.map(p=>`<option ${String(statPer)===String(p)?'selected':''} value="${p}">Period ${p}</option>`).join('')}</select></label>
+  const head=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="row"><label class="f">Show<select data-chg="statPer"><option value="">All periods</option>${periods.map(p=>`<option ${String(statPer)===String(p)?'selected':''} value="${esc(p)}">Period ${esc(p)}</option>`).join('')}</select></label>
   <label class="f">Flag below (%)<input type="number" min="0" max="100" value="${cut}" data-chg="cutoff" style="width:80px"></label></div><button class="b p sm" data-act="xlsx" ${list.length?'':'disabled'}>Download Excel with analytics</button></div>`;
   if(!list.length)return head+'<div class="card mut">No scores yet.</div>';
   const S=stats(list.map(x=>x.pct));const M=maxTotal(a);
@@ -1088,7 +1091,7 @@ function statsBody(a){
   const bins=Array(10).fill(0);list.forEach(x=>bins[Math.min(9,Math.floor(x.pct/10))]++);const hm=Math.max(...bins,1);const hw=760,hh=140;
   const hist=`<svg viewBox="0 0 ${hw} ${hh+30}" width="100%" role="img" aria-label="Score distribution">${bins.map((b,k)=>{const w=hw/10-8,x=k*hw/10+4,h=b/hm*(hh-18);return`<rect x="${x}" y="${hh-h}" width="${w}" height="${h}" rx="3" fill="${(k+1)*10<=cut?'#d97706':'#2f62d0'}"/>${b?`<text x="${x+w/2}" y="${hh-h-4}" text-anchor="middle" font-size="12" font-weight="700">${b}</text>`:''}<text x="${x+w/2}" y="${hh+16}" text-anchor="middle" font-size="11" fill="#5d6677">${k*10}${k===9?'–100':'s'}</text>`}).join('')}</svg>`;
   // by period
-  const all=resultsList(a);const pers=[...new Set(all.map(x=>x.period).filter(Boolean))].sort((x,y)=>x-y);
+  const all=resultsList(a);const pers=[...new Set(all.map(x=>String(x.period||'')).filter(Boolean))].sort(perCmp);
   const byPer=pers.length>1?`<div class="card"><h2>By class period</h2><div class="tw"><table><thead><tr><th>Period</th><th class="n">Students</th><th class="n">Average</th><th class="n">Median</th><th class="n">Low</th><th class="n">High</th><th>Weakest criterion</th></tr></thead><tbody>${pers.map(p=>{const L=all.filter(x=>String(x.period)===String(p));const s=stats(L.map(x=>x.pct));
     const wk=a.criteria.map((c,i)=>({c,v:L.reduce((t,x)=>t+(x.r.choices[i]>=0?pts(a,i,x.r.choices[i]):0),0)/L.length/(rowMax(a,i)||1)})).sort((x,y)=>x.v-y.v)[0];
     return`<tr><td>Period ${esc(p)}</td><td class="n">${s.n}</td><td class="n"><b>${r1(s.mean)}%</b></td><td class="n">${r1(s.med)}%</td><td class="n">${r1(s.min)}%</td><td class="n">${r1(s.max)}%</td><td class="small">${esc(wk.c.name)} (${r1(wk.v*100)}%)</td></tr>`}).join('')}</tbody></table></div></div>`:'';
@@ -1107,9 +1110,9 @@ function statsBody(a){
 }
 
 /* ------------------------------ EXPORTS ------------------------------ */
-function gradeRows(a){const list=resultsList(a).sort((x,y)=>(+x.period||0)-(+y.period||0)||String(x.name||x.sid).localeCompare(String(y.name||y.sid)));
+function gradeRows(a){const list=resultsList(a).sort((x,y)=>perCmp(x.period,y.period)||String(x.name||x.sid).localeCompare(String(y.name||y.sid)));
   const head=['Student ID','Name','Period',...a.criteria.map((c,i)=>isTest(a)?`${c.name} (key ${optLetter(a,i,c.key)})`:`${c.name} (/${rowMax(a,i)})`),'Total','Max','Percent','Entered','Date'];
-  const rows=list.map(x=>[x.sid,x.name,x.period?+x.period:'',...a.criteria.map((_,i)=>{const j=x.r.choices[i];if(isTest(a))return j>=0?optLetter(a,i,j):'';return j>=0?pts(a,i,j):0}),x.score,maxTotal(a),r1(x.pct),({scan:'Scanned','scan-reviewed':'Scanned + reviewed',edited:'Edited',manual:'Typed in'})[x.r.src]||'',new Date(x.r.at).toLocaleString()]);
+  const rows=list.map(x=>[x.sid,x.name,x.period?String(x.period):'',...a.criteria.map((_,i)=>{const j=x.r.choices[i];if(isTest(a))return j>=0?optLetter(a,i,j):'';return j>=0?pts(a,i,j):0}),x.score,maxTotal(a),r1(x.pct),({scan:'Scanned','scan-reviewed':'Scanned + reviewed',edited:'Edited',manual:'Typed in'})[x.r.src]||'',new Date(x.r.at).toLocaleString()]);
   return[head,...rows]}
 function csvOf(aoa){return aoa.map(r=>r.map(v=>{const s=String(v??'');return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\r\n')}
 async function exportCSV(a){await saveFile(`${fileSafe(a.name)}_grades.csv`,'﻿'+csvOf(gradeRows(a)),'text/csv')}
@@ -1119,8 +1122,8 @@ function analyticsSheets(a){
   const crit=[[isTest(a)?'Question':'Criterion','Max pts','Average pts',isTest(a)?'% correct':'Average %',...a.levels.map(l=>(isTest(a)?'# chose ':'# ')+l.label),isTest(a)?'# no answer':'# Not scored']];
   a.criteria.forEach((c,i)=>{const vals=list.map(x=>x.r.choices[i]>=0?pts(a,i,x.r.choices[i]):0);const avg=vals.length?vals.reduce((s,v)=>s+v,0)/vals.length:0;
     crit.push([c.name,rowMax(a,i),r1(avg),rowMax(a,i)?r1(avg/rowMax(a,i)*100):0,...a.levels.map((_,j)=>list.filter(x=>x.r.choices[i]===j).length),list.filter(x=>!(x.r.choices[i]>=0)).length])});
-  const pers=[...new Set(list.map(x=>x.period).filter(Boolean))].sort((x,y)=>x-y);
-  const per=[['Period','Students','Average %','Median %','Low %','High %']];pers.forEach(p=>{const s=stats(list.filter(x=>String(x.period)===String(p)).map(x=>x.pct));per.push([+p,s.n,r1(s.mean),r1(s.med),r1(s.min),r1(s.max)])});
+  const pers=[...new Set(list.map(x=>String(x.period||'')).filter(Boolean))].sort(perCmp);
+  const per=[['Period','Students','Average %','Median %','Low %','High %']];pers.forEach(p=>{const s=stats(list.filter(x=>String(x.period)===String(p)).map(x=>x.pct));per.push([p,s.n,r1(s.mean),r1(s.med),r1(s.min),r1(s.max)])});
   const bins=[['Score range','Students']];for(let k=0;k<10;k++)bins.push([`${k*10}-${k===9?100:k*10+9}%`,list.filter(x=>Math.min(9,Math.floor(x.pct/10))===k).length]);
   return{summary,crit,per,bins};
 }
@@ -1154,13 +1157,13 @@ function parseRoster(text){
   lines.forEach((ln,k)=>{const f=ln.split(/\t|,|;/).map(s=>s.trim().replace(/^"|"$/g,''));
     const idIdx=f.findIndex(s=>/^\d{1,10}$/.test(s)&&!/^[1-8]$/.test(s));const idIdx2=idIdx>=0?idIdx:f.findIndex(s=>/^\d{1,10}$/.test(s));
     if(idIdx2<0){if(k>0||!/id|name|student/i.test(ln))errs.push(ln);return}
-    const rest=f.filter((_,i)=>i!==idIdx2);const pi=rest.findIndex(s=>/^[1-8]$/.test(s));const period=pi>=0?+rest[pi]:null;
+    const rest=f.filter((_,i)=>i!==idIdx2);const pi=rest.findIndex(s=>/^([1-9]\d?[A-Za-z]|[1-8])$/.test(s));const period=pi>=0?rest[pi]:null;
     const name=rest.filter((s,i)=>i!==pi&&s&&!/^\d+$/.test(s)).join(' ').trim();
     out.push({id:normId(f[idIdx2]),name:name||'(no name)',period})});
   return{out,errs};
 }
 function rosterHTML(){
-  const R=DB.roster.slice().sort((x,y)=>(x.period||0)-(y.period||0)||(+x.id)-(+y.id));
+  const R=DB.roster.slice().sort((x,y)=>perCmp(x.period,y.period)||(+x.id)-(+y.id));
   const periods=[...new Set(R.map(s=>s.period||''))];
   if(rPer!==null&&!periods.some(p=>String(p)===rPer))rPer=null;
   const shown=periods.filter(p=>rPer===null||String(p)===rPer);
@@ -1170,9 +1173,9 @@ function rosterHTML(){
     <button class="b sm" data-act="rins" data-sid="${esc(s.id)}" title="Insert a new student above this one">+ Above</button><button class="b sm" data-act="redit" data-sid="${esc(s.id)}">Edit</button>
     <button class="b sm d" data-act="rdel" data-sid="${esc(s.id)}" title="Remove">✕</button></div></td></tr>`).join('')}).join('');
   const noPer=R.filter(s=>!s.period).length;
-  const fix=noPer?`<div class="banner warn small"><b>${noPer} student(s) have no class period.</b> Every roster needs one. <span class="row" style="display:inline-flex;gap:6px;margin-left:6px"><select id="rfixper"><option value="">Choose period…</option>${[1,2,3,4,5,6,7,8].map(p=>`<option value="${p}">Period ${p}</option>`).join('')}</select><button class="b sm p" data-act="rfix">Put them in this period</button></span></div>`:'';
+  const fix=noPer?`<div class="banner warn small"><b>${noPer} student(s) have no class period.</b> Every roster needs one. <span class="row" style="display:inline-flex;gap:6px;margin-left:6px"><input id="rfixper" list="classlist" maxlength="16" placeholder="e.g. 1A" style="width:100px"><button class="b sm p" data-act="rfix">Put them in this period</button></span></div>`:'';
   return`<h1>Roster</h1>${fix}<div class="grid2 ros"><div class="card"><h2>Add students</h2>
-  <label class="f"><b>Step 1: Class period (required)</b><select id="rnewper" data-chg="rnewper"><option value="">Choose the class period for this roster…</option>${[1,2,3,4,5,6,7,8].map(p=>`<option value="${p}">Period ${p}${rosterFor(null,p).length?' (already has '+rosterFor(null,p).length+')':''}</option>`).join('')}</select></label>
+  <label class="f"><b>Step 1: Enter your class period (required)</b><input id="rnewper" data-chg="rnewper" list="classlist" maxlength="16" autocomplete="off" placeholder="Type it, for example 1A or 1B"></label>${classDatalist()}${allClasses().length?`<div class="tiny mut" style="margin-top:4px">Saved periods: ${allClasses().map(c=>`${esc(c)} (${rosterFor(null,c).length})`).join(' · ')}</div>`:''}
   <p class="small" style="margin-top:10px"><b>Step 2:</b> paste one student per line as <b>ID, Name</b> (copy straight from a spreadsheet; tabs or commas both work). Everyone you add goes into the period above.</p>
   <textarea id="rtext" rows="9" style="width:100%" placeholder="104523, Jordan Smith&#10;104588, Ava Lopez&#10;104601, Liam Chen"></textarea>
   <div class="row" style="margin-top:8px"><button class="b p" data-act="radd" id="raddbtn" disabled>Add / update</button><label class="b" id="rcsvlbl" style="opacity:.5;pointer-events:none">Upload CSV<input type="file" id="rcsv" accept=".csv,.txt,text/csv" class="hide" data-chg="rosterFile" disabled></label>
@@ -1185,10 +1188,10 @@ function rosterHTML(){
   <div class="tw" style="max-height:60vh" id="rtable"><table><thead><tr><th>ID</th><th>Name</th><th>Per</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="small mut">No students yet.</p>'}</div></div>`;
 }
 function addRoster(text){
-  const per=+(($('#rnewper')||{}).value||0);
-  if(!per){const m0=$('#rmsg');if(m0)m0.innerHTML='<span style="color:var(--bad)">Choose the class period first (Step 1).</span>';toast('Choose the class period first.',true);return}
+  const per=classPer(($('#rnewper')||{}).value);
+  if(!per){const m0=$('#rmsg');if(m0)m0.innerHTML='<span style="color:var(--bad)">Enter your class period first (Step 1).</span>';toast('Enter your class period first.',true);return}
   const{out,errs}=parseRoster(text);out.forEach(s=>{s.period=per});const m=new Map(DB.roster.map(s=>[normId(s.id),s]));out.forEach(s=>m.set(s.id,s));DB.roster=[...m.values()];if(out.length)rosterChanged();saveDB();render();
-  const msg=$('#rmsg');if(msg)msg.innerHTML=`<span style="color:var(--ok)">Added/updated ${out.length} student(s) in Period ${per}.</span>${errs.length?`<br><span style="color:var(--bad)">Skipped ${errs.length} line(s) with no numeric ID: ${esc(errs.slice(0,3).join(' | '))}${errs.length>3?'…':''}</span>`:''}`;
+  const msg=$('#rmsg');if(msg)msg.innerHTML=`<span style="color:var(--ok)">Added/updated ${out.length} student(s) in Period ${esc(per)}.</span>${errs.length?`<br><span style="color:var(--bad)">Skipped ${errs.length} line(s) with no numeric ID: ${esc(errs.slice(0,3).join(' | '))}${errs.length>3?'…':''}</span>`:''}`;
 }
 
 /* ------------------------- editing the roster ------------------------- */
@@ -1308,23 +1311,22 @@ function planInsert(name,period,beforeId){
   const changes=[{name,from:null,to:String(at)}].concat(DB.roster.filter(s=>map[s.id]).sort((x,y)=>x.id-y.id).map(s=>({name:s.name,from:s.id,to:map[s.id]})));
   return{roster,map,changes};
 }
-const periodOptions=sel=>`<option value="">Choose class period…</option>${[1,2,3,4,5,6,7,8].map(p=>`<option value="${p}" ${String(sel||'')===String(p)?'selected':''}>Period ${p}</option>`).join('')}`;
 function insertDialog(beforeId){
   const t=beforeId?DB.roster.find(s=>s.id===beforeId):null;
   const period=t?t.period:(rPer!==null?rPer:(DB.roster[0]&&DB.roster[0].period)||'');
   showModal(`<div style="font-size:15px;margin-bottom:10px"><b>New student</b></div>
   <label class="f">Name<input id="ni_name" maxlength="60" placeholder="Jordan Adams"></label>
-  <label class="f" style="margin-top:8px">Class period<select id="ni_per">${periodOptions(period)}</select></label>
+  <label class="f" style="margin-top:8px">Class period<input id="ni_per" list="classlist" maxlength="16" placeholder="e.g. 1A" value="${esc(period||'')}">${classDatalist()}</label>
   <label class="f" style="margin-top:8px">Where do they go?<select id="ni_pos"></select></label>
   <p class="tiny mut">The new student takes that spot's number, and the students after it move down one.</p>
   <div id="ni_msg" class="small" style="color:var(--bad)"></div>
   <div class="row" style="justify-content:flex-end"><button class="b" id="ni0">Cancel</button><button class="b p" id="ni1">Next</button></div>`,'sm');
-  const fill=sel=>{$('#ni_pos').innerHTML=`<option value="az">Alphabetically by last name</option>${periodList($('#ni_per').value).map(s=>`<option value="${esc(s.id)}">Above ${esc(s.name)} (number ${esc(s.id)})</option>`).join('')}<option value="end">At the end</option>`;if(sel)$('#ni_pos').value=sel};
-  fill(beforeId);$('#ni_per').onchange=()=>fill();$('#ni_name').focus();
+  const fill=sel=>{$('#ni_pos').innerHTML=`<option value="az">Alphabetically by last name</option>${periodList(classPer($('#ni_per').value)).map(s=>`<option value="${esc(s.id)}">Above ${esc(s.name)} (number ${esc(s.id)})</option>`).join('')}<option value="end">At the end</option>`;if(sel)$('#ni_pos').value=sel};
+  fill(beforeId);$('#ni_per').oninput=()=>fill();$('#ni_name').focus();
   $('#ni0').onclick=closeModal;
   const next=()=>{const name=$('#ni_name').value.trim();if(!name){$('#ni_msg').textContent='Type the student\'s name.';return}
-    if(!$('#ni_per').value){$('#ni_msg').textContent='Choose the class period.';return}
-    const per=+$('#ni_per').value||null,p=planInsert(name,per,$('#ni_pos').value);
+    if(!$('#ni_per').value.trim()){$('#ni_msg').textContent='Type the class period.';return}
+    const per=classPer($('#ni_per').value),p=planInsert(name,per,$('#ni_pos').value);
     confirmRoster(`Add ${esc(name)}?`,p.changes,p.roster,p.map,'Add student')};
   $('#ni1').onclick=next;$('#ni_name').onkeydown=e=>{if(e.key==='Enter')next()};
 }
@@ -1333,16 +1335,16 @@ function editDialog(sid){
   showModal(`<div style="font-size:15px;margin-bottom:10px"><b>Edit student</b></div>
   <label class="f">Name<input id="ed_name" maxlength="60" value="${esc(s.name)}"></label>
   <label class="f" style="margin-top:8px">ID number<input id="ed_id" inputmode="numeric" maxlength="10" value="${esc(s.id)}"></label>
-  <label class="f" style="margin-top:8px">Class period<select id="ed_per">${periodOptions(s.period)}</select></label>
+  <label class="f" style="margin-top:8px">Class period<input id="ed_per" list="classlist" maxlength="16" placeholder="e.g. 1A" value="${esc(s.period||'')}">${classDatalist()}</label>
   <div id="ed_msg" class="small" style="color:var(--bad);margin-top:6px"></div>
   <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="b" id="ed0">Cancel</button><button class="b p" id="ed1">Save</button></div>`,'sm');
   $('#ed0').onclick=closeModal;
   $('#ed1').onclick=()=>{const name=$('#ed_name').value.trim(),raw=$('#ed_id').value.trim(),id=normId(raw),msg=$('#ed_msg');
     if(!name){msg.textContent='Type the student\'s name.';return}
     if(!/^\d{1,10}$/.test(raw)){msg.textContent='The ID must be 1 to 10 digits.';return}
-    if(!$('#ed_per').value){msg.textContent='Choose the class period.';return}
+    if(!$('#ed_per').value.trim()){msg.textContent='Type the class period.';return}
     const other=DB.roster.find(x=>x!==s&&x.id===id);if(other){msg.textContent=`Number ${id} belongs to ${other.name}. To shift students, use the arrows or "+ Above".`;return}
-    const roster=DB.roster.map(x=>x===s?{id,name,period:+$('#ed_per').value||null}:x),map=id!==s.id?{[s.id]:id}:{};
+    const roster=DB.roster.map(x=>x===s?{id,name,period:classPer($('#ed_per').value)}:x),map=id!==s.id?{[s.id]:id}:{};
     if(id!==s.id){confirmRoster(`Change ${esc(name)}'s number?`,[{name,from:s.id,to:id}],roster,map,'Save');return}
     closeModal();if(changeRoster(roster,map)){render();toast('Saved')}};
 }
@@ -1430,7 +1432,7 @@ document.addEventListener('click',async e=>{
     case'csv':exportCSV(a);break;
     case'xlsx':exportXLSX(a);break;
     case'radd':addRoster($('#rtext').value);break;
-    case'rfix':{const p=+$('#rfixper').value;if(!p){toast('Choose the class period first.',true);break}if(changeRoster(DB.roster.map(s=>s.period?s:Object.assign({},s,{period:p})),{})){render();toast('Moved into Period '+p)}break}
+    case'rfix':{const p=classPer($('#rfixper').value);if(!p){toast('Type the class period first.',true);break}if(changeRoster(DB.roster.map(s=>s.period?s:Object.assign({},s,{period:p})),{})){render();toast('Moved into Period '+p)}break}
     case'rclear':if(await ask('Remove all students from the roster? (Saved grades are kept.)','Clear',true)){DB.roster=[];rosterChanged();saveDB();render()}break;
     case'rdel':DB.roster=DB.roster.filter(s=>normId(s.id)!==normId(t.dataset.sid));rosterChanged();saveDB();render();break;
     case'backup':doBackup();break;
@@ -1444,6 +1446,7 @@ document.addEventListener('click',async e=>{
   }
 });
 document.addEventListener('input',e=>{const el=e.target;
+  if(el.id==='rnewper'){rosterGate();return}
   if(el.dataset.bind){onBind(el);return}
   if(el.dataset.rv==='id'&&RV){RV.id=el.value.replace(/\D/g,'').slice(0,RV.a.idDigits);if(el.value!==RV.id)el.value=RV.id;RV.idConfirmed=true;RV.ack={};updateReview()}
 });
@@ -1457,7 +1460,7 @@ document.addEventListener('change',async e=>{const el=e.target;
   if(k==='scanFiles'){const f=[...el.files];el.value='';if(f.length)scanFiles(f)}
   else if(k==='autoSave'){DB.settings.autoSave=el.checked;settingsChanged();saveDB()}
   else if(k==='statPer'){statPer=el.value;render()}
-  else if(k==='rnewper'){const ok=!!el.value;$('#raddbtn').disabled=!ok;$('#rcsv').disabled=!ok;const l=$('#rcsvlbl');l.style.opacity=ok?'':'.5';l.style.pointerEvents=ok?'':'none';const m=$('#rmsg');if(m&&ok)m.innerHTML=''}
+  else if(k==='rnewper')rosterGate()
   else if(k==='rper'){rPer=el.value==='all'?null:el.value;render()}
   else if(k==='cutoff'){DB.settings.cutoff=Math.max(0,Math.min(100,+el.value||0));settingsChanged();saveDB();render()}
   else if(k==='rosterFile'){const f=el.files[0];el.value='';if(f)addRoster(await f.text())}
@@ -1484,7 +1487,7 @@ window.addEventListener('beforeunload',e=>{if(AUTH&&DB.unsynced&&!storageOK){e.p
 loadDB();tidyRoster();loadAuth();render();drawAccount();
 if(AUTH)syncNow();else showGoogleButton();
 // test hooks
-window.__RS={bpos,blankTest,pctOf,issuesFor,G,drawSheet,canvasDrawer,prepWork,locateSheet,readSheet,renderRectified,codeBits,bitsToCode,blankRubric,DB:()=>DB,scanFiles,QUEUE:()=>QUEUE,maxTotal,scoreOf,buildSheetsPdf};
+window.__RS={classPer,bpos,blankTest,pctOf,issuesFor,G,drawSheet,canvasDrawer,prepWork,locateSheet,readSheet,renderRectified,codeBits,bitsToCode,blankRubric,DB:()=>DB,scanFiles,QUEUE:()=>QUEUE,maxTotal,scoreOf,buildSheetsPdf};
 </script>
 </body>
 </html>
