@@ -1169,10 +1169,13 @@ function rosterHTML(){
     <button class="b sm" data-act="rup" data-sid="${esc(s.id)}" title="Move up" ${i===0?'disabled':''}>↑</button><button class="b sm" data-act="rdown" data-sid="${esc(s.id)}" title="Move down" ${i===L.length-1?'disabled':''}>↓</button>
     <button class="b sm" data-act="rins" data-sid="${esc(s.id)}" title="Insert a new student above this one">+ Above</button><button class="b sm" data-act="redit" data-sid="${esc(s.id)}">Edit</button>
     <button class="b sm d" data-act="rdel" data-sid="${esc(s.id)}" title="Remove">✕</button></div></td></tr>`).join('')}).join('');
-  return`<h1>Roster</h1><div class="grid2 ros"><div class="card"><h2>Add students</h2>
-  <p class="small">Paste one student per line as <b>ID, Name, Period</b> (copy straight from a spreadsheet; tabs or commas both work). Period is optional (1–8).</p>
-  <textarea id="rtext" rows="9" style="width:100%" placeholder="104523, Jordan Smith, 2&#10;104588, Ava Lopez, 2&#10;104601, Liam Chen, 4"></textarea>
-  <div class="row" style="margin-top:8px"><button class="b p" data-act="radd">Add / update</button><label class="b">Upload CSV<input type="file" accept=".csv,.txt,text/csv" class="hide" data-chg="rosterFile"></label>
+  const noPer=R.filter(s=>!s.period).length;
+  const fix=noPer?`<div class="banner warn small"><b>${noPer} student(s) have no class period.</b> Every roster needs one. <span class="row" style="display:inline-flex;gap:6px;margin-left:6px"><select id="rfixper"><option value="">Choose period…</option>${[1,2,3,4,5,6,7,8].map(p=>`<option value="${p}">Period ${p}</option>`).join('')}</select><button class="b sm p" data-act="rfix">Put them in this period</button></span></div>`:'';
+  return`<h1>Roster</h1>${fix}<div class="grid2 ros"><div class="card"><h2>Add students</h2>
+  <label class="f"><b>Step 1: Class period (required)</b><select id="rnewper" data-chg="rnewper"><option value="">Choose the class period for this roster…</option>${[1,2,3,4,5,6,7,8].map(p=>`<option value="${p}">Period ${p}${rosterFor(null,p).length?' (already has '+rosterFor(null,p).length+')':''}</option>`).join('')}</select></label>
+  <p class="small" style="margin-top:10px"><b>Step 2:</b> paste one student per line as <b>ID, Name</b> (copy straight from a spreadsheet; tabs or commas both work). Everyone you add goes into the period above.</p>
+  <textarea id="rtext" rows="9" style="width:100%" placeholder="104523, Jordan Smith&#10;104588, Ava Lopez&#10;104601, Liam Chen"></textarea>
+  <div class="row" style="margin-top:8px"><button class="b p" data-act="radd" id="raddbtn" disabled>Add / update</button><label class="b" id="rcsvlbl" style="opacity:.5;pointer-events:none">Upload CSV<input type="file" id="rcsv" accept=".csv,.txt,text/csv" class="hide" data-chg="rosterFile" disabled></label>
   ${R.length?'<button class="b d" data-act="rclear">Clear roster</button>':''}</div><div id="rmsg" class="small" style="margin-top:6px"></div>
   <p class="tiny mut">Students with the same ID are updated, not duplicated. ${AUTH?'The roster is saved to your account.':'The roster is stored only in this browser unless you sign in.'}</p></div>
   <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">${R.length} students</h2><div class="row">
@@ -1182,8 +1185,10 @@ function rosterHTML(){
   <div class="tw" style="max-height:60vh" id="rtable"><table><thead><tr><th>ID</th><th>Name</th><th>Per</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="small mut">No students yet.</p>'}</div></div>`;
 }
 function addRoster(text){
-  const{out,errs}=parseRoster(text);const m=new Map(DB.roster.map(s=>[normId(s.id),s]));out.forEach(s=>m.set(s.id,s));DB.roster=[...m.values()];if(out.length)rosterChanged();saveDB();render();
-  const msg=$('#rmsg');if(msg)msg.innerHTML=`<span style="color:var(--ok)">Added/updated ${out.length} student(s).</span>${errs.length?`<br><span style="color:var(--bad)">Skipped ${errs.length} line(s) with no numeric ID: ${esc(errs.slice(0,3).join(' | '))}${errs.length>3?'…':''}</span>`:''}`;
+  const per=+(($('#rnewper')||{}).value||0);
+  if(!per){const m0=$('#rmsg');if(m0)m0.innerHTML='<span style="color:var(--bad)">Choose the class period first (Step 1).</span>';toast('Choose the class period first.',true);return}
+  const{out,errs}=parseRoster(text);out.forEach(s=>{s.period=per});const m=new Map(DB.roster.map(s=>[normId(s.id),s]));out.forEach(s=>m.set(s.id,s));DB.roster=[...m.values()];if(out.length)rosterChanged();saveDB();render();
+  const msg=$('#rmsg');if(msg)msg.innerHTML=`<span style="color:var(--ok)">Added/updated ${out.length} student(s) in Period ${per}.</span>${errs.length?`<br><span style="color:var(--bad)">Skipped ${errs.length} line(s) with no numeric ID: ${esc(errs.slice(0,3).join(' | '))}${errs.length>3?'…':''}</span>`:''}`;
 }
 
 /* ------------------------- editing the roster ------------------------- */
@@ -1303,7 +1308,7 @@ function planInsert(name,period,beforeId){
   const changes=[{name,from:null,to:String(at)}].concat(DB.roster.filter(s=>map[s.id]).sort((x,y)=>x.id-y.id).map(s=>({name:s.name,from:s.id,to:map[s.id]})));
   return{roster,map,changes};
 }
-const periodOptions=sel=>`<option value="">No period</option>${[1,2,3,4,5,6,7,8].map(p=>`<option value="${p}" ${String(sel||'')===String(p)?'selected':''}>Period ${p}</option>`).join('')}`;
+const periodOptions=sel=>`<option value="">Choose class period…</option>${[1,2,3,4,5,6,7,8].map(p=>`<option value="${p}" ${String(sel||'')===String(p)?'selected':''}>Period ${p}</option>`).join('')}`;
 function insertDialog(beforeId){
   const t=beforeId?DB.roster.find(s=>s.id===beforeId):null;
   const period=t?t.period:(rPer!==null?rPer:(DB.roster[0]&&DB.roster[0].period)||'');
@@ -1318,6 +1323,7 @@ function insertDialog(beforeId){
   fill(beforeId);$('#ni_per').onchange=()=>fill();$('#ni_name').focus();
   $('#ni0').onclick=closeModal;
   const next=()=>{const name=$('#ni_name').value.trim();if(!name){$('#ni_msg').textContent='Type the student\'s name.';return}
+    if(!$('#ni_per').value){$('#ni_msg').textContent='Choose the class period.';return}
     const per=+$('#ni_per').value||null,p=planInsert(name,per,$('#ni_pos').value);
     confirmRoster(`Add ${esc(name)}?`,p.changes,p.roster,p.map,'Add student')};
   $('#ni1').onclick=next;$('#ni_name').onkeydown=e=>{if(e.key==='Enter')next()};
@@ -1334,6 +1340,7 @@ function editDialog(sid){
   $('#ed1').onclick=()=>{const name=$('#ed_name').value.trim(),raw=$('#ed_id').value.trim(),id=normId(raw),msg=$('#ed_msg');
     if(!name){msg.textContent='Type the student\'s name.';return}
     if(!/^\d{1,10}$/.test(raw)){msg.textContent='The ID must be 1 to 10 digits.';return}
+    if(!$('#ed_per').value){msg.textContent='Choose the class period.';return}
     const other=DB.roster.find(x=>x!==s&&x.id===id);if(other){msg.textContent=`Number ${id} belongs to ${other.name}. To shift students, use the arrows or "+ Above".`;return}
     const roster=DB.roster.map(x=>x===s?{id,name,period:+$('#ed_per').value||null}:x),map=id!==s.id?{[s.id]:id}:{};
     if(id!==s.id){confirmRoster(`Change ${esc(name)}'s number?`,[{name,from:s.id,to:id}],roster,map,'Save');return}
@@ -1423,6 +1430,7 @@ document.addEventListener('click',async e=>{
     case'csv':exportCSV(a);break;
     case'xlsx':exportXLSX(a);break;
     case'radd':addRoster($('#rtext').value);break;
+    case'rfix':{const p=+$('#rfixper').value;if(!p){toast('Choose the class period first.',true);break}if(changeRoster(DB.roster.map(s=>s.period?s:Object.assign({},s,{period:p})),{})){render();toast('Moved into Period '+p)}break}
     case'rclear':if(await ask('Remove all students from the roster? (Saved grades are kept.)','Clear',true)){DB.roster=[];rosterChanged();saveDB();render()}break;
     case'rdel':DB.roster=DB.roster.filter(s=>normId(s.id)!==normId(t.dataset.sid));rosterChanged();saveDB();render();break;
     case'backup':doBackup();break;
@@ -1449,6 +1457,7 @@ document.addEventListener('change',async e=>{const el=e.target;
   if(k==='scanFiles'){const f=[...el.files];el.value='';if(f.length)scanFiles(f)}
   else if(k==='autoSave'){DB.settings.autoSave=el.checked;settingsChanged();saveDB()}
   else if(k==='statPer'){statPer=el.value;render()}
+  else if(k==='rnewper'){const ok=!!el.value;$('#raddbtn').disabled=!ok;$('#rcsv').disabled=!ok;const l=$('#rcsvlbl');l.style.opacity=ok?'':'.5';l.style.pointerEvents=ok?'':'none';const m=$('#rmsg');if(m&&ok)m.innerHTML=''}
   else if(k==='rper'){rPer=el.value==='all'?null:el.value;render()}
   else if(k==='cutoff'){DB.settings.cutoff=Math.max(0,Math.min(100,+el.value||0));settingsChanged();saveDB();render()}
   else if(k==='rosterFile'){const f=el.files[0];el.value='';if(f)addRoster(await f.text())}
