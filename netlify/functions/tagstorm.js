@@ -7,7 +7,7 @@ import "../../tools/tag-storm/packs.js";
 //   - The teacher page (tools/tag-storm/teacher.html; teacher Google account or ADMIN_PIN) tracks each class (3A, 3B, 4A)
 //     and sets the game options, for all classes or for one class.
 // Keys in the "tag-storm" store:
-//   config    { all: settings, classes: { "3A": settings, ... }, updated }   (a class without its own entry uses "all")
+//   config    { all: settings, classes: { "3A": settings, ... }, topics: [the teacher's saved topics], updated }   (a class without its own entry uses "all")
 //   p:EMAIL   { email, name, period, runs: [ ...last 60 runs... ], live: the run in progress (level, score, per-level server timestamps), created, updated }
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
@@ -65,11 +65,13 @@ async function periodFor(user, doc) {
 const T = () => globalThis.TAGSTORM;
 async function readConfig() {
   const c = (await store().get("config", { type: "json" })) || {};
-  return { all: Object.assign(T().defaults(), c.all || {}), classes: c.classes || {}, updated: c.updated || "" };
+  return { all: Object.assign(T().defaults(), c.all || {}), classes: c.classes || {}, topics: c.topics || [], updated: c.updated || "" };
 }
+/* the saved topics a settings entry has turned on, with their snippets */
+const withTopics = (cfg, lib) => Object.assign({}, cfg, { topicData: (cfg.topics || []).map((id) => lib.find((t) => t.id === id)).filter(Boolean) });
 async function configFor(period) {
   const c = await readConfig();
-  return period && c.classes[period] ? Object.assign(T().defaults(), c.classes[period]) : c.all;
+  return withTopics(period && c.classes[period] ? Object.assign(T().defaults(), c.classes[period]) : c.all, c.topics);
 }
 /* keep only known settings, with sensible limits */
 function cleanConfig(x) {
@@ -95,6 +97,7 @@ function cleanConfig(x) {
     customValid: list(x.customValid, 80).map((v) => ({ code: str(v && v.code, 60), cat: str(v && v.cat, 30) || "Custom" })).filter((v) => v.code),
     customBroken: list(x.customBroken, 80).map((v) => ({ code: str(v && v.code, 60), reason: str(v && v.reason, 160) || "Syntax error in this snippet." })).filter((v) => v.code),
     customOnly: x.customOnly === true,
+    topics: list(x.topics, 60).map((v) => str(v, 20)).filter((v) => /^[a-z0-9]+$/.test(v)),
     modes: { VALID: modes.VALID !== false, CATEGORY: modes.CATEGORY !== false, BUILD: modes.BUILD !== false, BOSS: modes.BOSS !== false },
     theme: T().THEMES[x.theme] ? x.theme : d.theme,
     speedMult: Math.round(num(x.speedMult, 0.6, 1.5, 1) * 10) / 10,
@@ -211,10 +214,44 @@ async function adminSaveConfig(body) {
   const cfg = await readConfig();
   if (body.remove === true && target !== "all") delete cfg.classes[target];
   else {
-    const next = cleanConfig(body.config), bank = T().bank(next);
+    const next = cleanConfig(body.config), bank = T().bank(withTopics(next, cfg.topics));
     if (bank.valid.length < T().MIN_VALID || bank.broken.length < T().MIN_BROKEN) return { error: "Too much is turned off. The game needs at least " + T().MIN_VALID + " correct and " + T().MIN_BROKEN + " broken snippets." };
     if (target === "all") cfg.all = next; else cfg.classes[target] = next;
   }
+  cfg.updated = now();
+  await store().setJSON("config", cfg);
+  return { ok: true, config: cfg };
+}
+/* the teacher's topic library: saved once, then turned on or off in any class's settings */
+function cleanTopic(x) {
+  const str = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+  const list = (v) => (Array.isArray(v) ? v : []).slice(0, 80);
+  return {
+    id: /^[a-z0-9]{1,20}$/.test(String((x && x.id) || "")) ? x.id : "",
+    name: str(x && x.name, 30),
+    valid: list(x && x.valid).map((v) => str(v, 60)).filter(Boolean),
+    broken: list(x && x.broken).map((b) => ({ code: str(b && b.code, 60), reason: str(b && b.reason, 160) || "Syntax error in this snippet." })).filter((b) => b.code)
+  };
+}
+async function adminSaveTopic(body) {
+  const t = cleanTopic(body.topic);
+  if (!t.name) return { error: "Give the topic a name." };
+  if (!t.valid.length && !t.broken.length) return { error: "Add at least one line of code." };
+  const cfg = await readConfig(), i = cfg.topics.findIndex((x) => x.id === t.id);
+  if (cfg.topics.some((x) => x.id !== t.id && x.name.toLowerCase() === t.name.toLowerCase())) return { error: "You already have a topic with that name." };
+  if (i > -1) cfg.topics[i] = t;
+  else {
+    if (cfg.topics.length >= 60) return { error: "You have 60 topics. Delete one first." };
+    t.id = Math.random().toString(36).slice(2, 10); cfg.topics.push(t);
+  }
+  cfg.updated = now();
+  await store().setJSON("config", cfg);
+  return { ok: true, id: t.id, config: cfg };
+}
+async function adminDeleteTopic(body) {
+  const cfg = await readConfig(), id = String(body.id || "");
+  cfg.topics = cfg.topics.filter((t) => t.id !== id);
+  [cfg.all].concat(Object.values(cfg.classes)).forEach((c) => { if (c.topics) c.topics = c.topics.filter((v) => v !== id); });
   cfg.updated = now();
   await store().setJSON("config", cfg);
   return { ok: true, config: cfg };
@@ -234,9 +271,11 @@ export default async (req) => {
     let body;
     try { body = await req.json(); } catch (e) { return ok({ error: "Malformed request" }); }
     const action = body.action;
-    if (["adminAll", "adminReset", "adminSaveConfig"].indexOf(action) > -1) {
+    if (["adminAll", "adminReset", "adminSaveConfig", "adminSaveTopic", "adminDeleteTopic"].indexOf(action) > -1) {
       if (!(body.pin ? isAdmin(body) : isTeacher(await verifyGoogleToken(body.credential)))) return ok({ error: body.pin ? "Invalid PIN" : "Sign in with the teacher account.", needLogin: true });
       if (action === "adminSaveConfig") return ok(await adminSaveConfig(body));
+      if (action === "adminSaveTopic") return ok(await adminSaveTopic(body));
+      if (action === "adminDeleteTopic") return ok(await adminDeleteTopic(body));
       return ok(action === "adminAll" ? await adminAll() : await adminReset(body));
     }
     const user = await verifyGoogleToken(body.credential);

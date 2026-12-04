@@ -49,14 +49,11 @@ code{font-family:ui-monospace,monospace;font-size:12.5px}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--soft)}
 input[type=text],input[type=password],input[type=number],select,textarea{background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:7px 9px}
 label.ck{display:flex;gap:8px;align-items:center;cursor:pointer}
-details.pk{border:1px solid var(--rule);border-radius:10px;margin-bottom:8px;background:var(--card)}
-details.pk>summary{cursor:pointer;padding:9px 12px;display:flex;gap:10px;align-items:center;list-style:none}
-details.pk>summary::-webkit-details-marker{display:none}
-details.pk>summary .more{margin-left:auto;color:var(--soft);font-size:12px}
-.snips{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px;padding:0 12px 12px}
-.snip{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--rule);border-radius:7px;padding:5px 8px;cursor:pointer;background:var(--panel);min-width:0}
-.snip code{word-break:break-all}.snip.ok code{color:#6EE7B7}.snip.bug code{color:#FCA5A5}
-.snip.off{opacity:.45}.snip.off code{text-decoration:line-through}
+.topic{display:flex;flex-direction:column;gap:6px;min-width:0}
+.topic .big span{font-size:12px}
+textarea{font:13px ui-monospace,monospace;width:100%;resize:vertical}
+.board{background:var(--panel)}
+.unithd{font:800 16px system-ui,sans-serif;color:#FED7AA;margin:18px 0 8px}
 .board{background:var(--panel)}
 .unithd{font:800 16px system-ui,sans-serif;color:#FED7AA;margin:18px 0 8px}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
@@ -111,7 +108,7 @@ details.pk>summary .more{margin-left:auto;color:var(--soft);font-size:12px}
   <main id="main"></main>
 </div>
 <div id="ov" class="ov hidden"><div class="ovp" id="ovp"></div></div>
-<script src="packs.js?v=20261202"></script>
+<script src="packs.js?v=20261204"></script>
 <script>
 (function () {
 "use strict";
@@ -119,7 +116,7 @@ var API = "/api/tagstorm", CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19o
 var T = window.TAGSTORM, $ = function (id) { return document.getElementById(id); };
 var auth = null, DATA = null, ROWS = [], TAB = "tracker";
 var PERIOD = "ALL", RANGE = "all", SORT = "name", DIR = 1;
-var TARGET = "all", DRAFT = null, DIRTY = false, OPEN = {};
+var TARGET = "all", DRAFT = null, DIRTY = false;
 var COLORS = { "3A": "#22D3EE", "3B": "#F472B6", "4A": "#FBBF24" };
 var DN = { freshman: "Freshman", deans: "Dean's List", insane: "Insane" };
 function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -130,7 +127,7 @@ function r1(v) { return Math.round(v * 10) / 10; }
 function pct(n, d) { return d ? Math.round(n / d * 100) : 0; }
 function lvl(x) { return x.won ? 10 : x.level; }
 function heat(p) { if (p == null) return ""; var h = Math.max(0, Math.min(1, (p - 40) / 60)); return "background:hsl(" + Math.round(h * 140) + ",60%,24%)"; }
-function topicName(k) { return k === "custom" ? "My snippets" : k === "build" ? "Build Code" : (T.PACKS[k] ? T.PACKS[k].name : k); }
+function topicName(k) { return k === "custom" ? "My topics" : k === "build" ? "Build Code" : (T.PACKS[k] ? T.PACKS[k].name : k); }
 
 /* ---------------------------- sign in ---------------------------- */
 function load(quiet) {
@@ -201,6 +198,7 @@ function missed(list) {
   list.forEach(function (s) { s.runs.forEach(function (x) { (x.miss || []).forEach(function (c) { var e = m[c] || (m[c] = { code: c, n: 0, who: {} }); e.n++; e.who[s.email] = 1; }); }); });
   var reasons = {};
   Object.keys(T.PACKS).forEach(function (k) { T.PACKS[k].broken.forEach(function (b) { reasons[b.code] = b.reason; }); });
+  (DATA.config.topics || []).forEach(function (t) { t.broken.forEach(function (b) { reasons[b.code] = b.reason; }); });
   var cfgs = [DATA.config.all].concat(Object.keys(DATA.config.classes).map(function (k) { return DATA.config.classes[k]; }));
   cfgs.forEach(function (c) { (c.customBroken || []).forEach(function (b) { reasons[b.code] = b.reason; }); });
   return Object.keys(m).map(function (k) { var e = m[k]; e.students = Object.keys(e.who).length; e.reason = reasons[k] || ""; return e; }).sort(function (a, b) { return b.students - a.students || b.n - a.n; });
@@ -299,7 +297,11 @@ function ensureDraft() {
   else { /* older settings: turn the "off" lists into selections so the page shows what the game is using */
     ["Tags", "Attrs", "Props", "Values"].forEach(function (k) { if (!Array.isArray(DRAFT["use" + k])) DRAFT["use" + k] = []; });
   }
+  DRAFT.packs = Object.keys(T.PACKS); DRAFT.off = []; DRAFT.offTags = []; DRAFT.customOnly = false;
+  if (!Array.isArray(DRAFT.topics)) DRAFT.topics = [];
 }
+function library() { return DATA.config.topics || (DATA.config.topics = []); }
+function topicsOn() { return DRAFT.topics.map(function (id) { return library().filter(function (t) { return t.id === id; })[0]; }).filter(Boolean); }
 /* every tag, attribute, property or value that appears in a snippet in the game */
 function foundItems(kind) {
   var out = [];
@@ -314,13 +316,73 @@ function allSnippets() {
   Object.keys(T.PACKS).forEach(function (k) { T.PACKS[k].valid.concat(T.PACKS[k].broken).forEach(function (x) { list.push(x.code); }); });
   return list.concat(DRAFT.customValid.map(function (x) { return x.code; }), DRAFT.customBroken.map(function (x) { return x.code; }));
 }
-function snippet(code, ok, title) {
-  var byTag = T.blockers(DRAFT, code), off = DRAFT.off.indexOf(code) > -1 || byTag.length;
-  return "<label class='snip " + (ok ? "ok" : "bug") + (off ? " off" : "") + "' title='" + esc(byTag.length ? "Off because " + byTag.join(", ") + " is turned off" : title) + "'><input type='checkbox' data-snip='" + esc(code) + "'" + (off ? "" : " checked") + (byTag.length ? " disabled" : "") + "><code>" + esc(code) + "</code></label>";
-}
 function countLine() {
-  var b = T.bank(DRAFT), ok = b.valid.length >= T.MIN_VALID && b.broken.length >= T.MIN_BROKEN;
-  return { ok: ok, text: "<b>" + b.valid.length + "</b> correct and <b>" + b.broken.length + "</b> broken snippets in play, <b>" + (DRAFT.modes.BUILD ? b.blueprints.length : 0) + "</b> build puzzles." + (ok ? "" : " <span style='color:var(--bad)'>Turn more on: at least " + T.MIN_VALID + " correct and " + T.MIN_BROKEN + " broken.</span>") };
+  var mine = topicsOn(), b = T.bank(Object.assign({}, DRAFT, { topicData: mine })), ok = b.valid.length >= T.MIN_VALID && b.broken.length >= T.MIN_BROKEN;
+  var from = mine.length ? " from your " + mine.length + " topic" + (mine.length > 1 ? "s" : "") : " from the built-in snippets, <b>" + (DRAFT.modes.BUILD ? b.blueprints.length : 0) + "</b> build puzzles";
+  return { ok: ok, text: "<b>" + b.valid.length + "</b> correct and <b>" + b.broken.length + "</b> broken snippets in play" + from + "." + (ok ? "" : " <span style='color:var(--bad)'>" + (mine.length ? "Turn on more topics or add snippets" : "Turn on a topic of yours, or more lesson buttons") + ": at least " + T.MIN_VALID + " correct and " + T.MIN_BROKEN + " broken.</span>") };
+}
+/* ---- my topics: made once, saved on the server, used with one click ---- */
+var FORM = { id: "", name: "", valid: "", broken: "", msg: "", old: false };
+function topicBoard() {
+  var lib = library(), legacy = DRAFT.customValid.length + DRAFT.customBroken.length;
+  var h = "<div class='box'><h2>My topics</h2><p class='note'>Click a topic to use it (green means on), then press Save at the bottom. While any of your topics is on, the game plays only your topics. With none on, it uses the built-in snippets picked by the lesson buttons below.</p>";
+  h += lib.length ? "<div class='lgrid'>" + lib.map(function (t) {
+    var on = DRAFT.topics.indexOf(t.id) > -1;
+    return "<div class='topic'><button class='big k-tag" + (on ? " on" : "") + "' data-topic='" + t.id + "' aria-pressed='" + on + "'><small>Topic</small><b>" + esc(t.name) + "</b><span>" + t.valid.length + " correct &middot; " + t.broken.length + " broken</span></button><div class='row'><button class='btn sm' data-edit='" + t.id + "'>Edit</button><button class='btn sm' data-del='" + t.id + "'>Delete</button></div></div>";
+  }).join("") + "</div>" : "<p class='note'>No topics yet. Make your first one below.</p>";
+  if (legacy) h += "<p class='note'>You have " + legacy + " older snippets of your own. <button class='btn sm' id='tOld'>Put them in a new topic</button></p>";
+  h += "<h3 id='tHead'>" + (FORM.id ? "Edit topic" : "New topic") + "</h3><input type='text' id='tName' maxlength='30' placeholder='Topic name, like Links' value='" + esc(FORM.name) + "' style='width:100%;max-width:420px'>" +
+    "<div class='two' style='margin:10px 0'><label class='f'>Correct code, one per line<textarea id='tValid' rows='7' spellcheck='false' placeholder='&lt;h1&gt;Welcome&lt;/h1&gt;&#10;&lt;p&gt;Hello&lt;/p&gt;'>" + esc(FORM.valid) + "</textarea></label>" +
+    "<label class='f'>Broken code, one per line. Add  |  and why it is wrong<textarea id='tBroken' rows='7' spellcheck='false' placeholder='&lt;h1&gt;Title&lt;/h2&gt; | The closing tag does not match'>" + esc(FORM.broken) + "</textarea></label></div>" +
+    "<div class='row'><button class='btn pri' id='tSave'>" + (FORM.id ? "Save changes" : "Create topic") + "</button>" + "<button class='btn sm' id='tNew'>Clear form</button>" + "<span class='note' id='tMsg'>" + FORM.msg + "</span></div></div>";
+  return h;
+}
+function lines(text) { return String(text).split("\n").map(function (x) { return x.trim(); }).filter(Boolean); }
+function brokenLine(x) { var i = x.indexOf(" | "); return i < 0 ? { code: x, reason: "" } : { code: x.slice(0, i).trim(), reason: x.slice(i + 3).trim() }; }
+function redraw() { var y = window.scrollY; render(); window.scrollTo(0, y); }
+function bindTopics(main) {
+  var each = function (sel, fn) { Array.prototype.forEach.call(main.querySelectorAll(sel), fn); };
+  [["tName", "name"], ["tValid", "valid"], ["tBroken", "broken"]].forEach(function (f) { $(f[0]).oninput = function () { FORM[f[1]] = this.value; }; });
+  each("[data-topic]", function (el) { el.onclick = function () { var id = el.getAttribute("data-topic"), i = DRAFT.topics.indexOf(id); if (i < 0) DRAFT.topics.push(id); else DRAFT.topics.splice(i, 1); changed(true); }; });
+  each("[data-edit]", function (el) { el.onclick = function () {
+    var t = library().filter(function (x) { return x.id === el.getAttribute("data-edit"); })[0];
+    FORM = { id: t.id, name: t.name, valid: t.valid.join("\n"), broken: t.broken.map(function (b) { return b.code + " | " + b.reason; }).join("\n"), msg: "", old: false };
+    redraw(); $("tHead").scrollIntoView({ block: "center" });
+  }; });
+  each("[data-del]", function (el) { el.onclick = function () {
+    var id = el.getAttribute("data-del"), t = library().filter(function (x) { return x.id === id; })[0];
+    if (!confirm("Delete the topic \"" + t.name + "\" for every class? This cannot be undone.")) return;
+    api({ action: "adminDeleteTopic", id: id }).then(function (j) {
+      if (!j || j.error) { alert((j && j.error) || "Could not delete"); return; }
+      DATA.config = j.config; DRAFT.topics = DRAFT.topics.filter(function (v) { return v !== id; });
+      if (FORM.id === id) FORM = { id: "", name: "", valid: "", broken: "", msg: "", old: false };
+      redraw();
+    }).catch(function () { alert("Network error"); });
+  }; });
+  if ($("tOld")) $("tOld").onclick = function () {
+    FORM = { id: "", name: "My snippets", valid: DRAFT.customValid.map(function (x) { return x.code; }).join("\n"), broken: DRAFT.customBroken.map(function (x) { return x.code + " | " + x.reason; }).join("\n"), msg: "Check them, then press Create topic.", old: true };
+    redraw(); $("tHead").scrollIntoView({ block: "center" });
+  };
+  if ($("tNew")) $("tNew").onclick = function () { FORM = { id: "", name: "", valid: "", broken: "", msg: "", old: false }; redraw(); };
+  $("tSave").onclick = function () {
+    var say = function (m) { $("tMsg").innerHTML = "<span style='color:var(--bad)'>" + esc(m) + "</span>"; };
+    var valid = lines(FORM.valid), broken = lines(FORM.broken).map(brokenLine);
+    var long = valid.concat(broken.map(function (b) { return b.code; })).filter(function (c) { return c.length > 60; })[0];
+    if (!FORM.name.trim()) return say("Give the topic a name.");
+    if (!valid.length && !broken.length) return say("Add at least one line of code.");
+    if (long) return say("This line is over 60 characters: " + long);
+    var btn = this; btn.disabled = true;
+    api({ action: "adminSaveTopic", topic: { id: FORM.id, name: FORM.name, valid: valid, broken: broken } }).then(function (j) {
+      if (!j || j.error) { btn.disabled = false; return say((j && j.error) || "Could not save"); }
+      DATA.config = j.config;
+      var isNew = !FORM.id;
+      if (isNew) DRAFT.topics.push(j.id);
+      if (FORM.old) { DRAFT.customValid = []; DRAFT.customBroken = []; }
+      FORM = { id: "", name: "", valid: "", broken: "", msg: isNew ? "Topic saved and turned on. Press Save at the bottom to use it in the game." : "Topic saved.", old: false };
+      changed(isNew);
+      if (!isNew) redraw();
+    }).catch(function () { btn.disabled = false; say("Network error"); });
+  };
 }
 /* every tag, attribute, property and value each lesson covers (Units 3-6, from ist-units-3-6-concepts-by-lesson) */
 var LESSON_ITEMS = {"3.1":{"tags":["!doctype","body","h1","h2","h3","h4","h5","h6","head","html","p","title"],"attrs":[],"props":[],"vals":[]},"3.2":{"tags":["body","h1","p"],"attrs":["style"],"props":["background-color","color"],"vals":["black","blue","gold","gray","green","hotpink","navy","red","teal","tomato","white","yellow"]},"3.3":{"tags":["h2","p"],"attrs":["style"],"props":["color","font-size","text-align","text-transform"],"vals":["14px","20px","28px","48px","56px","capitalize","center","justify","left","lowercase","navy","px","red","right","uppercase"]},"3.4":{"tags":["b","br","em","h1","h2","hr","i","p","span","strong"],"attrs":["style"],"props":["color"],"vals":["tomato"]},"3.5":{"tags":["body","head","link"],"attrs":["href","rel"],"props":["font-family"],"vals":["bebas","neue","preconnect","stylesheet","swap"]},"3.6":{"tags":["div","h1","h2","p"],"attrs":["style"],"props":["background-color","border","border-bottom","border-color","border-left","border-radius","border-right","border-top","color","margin","padding"],"vals":["1px","4px","6px","black","dashed","dotted","double","groove","maroon","navy","none","px","ridge","saddlebrown","solid","tan"]},"3.7":{"tags":["br","hr","img","link"],"attrs":["alt","height","href","rel","src","style","width"],"props":["border","height","width"],"vals":["%","200px","300px","40px","50%","icon","px"]},"3.8":{"tags":["h1","h2","img","p","span"],"attrs":["alt","src","style"],"props":["color","font-size","text-align"],"vals":["14px","30px","36px","60px","center","gold","gray"]},"3.9":{"tags":["a","img","p","strong"],"attrs":["href","target"],"props":["text-decoration"],"vals":["_blank","none","underline"]},"3.10":{"tags":["a","em","h2","img","li","ol","p","span","strong","ul"],"attrs":["style"],"props":["background-color","border","display","list-style-type"],"vals":["2px","block","circle","decimal","disc","honeydew","inline","lower-alpha","none","solid","square","upper-roman","yellowgreen"]},"4.1":{"tags":["div"],"attrs":["style"],"props":["background-color","border","height","margin","padding","width"],"vals":["10px","16px","180px","200px","20px","auto","navy","px","solid","yellow"]},"4.2":{"tags":["h1","h3","p"],"attrs":["style"],"props":["background-color","border","color","font-size"],"vals":["#","#1b2a4a","#1db954","#ff6347","#ffffff","20px","3px","hex","rgb","solid","tomato"]},"4.3":{"tags":["a","div","h2","img","span","strong"],"attrs":["style"],"props":["color","display","height","width"],"vals":["block","inline","inline-block","red"]},"4.4":{"tags":["div","h3","hr","p","span"],"attrs":["class","id","style"],"props":["background-color","color","display","float","height","padding","vertical-align","width"],"vals":["#131921","#f97316","14px","400px","45%","48%","50%","60px","bottom","inline-block","top","white"]},"4.5":{"tags":["a","img","li","table","tbody","td","th","thead","tr","ul"],"attrs":["border","href","src","style"],"props":["border-collapse","padding","width"],"vals":["50px","collapse","px"]},"5.1":{"tags":["link","p","style"],"attrs":["class","href","rel"],"props":["color"],"vals":["blue","stylesheet"]},"5.2":{"tags":["h2","p"],"attrs":["id"],"props":["padding"],"vals":["12px"]},"5.3":{"tags":["p"],"attrs":["class","id"],"props":[],"vals":[]},"5.4":{"tags":[],"attrs":[],"props":["background-color","color","cursor","transition"],"vals":["0.3s","navy","pointer","red"]},"5.5":{"tags":[],"attrs":[],"props":["align-items","display","flex","flex-direction","gap","justify-content"],"vals":["center","column","flex","flex-end","flex-start","row","space-around","space-between","stretch","wrap"]},"5.6":{"tags":[],"attrs":[],"props":["display","gap","grid-template-columns","width"],"vals":["1fr","33%","grid","repeat"]},"6.1":{"tags":["body","head","link","script"],"attrs":["crossorigin","href","integrity","rel","src"],"props":[],"vals":["stylesheet"]},"6.2":{"tags":["div"],"attrs":["class"],"props":[],"vals":["col","col-md-6","container","row","col-6"]},"6.3":{"tags":["a","button","h1","p"],"attrs":["class","href"],"props":["text-align"],"vals":["btn","btn-primary","center","fw-bold","text-center","btn-danger"]},"6.4":{"tags":["a","div","li","nav","ul"],"attrs":["class","href"],"props":[],"vals":["nav-link","navbar","navbar-brand","navbar-expand-lg","navbar-nav","navbar-dark","bg-dark","container"]},"6.5":{"tags":["a","div","h5","img","p"],"attrs":["alt","class","href","src"],"props":[],"vals":["card","card-body","card-img-top","card-text","card-title","btn","btn-primary"]},"6.6":{"tags":["button","div","form","input","label","select","textarea"],"attrs":["class","for","id","name","type"],"props":[],"vals":["email","form-control","form-label","get","submit","text","mb-3","btn","btn-primary"]}};
@@ -354,7 +416,7 @@ function lessonBoard() {
   var have = {}, placed = {};
   [["tag", "Tags"], ["attr", "Attrs"], ["prop", "Props"], ["value", "Values"]].forEach(function (k) { have[k[0]] = {}; placed[k[0]] = {}; foundItems(k[1]).forEach(function (x) { have[k[0]][x] = true; }); });
   LESSON_ORDER.forEach(function (l) { KINDS.forEach(function (kind) { (LESSON_ITEMS[l][KIND_LIST[kind]] || []).forEach(function (x) { placed[kind][x] = true; }); }); });
-  var h = "<div class='box board'><h2>What can appear in the game</h2><p class='note'>Click a button to use it (green means on). Only the items you turn on can appear. An item taught in more than one lesson lights up in each of them. A dashed button has no snippet yet.</p>" +
+  var h = "<div class='box board'><h2>Lesson buttons for the built-in snippets</h2><p class='note'>Used when none of your topics is on. Click a button to use it (green means on). Only the items you turn on can appear. An item taught in more than one lesson lights up in each of them. A dashed button has no snippet yet.</p>" +
     "<div class='row'><button class='btn sm' data-allitems='1'>Select all</button> <button class='btn sm' data-noitems='1'>Clear all</button></div>";
   UNITS.forEach(function (u) {
     h += "<div class='unithd'>" + u[1] + "</div><div class='lgrid'>" + LESSON_ORDER.filter(function (l) { return l.split(".")[0] === u[0]; }).map(function (l) {
@@ -379,17 +441,8 @@ function lessonSet(l, add) {
     "<p class='note' style='margin-bottom:0'>" + (TARGET === "all" ? "These are the shared options. A class marked &#9679; has its own and ignores these." : own ? "<span class='pill own'>Own options</span> " + TARGET + " has its own options. <button class='btn sm' id='useShared'>Go back to the shared options</button>" : TARGET + " is using the shared options. Change anything and save to give " + TARGET + " its own.") + "</p></div>";
   h += "<div class='box'><h2>Class access</h2><label class='ck'><input type='checkbox' data-opt='open'" + (c.open ? " checked" : "") + "> <b>Tag Storm is open for students</b></label>" +
     "<div class='row' style='margin-top:10px;align-items:stretch'><label class='f' style='flex:1;min-width:200px'>Game title<input type='text' data-opt='title' maxlength='40' value='" + esc(c.title) + "'></label><label class='f' style='flex:3;min-width:240px'>Message on the start screen<input type='text' data-opt='message' maxlength='200' placeholder='e.g. Today: beat level 5 on Dean&#39;s List' value='" + esc(c.message) + "'></label></div></div>";
-  var tags = {}; allSnippets().forEach(function (code) { T.tagsIn(code).forEach(function (t) { tags[t] = (tags[t] || 0) + 1; }); });
+  h += topicBoard();
   h += lessonBoard();
-  h += "<div class='box'><h2>Topics and snippets</h2><p class='note'>Tick a topic to use it. Open it to switch single snippets off. <span style='color:#6EE7B7'>Green</span> is correct code, <span style='color:#FCA5A5'>red</span> is a bug.</p>" +
-    Object.keys(T.PACKS).map(function (k) {
-      var p = T.PACKS[k], on = c.packs.indexOf(k) > -1, offN = p.valid.concat(p.broken).filter(function (x) { return c.off.indexOf(x.code) > -1 || T.tagsIn(x.code).some(function (t) { return c.offTags.indexOf(t) > -1; }); }).length;
-      return "<details class='pk' data-pk='" + k + "'" + (OPEN[k] ? " open" : "") + "><summary><input type='checkbox' data-pack='" + k + "'" + (on ? " checked" : "") + " aria-label='Use " + esc(p.name) + "'><b>" + esc(p.name) + "</b>" + (on ? (offN ? "<span class='pill own'>" + offN + " off</span>" : "") : "<span class='pill none'>Not used</span>") + "<span class='more'>" + (p.valid.length + p.broken.length) + " snippets &#9662;</span></summary><div class='snips'>" +
-        p.valid.map(function (x) { return snippet(x.code, true, "Correct code"); }).join("") + p.broken.map(function (x) { return snippet(x.code, false, x.reason); }).join("") + "</div></details>";
-    }).join("") + "</div>";
-  var mine = function (list, key, ok) { return list.map(function (x, i) { return "<div class='row' style='justify-content:space-between;flex-wrap:nowrap;border-bottom:1px solid var(--rule);padding:3px 0'><span style='min-width:0;word-break:break-all'><code style='color:" + (ok ? "#6EE7B7" : "#FCA5A5") + "'>" + esc(x.code) + "</code> <span class='note'>" + esc(ok ? x.cat : x.reason) + "</span></span><button class='btn sm' data-rm='" + key + "' data-i='" + i + "'>Remove</button></div>"; }).join("") || "<p class='note'>None yet.</p>"; };
-  h += "<div class='box'><h2>My own snippets</h2><label class='ck'><input type='checkbox' data-opt='customOnly'" + (c.customOnly ? " checked" : "") + "> Use only my snippets (needs at least " + T.MIN_VALID + " correct and " + T.MIN_BROKEN + " broken)</label><div class='two' style='margin:10px 0 0'><div><h3>Correct code</h3><div class='row'><input type='text' id='avCode' maxlength='60' placeholder='&lt;nav&gt;Menu&lt;/nav&gt;' style='flex:2;min-width:150px'><input type='text' id='avCat' maxlength='30' placeholder='Topic' style='flex:1;min-width:90px'><button class='btn sm' id='avAdd'>Add</button></div>" + mine(c.customValid, "customValid", true) + "</div>" +
-    "<div><h3>Broken code (bug)</h3><div class='row'><input type='text' id='abCode' maxlength='60' placeholder='&lt;a herf=&quot;x&quot;&gt;' style='flex:2;min-width:150px'><input type='text' id='abWhy' maxlength='160' placeholder='Why is it wrong?' style='flex:2;min-width:150px'><button class='btn sm' id='abAdd'>Add</button></div>" + mine(c.customBroken, "customBroken", false) + "</div></div></div>";
   var ckm = function (k, label) { return "<label class='ck'><input type='checkbox' data-mode='" + k + "'" + (c.modes[k] ? " checked" : "") + "> " + label + "</label>"; };
   var opt = function (v, label, cur) { return "<option value='" + v + "'" + (cur === v ? " selected" : "") + ">" + label + "</option>"; };
   var num = function (k, label) { return "<label class='f'>" + label + "<input type='number' min='1' max='100' data-opt='" + k + "' value='" + c[k] + "' style='width:110px'" + (c.ecEnabled ? "" : " disabled") + "></label>"; };
@@ -415,10 +468,8 @@ function save(body, done) {
 }
 function bindOptions() {
   var main = $("main");
-  Array.prototype.forEach.call(main.querySelectorAll("details.pk"), function (d) { d.ontoggle = function () { OPEN[d.getAttribute("data-pk")] = d.open; }; });
+  bindTopics(main);
   var toggle = function (list, v, on) { var i = list.indexOf(v); if (on && i < 0) list.push(v); if (!on && i > -1) list.splice(i, 1); };
-  Array.prototype.forEach.call(main.querySelectorAll("[data-pack]"), function (el) { el.onclick = function (e) { e.stopPropagation(); }; el.onchange = function () { toggle(DRAFT.packs, el.getAttribute("data-pack"), el.checked); changed(true); }; });
-  Array.prototype.forEach.call(main.querySelectorAll("[data-snip]"), function (el) { el.onchange = function () { toggle(DRAFT.off, el.getAttribute("data-snip"), !el.checked); changed(true); }; });
   /* click a chip to use it or stop using it; Select all / Clear all work on the whole box */
   Array.prototype.forEach.call(main.querySelectorAll("[data-addlesson]"), function (el) { el.onclick = function () { lessonSet(el.getAttribute("data-addlesson"), true); changed(true); }; });
   Array.prototype.forEach.call(main.querySelectorAll("[data-removelesson]"), function (el) { el.onclick = function () { lessonSet(el.getAttribute("data-removelesson"), false); changed(true); }; });
@@ -439,10 +490,7 @@ function bindOptions() {
       DRAFT[k] = v; if (k === "speedMult") $("spv").textContent = v.toFixed(1) + "x"; changed(k === "ecEnabled" || k === "customOnly");
     };
   });
-  Array.prototype.forEach.call(main.querySelectorAll("[data-rm]"), function (el) { el.onclick = function () { DRAFT[el.getAttribute("data-rm")].splice(+el.getAttribute("data-i"), 1); changed(true); }; });
-  $("avAdd").onclick = function () { var c = $("avCode").value.trim(); if (!c) return; DRAFT.customValid.push({ code: c, cat: $("avCat").value.trim() || "Custom" }); changed(true); };
-  $("abAdd").onclick = function () { var c = $("abCode").value.trim(); if (!c) return; DRAFT.customBroken.push({ code: c, reason: $("abWhy").value.trim() || "Syntax error in this snippet." }); changed(true); };
-  $("defaults").onclick = function () { DRAFT = T.defaults(); changed(true); };
+  $("defaults").onclick = function () { DRAFT = T.defaults(); DRAFT.useTags = []; DRAFT.useAttrs = []; DRAFT.useProps = []; DRAFT.useValues = []; changed(true); };
   $("undo").onclick = function () { DRAFT = null; DIRTY = false; var y = window.scrollY; render(); window.scrollTo(0, y); };
   $("save").onclick = function () { save({ action: "adminSaveConfig", target: TARGET, config: DRAFT }, "Saved. Students get it on their next game."); };
   if ($("useShared")) $("useShared").onclick = function () { if (confirm("Remove " + TARGET + "'s own options and use the shared ones?")) save({ action: "adminSaveConfig", target: TARGET, remove: true }, TARGET + " now uses the shared options."); };

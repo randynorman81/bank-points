@@ -165,7 +165,7 @@
 
   const defaults = () => ({
     open: true, title: 'TAG STORM', message: '',
-    packs: Object.keys(HTML_PACKS), off: [], offTags: [], offAttrs: [], offProps: [], offValues: [], customValid: [], customBroken: [], customOnly: false,
+    packs: Object.keys(HTML_PACKS), off: [], offTags: [], offAttrs: [], offProps: [], offValues: [], customValid: [], customBroken: [], customOnly: false, topics: [],
     modes: { VALID: true, CATEGORY: true, BUILD: true, BOSS: true },
     theme: 'cyber', speedMult: 1.0, diffLock: 'unlock',
     ecEnabled: true, ecFreshmanMax: 5, ecDeansMax: 10, ecInsaneMax: 15
@@ -175,8 +175,13 @@
   const tagsIn = (code) => Array.from(new Set((String(code).match(/<\/?[a-zA-Z][a-zA-Z0-9-]*/g) || []).map((t) => t.replace(/[<\/]/g, '').toLowerCase())));
   /* attributes: the name before = in every opening tag, e.g. class, href, src, alt, style */
   const attrsIn = (code) => Array.from(new Set((String(code).match(/<[a-zA-Z][^>]*>/g) || []).flatMap((tag) => (tag.match(/\s[a-zA-Z][a-zA-Z0-9-]*\s*=/g) || []).map((a) => a.replace(/[\s=]/g, '').toLowerCase()))));
-  /* the style="..." attribute text, for properties and values */
-  const styleTextsIn = (code) => (String(code).match(/style\s*=\s*("[^"]*"|'[^']*')/gi) || []).map((s) => s.replace(/^style\s*=\s*/i, '').slice(1, -1));
+  /* the CSS declarations in a snippet, for properties and values: the style="..." attribute text, or the inside of a plain CSS rule */
+  const styleTextsIn = (code) => {
+    const c = String(code);
+    if (c.indexOf('<') > -1) return (c.match(/styles*=s*("[^"]*"|'[^']*')/gi) || []).map((s) => s.replace(/^styles*=s*/i, '').slice(1, -1));
+    if (c.indexOf('{') > -1) return [c.slice(c.indexOf('{') + 1).split('}')[0]];
+    return /;s*$/.test(c) ? [c] : [];
+  };
   /* CSS properties: the name before a colon, e.g. color, font-size */
   const propsIn = (code) => Array.from(new Set(styleTextsIn(code).flatMap((s) => (s.match(/[a-zA-Z-]+\s*:/g) || []).map((p) => p.replace(/\s*:$/, '').toLowerCase()))));
   /* CSS values: the words after a colon, e.g. red, center, 20px, bold */
@@ -197,7 +202,18 @@
     valuesIn(code).forEach((v) => { if (!isUsed(cfg, 'Values', v)) out.push('value ' + v); });
     return out;
   };
+  /* topicData = the teacher's own saved topics that are turned on (the server and the teacher page fill it in from cfg.topics).
+     When any of them is on, the game plays only the teacher's snippets; each topic name is its category. */
   function bank(cfg) {
+    const mine = cfg.topicData || [];
+    if (mine.length) {
+      const valid = [], broken = [];
+      mine.forEach((t) => {
+        valid.push(...t.valid.map((code) => ({ code, cat: t.name, pack: 'custom' })));
+        broken.push(...t.broken.map((b) => ({ code: b.code, reason: b.reason || 'Syntax error in this snippet.', pack: 'custom' })));
+      });
+      return { valid, broken, categories: Array.from(new Set(valid.map((v) => v.cat))), blueprints: [] };
+    }
     const off = new Set(cfg.off || []);
     const tagOk = (code) => blockers(cfg, code).length === 0;
     const on = (code) => !off.has(code) && tagOk(code);
