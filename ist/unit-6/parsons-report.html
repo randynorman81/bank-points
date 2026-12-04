@@ -5,92 +5,152 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Parsons Progress Report | Intro to Software Technology</title>
 <link rel="icon" href="../../assets/logo.png">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#E9EDF4;color:#1E293B;font:14px/1.5 Inter,system-ui,"Segoe UI",sans-serif}
-.top{background:#0F172A;color:#F8FAFC;padding:12px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.top b{font-size:17px}.top a{color:#C7D2FE;margin-left:auto}
-.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
-.card{background:#fff;border:1px solid #D7DEEA;border-radius:14px;padding:16px 18px;margin:0 0 16px}
-h2{margin:0 0 10px;font-size:16px}
+:root{--bg:#E9EDF4;--card:#fff;--ink:#1E293B;--hi:#0F172A;--soft:#64748B;--rule:#D7DEEA;--acc:#4F46E5;--accl:#EEF0FF;--ok:#16A34A;--okl:#DCFCE7;--bad:#DC2626;--head:#0F172A;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,"Segoe UI",sans-serif}
+button{font:inherit;cursor:pointer}
+.top{background:var(--head);color:#F8FAFC;border-bottom:3px solid var(--acc);padding:10px clamp(12px,3vw,40px);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.top .brand{font-weight:800;font-size:18px}
+.badge{font:600 11px Inter;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:99px;border:1px solid #475569;color:#CBD5E1}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:99px;border:1px solid #475569;background:#1E293B;color:#F8FAFC;text-decoration:none;font-weight:600;font-size:13px}
+.pill:hover{border-color:var(--acc)}
+.sp{flex:1}
+.wrap{max-width:1500px;margin:0 auto;padding:18px clamp(12px,3vw,40px) 60px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:10px;border:1px solid #CBD5E1;background:#fff;color:var(--hi);font-weight:600;font-size:13.5px;text-decoration:none}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:16px;box-shadow:0 2px 8px rgba(15,23,42,.06);overflow:hidden;margin:0 0 16px}
+.ch{display:flex;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(90deg,#EEF0FF,#fff 75%);border-bottom:1px solid #E5EAF3;flex-wrap:wrap}
+.ch h2{margin:0;font-size:17px;color:var(--hi);flex:1}
+.cb{padding:14px 16px}
+.note{font-size:13px;color:var(--soft);margin:0 0 12px}
+.err{color:var(--bad);font-weight:600}
+.hubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.hubc{background:#fff;border:1px solid var(--rule);border-radius:16px;box-shadow:0 2px 8px rgba(15,23,42,.06);padding:14px 16px}
+.hubc.sel{border-color:var(--acc);box-shadow:0 0 0 2px #C7D2FE}
+.hubc h3{margin:0 0 2px;font-size:16px;color:var(--hi)}
+.hubc h3 a{color:var(--hi);text-decoration:none;border-bottom:1px dashed #94A3B8}
+.hubc h3 a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+.hubc .sc{font-size:12.5px;color:var(--soft);margin:0 0 10px}
+.lrow{padding:8px 0;border-top:1px solid #EEF2F7}
+.lrow .lt{font-size:13px;font-weight:700;color:var(--hi);margin:0 0 6px}
+.lrow .lt b{color:var(--acc);font-family:var(--mono);margin-right:6px}
+.lrow .lt span{font-weight:500;color:var(--soft);margin-left:6px;font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{display:inline-grid;place-items:center;min-width:30px;height:28px;padding:0 6px;border-radius:8px;border:1px solid #CBD5E1;background:#F8FAFC;color:#64748B;font-weight:700;font-size:12.5px}
+.chip.done{background:var(--okl);border-color:#86EFAC;color:#166534}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
-th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #E2E8F0;vertical-align:top}
-th{background:#F1F5F9;font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:#475569}
-.muted{color:#64748B}
-button,select{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid #94A3B8;background:#fff;cursor:pointer}
-button.go{background:#4F46E5;border-color:#4F46E5;color:#fff}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
-.err{color:#B91C1C;font-weight:600}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #E2E8F0;vertical-align:top}
+th{background:#F1F5F9;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#475569}
+td.done{color:#166534;font-weight:700}
+.muted{color:var(--soft)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.stat{background:var(--accl);border-radius:12px;padding:8px 14px;font-size:13px;color:var(--hi)}
+.stat b{display:block;font-size:18px}
 </style>
 </head>
 <body>
-<div class="top"><b>Parsons Progress Report</b><span class="muted" style="color:#CBD5E1">HTML Parsons problems, Unit 3</span><a href="practice.html?hub=p">Back to Parsons problems</a></div>
+<div class="top">
+  <span class="brand">Parsons Progress</span><span class="badge">Teacher report</span><span class="sp"></span>
+  <a class="pill" href="practice.html?hub=p"><svg class="i" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6l6 6"/></svg>Parsons problems</a>
+</div>
 <div class="wrap">
   <div class="card">
-    <div class="row">
-      <button class="go" id="load">Load report</button>
-      <label>Lesson <select id="lesson"><option value="">All lessons</option></select></label>
-      <button id="csv">Download CSV</button>
+    <div class="ch">
+      <h2>Load the report</h2>
+      <button class="btn go" id="load">Load report</button>
+      <button class="btn" id="csv">Download CSV</button>
       <span class="err" id="err"></span>
     </div>
-    <p class="muted" style="margin:0">Each row is the first time a student solved a problem. Time is measured from the first time the student opened that problem on the page. Students must be signed in for their solves to be saved.</p>
+    <div class="cb"><p class="note">Green is a problem the student solved. The number is the problem. Click a student's name to see all of their data below. A student's solves are saved only while they are signed in on the Parsons page.</p></div>
   </div>
-  <div class="card" id="sumCard" style="display:none">
-    <h2>Students</h2>
-    <table><thead><tr><th>Student</th><th>Email</th><th>Solved</th><th>Points</th><th>Average time</th><th>Last solve</th></tr></thead><tbody id="sum"></tbody></table>
+
+  <div class="card" id="bigCard" style="display:none">
+    <div class="ch"><h2>Students</h2><span class="muted" id="count"></span></div>
+    <div class="cb"><div class="hubs" id="hubs"></div></div>
   </div>
-  <div class="card" id="detCard" style="display:none">
-    <h2>Every solve</h2>
-    <table><thead><tr><th>Student</th><th>Lesson</th><th>Problem</th><th>Solved</th><th>Time spent</th><th>Tries</th><th>Points</th></tr></thead><tbody id="det"></tbody></table>
+
+  <div class="card" id="dataCard" style="display:none">
+    <div class="ch"><h2 id="dataTitle">Data: all students</h2><button class="btn" id="showAll" style="display:none">Show all students</button></div>
+    <div class="cb">
+      <div class="stats" id="stats"></div>
+      <table><thead><tr><th>Student</th><th>Lesson</th><th>Problem</th><th>Solved</th><th>Time spent</th><th>Tries</th><th>Points</th></tr></thead><tbody id="det"></tbody></table>
+    </div>
   </div>
 </div>
+<script src="practice-data.js"></script>
 <script>
-var API = location.protocol === "file:" ? "https://schscomputerscience.com/api/parsons" : "/api/parsons", DATA = null;
-function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+var API = location.protocol === "file:" ? "https://schscomputerscience.com/api/parsons" : "/api/parsons", DATA = null, SEL = null;
+/* the lessons and their problems, from the same file the Parsons page uses */
+var LESSONS = Object.keys((window.IST3 || { lessons: {} }).lessons).map(function (k) { var L = window.IST3.lessons[k]; return { num: L.num, title: L.title, problems: L.problems.map(function (p) { return p.title; }) }; });
+function $(id) { return document.getElementById(id); }
+function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 function fmtTime(s) { s = Math.round(s || 0); var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); }
 function fmtDate(iso) { var d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString([], { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }); }
-function rows() {
-  var pick = $("lesson").value, out = [];
-  (DATA || []).forEach(function (st) {
-    st.items.forEach(function (it) { if (!pick || it.lesson === pick) out.push({ st: st, it: it }); });
-  });
-  out.sort(function (a, b) { return String(a.st.name || a.st.email).localeCompare(String(b.st.name || b.st.email)) || (a.it.lesson + "").localeCompare(b.it.lesson + "", undefined, { numeric: true }) || a.it.problem - b.it.problem; });
-  return out;
+function totalProblems() { return LESSONS.reduce(function (a, L) { return a + L.problems.length; }, 0); }
+function doneMap(st) { var m = {}; (st.items || []).forEach(function (it) { m[it.lesson + "|" + it.problem] = it; }); return m; }
+
+function renderHubs() {
+  $("bigCard").style.display = "";
+  $("count").textContent = DATA.length + " student" + (DATA.length === 1 ? "" : "s") + " · " + totalProblems() + " problems";
+  $("hubs").innerHTML = DATA.length ? DATA.map(function (st, si) {
+    var m = doneMap(st), n = Object.keys(m).length;
+    var lessons = LESSONS.map(function (L) {
+      var got = L.problems.filter(function (t, i) { return m[L.num + "|" + i]; }).length;
+      var chips = L.problems.map(function (t, i) { var it = m[L.num + "|" + i]; return '<span class="chip' + (it ? " done" : "") + '" title="' + esc((i + 1) + ". " + t + (it ? " · " + fmtTime(it.seconds) + " · " + it.tries + " tries" : " · not solved")) + '">' + (i + 1) + "</span>"; }).join("");
+      return '<div class="lrow"><div class="lt"><b>' + esc(L.num) + '</b>' + esc(L.title) + '<span>' + got + ' of ' + L.problems.length + '</span></div><div class="chips">' + chips + '</div></div>';
+    }).join("");
+    return '<div class="hubc' + (SEL === si ? " sel" : "") + '"><h3><a href="#" data-st="' + si + '">' + esc(st.name || st.email) + '</a></h3><p class="sc">' + esc(st.email) + " · " + n + " of " + totalProblems() + " done</p>" + lessons + "</div>";
+  }).join("") : '<p class="muted">No students have solved a problem yet.</p>';
 }
-function $(id) { return document.getElementById(id); }
-function render() {
-  var rs = rows(), by = {};
-  rs.forEach(function (r) { var k = r.st.email; if (!by[k]) by[k] = { name: r.st.name, email: k, n: 0, pts: 0, secs: 0, last: "" }; var b = by[k]; b.n++; b.pts += r.it.points || 0; b.secs += r.it.seconds || 0; if (!b.last || r.it.solvedAt > b.last) b.last = r.it.solvedAt; });
-  var sum = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return String(a.name || a.email).localeCompare(String(b.name || b.email)); });
-  $("sum").innerHTML = sum.map(function (b) { return "<tr><td>" + esc(b.name) + "</td><td class='muted'>" + esc(b.email) + "</td><td>" + b.n + "</td><td>" + b.pts + "</td><td>" + fmtTime(b.secs / b.n) + "</td><td>" + esc(fmtDate(b.last)) + "</td></tr>"; }).join("") || "<tr><td colspan='6' class='muted'>No solves yet.</td></tr>";
-  $("det").innerHTML = rs.map(function (r) { return "<tr><td>" + esc(r.st.name) + "<div class='muted'>" + esc(r.st.email) + "</div></td><td>" + esc(r.it.lesson) + " " + esc(r.it.lessonTitle) + "</td><td>" + (r.it.problem + 1) + ". " + esc(r.it.title) + "</td><td>" + esc(fmtDate(r.it.solvedAt)) + "</td><td>" + fmtTime(r.it.seconds) + "</td><td>" + r.it.tries + "</td><td>" + r.it.points + "</td></tr>"; }).join("") || "<tr><td colspan='7' class='muted'>No solves yet.</td></tr>";
-  $("sumCard").style.display = ""; $("detCard").style.display = "";
+function renderData() {
+  $("dataCard").style.display = "";
+  var list = [];
+  DATA.forEach(function (st, si) { if (SEL !== null && si !== SEL) return; (st.items || []).forEach(function (it) { list.push({ st: st, it: it }); }); });
+  list.sort(function (a, b) { return (a.st.name || "").localeCompare(b.st.name || "") || a.it.lesson.localeCompare(b.it.lesson, undefined, { numeric: true }) || a.it.problem - b.it.problem; });
+  var secs = list.reduce(function (a, r) { return a + (r.it.seconds || 0); }, 0), pts = list.reduce(function (a, r) { return a + (r.it.points || 0); }, 0);
+  if (SEL !== null) {
+    var st = DATA[SEL];
+    $("dataTitle").textContent = "Data: " + (st.name || st.email);
+    $("showAll").style.display = "";
+    $("stats").innerHTML = '<div class="stat"><b>' + list.length + " of " + totalProblems() + '</b>problems done</div><div class="stat"><b>' + fmtTime(list.length ? secs / list.length : 0) + '</b>average time</div><div class="stat"><b>' + pts + '</b>points</div><div class="stat"><b>' + esc(st.email) + '</b>account</div>';
+  } else {
+    $("dataTitle").textContent = "Data: all students";
+    $("showAll").style.display = "none";
+    $("stats").innerHTML = '<div class="stat"><b>' + list.length + '</b>solves</div><div class="stat"><b>' + DATA.length + '</b>students</div><div class="stat"><b>' + fmtTime(list.length ? secs / list.length : 0) + '</b>average time</div><div class="stat"><b>' + pts + '</b>points</div>';
+  }
+  $("det").innerHTML = list.map(function (r) {
+    return "<tr>" + (SEL === null ? '<td><a href="#" data-st="' + DATA.indexOf(r.st) + '">' + esc(r.st.name || r.st.email) + "</a></td>" : "<td>" + esc(r.st.name) + "</td>") + '<td>' + esc(r.it.lesson) + " " + esc(r.it.lessonTitle) + '</td><td class="done">' + (r.it.problem + 1) + ". " + esc(r.it.title) + "</td><td>" + esc(fmtDate(r.it.solvedAt)) + "</td><td>" + fmtTime(r.it.seconds) + "</td><td>" + r.it.tries + "</td><td>" + r.it.points + "</td></tr>";
+  }).join("") || '<tr><td colspan="7" class="muted">No solves yet.</td></tr>';
 }
-function fillLessons() {
-  var seen = {}, list = [];
-  (DATA || []).forEach(function (st) { st.items.forEach(function (it) { if (!seen[it.lesson]) { seen[it.lesson] = 1; list.push(it); } }); });
-  list.sort(function (a, b) { return a.lesson.localeCompare(b.lesson, undefined, { numeric: true }); });
-  var cur = $("lesson").value;
-  $("lesson").innerHTML = '<option value="">All lessons</option>' + list.map(function (it) { return '<option value="' + esc(it.lesson) + '">' + esc(it.lesson + " " + it.lessonTitle) + "</option>"; }).join("");
-  $("lesson").value = cur;
-}
+function selectStudent(si) { SEL = si; renderHubs(); renderData(); $("dataCard").scrollIntoView({ behavior: "smooth", block: "start" }); }
+function render() { renderHubs(); renderData(); }
+
+document.addEventListener("click", function (e) {
+  var a = e.target.closest("a[data-st]");
+  if (a) { e.preventDefault(); selectStudent(parseInt(a.getAttribute("data-st"), 10)); }
+});
+$("showAll").onclick = function () { SEL = null; render(); };
+
 function load() {
   var pin = sessionStorage.getItem("parsonsPin") || prompt("Teacher PIN");
   if (!pin) return;
   $("err").textContent = "Loading...";
   fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "report", pin: pin }) }).then(function (r) { return r.json(); }).then(function (j) {
     if (!j || j.error) { sessionStorage.removeItem("parsonsPin"); $("err").textContent = (j && j.error) || "Could not load the report."; return; }
-    sessionStorage.setItem("parsonsPin", pin); DATA = j.students; $("err").textContent = ""; fillLessons(); render();
+    sessionStorage.setItem("parsonsPin", pin); DATA = j.students || []; $("err").textContent = ""; render();
   }).catch(function () { $("err").textContent = "Could not reach the server."; });
 }
 function csv() {
-  var lines = [["Student", "Email", "Lesson", "Lesson title", "Problem", "Problem title", "Solved (UTC)", "Seconds", "Tries", "Points"]];
-  rows().forEach(function (r) { lines.push([r.st.name, r.st.email, r.it.lesson, r.it.lessonTitle, r.it.problem + 1, r.it.title, r.it.solvedAt, r.it.seconds, r.it.tries, r.it.points]); });
+  var lines = [["Student", "Email", "Lesson", "Lesson title", "Problem", "Problem title", "Solved (ISO)", "Seconds", "Tries", "Points"]];
+  DATA.forEach(function (st) { (st.items || []).forEach(function (it) { lines.push([st.name, st.email, it.lesson, it.lessonTitle, it.problem + 1, it.title, it.solvedAt, it.seconds, it.tries, it.points]); }); });
   var text = lines.map(function (l) { return l.map(function (c) { return '"' + String(c == null ? "" : c).replace(/"/g, '""') + '"'; }).join(","); }).join("\r\n");
   var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" })); a.download = "parsons-progress.csv"; a.click();
 }
-$("load").onclick = load; $("csv").onclick = function () { if (DATA) csv(); };
-$("lesson").onchange = function () { if (DATA) render(); };
+$("load").onclick = load;
+$("csv").onclick = function () { if (DATA) csv(); };
 </script>
 </body>
 </html>
