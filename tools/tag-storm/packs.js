@@ -181,17 +181,22 @@
   const propsIn = (code) => Array.from(new Set(styleTextsIn(code).flatMap((s) => (s.match(/[a-zA-Z-]+\s*:/g) || []).map((p) => p.replace(/\s*:$/, '').toLowerCase()))));
   /* CSS values: the words after a colon, e.g. red, center, 20px, bold */
   const valuesIn = (code) => Array.from(new Set(styleTextsIn(code).flatMap((s) => (s.match(/:[^;]*/g) || []).flatMap((d) => d.slice(1).trim().split(/\s+/).map((v) => v.replace(/[;!]/g, '').toLowerCase()).filter(Boolean)))));
-  /* everything that switches a snippet off, so the teacher page can say why */
+  /* a tag, attribute, property or value is used when the teacher has selected it.
+     Older settings that only have the off-lists still work: everything not turned off is used. */
+  const isUsed = (cfg, kind, item) => {
+    const list = cfg && cfg['use' + kind];
+    if (Array.isArray(list)) return list.indexOf(item) > -1;
+    const off = (cfg && cfg['off' + kind]) || [];
+    return off.indexOf(item) < 0;
+  };
   const blockers = (cfg, code) => {
-    const set = (k) => new Set((cfg && cfg[k]) || []), out = [];
-    tagsIn(code).forEach((t) => { if (set('offTags').has(t)) out.push('<' + t + '>'); });
-    attrsIn(code).forEach((a) => { if (set('offAttrs').has(a)) out.push(a + ' attribute'); });
-    propsIn(code).forEach((p) => { if (set('offProps').has(p)) out.push(p + ' property'); });
-    valuesIn(code).forEach((v) => { if (set('offValues').has(v)) out.push('value ' + v); });
+    const out = [];
+    tagsIn(code).forEach((t) => { if (!isUsed(cfg, 'Tags', t)) out.push('<' + t + '>'); });
+    attrsIn(code).forEach((a) => { if (!isUsed(cfg, 'Attrs', a)) out.push(a + ' attribute'); });
+    propsIn(code).forEach((p) => { if (!isUsed(cfg, 'Props', p)) out.push(p + ' property'); });
+    valuesIn(code).forEach((v) => { if (!isUsed(cfg, 'Values', v)) out.push('value ' + v); });
     return out;
   };
-
-  /* the snippets and build puzzles a game with these settings can use */
   function bank(cfg) {
     const off = new Set(cfg.off || []);
     const tagOk = (code) => blockers(cfg, code).length === 0;
@@ -211,5 +216,5 @@
     return { valid, broken, categories, blueprints };
   }
 
-  root.TAGSTORM = { PACKS: HTML_PACKS, BLUEPRINTS: BUILD_BLUEPRINTS, THEMES: ARENA_THEMES, defaults, tagsIn, attrsIn, propsIn, valuesIn, blockers, bank, MIN_VALID: 4, MIN_BROKEN: 3 };
+  root.TAGSTORM = { PACKS: HTML_PACKS, BLUEPRINTS: BUILD_BLUEPRINTS, THEMES: ARENA_THEMES, defaults, tagsIn, attrsIn, propsIn, valuesIn, blockers, isUsed, bank, MIN_VALID: 4, MIN_BROKEN: 3 };
 })(typeof window !== 'undefined' ? window : globalThis);

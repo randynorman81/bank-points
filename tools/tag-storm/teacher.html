@@ -59,6 +59,7 @@ details.pk>summary .more{margin-left:auto;color:var(--soft);font-size:12px}
 .snip.off{opacity:.45}.snip.off code{text-decoration:line-through}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:100px;padding:4px 11px;cursor:pointer;font:700 12.5px ui-monospace,monospace}
+.chip.on{background:#0f2a1e;color:#6EE7B7;border-color:#2f7d54}
 .chip.off{background:#2a1418;color:#FCA5A5;border-color:#7f2a35;text-decoration:line-through}
 .save{position:sticky;bottom:0;background:var(--panel);border:1px solid var(--acc);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;z-index:4}
 #login{max-width:340px;margin:12vh auto;background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:24px}
@@ -271,7 +272,26 @@ function detail(email) {
 /* ---------------------------- game options ---------------------------- */
 function copy(o) { return JSON.parse(JSON.stringify(o)); }
 function saved(target) { return target === "all" ? DATA.config.all : (DATA.config.classes[target] || DATA.config.all); }
-function ensureDraft() { if (!DRAFT) { DRAFT = Object.assign(T.defaults(), copy(saved(TARGET))); DIRTY = false; } }
+function ensureDraft() {
+  if (DRAFT) return;
+  var raw = copy(saved(TARGET)), isNew = !raw || !Object.keys(raw).length;
+  DRAFT = Object.assign(T.defaults(), raw); DIRTY = false;
+  if (isNew) { DRAFT.useTags = []; DRAFT.useAttrs = []; DRAFT.useProps = []; DRAFT.useValues = []; }
+  else { /* older settings: turn the "off" lists into selections so the page shows what the game is using */
+    [["Tags", "offTags"], ["Attrs", "offAttrs"], ["Props", "offProps"], ["Values", "offValues"]].forEach(function (p) {
+      if (!Array.isArray(DRAFT["use" + p[0]])) DRAFT["use" + p[0]] = foundItems(p[0]).filter(function (x) { return (DRAFT[p[1]] || []).indexOf(x) < 0; });
+    });
+  }
+}
+/* every tag, attribute, property or value that appears in a snippet in the game */
+function foundItems(kind) {
+  var out = [];
+  allSnippets().forEach(function (code) {
+    var list = kind === "Tags" ? T.tagsIn(code) : kind === "Attrs" ? T.attrsIn(code) : kind === "Props" ? T.propsIn(code) : T.valuesIn(code);
+    list.forEach(function (x) { if (out.indexOf(x) < 0) out.push(x); });
+  });
+  return out.sort();
+}
 function allSnippets() {
   var list = [];
   Object.keys(T.PACKS).forEach(function (k) { T.PACKS[k].valid.concat(T.PACKS[k].broken).forEach(function (x) { list.push(x.code); }); });
@@ -286,11 +306,9 @@ function countLine() {
   return { ok: ok, text: "<b>" + b.valid.length + "</b> correct and <b>" + b.broken.length + "</b> broken snippets in play, <b>" + (DRAFT.modes.BUILD ? b.blueprints.length : 0) + "</b> build puzzles." + (ok ? "" : " <span style='color:var(--bad)'>Turn more on: at least " + T.MIN_VALID + " correct and " + T.MIN_BROKEN + " broken.</span>") };
 }
 function chipBox(title, note, kind, key, found) {
-  var counts = {}, c = DRAFT;
-  found.forEach(function (x) { counts[x] = (counts[x] || 0) + 1; });
-  var names = Object.keys(counts).sort();
-  return "<div class='box'><h2>" + title + "</h2><p class='note'>" + note + "</p><div class='row' style='margin-bottom:8px'><button class='btn sm' data-on='" + kind + "'>Turn all " + title.toLowerCase() + " on</button></div><div class='chips'>" +
-    names.map(function (x) { var off = c[key].indexOf(x) > -1; return "<button class='chip" + (off ? " off" : "") + "' data-" + kind + "='" + esc(x) + "' aria-pressed='" + !off + "' title='" + counts[x] + " snippet(s)'>" + esc(x) + "</button>"; }).join("") + "</div></div>";
+  var c = DRAFT, names = found.filter(function (x, i, a) { return a.indexOf(x) === i; }).sort();
+  return "<div class='box'><h2>" + title + "</h2><p class='note'>" + note + "</p><div class='row' style='margin-bottom:8px'><button class='btn sm' data-selall='" + kind + "'>Select all</button> <button class='btn sm' data-clear='" + kind + "'>Clear all</button></div><div class='chips'>" +
+    names.map(function (x) { var on = (c[key] || []).indexOf(x) > -1; return "<button class='chip" + (on ? " on" : "") + "' data-" + kind + "='" + esc(x) + "' aria-pressed='" + on + "'>" + esc(x) + "</button>"; }).join("") + "</div></div>";
 }
 function optionsHTML() {
   ensureDraft();
@@ -300,11 +318,10 @@ function optionsHTML() {
   h += "<div class='box'><h2>Class access</h2><label class='ck'><input type='checkbox' data-opt='open'" + (c.open ? " checked" : "") + "> <b>Tag Storm is open for students</b></label>" +
     "<div class='row' style='margin-top:10px;align-items:stretch'><label class='f' style='flex:1;min-width:200px'>Game title<input type='text' data-opt='title' maxlength='40' value='" + esc(c.title) + "'></label><label class='f' style='flex:3;min-width:240px'>Message on the start screen<input type='text' data-opt='message' maxlength='200' placeholder='e.g. Today: beat level 5 on Dean&#39;s List' value='" + esc(c.message) + "'></label></div></div>";
   var tags = {}; allSnippets().forEach(function (code) { T.tagsIn(code).forEach(function (t) { tags[t] = (tags[t] || 0) + 1; }); });
-  h += "<div class='box'><h2>Tags</h2><p class='note'>Click a tag to take it out of the game. Every snippet and build puzzle that uses it is removed.</p><div class='row' style='margin-bottom:8px'><button class='btn sm' id='tagsOn'>Turn all tags on</button></div><div class='chips'>" +
-    Object.keys(tags).sort().map(function (t) { var off = c.offTags.indexOf(t) > -1; return "<button class='chip" + (off ? " off" : "") + "' data-tag='" + esc(t) + "' aria-pressed='" + !off + "' title='" + tags[t] + " snippet(s)'>&lt;" + esc(t) + "&gt;</button>"; }).join("") + "</div></div>";
-  h += chipBox("Attributes", "Click an attribute (like class or href) to take it out of the game. Every snippet that uses it is removed.", "attr", "offAttrs", allSnippets().flatMap(function (code) { return T.attrsIn(code); }));
-  h += chipBox("Properties", "Click a CSS property (like color or font-size) to take it out. Every snippet that uses it is removed.", "prop", "offProps", allSnippets().flatMap(function (code) { return T.propsIn(code); }));
-  h += chipBox("Values", "Click a CSS value (like red or center) to take it out. Every snippet that uses it is removed.", "value", "offValues", allSnippets().flatMap(function (code) { return T.valuesIn(code); }));
+  h += chipBox("Tags", "Click a tag to use it. Only the tags you select can appear in the game. Snippets and build puzzles that use an unselected tag are left out.", "tag", "useTags", foundItems("Tags"));
+  h += chipBox("Attributes", "Click an attribute (like class or href) to use it. Snippets that use an unselected attribute are left out.", "attr", "useAttrs", foundItems("Attrs"));
+  h += chipBox("Properties", "Click a CSS property (like color or font-size) to use it. Snippets that use an unselected property are left out.", "prop", "useProps", foundItems("Props"));
+  h += chipBox("Values", "Click a CSS value (like red or center) to use it. Snippets that use an unselected value are left out.", "value", "useValues", foundItems("Values"));
   h += "<div class='box'><h2>Topics and snippets</h2><p class='note'>Tick a topic to use it. Open it to switch single snippets off. <span style='color:#6EE7B7'>Green</span> is correct code, <span style='color:#FCA5A5'>red</span> is a bug.</p>" +
     Object.keys(T.PACKS).map(function (k) {
       var p = T.PACKS[k], on = c.packs.indexOf(k) > -1, offN = p.valid.concat(p.broken).filter(function (x) { return c.off.indexOf(x.code) > -1 || T.tagsIn(x.code).some(function (t) { return c.offTags.indexOf(t) > -1; }); }).length;
@@ -343,10 +360,13 @@ function bindOptions() {
   var toggle = function (list, v, on) { var i = list.indexOf(v); if (on && i < 0) list.push(v); if (!on && i > -1) list.splice(i, 1); };
   Array.prototype.forEach.call(main.querySelectorAll("[data-pack]"), function (el) { el.onclick = function (e) { e.stopPropagation(); }; el.onchange = function () { toggle(DRAFT.packs, el.getAttribute("data-pack"), el.checked); changed(true); }; });
   Array.prototype.forEach.call(main.querySelectorAll("[data-snip]"), function (el) { el.onchange = function () { toggle(DRAFT.off, el.getAttribute("data-snip"), !el.checked); changed(true); }; });
-  Array.prototype.forEach.call(main.querySelectorAll("[data-tag]"), function (el) { el.onclick = function () { var t = el.getAttribute("data-tag"); toggle(DRAFT.offTags, t, DRAFT.offTags.indexOf(t) < 0); changed(true); }; });
-  [["attr", "offAttrs"], ["prop", "offProps"], ["value", "offValues"]].forEach(function (pair) {
-    Array.prototype.forEach.call(main.querySelectorAll("[data-" + pair[0] + "]"), function (el) { el.onclick = function () { var v = el.getAttribute("data-" + pair[0]); toggle(DRAFT[pair[1]], v, DRAFT[pair[1]].indexOf(v) < 0); changed(true); }; });
-    var on = main.querySelector("[data-on='" + pair[0] + "']"); if (on) on.onclick = function () { DRAFT[pair[1]] = []; changed(true); };
+  /* click a chip to use it or stop using it; Select all / Clear all work on the whole box */
+  [["tag", "useTags", "Tags"], ["attr", "useAttrs", "Attrs"], ["prop", "useProps", "Props"], ["value", "useValues", "Values"]].forEach(function (k) {
+    Array.prototype.forEach.call(main.querySelectorAll("[data-" + k[0] + "]"), function (el) {
+      el.onclick = function () { var v = el.getAttribute("data-" + k[0]); toggle(DRAFT[k[1]], v, DRAFT[k[1]].indexOf(v) < 0); changed(true); };
+    });
+    Array.prototype.forEach.call(main.querySelectorAll("[data-selall='" + k[0] + "']"), function (el) { el.onclick = function () { DRAFT[k[1]] = foundItems(k[2]); changed(true); }; });
+    Array.prototype.forEach.call(main.querySelectorAll("[data-clear='" + k[0] + "']"), function (el) { el.onclick = function () { DRAFT[k[1]] = []; changed(true); }; });
   });
   Array.prototype.forEach.call(main.querySelectorAll("[data-mode]"), function (el) { el.onchange = function () { DRAFT.modes[el.getAttribute("data-mode")] = el.checked; changed(false); }; });
   Array.prototype.forEach.call(main.querySelectorAll("[data-opt]"), function (el) {
@@ -359,7 +379,6 @@ function bindOptions() {
   Array.prototype.forEach.call(main.querySelectorAll("[data-rm]"), function (el) { el.onclick = function () { DRAFT[el.getAttribute("data-rm")].splice(+el.getAttribute("data-i"), 1); changed(true); }; });
   $("avAdd").onclick = function () { var c = $("avCode").value.trim(); if (!c) return; DRAFT.customValid.push({ code: c, cat: $("avCat").value.trim() || "Custom" }); changed(true); };
   $("abAdd").onclick = function () { var c = $("abCode").value.trim(); if (!c) return; DRAFT.customBroken.push({ code: c, reason: $("abWhy").value.trim() || "Syntax error in this snippet." }); changed(true); };
-  $("tagsOn").onclick = function () { DRAFT.offTags = []; changed(true); };
   $("defaults").onclick = function () { DRAFT = T.defaults(); changed(true); };
   $("undo").onclick = function () { DRAFT = null; DIRTY = false; var y = window.scrollY; render(); window.scrollTo(0, y); };
   $("save").onclick = function () { save({ action: "adminSaveConfig", target: TARGET, config: DRAFT }, "Saved. Students get it on their next game."); };
