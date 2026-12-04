@@ -132,7 +132,8 @@ if (!window.TAGSTORM) (function () {
 const T = window.TAGSTORM, $ = id => document.getElementById(id);
 const W = 960, H = 540, TOP = 62, FLOOR = 502, PX = 190;
 const MONO = '"JetBrains Mono", Consolas, monospace';
-const cv = $("game"), g = cv.getContext("2d");
+const cv = $("game");
+let g = cv.getContext("2d");
 
 const store = {
   get(k, d) { try { const v = localStorage.getItem("sm_" + k); return v === null ? d : v; } catch (e) { return d; } },
@@ -183,17 +184,17 @@ const PLANES = [
 ];
 
 const DIFFS = {
-  cadet: { name: "Cadet", note: "Slower, 5 hearts", speed: 175, hearts: 5, mult: 1 },
-  pilot: { name: "Pilot", note: "Normal, 4 hearts", speed: 220, hearts: 4, mult: 2 },
-  ace: { name: "Ace", note: "Fast, 3 hearts", speed: 275, hearts: 3, mult: 3 }
+  cadet: { name: "Cadet", note: "Slowest, 5 hearts", speed: 135, hearts: 5, mult: 1 },
+  pilot: { name: "Pilot", note: "Normal, 4 hearts", speed: 170, hearts: 4, mult: 2 },
+  ace: { name: "Ace", note: "Fast, 3 hearts", speed: 230, hearts: 3, mult: 3 }
 };
 /* the five legs of a flight: how many right catches clears each, and whether only one topic counts */
 const LEGS = [
   { goal: 6, hunt: false, hue: 230, speed: 1 },
-  { goal: 6, hunt: true, hue: 285, speed: 1.05 },
-  { goal: 8, hunt: false, hue: 175, speed: 1.1 },
-  { goal: 7, hunt: true, hue: 335, speed: 1.15 },
-  { goal: 10, hunt: false, hue: 20, speed: 1.24 }
+  { goal: 6, hunt: true, hue: 285, speed: 1.03 },
+  { goal: 8, hunt: false, hue: 175, speed: 1.06 },
+  { goal: 7, hunt: true, hue: 335, speed: 1.09 },
+  { goal: 10, hunt: false, hue: 20, speed: 1.14 }
 ];
 const TOTAL = LEGS.reduce((n, l) => n + l.goal, 0);
 
@@ -280,6 +281,7 @@ function setLeg(n) {
     if (cats.length >= 2) S.target = any(cats);
   }
 }
+const floatY = i => i.y + Math.sin(S.t * 1.1 + i.bob) * 2.5;
 const mission = () => (S.target ? "FLY INTO ONLY: " + S.target.toUpperCase() : "FLY INTO CORRECT CODE");
 
 /* long code goes on two or three lines so a bubble never gets too wide */
@@ -300,8 +302,8 @@ function makeCode(wantRight) {
   else if (others.length && Math.random() < 0.45) { e = any(others); why = "That code is fine, but it is " + e.cat + ", not " + S.target + "."; }
   else { e = any(bank.broken); why = e.reason; }
   const lines = wrap(e.code, 24);
-  g.font = "800 17px " + MONO;
-  const w = Math.max(...lines.map(l => g.measureText(l).width)) + 30, h = lines.length * 22 + 18;
+  g.font = "800 20px " + MONO;
+  const w = Math.max(...lines.map(l => g.measureText(l).width)) + 34, h = lines.length * 26 + 20;
   return { kind: "code", code: e.code, lines, ok, why, w, h, x: W + 20, y: 270, bob: rnd(0, 6) };
 }
 function pickRight() {
@@ -363,7 +365,7 @@ function step(dt) {
     if (i.x + i.w < -20) { items.splice(n, 1); continue; }
     if (S.mode !== "play" || items !== S.items) break;
     if (i.kind === "code") {
-      const cy = i.y + Math.sin(S.t * 2.4 + i.bob) * 5;
+      const cy = floatY(i);
       if (me.r > i.x + 4 && me.l < i.x + i.w - 4 && me.b > cy - i.h / 2 + 3 && me.t < cy + i.h / 2 - 3) { items.splice(n, 1); touchCode(i); }
     } else if (!i.hit && S.inv <= 0 && me.r > i.x && me.l < i.x + i.w) {
       /* the tower narrows to a point */
@@ -414,6 +416,17 @@ function backdrop(hue, d) {
   });
   g.fillStyle = "hsl(" + hue + ",95%,68%)"; g.fillRect(0, TOP - 2, W, 2); g.fillRect(0, FLOOR, W, 2);
 }
+const PAD = 14;
+/* right and wrong bubbles look the same: reading the code is the game */
+function bubble(i, k) {
+  const pic = document.createElement("canvas"), main = g;
+  pic.width = Math.ceil((i.w + PAD * 2) * k); pic.height = Math.ceil((i.h + PAD * 2) * k); pic.k = k;
+  g = pic.getContext("2d"); g.scale(k, k);
+  round(PAD, PAD, i.w, i.h, 13); g.fillStyle = "#080b20"; g.fill();
+  g.lineWidth = 2.5; g.strokeStyle = "#ffd23f"; g.shadowColor = "#ffd23f"; g.shadowBlur = 10; g.stroke(); g.shadowBlur = 0;
+  i.lines.forEach((l, n) => text(l, PAD + i.w / 2, PAD + i.h / 2 - (i.lines.length - 1) * 13 + n * 26, 20, "#ffffff", "center"));
+  g = main; return pic;
+}
 function drawPlane(c, p, x, y, tilt, scale) { c.save(); c.translate(x, y); c.rotate(tilt); c.scale(scale, scale); c.lineJoin = "round"; p.draw(c); c.restore(); }
 function draw() {
   const playing = S.mode !== "menu";
@@ -428,11 +441,9 @@ function draw() {
       g.beginPath(); g.moveTo(i.x, base); g.lineTo(i.x, neck); g.lineTo(i.x + i.w / 2, end); g.lineTo(i.x + i.w, neck); g.lineTo(i.x + i.w, base); g.closePath();
       g.fillStyle = "#05060f"; g.fill(); g.lineWidth = 3; g.strokeStyle = "hsl(" + hue + ",95%,72%)"; g.stroke();
     } else {
-      const y = i.y + Math.sin(S.t * 2.4 + i.bob) * 5;
-      /* right and wrong bubbles look the same: reading the code is the game */
-      round(i.x, y - i.h / 2, i.w, i.h, 12); g.fillStyle = "rgba(8,11,32,0.92)"; g.fill();
-      g.lineWidth = 2.5; g.strokeStyle = "#ffd23f"; g.shadowColor = "#ffd23f"; g.shadowBlur = 10; g.stroke(); g.shadowBlur = 0;
-      i.lines.forEach((l, n) => text(l, i.x + i.w / 2, y - (i.lines.length - 1) * 11 + n * 22, 17, "#ffffff", "center"));
+      const k = g.getTransform().a;
+      if (!i.pic || i.pic.k !== k) i.pic = bubble(i, k);
+      g.drawImage(i.pic, i.x - PAD, floatY(i) - i.h / 2 - PAD, i.pic.width / k, i.pic.height / k);
     }
   });
   if (!(S.inv > 0 && Math.floor(S.t * 14) % 2)) drawPlane(g, plane, PX, S.y, Math.max(-0.45, Math.min(0.45, S.vy / 650)), 1);
@@ -469,9 +480,11 @@ function fit() {
   g.setTransform(s * r, 0, 0, s * r, 0, 0);
 }
 addEventListener("resize", fit); fit();
-let last = 0;
+let last = 0, smooth = 1 / 60;
 function frame(now) {
-  const dt = Math.min(0.033, (now - last) / 1000 || 0); last = now;
+  const raw = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+  smooth += (raw - smooth) * 0.12;
+  const dt = Math.abs(raw - smooth) > 0.012 ? raw : smooth;
   if (S.mode === "play") { step(dt); Sound.music(); }
   else if (S.mode === "menu") S.t += dt;
   else if (S.mode === "end") { S.bits.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; }); S.bits = S.bits.filter(b => b.life > 0); }
