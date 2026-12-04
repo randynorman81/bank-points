@@ -278,12 +278,19 @@ function allSnippets() {
   return list.concat(DRAFT.customValid.map(function (x) { return x.code; }), DRAFT.customBroken.map(function (x) { return x.code; }));
 }
 function snippet(code, ok, title) {
-  var byTag = T.tagsIn(code).filter(function (t) { return DRAFT.offTags.indexOf(t) > -1; }), off = DRAFT.off.indexOf(code) > -1 || byTag.length;
-  return "<label class='snip " + (ok ? "ok" : "bug") + (off ? " off" : "") + "' title='" + esc(byTag.length ? "Off because the tag " + byTag.join(", ") + " is turned off" : title) + "'><input type='checkbox' data-snip='" + esc(code) + "'" + (off ? "" : " checked") + (byTag.length ? " disabled" : "") + "><code>" + esc(code) + "</code></label>";
+  var byTag = T.blockers(DRAFT, code), off = DRAFT.off.indexOf(code) > -1 || byTag.length;
+  return "<label class='snip " + (ok ? "ok" : "bug") + (off ? " off" : "") + "' title='" + esc(byTag.length ? "Off because " + byTag.join(", ") + " is turned off" : title) + "'><input type='checkbox' data-snip='" + esc(code) + "'" + (off ? "" : " checked") + (byTag.length ? " disabled" : "") + "><code>" + esc(code) + "</code></label>";
 }
 function countLine() {
   var b = T.bank(DRAFT), ok = b.valid.length >= T.MIN_VALID && b.broken.length >= T.MIN_BROKEN;
   return { ok: ok, text: "<b>" + b.valid.length + "</b> correct and <b>" + b.broken.length + "</b> broken snippets in play, <b>" + (DRAFT.modes.BUILD ? b.blueprints.length : 0) + "</b> build puzzles." + (ok ? "" : " <span style='color:var(--bad)'>Turn more on: at least " + T.MIN_VALID + " correct and " + T.MIN_BROKEN + " broken.</span>") };
+}
+function chipBox(title, note, kind, key, found) {
+  var counts = {}, c = DRAFT;
+  found.forEach(function (x) { counts[x] = (counts[x] || 0) + 1; });
+  var names = Object.keys(counts).sort();
+  return "<div class='box'><h2>" + title + "</h2><p class='note'>" + note + "</p><div class='row' style='margin-bottom:8px'><button class='btn sm' data-on='" + kind + "'>Turn all " + title.toLowerCase() + " on</button></div><div class='chips'>" +
+    names.map(function (x) { var off = c[key].indexOf(x) > -1; return "<button class='chip" + (off ? " off" : "") + "' data-" + kind + "='" + esc(x) + "' aria-pressed='" + !off + "' title='" + counts[x] + " snippet(s)'>" + esc(x) + "</button>"; }).join("") + "</div></div>";
 }
 function optionsHTML() {
   ensureDraft();
@@ -295,6 +302,9 @@ function optionsHTML() {
   var tags = {}; allSnippets().forEach(function (code) { T.tagsIn(code).forEach(function (t) { tags[t] = (tags[t] || 0) + 1; }); });
   h += "<div class='box'><h2>Tags</h2><p class='note'>Click a tag to take it out of the game. Every snippet and build puzzle that uses it is removed.</p><div class='row' style='margin-bottom:8px'><button class='btn sm' id='tagsOn'>Turn all tags on</button></div><div class='chips'>" +
     Object.keys(tags).sort().map(function (t) { var off = c.offTags.indexOf(t) > -1; return "<button class='chip" + (off ? " off" : "") + "' data-tag='" + esc(t) + "' aria-pressed='" + !off + "' title='" + tags[t] + " snippet(s)'>&lt;" + esc(t) + "&gt;</button>"; }).join("") + "</div></div>";
+  h += chipBox("Attributes", "Click an attribute (like class or href) to take it out of the game. Every snippet that uses it is removed.", "attr", "offAttrs", allSnippets().flatMap(function (code) { return T.attrsIn(code); }));
+  h += chipBox("Properties", "Click a CSS property (like color or font-size) to take it out. Every snippet that uses it is removed.", "prop", "offProps", allSnippets().flatMap(function (code) { return T.propsIn(code); }));
+  h += chipBox("Values", "Click a CSS value (like red or center) to take it out. Every snippet that uses it is removed.", "value", "offValues", allSnippets().flatMap(function (code) { return T.valuesIn(code); }));
   h += "<div class='box'><h2>Topics and snippets</h2><p class='note'>Tick a topic to use it. Open it to switch single snippets off. <span style='color:#6EE7B7'>Green</span> is correct code, <span style='color:#FCA5A5'>red</span> is a bug.</p>" +
     Object.keys(T.PACKS).map(function (k) {
       var p = T.PACKS[k], on = c.packs.indexOf(k) > -1, offN = p.valid.concat(p.broken).filter(function (x) { return c.off.indexOf(x.code) > -1 || T.tagsIn(x.code).some(function (t) { return c.offTags.indexOf(t) > -1; }); }).length;
@@ -334,6 +344,10 @@ function bindOptions() {
   Array.prototype.forEach.call(main.querySelectorAll("[data-pack]"), function (el) { el.onclick = function (e) { e.stopPropagation(); }; el.onchange = function () { toggle(DRAFT.packs, el.getAttribute("data-pack"), el.checked); changed(true); }; });
   Array.prototype.forEach.call(main.querySelectorAll("[data-snip]"), function (el) { el.onchange = function () { toggle(DRAFT.off, el.getAttribute("data-snip"), !el.checked); changed(true); }; });
   Array.prototype.forEach.call(main.querySelectorAll("[data-tag]"), function (el) { el.onclick = function () { var t = el.getAttribute("data-tag"); toggle(DRAFT.offTags, t, DRAFT.offTags.indexOf(t) < 0); changed(true); }; });
+  [["attr", "offAttrs"], ["prop", "offProps"], ["value", "offValues"]].forEach(function (pair) {
+    Array.prototype.forEach.call(main.querySelectorAll("[data-" + pair[0] + "]"), function (el) { el.onclick = function () { var v = el.getAttribute("data-" + pair[0]); toggle(DRAFT[pair[1]], v, DRAFT[pair[1]].indexOf(v) < 0); changed(true); }; });
+    var on = main.querySelector("[data-on='" + pair[0] + "']"); if (on) on.onclick = function () { DRAFT[pair[1]] = []; changed(true); };
+  });
   Array.prototype.forEach.call(main.querySelectorAll("[data-mode]"), function (el) { el.onchange = function () { DRAFT.modes[el.getAttribute("data-mode")] = el.checked; changed(false); }; });
   Array.prototype.forEach.call(main.querySelectorAll("[data-opt]"), function (el) {
     el.oninput = el.onchange = function () {

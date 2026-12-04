@@ -165,7 +165,7 @@
 
   const defaults = () => ({
     open: true, title: 'TAG STORM', message: '',
-    packs: Object.keys(HTML_PACKS), off: [], offTags: [], customValid: [], customBroken: [], customOnly: false,
+    packs: Object.keys(HTML_PACKS), off: [], offTags: [], offAttrs: [], offProps: [], offValues: [], customValid: [], customBroken: [], customOnly: false,
     modes: { VALID: true, CATEGORY: true, BUILD: true, BOSS: true },
     theme: 'cyber', speedMult: 1.0, diffLock: 'unlock',
     ecEnabled: true, ecFreshmanMax: 5, ecDeansMax: 10, ecInsaneMax: 15
@@ -173,11 +173,28 @@
 
   /* the HTML tag names a snippet uses */
   const tagsIn = (code) => Array.from(new Set((String(code).match(/<\/?[a-zA-Z][a-zA-Z0-9-]*/g) || []).map((t) => t.replace(/[<\/]/g, '').toLowerCase())));
+  /* attributes: the name before = in every opening tag, e.g. class, href, src, alt, style */
+  const attrsIn = (code) => Array.from(new Set((String(code).match(/<[a-zA-Z][^>]*>/g) || []).flatMap((tag) => (tag.match(/\s[a-zA-Z][a-zA-Z0-9-]*\s*=/g) || []).map((a) => a.replace(/[\s=]/g, '').toLowerCase()))));
+  /* the style="..." attribute text, for properties and values */
+  const styleTextsIn = (code) => (String(code).match(/style\s*=\s*("[^"]*"|'[^']*')/gi) || []).map((s) => s.replace(/^style\s*=\s*/i, '').slice(1, -1));
+  /* CSS properties: the name before a colon, e.g. color, font-size */
+  const propsIn = (code) => Array.from(new Set(styleTextsIn(code).flatMap((s) => (s.match(/[a-zA-Z-]+\s*:/g) || []).map((p) => p.replace(/\s*:$/, '').toLowerCase()))));
+  /* CSS values: the words after a colon, e.g. red, center, 20px, bold */
+  const valuesIn = (code) => Array.from(new Set(styleTextsIn(code).flatMap((s) => (s.match(/:[^;]*/g) || []).flatMap((d) => d.slice(1).trim().split(/\s+/).map((v) => v.replace(/[;!]/g, '').toLowerCase()).filter(Boolean)))));
+  /* everything that switches a snippet off, so the teacher page can say why */
+  const blockers = (cfg, code) => {
+    const set = (k) => new Set((cfg && cfg[k]) || []), out = [];
+    tagsIn(code).forEach((t) => { if (set('offTags').has(t)) out.push('<' + t + '>'); });
+    attrsIn(code).forEach((a) => { if (set('offAttrs').has(a)) out.push(a + ' attribute'); });
+    propsIn(code).forEach((p) => { if (set('offProps').has(p)) out.push(p + ' property'); });
+    valuesIn(code).forEach((v) => { if (set('offValues').has(v)) out.push('value ' + v); });
+    return out;
+  };
 
   /* the snippets and build puzzles a game with these settings can use */
   function bank(cfg) {
-    const off = new Set(cfg.off || []), offTags = new Set(cfg.offTags || []);
-    const tagOk = (code) => !tagsIn(code).some((t) => offTags.has(t));
+    const off = new Set(cfg.off || []);
+    const tagOk = (code) => blockers(cfg, code).length === 0;
     const on = (code) => !off.has(code) && tagOk(code);
     const keys = (cfg.packs || []).filter((k) => HTML_PACKS[k]);
     const customV = (cfg.customValid || []).map((v) => ({ code: v.code, cat: v.cat || 'Custom', pack: 'custom' }));
@@ -194,5 +211,5 @@
     return { valid, broken, categories, blueprints };
   }
 
-  root.TAGSTORM = { PACKS: HTML_PACKS, BLUEPRINTS: BUILD_BLUEPRINTS, THEMES: ARENA_THEMES, defaults, tagsIn, bank, MIN_VALID: 4, MIN_BROKEN: 3 };
+  root.TAGSTORM = { PACKS: HTML_PACKS, BLUEPRINTS: BUILD_BLUEPRINTS, THEMES: ARENA_THEMES, defaults, tagsIn, attrsIn, propsIn, valuesIn, blockers, bank, MIN_VALID: 4, MIN_BROKEN: 3 };
 })(typeof window !== 'undefined' ? window : globalThis);
