@@ -146,6 +146,15 @@
       <tr><td>A whole heading</td><td>Around the heading tags, or just inside them</td></tr>
     </tbody></table></div></div>
   <div class="callout">Nest them like boxes.<span>If you open <code>a</code> and then open <code>strong</code>, you must close <code>strong</code> first and <code>a</code> second. The last tag opened is the first one closed.</span></div>
+  <h3 style="color:#fff;margin:26px 0 8px">Make an image a link</h3>
+  <p class="story">A picture can be a link too, and it is one of the most common kinds of link on the web. An img tag does nothing when you click it. To make the picture clickable, wrap the whole img tag inside an a tag, the same way you wrapped words. Press the buttons to compare.</p>
+  <div class="pickrow" id="imgPick"><button class="on" data-k="plain">Picture alone</button><button data-k="link">Picture as a link</button></div>
+  <div class="demo">
+    <div class="box"><h4>Code</h4><div class="codeblk" id="imgCode" style="margin:0"></div></div>
+    <div class="box"><h4>What the browser shows</h4><div class="out" id="imgOut"></div></div>
+  </div>
+  <div class="callout">Wrap the whole img tag.<span>The img tag has no closing tag of its own, so the a tag goes around it: an opening <code>&lt;a&gt;</code>, then the <code>&lt;img&gt;</code> tag, then <code>&lt;/a&gt;</code>. Clicking anywhere on the picture follows the link.</span></div>
+  <div class="callout">A picture link still needs alt text.<span>The alt description is what a screen reader reads aloud, so describe the picture in the alt, even when the picture is a link.</span></div>
 </div></section>
 
 <section class="part"><div class="wrap">
@@ -199,6 +208,28 @@
   }
   Array.prototype.forEach.call(row.children, function (b) { b.onclick = function () { draw(b.getAttribute("data-t")); }; });
   draw("cur");
+})();
+(function(){
+  var SRC = "https://picsum.photos/id/237/300/200", BIG = "https://picsum.photos/id/237/1200/800";
+  var ALT = "A black puppy sitting and looking at the camera";
+  var code = document.getElementById("imgCode"), out = document.getElementById("imgOut"), pick = document.getElementById("imgPick");
+  var STYLE = "width: 200px; border: 4px solid navy;";
+  var IMG = '<img src="' + SRC + '" alt="' + ALT + '" style="' + STYLE + '">';
+  var TAG = '<span class="t">&lt;img</span> <span class="at">src</span>=<span class="t">"</span><span class="vl">' + SRC + '</span><span class="t">"</span> <span class="at">alt</span>=<span class="t">"</span><span class="vl">' + ALT + '</span><span class="t">"</span> <span class="at">style</span>=<span class="t">"</span><span class="vl">' + STYLE + '</span><span class="t">"</span><span class="t">&gt;</span>';
+  var OPEN = '<span class="t">&lt;a</span> <span class="at">href</span>=<span class="t">"</span><span class="vl">' + BIG + '</span><span class="t">"</span><span class="t">&gt;</span>';
+  var CLOSE = '<span class="t">&lt;/a&gt;</span>';
+  function draw(k) {
+    Array.prototype.forEach.call(pick.children, function (b) { b.classList.toggle("on", b.getAttribute("data-k") === k); });
+    if (k === "plain") {
+      code.innerHTML = TAG;
+      out.innerHTML = IMG + '<div style="font-size:13px;color:#555;margin-top:8px">Clicking the picture does nothing.</div>';
+    } else {
+      code.innerHTML = OPEN + "<br>" + TAG + "<br>" + CLOSE;
+      out.innerHTML = '<a href="#" onclick="return false">' + IMG + '</a><div style="font-size:13px;color:#555;margin-top:8px">The picture is now a link. Clicking it would open the big photo.</div>';
+    }
+  }
+  Array.prototype.forEach.call(pick.children, function (b) { b.onclick = function () { draw(b.getAttribute("data-k")); }; });
+  draw("plain");
 })();
 (function(){
   var T = function (x) { return '<span class="t">' + x + '</span>'; };
