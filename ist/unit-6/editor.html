@@ -391,7 +391,7 @@ details summary{cursor:pointer;color:var(--soft);font-size:13px;margin:6px 0}
     <div class="sec"><h3>Honesty check</h3><div id="honestTxt" style="font-size:13px;color:var(--soft)">You can copy and paste code that is already in your own page. Anything from outside it (another website, the notes, a document, a classmate, or AI) is blocked, so type your own code and write your own words.</div><div id="honest" style="margin-top:8px;font-size:13px"></div></div>
     <div class="sec"><h3>Tags you used</h3><div class="chips" id="tags"></div></div>
     <div class="sec"><h3>My images</h3>
-      <div style="font-size:12px;color:var(--soft);margin-bottom:8px">Upload a picture, then click <b>Copy URL</b>. Type your own <b>img</b> tag and paste the URL as its <b>src</b>. Sign in first.</div>
+      <div id="imgNote" style="font-size:12px;color:var(--soft);margin-bottom:8px">Upload a picture, then click <b>Copy URL</b>. Type your own <b>img</b> tag and paste the URL as its <b>src</b>. Sign in first.</div>
       <input type="file" id="file" accept="image/png,image/jpeg,image/gif,image/webp">
       <div id="imgs"></div>
     </div>
@@ -527,8 +527,12 @@ var SANDBOX = !new URLSearchParams(location.search).get("lesson") && !SHOW_ALL &
 if (SANDBOX) {
   document.body.classList.add("sandbox");
   var sbs = document.createElement("style");
-  sbs.textContent = "body.sandbox #lesson,body.sandbox label:has(#lesson),body.sandbox #periodBtns,body.sandbox #who,body.sandbox #gbtn,body.sandbox #btnSubmit,body.sandbox #btnChecks,body.sandbox #cloudInd,body.sandbox #btnReset,body.sandbox #stepTick,body.sandbox #autoSc,body.sandbox #missBtn,body.sandbox #linkGuide{display:none!important}";
+  sbs.textContent = "body.sandbox #lesson,body.sandbox label:has(#lesson),body.sandbox #periodBtns,body.sandbox #who,body.sandbox #gbtn,body.sandbox #btnSubmit,body.sandbox #cloudInd,body.sandbox #btnReset,body.sandbox #stepTick,body.sandbox #autoSc,body.sandbox #missBtn,body.sandbox #linkGuide{display:none!important}";
+  sbs.textContent += "body.sandbox #side .sec:not(:has(#imgs)){display:none!important}body.sandbox #btnChecks{display:inline-flex!important}";
   document.head.appendChild(sbs);
+  /* sandbox only: the preview may show pictures added in this page (blob links). Scripts stay blocked: no allow-scripts. */
+  $("prev").setAttribute("sandbox", "allow-same-origin allow-popups allow-popups-to-escape-sandbox");
+  $("imgNote").innerHTML = "Pictures you add here stay on this page until you close or reload it. Nothing is saved or uploaded. Click <b>Copy URL</b>, then type your own img tag and paste the URL as its src.";
   var sbn = document.createElement("span"); sbn.className = "status"; sbn.style.fontWeight = "600"; sbn.textContent = "Sandbox: practice here. Nothing is graded or turned in. For an assignment, use the Assignment button on its lesson page.";
   document.querySelector(".top .brand").insertAdjacentElement("afterend", sbn);
 }
@@ -1298,22 +1302,35 @@ $("mGo").addEventListener("click", function () {
 });
 
 /* ---------- images ---------- */
+var sbImages = [], sbSeq = 0;
+/* sandbox only: the picture stays in this page's memory as a temporary link; nothing is uploaded or saved */
+function sbAdd(file) {
+  shrink(file).then(function (o) {
+    sbSeq++;
+    sbImages.push({ id: "sb" + sbSeq, name: file.name, url: URL.createObjectURL(o.blob) });
+    renderImages(sbImages);
+    toast("Picture added. It stays here until you close this page.");
+  }).catch(function (e) { banner(e.message, "err"); });
+}
 function renderImages(list) {
   var h = "";
   list.forEach(function (im) {
-    var url = location.origin + API + "?img=" + im.id;
+    var url = im.url || (location.origin + API + "?img=" + im.id);
     h += '<div class="imgrow"><img src="' + esc(url) + '" alt=""><div class="nm" title="' + esc(im.name) + '">' + esc(im.name) + '</div><button class="btn sm" data-cp="' + esc(im.id) + '">Copy URL</button><button class="btn sm" data-del="' + esc(im.id) + '">✕</button></div>';
   });
   $("imgs").innerHTML = h;
 }
 $("imgs").addEventListener("click", function (e) {
   var b = e.target.closest("button"); if (!b) return;
-  var id = b.getAttribute("data-ins") || b.getAttribute("data-cp") || b.getAttribute("data-del"), url = location.origin + API + "?img=" + id;
+  var id = b.getAttribute("data-ins") || b.getAttribute("data-cp") || b.getAttribute("data-del");
+  var sbi = sbImages.filter(function (i) { return i.id === id; })[0];
+  var url = sbi ? sbi.url : location.origin + API + "?img=" + id;
   if (b.hasAttribute("data-ins")) {
     if (S.file !== "html") { S.buf.css = ta.value; S.file = "html"; ta.value = S.buf.html; markTabs(); }
     noteAuto(140 + url.length); ta.focus(); if (H.ORDER.indexOf(S.lesson) < H.ORDER.indexOf("6.6")) { ta.setRangeText('<img src="' + url + '" alt="describe your image here" style="width: 300px; border: 4px solid black;">', ta.selectionStart, ta.selectionEnd, "end"); onEdit(); toast("Inserted a picture. Write a real alt description and pick your own border."); }
     else { ta.setRangeText('<a href="https://www.example.com" target="_blank"><img src="' + url + '" alt="describe your image here" style="width: 300px;"></a>', ta.selectionStart, ta.selectionEnd, "end"); onEdit(); toast("Inserted a clickable image. Change the link address and write a real alt description."); }
-  } else if (b.hasAttribute("data-cp")) { clip = url; lsSet("u7:clip", url); lsSet("u7:cliplesson", S.lesson); try { navigator.clipboard.writeText(url); toast("URL copied. Paste it as the src of your own img tag."); } catch (er) {} }
+  } else if (b.hasAttribute("data-cp")) { clip = url; if (!SANDBOX) { lsSet("u7:clip", url); lsSet("u7:cliplesson", S.lesson); } try { navigator.clipboard.writeText(url); toast("URL copied. Paste it as the src of your own img tag."); } catch (er) {} }
+  else if (sbi) { sbImages = sbImages.filter(function (i) { return i.id !== id; }); renderImages(sbImages); }
   else if (confirm("Delete this image?")) api({ action: "deleteImage", id: id }).then(function (j) { if (j && j.ok) { S.cloud.images = S.cloud.images.filter(function (i) { return i.id !== id; }); renderImages(S.cloud.images); } else if (j && j.error) toast(j.error); });
 });
 function shrink(file) {
@@ -1334,6 +1351,7 @@ function shrink(file) {
 }
 $("file").addEventListener("change", function () {
   var f = this.files[0]; this.value = ""; if (!f) return;
+  if (SANDBOX) { sbAdd(f); return; }
   if (!S.cred) { banner("Sign in first, then upload your image.", "err"); return; }
   shrink(f).then(function (o) {
     var fr = new FileReader();

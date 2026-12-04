@@ -62,6 +62,34 @@ window.Play = (function () {
     draw(false);
   }
   /* a live code lab: cfg = { html, css (string or null), full (bool: the HTML box is a whole page), bootstrap (bool), tasks:[{t, test(d, w, src)}], onDone } */
+  /* the HTML editor's highlighter (ist/unit-6/syntax-colors.js), loaded once; labs still work without it */
+  var HL_BASE = "../unit-6/";
+  function loadOnce(src, cb) {
+    var s = document.createElement("script");
+    s.src = src; s.onload = cb; s.onerror = cb;
+    document.head.appendChild(s);
+  }
+  function loadHL(cb) {
+    if (window.SYNTAX) return cb();
+    var next = function () { loadOnce(HL_BASE + "syntax-colors.js", function () { cb(); }); };
+    if (window.HTMLCheck) next(); else loadOnce(HL_BASE + "html-check.js", next);
+  }
+  /* put a colored copy under a code box; the box itself stays a normal, editable textarea */
+  function wrapHL(ta, kind) {
+    var wrap = document.createElement("div"); wrap.className = "hlbox";
+    var pre = document.createElement("pre"); pre.className = "hlpre"; pre.setAttribute("aria-hidden", "true");
+    ta.parentNode.insertBefore(wrap, ta); wrap.appendChild(pre); wrap.appendChild(ta);
+    ta.classList.add("hlta");
+    function paint() {
+      var S = window.SYNTAX; if (!S) return;
+      pre.innerHTML = (kind === "css" ? S.css : S.html)(ta.value) + "\n ";
+      pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft;
+    }
+    ta.addEventListener("scroll", function () { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; });
+    ta.addEventListener("input", paint);
+    return paint;
+  }
+
   function codeLab(root, cfg) {
     var hasCss = cfg.css != null, done = false, timer = null;
     root.innerHTML = '<div class="lab2"><div class="ed"><label class="edl">' + (cfg.full ? "Your page (HTML)" : "HTML") + '</label><textarea class="ta" id="cl_html" spellcheck="false"></textarea>' + (hasCss ? '<label class="edl">CSS</label><textarea class="ta" id="cl_css" spellcheck="false"></textarea>' : "") + '<div class="opts"><button class="btn alt" id="cl_reset">Reset the code</button></div></div><div class="pv"><label class="edl">Live preview</label><iframe id="cl_fr" title="Preview" sandbox="allow-same-origin"></iframe></div></div><ul class="goal" id="cl_goals">' + cfg.tasks.map(function (t, i) { return '<li data-i="' + i + '">' + (i + 1) + '. ' + t.t + '</li>'; }).join("") + '</ul><div class="fb" id="cl_fb"></div>';
@@ -82,7 +110,13 @@ window.Play = (function () {
     }
     function later() { clearTimeout(timer); timer = setTimeout(run, 250); }
     th.addEventListener("input", later); if (hasCss) tc.addEventListener("input", later);
-    $("#cl_reset", root).onclick = function () { th.value = cfg.html; if (hasCss) tc.value = cfg.css; run(); };
+    var paints = [];
+    loadHL(function () {
+      paints.push(wrapHL(th, "html"));
+      if (hasCss) paints.push(wrapHL(tc, "css"));
+      paints.forEach(function (p) { p(); });
+    });
+    $("#cl_reset", root).onclick = function () { th.value = cfg.html; if (hasCss) tc.value = cfg.css; paints.forEach(function (p) { p(); }); run(); };
     run();
   }
   /* a Karel puzzle (needs ../karel/engine.js and ui.js): cfg = { world, starter, solution, hidden:[worlds], kopts, req:[html], rules:{mustUse:[], mustDefine:[], minComments:n, indent:true}, onDone } */
