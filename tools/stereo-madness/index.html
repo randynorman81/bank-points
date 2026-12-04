@@ -103,6 +103,30 @@
 <script src="../tag-storm/examples.js?v=20261205"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
+/* A file preview opens this page without its neighbour files. Keep the menu and game working with a short practice set. */
+if (!window.TAGSTORM) (function () {
+  const ok = (cat, code) => ({ cat, code }), no = (cat, code, reason) => ({ cat, code, reason });
+  const bank = {
+    valid: [
+      ok("HTML Basics", "<h1>Welcome</h1>"), ok("HTML Basics", "<p>Hello</p>"), ok("HTML Basics", "<strong>Wow</strong>"),
+      ok("Links & Images", '<a href=' + '"page.html">Go</a>'), ok("Links & Images", '<img src=' + '"cat.jpg" alt="Cat">'),
+      ok("Lists & Tables", "<ul><li>Milk</li></ul>"), ok("Lists & Tables", "<tr><td>Name</td></tr>"),
+      ok("CSS", "color: blue;"), ok("CSS", "padding: 16px;")
+    ],
+    broken: [
+      no("HTML Basics", "<h7>Tiny</h7>", "Headings only go from h1 to h6."),
+      no("HTML Basics", "<p>Hello<p>", "The closing tag needs a slash."),
+      no("Links & Images", '<a src=' + '"page.html">Go</a>', "A link uses href, not src."),
+      no("Links & Images", '<img href=' + '"cat.jpg">', "An image uses src, not href."),
+      no("Lists & Tables", "<ul><li>Milk</ul>", "The li tag is never closed."),
+      no("CSS", "color = blue;", "CSS uses a colon, not an equals sign."),
+      no("CSS", "padding: 16 px;", "No space between the number and px.")
+    ]
+  };
+  window.TAGSTORM = { PREVIEW: true, MIN_VALID: 4, MIN_BROKEN: 3, defaults: () => ({}), bank: () => bank };
+})();
+</script>
+<script>
 (function () {
 "use strict";
 const T = window.TAGSTORM, $ = id => document.getElementById(id);
@@ -484,6 +508,7 @@ Object.keys(DIFFS).forEach(k => {
   b.onclick = () => { diffKey = k; store.set("diff", k); Array.from($("diffs").children).forEach(c => c.classList.toggle("on", c === b)); showBest(); };
   $("diffs").appendChild(b);
 });
+if (T.PREVIEW) { $("who").textContent = "Preview copy"; $("source").textContent = "Short practice set only. Sign-in and your class code work at schscomputerscience.com/tools/stereo-madness"; $("gbtn").hidden = true; }
 function muteLabel() { $("muteBtn").textContent = "Sound: " + (Sound.on ? "on" : "off"); }
 $("muteBtn").onclick = e => { Sound.on = !Sound.on; store.set("sound", Sound.on ? "1" : "0"); if (Sound.on) Sound.init(); muteLabel(); e.target.blur(); };
 $("pauseBtn").onclick = e => { pause(true); e.target.blur(); };
