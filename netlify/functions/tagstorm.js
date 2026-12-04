@@ -1,5 +1,6 @@
 import { getStore } from "@netlify/blobs";
 import "../../tools/tag-storm/packs.js";
+import "../../tools/tag-storm/examples.js";
 
 // TAG STORM backend (tools/tag-storm/). An HTML & CSS arcade game for the IST classes.
 //   - Students sign in with their school Google account (same setup as Packet Quest and the Python editor).
@@ -97,6 +98,7 @@ function cleanConfig(x) {
     customValid: list(x.customValid, 80).map((v) => ({ code: str(v && v.code, 60), cat: str(v && v.cat, 30) || "Custom" })).filter((v) => v.code),
     customBroken: list(x.customBroken, 80).map((v) => ({ code: str(v && v.code, 60), reason: str(v && v.reason, 160) || "Syntax error in this snippet." })).filter((v) => v.code),
     customOnly: x.customOnly === true,
+    picked: list(x.picked, 3000).map((v) => String(v)).filter((v) => T().example(v)),
     topics: list(x.topics, 60).map((v) => str(v, 20)).filter((v) => /^[a-z0-9]+$/.test(v)),
     modes: { VALID: modes.VALID !== false, CATEGORY: modes.CATEGORY !== false, BUILD: modes.BUILD !== false, BOSS: modes.BOSS !== false },
     theme: T().THEMES[x.theme] ? x.theme : d.theme,
@@ -215,7 +217,7 @@ async function adminSaveConfig(body) {
   if (body.remove === true && target !== "all") delete cfg.classes[target];
   else {
     const next = cleanConfig(body.config), bank = T().bank(withTopics(next, cfg.topics));
-    if (bank.valid.length < T().MIN_VALID || bank.broken.length < T().MIN_BROKEN) return { error: "Too much is turned off. The game needs at least " + T().MIN_VALID + " correct and " + T().MIN_BROKEN + " broken snippets." };
+    if (bank.valid.length < T().MIN_VALID || bank.broken.length < T().MIN_BROKEN) return { error: "Not enough code is chosen. The game needs at least " + T().MIN_VALID + " correct and " + T().MIN_BROKEN + " broken snippets." };
     if (target === "all") cfg.all = next; else cfg.classes[target] = next;
   }
   cfg.updated = now();

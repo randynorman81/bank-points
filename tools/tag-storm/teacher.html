@@ -53,8 +53,21 @@ label.ck{display:flex;gap:8px;align-items:center;cursor:pointer}
 .topic .big span{font-size:12px}
 textarea{font:13px ui-monospace,monospace;width:100%;resize:vertical}
 .board{background:var(--panel)}
-.unithd{font:800 16px system-ui,sans-serif;color:#FED7AA;margin:18px 0 8px}
-.board{background:var(--panel)}
+.exg{border:1px solid var(--rule);border-radius:10px;margin-bottom:6px;background:var(--card)}
+.exg>summary{cursor:pointer;padding:8px 12px;display:flex;gap:10px;align-items:center}
+.exg>summary b{font:700 14px ui-monospace,monospace}
+.exg>summary .pill{margin-left:auto}
+.exbody{padding:0 12px 12px}
+.ex{display:block;width:100%;text-align:left;margin-bottom:4px;padding:6px 9px;border:1px solid var(--rule);border-radius:7px;background:var(--panel);color:var(--ink);cursor:pointer}
+.ex code,.rv code{font:600 14px ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.ex span,.rv span{display:block;font-size:12px;color:var(--soft)}
+.ex.good code,.rv .good code{color:#6EE7B7}.ex.bad code,.rv .bad code{color:#FCA5A5}
+.ex.on{border:2px solid #22c55e;background:#10321f}
+.ex.on code::before{content:"\2713  ";color:#fff}
+.cat{margin:14px 0 6px;color:#FED7AA}
+.rv{list-style:none;margin:0;padding:0;min-width:0}
+.rv li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:5px 9px;border-bottom:1px solid var(--rule)}
+.rv li>div{min-width:0}
 .unithd{font:800 16px system-ui,sans-serif;color:#FED7AA;margin:18px 0 8px}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
 .lgrid.wide{grid-template-columns:1fr}
@@ -65,10 +78,10 @@ textarea{font:13px ui-monospace,monospace;width:100%;resize:vertical}
 .lbar{display:flex;gap:6px;align-items:center;margin-bottom:8px}
 .lbar em{flex:1;font-style:normal;font-size:12px;color:#475569}
 .lbar .btn{background:#fff;color:#0f172a;border-color:#b9d2f0;padding:4px 9px;font-size:12px}
-.bigs{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:6px;margin-top:6px}
-.big{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:0;padding:9px 11px;border:2px solid #b9d2f0;border-radius:10px;background:#e8f2ff;color:#0f172a;cursor:pointer}
-.big small{font:700 10px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#52606d}
-.big b{font:700 16px ui-monospace,monospace;overflow-wrap:anywhere}
+.bigs{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:5px;margin-top:5px}
+.big{display:flex;flex-direction:column;align-items:flex-start;gap:0;text-align:left;min-width:0;padding:5px 8px;border:2px solid #b9d2f0;border-radius:8px;background:#e8f2ff;color:#0f172a;cursor:pointer}
+.big small{font:700 8.5px ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:#52606d}
+.big b{font:700 13px ui-monospace,monospace;overflow-wrap:anywhere}
 .big.k-attr{background:#fff4ea;border-color:#f5c99a}
 .big.k-prop{background:#f3edff;border-color:#cdbbf2}
 .big.k-value{background:#fff;border-color:#cbd5e1}
@@ -108,7 +121,8 @@ textarea{font:13px ui-monospace,monospace;width:100%;resize:vertical}
   <main id="main"></main>
 </div>
 <div id="ov" class="ov hidden"><div class="ovp" id="ovp"></div></div>
-<script src="packs.js?v=20261204"></script>
+<script src="packs.js?v=20261205"></script>
+<script src="examples.js?v=20261205"></script>
 <script>
 (function () {
 "use strict";
@@ -116,7 +130,7 @@ var API = "/api/tagstorm", CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19o
 var T = window.TAGSTORM, $ = function (id) { return document.getElementById(id); };
 var auth = null, DATA = null, ROWS = [], TAB = "tracker";
 var PERIOD = "ALL", RANGE = "all", SORT = "name", DIR = 1;
-var TARGET = "all", DRAFT = null, DIRTY = false;
+var TARGET = "all", DRAFT = null, DIRTY = false, OPEN = {};
 var COLORS = { "3A": "#22D3EE", "3B": "#F472B6", "4A": "#FBBF24" };
 var DN = { freshman: "Freshman", deans: "Dean's List", insane: "Insane" };
 function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -127,7 +141,7 @@ function r1(v) { return Math.round(v * 10) / 10; }
 function pct(n, d) { return d ? Math.round(n / d * 100) : 0; }
 function lvl(x) { return x.won ? 10 : x.level; }
 function heat(p) { if (p == null) return ""; var h = Math.max(0, Math.min(1, (p - 40) / 60)); return "background:hsl(" + Math.round(h * 140) + ",60%,24%)"; }
-function topicName(k) { return k === "custom" ? "My topics" : k === "build" ? "Build Code" : (T.PACKS[k] ? T.PACKS[k].name : k); }
+function topicName(k) { return k === "custom" ? "My chosen code" : k === "build" ? "Build Code" : (T.PACKS[k] ? T.PACKS[k].name : k); }
 
 /* ---------------------------- sign in ---------------------------- */
 function load(quiet) {
@@ -198,6 +212,7 @@ function missed(list) {
   list.forEach(function (s) { s.runs.forEach(function (x) { (x.miss || []).forEach(function (c) { var e = m[c] || (m[c] = { code: c, n: 0, who: {} }); e.n++; e.who[s.email] = 1; }); }); });
   var reasons = {};
   Object.keys(T.PACKS).forEach(function (k) { T.PACKS[k].broken.forEach(function (b) { reasons[b.code] = b.reason; }); });
+  list.forEach(function (s) { s.runs.forEach(function (x) { (x.miss || []).forEach(function (c) { if (T.example(c) && !T.example(c).ok) reasons[c] = T.example(c).reason; }); }); });
   (DATA.config.topics || []).forEach(function (t) { t.broken.forEach(function (b) { reasons[b.code] = b.reason; }); });
   var cfgs = [DATA.config.all].concat(Object.keys(DATA.config.classes).map(function (k) { return DATA.config.classes[k]; }));
   cfgs.forEach(function (c) { (c.customBroken || []).forEach(function (b) { reasons[b.code] = b.reason; }); });
@@ -299,6 +314,7 @@ function ensureDraft() {
   }
   DRAFT.packs = Object.keys(T.PACKS); DRAFT.off = []; DRAFT.offTags = []; DRAFT.customOnly = false;
   if (!Array.isArray(DRAFT.topics)) DRAFT.topics = [];
+  if (!Array.isArray(DRAFT.picked)) DRAFT.picked = [];
 }
 function library() { return DATA.config.topics || (DATA.config.topics = []); }
 function topicsOn() { return DRAFT.topics.map(function (id) { return library().filter(function (t) { return t.id === id; })[0]; }).filter(Boolean); }
@@ -318,14 +334,14 @@ function allSnippets() {
 }
 function countLine() {
   var mine = topicsOn(), b = T.bank(Object.assign({}, DRAFT, { topicData: mine })), ok = b.valid.length >= T.MIN_VALID && b.broken.length >= T.MIN_BROKEN;
-  var from = mine.length ? " from your " + mine.length + " topic" + (mine.length > 1 ? "s" : "") : " from the built-in snippets, <b>" + (DRAFT.modes.BUILD ? b.blueprints.length : 0) + "</b> build puzzles";
-  return { ok: ok, text: "<b>" + b.valid.length + "</b> correct and <b>" + b.broken.length + "</b> broken snippets in play" + from + "." + (ok ? "" : " <span style='color:var(--bad)'>" + (mine.length ? "Turn on more topics or add snippets" : "Turn on a topic of yours, or more lesson buttons") + ": at least " + T.MIN_VALID + " correct and " + T.MIN_BROKEN + " broken.</span>") };
+  var own = mine.length || DRAFT.picked.length, from = own ? " from your choices" : " from the built-in snippets, <b>" + (DRAFT.modes.BUILD ? b.blueprints.length : 0) + "</b> build puzzles";
+  return { ok: ok, text: "<b>" + b.valid.length + "</b> correct and <b>" + b.broken.length + "</b> broken snippets in play" + from + "." + (ok ? "" : " <span style='color:var(--bad)'>" + (own ? "Choose more code" : "Pick lessons, then choose examples") + ": at least " + T.MIN_VALID + " correct and " + T.MIN_BROKEN + " broken.</span>") };
 }
 /* ---- my topics: made once, saved on the server, used with one click ---- */
 var FORM = { id: "", name: "", valid: "", broken: "", msg: "", old: false };
 function topicBoard() {
   var lib = library(), legacy = DRAFT.customValid.length + DRAFT.customBroken.length;
-  var h = "<div class='box'><h2>My topics</h2><p class='note'>Click a topic to use it (green means on), then press Save at the bottom. While any of your topics is on, the game plays only your topics. With none on, it uses the built-in snippets picked by the lesson buttons below.</p>";
+  var h = "<div class='box'><h2>3. Add my own</h2><p class='note'>Type your own code and save it as a topic. Each topic is saved as a button: click it to use it (green means on).</p>";
   h += lib.length ? "<div class='lgrid'>" + lib.map(function (t) {
     var on = DRAFT.topics.indexOf(t.id) > -1;
     return "<div class='topic'><button class='big k-tag" + (on ? " on" : "") + "' data-topic='" + t.id + "' aria-pressed='" + on + "'><small>Topic</small><b>" + esc(t.name) + "</b><span>" + t.valid.length + " correct &middot; " + t.broken.length + " broken</span></button><div class='row'><button class='btn sm' data-edit='" + t.id + "'>Edit</button><button class='btn sm' data-del='" + t.id + "'>Delete</button></div></div>";
@@ -378,16 +394,16 @@ function bindTopics(main) {
       var isNew = !FORM.id;
       if (isNew) DRAFT.topics.push(j.id);
       if (FORM.old) { DRAFT.customValid = []; DRAFT.customBroken = []; }
-      FORM = { id: "", name: "", valid: "", broken: "", msg: isNew ? "Topic saved and turned on. Press Save at the bottom to use it in the game." : "Topic saved.", old: false };
+      FORM = { id: "", name: "", valid: "", broken: "", msg: isNew ? "Topic saved and turned on. Check it in the list at the bottom, then press Save." : "Topic saved.", old: false };
       changed(isNew);
       if (!isNew) redraw();
     }).catch(function () { btn.disabled = false; say("Network error"); });
   };
 }
 /* every tag, attribute, property and value each lesson covers (Units 3-6, from ist-units-3-6-concepts-by-lesson) */
-var LESSON_ITEMS = {"3.1":{"tags":["!doctype","body","h1","h2","h3","h4","h5","h6","head","html","p","title"],"attrs":[],"props":[],"vals":[]},"3.2":{"tags":["body","h1","p"],"attrs":["style"],"props":["background-color","color"],"vals":["black","blue","gold","gray","green","hotpink","navy","red","teal","tomato","white","yellow"]},"3.3":{"tags":["h2","p"],"attrs":["style"],"props":["color","font-size","text-align","text-transform"],"vals":["14px","20px","28px","48px","56px","capitalize","center","justify","left","lowercase","navy","px","red","right","uppercase"]},"3.4":{"tags":["b","br","em","h1","h2","hr","i","p","span","strong"],"attrs":["style"],"props":["color"],"vals":["tomato"]},"3.5":{"tags":["body","head","link"],"attrs":["href","rel"],"props":["font-family"],"vals":["bebas","neue","preconnect","stylesheet","swap"]},"3.6":{"tags":["div","h1","h2","p"],"attrs":["style"],"props":["background-color","border","border-bottom","border-color","border-left","border-radius","border-right","border-top","color","margin","padding"],"vals":["1px","4px","6px","black","dashed","dotted","double","groove","maroon","navy","none","px","ridge","saddlebrown","solid","tan"]},"3.7":{"tags":["br","hr","img","link"],"attrs":["alt","height","href","rel","src","style","width"],"props":["border","height","width"],"vals":["%","200px","300px","40px","50%","icon","px"]},"3.8":{"tags":["h1","h2","img","p","span"],"attrs":["alt","src","style"],"props":["color","font-size","text-align"],"vals":["14px","30px","36px","60px","center","gold","gray"]},"3.9":{"tags":["a","img","p","strong"],"attrs":["href","target"],"props":["text-decoration"],"vals":["_blank","none","underline"]},"3.10":{"tags":["a","em","h2","img","li","ol","p","span","strong","ul"],"attrs":["style"],"props":["background-color","border","display","list-style-type"],"vals":["2px","block","circle","decimal","disc","honeydew","inline","lower-alpha","none","solid","square","upper-roman","yellowgreen"]},"4.1":{"tags":["div"],"attrs":["style"],"props":["background-color","border","height","margin","padding","width"],"vals":["10px","16px","180px","200px","20px","auto","navy","px","solid","yellow"]},"4.2":{"tags":["h1","h3","p"],"attrs":["style"],"props":["background-color","border","color","font-size"],"vals":["#","#1b2a4a","#1db954","#ff6347","#ffffff","20px","3px","hex","rgb","solid","tomato"]},"4.3":{"tags":["a","div","h2","img","span","strong"],"attrs":["style"],"props":["color","display","height","width"],"vals":["block","inline","inline-block","red"]},"4.4":{"tags":["div","h3","hr","p","span"],"attrs":["class","id","style"],"props":["background-color","color","display","float","height","padding","vertical-align","width"],"vals":["#131921","#f97316","14px","400px","45%","48%","50%","60px","bottom","inline-block","top","white"]},"4.5":{"tags":["a","img","li","table","tbody","td","th","thead","tr","ul"],"attrs":["border","href","src","style"],"props":["border-collapse","padding","width"],"vals":["50px","collapse","px"]},"5.1":{"tags":["link","p","style"],"attrs":["class","href","rel"],"props":["color"],"vals":["blue","stylesheet"]},"5.2":{"tags":["h2","p"],"attrs":["id"],"props":["padding"],"vals":["12px"]},"5.3":{"tags":["p"],"attrs":["class","id"],"props":[],"vals":[]},"5.4":{"tags":[],"attrs":[],"props":["background-color","color","cursor","transition"],"vals":["0.3s","navy","pointer","red"]},"5.5":{"tags":[],"attrs":[],"props":["align-items","display","flex","flex-direction","gap","justify-content"],"vals":["center","column","flex","flex-end","flex-start","row","space-around","space-between","stretch","wrap"]},"5.6":{"tags":[],"attrs":[],"props":["display","gap","grid-template-columns","width"],"vals":["1fr","33%","grid","repeat"]},"6.1":{"tags":["body","head","link","script"],"attrs":["crossorigin","href","integrity","rel","src"],"props":[],"vals":["stylesheet"]},"6.2":{"tags":["div"],"attrs":["class"],"props":[],"vals":["col","col-md-6","container","row","col-6"]},"6.3":{"tags":["a","button","h1","p"],"attrs":["class","href"],"props":["text-align"],"vals":["btn","btn-primary","center","fw-bold","text-center","btn-danger"]},"6.4":{"tags":["a","div","li","nav","ul"],"attrs":["class","href"],"props":[],"vals":["nav-link","navbar","navbar-brand","navbar-expand-lg","navbar-nav","navbar-dark","bg-dark","container"]},"6.5":{"tags":["a","div","h5","img","p"],"attrs":["alt","class","href","src"],"props":[],"vals":["card","card-body","card-img-top","card-text","card-title","btn","btn-primary"]},"6.6":{"tags":["button","div","form","input","label","select","textarea"],"attrs":["class","for","id","name","type"],"props":[],"vals":["email","form-control","form-label","get","submit","text","mb-3","btn","btn-primary"]}};
-var LESSON_TITLE = {"3.1":"3.1 Intro to HTML and the HTML Skeleton","3.2":"3.2 The Style Attribute and Colors","3.3":"3.3 Text Size, Alignment and Case","3.4":"3.4 Editing Tags: strong, em, br, hr and span","3.5":"3.5 Google Fonts","3.6":"3.6 Borders","3.7":"3.7 Images and the Favicon","3.8":"3.8 Emojis and Symbols","3.9":"3.9 Links","3.10":"3.10 Lists and Menus","4.1":"4.1 Box Model","4.2":"4.2 Colors (Names and Hex)","4.3":"4.3 Display (Block vs Inline)","4.4":"4.4 Div Tag","4.5":"4.5 Tables","5.1":"5.1 External CSS and Classes","5.2":"5.2 CSS by ID","5.3":"5.3 Selectors and Specificity","5.4":"5.4 Pseudo-classes and Hover Effects","5.5":"5.5 Flexbox Basics","5.6":"5.6 CSS Grid Basics","6.1":"6.1 Setting Up Bootstrap","6.2":"6.2 The Grid System","6.3":"6.3 Typography, Colors and Buttons","6.4":"6.4 Navbar","6.5":"6.5 Cards","6.6":"6.6 Forms"};
-var LESSON_ORDER = ["3.1","3.2","3.3","3.4","3.5","3.6","3.7","3.8","3.9","3.10","4.1","4.2","4.3","4.4","4.5","5.1","5.2","5.3","5.4","5.5","5.6","6.1","6.2","6.3","6.4","6.5","6.6"];
+var LESSON_ITEMS = T.LESSON_ITEMS;
+var LESSON_TITLE = T.LESSON_TITLE;
+var LESSON_ORDER = T.LESSON_ORDER;
 var KIND_LIST = { tag: 'tags', attr: 'attrs', prop: 'props', value: 'vals' };
 var USE_KEY = { tag: 'useTags', attr: 'useAttrs', prop: 'useProps', value: 'useValues' };
 var KINDS = ["tag", "attr", "prop", "value"];
@@ -400,7 +416,7 @@ function itemLabel(kind, x, l) {
   return [l.charAt(0) === "6" && /^(col|container$|row$|btn|navbar|nav-|card|form-|text-center|fw-|bg-|mb-)/.test(x) ? "Class" : "Value", x];
 }
 function itemBtn(kind, x, l, have) {
-  var on = (DRAFT[USE_KEY[kind]] || []).indexOf(x) > -1, dim = !have[kind][x], t = itemLabel(kind, x, l);
+  var on = (DRAFT[USE_KEY[kind]] || []).indexOf(x) > -1, dim = !have[kind][x] && !T.examplesFor(kind, x).length, t = itemLabel(kind, x, l);
   return "<button class='big k-" + kind + (on ? " on" : "") + (dim ? " nosn" : "") + "' data-" + kind + "='" + esc(x) + "' aria-pressed='" + on + "' title='" + (dim ? "No snippet uses this yet" : "") + "'><small>" + t[0] + "</small><b>" + esc(t[1]) + "</b></button>";
 }
 function lessonCard(l, num, title, lists, have, foot) {
@@ -416,16 +432,83 @@ function lessonBoard() {
   var have = {}, placed = {};
   [["tag", "Tags"], ["attr", "Attrs"], ["prop", "Props"], ["value", "Values"]].forEach(function (k) { have[k[0]] = {}; placed[k[0]] = {}; foundItems(k[1]).forEach(function (x) { have[k[0]][x] = true; }); });
   LESSON_ORDER.forEach(function (l) { KINDS.forEach(function (kind) { (LESSON_ITEMS[l][KIND_LIST[kind]] || []).forEach(function (x) { placed[kind][x] = true; }); }); });
-  var h = "<div class='box board'><h2>Lesson buttons for the built-in snippets</h2><p class='note'>Used when none of your topics is on. Click a button to use it (green means on). Only the items you turn on can appear. An item taught in more than one lesson lights up in each of them. A dashed button has no snippet yet.</p>" +
+  var h = "<div class='box board'><h2>1. Pick what you have taught</h2><p class='note'>Click a button to turn it on (green). Examples for every item you turn on are made for you in step 2. An item taught in more than one lesson lights up in each of them.</p>" +
     "<div class='row'><button class='btn sm' data-allitems='1'>Select all</button> <button class='btn sm' data-noitems='1'>Clear all</button></div>";
   UNITS.forEach(function (u) {
-    h += "<div class='unithd'>" + u[1] + "</div><div class='lgrid'>" + LESSON_ORDER.filter(function (l) { return l.split(".")[0] === u[0]; }).map(function (l) {
+    h += "<div class='unithd'>" + u[1] + "</div><div class='lgrid wide'>" + LESSON_ORDER.filter(function (l) { return l.split(".")[0] === u[0]; }).map(function (l) {
       return lessonCard(l, l, LESSON_TITLE[l].replace(l + " ", ""), KINDS.map(function (kind) { return LESSON_ITEMS[l][KIND_LIST[kind]] || []; }), have, "<button class='btn sm' data-addlesson='" + l + "'>Add all</button><button class='btn sm' data-removelesson='" + l + "'>Remove all</button>");
     }).join("") + "</div>";
   });
   var other = KINDS.map(function (kind) { return Object.keys(have[kind]).filter(function (x) { return !placed[kind][x]; }).sort(); });
   if (other.some(function (a) { return a.length; })) h += "<div class='unithd'>Not in a lesson</div><div class='lgrid wide'>" + lessonCard("other", "+", "Other items used by game snippets", other, have, "") + "</div>";
   return h + "</div>";
+}
+/* ---- step 2: examples for everything picked above; the teacher chooses which ones the game uses ---- */
+function pickedItems() {
+  var seen = {}, list = [];
+  LESSON_ORDER.forEach(function (l) { KINDS.forEach(function (kind) { (LESSON_ITEMS[l][KIND_LIST[kind]] || []).forEach(function (x) {
+    var key = kind + ":" + x;
+    if (seen[key] || (DRAFT[USE_KEY[kind]] || []).indexOf(x) < 0 || !T.examplesFor(kind, x).length) return;
+    seen[key] = 1; list.push({ key: key, kind: kind, name: x, lesson: l });
+  }); }); });
+  return list;
+}
+/* a chosen example stays only while one of its items is still turned on in step 1 */
+function prunePicked() {
+  var on = {}; pickedItems().forEach(function (i) { on[i.key] = 1; });
+  DRAFT.picked = DRAFT.picked.filter(function (c) { var e = T.example(c); return e && e.keys.some(function (k) { return on[k]; }); });
+}
+function itemName(i) { var t = itemLabel(i.kind, i.name, i.lesson); return t[1] + " " + t[0].toLowerCase(); }
+function exampleList(key) { var i = key.indexOf(":"); return T.examplesFor(key.slice(0, i), key.slice(i + 1)); }
+/* add examples to the choices; some = only the first 3 correct and 2 broken */
+function useExamples(keys, some) {
+  var have = {}; DRAFT.picked.forEach(function (c) { have[c] = 1; });
+  keys.forEach(function (key) {
+    var ok = 0, bad = 0;
+    exampleList(key).forEach(function (e) {
+      if (some && (e.ok ? ++ok > 3 : ++bad > 2)) return;
+      if (!have[e.code]) { have[e.code] = 1; DRAFT.picked.push(e.code); }
+    });
+  });
+}
+function exampleBoard() {
+  var list = pickedItems(), have = {}; DRAFT.picked.forEach(function (c) { have[c] = 1; });
+  var h = "<div class='box'><h2>2. Choose examples</h2>";
+  if (!list.length) return h + "<p class='note'>Turn on something in step 1 and its examples appear here.</p></div>";
+  h += "<p class='note'>Open an item and click the lines you want, or use the quick buttons. Green means chosen. Nothing is in the game until you choose it and press Save.</p>" +
+    "<div class='row' style='margin-bottom:10px'><button class='btn sm' data-mix='*'>Pick a mix from every item (3 correct + 2 broken)</button> <button class='btn sm' data-exall='*'>Choose all</button> <button class='btn sm' data-exnone='*'>Clear my choices</button></div>";
+  h += list.map(function (i) {
+    var ex = exampleList(i.key), n = ex.filter(function (e) { return have[e.code]; }).length, open = OPEN[i.key] === undefined ? list.length <= 2 : OPEN[i.key];
+    var col = function (ok) { return "<div><h3>" + (ok ? "Correct code" : "Broken code (bugs)") + "</h3>" + ex.filter(function (e) { return e.ok === ok; }).map(function (e) { return "<button class='ex " + (ok ? "good" : "bad") + (have[e.code] ? " on" : "") + "' data-ex='" + esc(e.code) + "' aria-pressed='" + !!have[e.code] + "'><code>" + esc(e.code) + "</code>" + (ok ? "" : "<span>" + esc(e.reason) + "</span>") + "</button>"; }).join("") + "</div>"; };
+    return "<details class='exg' data-key='" + esc(i.key) + "'" + (open ? " open" : "") + "><summary><b>" + esc(itemName(i)) + "</b><span class='note'>" + i.lesson + "</span><span class='pill " + (n ? "win" : "none") + "'>" + n + " of " + ex.length + " chosen</span></summary>" +
+      (open ? "<div class='exbody'><div class='row'><button class='btn sm' data-mix='" + esc(i.key) + "'>Pick a mix</button> <button class='btn sm' data-exall='" + esc(i.key) + "'>Choose all</button> <button class='btn sm' data-exnone='" + esc(i.key) + "'>None</button></div><div class='two'>" + col(true) + col(false) + "</div></div>" : "") + "</details>";
+  }).join("");
+  return h + "</div>";
+}
+/* ---- the final check: every line students can get, grouped by topic ---- */
+function reviewBoard() {
+  var mine = topicsOn(), b = T.bank(Object.assign({}, DRAFT, { topicData: mine })), own = mine.length || DRAFT.picked.length, cats = [], by = {};
+  var put = function (e, ok) { var c = e.cat || (T.PACKS[e.pack] ? T.PACKS[e.pack].catLabel : "Other"); if (!by[c]) { by[c] = [[], []]; cats.push(c); } by[c][ok ? 0 : 1].push(e); };
+  b.valid.forEach(function (e) { put(e, true); }); b.broken.forEach(function (e) { put(e, false); });
+  var row = function (e, ok) { return "<li class='" + (ok ? "good" : "bad") + "'><div><code>" + esc(e.code) + "</code>" + (ok ? "" : "<span>" + esc(e.reason) + "</span>") + "</div>" + (DRAFT.picked.indexOf(e.code) > -1 ? "<button class='btn sm' data-unpick='" + esc(e.code) + "' aria-label='Remove'>&times;</button>" : "") + "</li>"; };
+  return "<div class='box' id='review'><h2>Check before the game: " + b.valid.length + " correct, " + b.broken.length + " broken</h2><p class='note'>" +
+    (own ? "This is every line students can get. Build Code levels are left out, because those puzzles are built in. Remove an example with &times;; change your own lines with Edit in step 3." : "You have not chosen any code yet, so students get these built-in snippets. Choose examples in step 2 or add your own in step 3 to replace them.") + "</p>" +
+    (cats.map(function (c) { return "<h3 class='cat'>" + esc(c) + "</h3><div class='two'><ul class='rv'>" + (by[c][0].map(function (e) { return row(e, true); }).join("") || "<li class='note'>No correct lines</li>") + "</ul><ul class='rv'>" + (by[c][1].map(function (e) { return row(e, false); }).join("") || "<li class='note'>No broken lines</li>") + "</ul></div>"; }).join("") || "<p class='note'>Nothing yet.</p>") + "</div>";
+}
+function bindExamples(main) {
+  var each = function (sel, fn) { Array.prototype.forEach.call(main.querySelectorAll(sel), fn); };
+  var keys = function (k) { return k === "*" ? pickedItems().map(function (i) { return i.key; }) : [k]; };
+  each("details.exg", function (d) { d.ontoggle = function () { var k = d.getAttribute("data-key"); OPEN[k] = d.open; if (d.open && !d.querySelector(".exbody")) redraw(); }; });
+  each("[data-ex]", function (el) { el.onclick = function () { var c = el.getAttribute("data-ex"), i = DRAFT.picked.indexOf(c); if (i < 0) DRAFT.picked.push(c); else DRAFT.picked.splice(i, 1); changed(true); }; });
+  each("[data-unpick]", function (el) { el.onclick = function () { var i = DRAFT.picked.indexOf(el.getAttribute("data-unpick")); if (i > -1) DRAFT.picked.splice(i, 1); changed(true); }; });
+  each("[data-mix]", function (el) { el.onclick = function () { useExamples(keys(el.getAttribute("data-mix")), true); changed(true); }; });
+  each("[data-exall]", function (el) { el.onclick = function () { useExamples(keys(el.getAttribute("data-exall")), false); changed(true); }; });
+  each("[data-exnone]", function (el) { el.onclick = function () {
+    var k = el.getAttribute("data-exnone");
+    if (k === "*") DRAFT.picked = [];
+    else { var drop = {}; exampleList(k).forEach(function (e) { drop[e.code] = 1; }); DRAFT.picked = DRAFT.picked.filter(function (c) { return !drop[c]; }); }
+    changed(true);
+  }; });
 }
 function lessonSet(l, add) {
   ["tag", "attr", "prop", "value"].forEach(function (kind) {
@@ -435,14 +518,15 @@ function lessonSet(l, add) {
     DRAFT[uk] = cur;
   });
 }function optionsHTML() {
-  ensureDraft();
+  ensureDraft(); prunePicked();
   var own = TARGET !== "all" && !!DATA.config.classes[TARGET], c = DRAFT, count = countLine();
   var h = "<div class='box'><h2>Who are these options for?</h2><div class='seg'>" + ["all"].concat(DATA.periods).map(function (p) { return "<button data-target='" + p + "' class='" + (p === TARGET ? "act" : "") + "'>" + (p === "all" ? "All classes" : p) + (p !== "all" && DATA.config.classes[p] ? " &#9679;" : "") + "</button>"; }).join("") + "</div>" +
     "<p class='note' style='margin-bottom:0'>" + (TARGET === "all" ? "These are the shared options. A class marked &#9679; has its own and ignores these." : own ? "<span class='pill own'>Own options</span> " + TARGET + " has its own options. <button class='btn sm' id='useShared'>Go back to the shared options</button>" : TARGET + " is using the shared options. Change anything and save to give " + TARGET + " its own.") + "</p></div>";
   h += "<div class='box'><h2>Class access</h2><label class='ck'><input type='checkbox' data-opt='open'" + (c.open ? " checked" : "") + "> <b>Tag Storm is open for students</b></label>" +
     "<div class='row' style='margin-top:10px;align-items:stretch'><label class='f' style='flex:1;min-width:200px'>Game title<input type='text' data-opt='title' maxlength='40' value='" + esc(c.title) + "'></label><label class='f' style='flex:3;min-width:240px'>Message on the start screen<input type='text' data-opt='message' maxlength='200' placeholder='e.g. Today: beat level 5 on Dean&#39;s List' value='" + esc(c.message) + "'></label></div></div>";
-  h += topicBoard();
   h += lessonBoard();
+  h += exampleBoard();
+  h += topicBoard();
   var ckm = function (k, label) { return "<label class='ck'><input type='checkbox' data-mode='" + k + "'" + (c.modes[k] ? " checked" : "") + "> " + label + "</label>"; };
   var opt = function (v, label, cur) { return "<option value='" + v + "'" + (cur === v ? " selected" : "") + ">" + label + "</option>"; };
   var num = function (k, label) { return "<label class='f'>" + label + "<input type='number' min='1' max='100' data-opt='" + k + "' value='" + c[k] + "' style='width:110px'" + (c.ecEnabled ? "" : " disabled") + "></label>"; };
@@ -450,6 +534,7 @@ function lessonSet(l, add) {
     "<h2 style='margin-top:16px'>Difficulty and speed</h2><div class='row'><label class='f'>Difficulty<select data-opt='diffLock'>" + opt("unlock", "Students choose", c.diffLock) + opt("freshman", "Locked: Freshman", c.diffLock) + opt("deans", "Locked: Dean's List", c.diffLock) + opt("insane", "Locked: 404 Insane", c.diffLock) + "</select></label><label class='f' style='flex:1;min-width:160px'>Speed <span id='spv'>" + Number(c.speedMult).toFixed(1) + "x</span><input type='range' min='0.6' max='1.5' step='0.1' data-opt='speedMult' value='" + c.speedMult + "'></label></div></div>" +
     "<div class='box'><h2>Extra credit</h2><label class='ck'><input type='checkbox' data-opt='ecEnabled'" + (c.ecEnabled ? " checked" : "") + "> Students can earn extra credit for winning</label><div class='row' style='margin-top:8px'>" + num("ecFreshmanMax", "Freshman max") + num("ecDeansMax", "Dean's List max") + num("ecInsaneMax", "404 Insane max") + "</div>" +
     "<h2 style='margin-top:16px'>Look</h2><label class='f'>Color theme<select data-opt='theme'>" + Object.keys(T.THEMES).map(function (k) { return opt(k, T.THEMES[k].label, c.theme); }).join("") + "</select></label></div></div>";
+  h += reviewBoard();
   h += "<div class='save'><span id='count' style='flex:1;min-width:220px'>" + count.text + "</span><span id='dirty' class='pill own" + (DIRTY ? "" : " hidden") + "'>Not saved</span><button class='btn sm' id='defaults'>Reset to defaults</button><button class='btn sm' id='undo'>Undo changes</button><button class='btn pri' id='save'" + (count.ok ? "" : " disabled") + ">Save for " + (TARGET === "all" ? "all classes" : TARGET) + "</button><span id='smsg' class='note'></span></div>";
   return h;
 }
@@ -469,6 +554,7 @@ function save(body, done) {
 function bindOptions() {
   var main = $("main");
   bindTopics(main);
+  bindExamples(main);
   var toggle = function (list, v, on) { var i = list.indexOf(v); if (on && i < 0) list.push(v); if (!on && i > -1) list.splice(i, 1); };
   /* click a chip to use it or stop using it; Select all / Clear all work on the whole box */
   Array.prototype.forEach.call(main.querySelectorAll("[data-addlesson]"), function (el) { el.onclick = function () { lessonSet(el.getAttribute("data-addlesson"), true); changed(true); }; });

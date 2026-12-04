@@ -165,7 +165,7 @@
 
   const defaults = () => ({
     open: true, title: 'TAG STORM', message: '',
-    packs: Object.keys(HTML_PACKS), off: [], offTags: [], offAttrs: [], offProps: [], offValues: [], customValid: [], customBroken: [], customOnly: false, topics: [],
+    packs: Object.keys(HTML_PACKS), off: [], offTags: [], offAttrs: [], offProps: [], offValues: [], customValid: [], customBroken: [], customOnly: false, topics: [], picked: [],
     modes: { VALID: true, CATEGORY: true, BUILD: true, BOSS: true },
     theme: 'cyber', speedMult: 1.0, diffLock: 'unlock',
     ecEnabled: true, ecFreshmanMax: 5, ecDeansMax: 10, ecInsaneMax: 15
@@ -202,15 +202,18 @@
     valuesIn(code).forEach((v) => { if (!isUsed(cfg, 'Values', v)) out.push('value ' + v); });
     return out;
   };
-  /* topicData = the teacher's own saved topics that are turned on (the server and the teacher page fill it in from cfg.topics).
-     When any of them is on, the game plays only the teacher's snippets; each topic name is its category. */
+  /* picked = the example lines the teacher chose (see examples.js). topicData = the teacher's own topics that are
+     turned on (the server and the teacher page fill it in from cfg.topics). When there is either one, the game plays
+     exactly those lines and nothing built in. */
   function bank(cfg) {
     const mine = cfg.topicData || [];
-    if (mine.length) {
+    const picked = root.TAGSTORM.example ? (cfg.picked || []).map(root.TAGSTORM.example).filter(Boolean) : [];
+    if (mine.length || picked.length) {
       const valid = [], broken = [];
+      picked.forEach((e) => (e.ok ? valid.push({ code: e.code, cat: e.cat, pack: 'custom' }) : broken.push({ code: e.code, reason: e.reason, cat: e.cat, pack: 'custom' })));
       mine.forEach((t) => {
         valid.push(...t.valid.map((code) => ({ code, cat: t.name, pack: 'custom' })));
-        broken.push(...t.broken.map((b) => ({ code: b.code, reason: b.reason || 'Syntax error in this snippet.', pack: 'custom' })));
+        broken.push(...t.broken.map((b) => ({ code: b.code, reason: b.reason || 'Syntax error in this snippet.', cat: t.name, pack: 'custom' })));
       });
       return { valid, broken, categories: Array.from(new Set(valid.map((v) => v.cat))), blueprints: [] };
     }
