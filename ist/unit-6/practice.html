@@ -111,6 +111,7 @@ iframe.pv{display:block;width:100%;height:230px;border:0;background:#fff}
 .piece span.tg{white-space:pre-wrap}
 .pageso{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:#F1F5F9;color:#334155;font-size:13.5px}.pageso b{display:block;font:800 10px Inter;letter-spacing:.1em;color:var(--acc);margin-bottom:3px}
 .ctxbox{margin:0 0 12px;border:1px solid #CBD5E1;border-radius:12px;background:#0F172A;overflow:hidden}.ctxbox .lab{padding:6px 12px;background:#1E293B;color:#C7D2FE;font:800 10px Inter;letter-spacing:.1em;text-transform:uppercase}.ctxbox pre{margin:0;padding:10px 14px;color:#E2E8F0;font:12.5px/1.55 var(--mono);white-space:pre-wrap}
+.who{font-size:13px;color:#CBD5E1}
 .crumb{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 12px;font-weight:600;font-size:14px}
 .crumb a{color:var(--acc);text-decoration:none}
 </style>
@@ -118,12 +119,14 @@ iframe.pv{display:block;width:100%;height:230px;border:0;background:#fff}
 <body>
 <div class="top">
   <span class="brand">Web Editor</span><span class="badge" id="badge">Practice</span><span class="sp"></span>
+  <span class="who" id="who"></span><div id="gbtn"></div>
   <a class="pill" id="backEd" href="index.html"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6l6 6"/></svg>Back to Unit 3</a>
 </div>
 <div class="wrap">
   <div class="tabs" id="tabs"></div>
   <div id="main"></div>
 </div>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="practice-data.js"></script>
 <script src="live.js?v=20261202"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
@@ -136,6 +139,56 @@ var ICON = { puzzle: '<svg class="i" viewBox="0 0 24 24"><path d="M4 7h3a1 1 0 0
   check: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10"/></svg>', undo: '<svg class="i" viewBox="0 0 24 24"><path d="M9 14l-4 -4l4 -4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/></svg>', next: '<svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6l-6 6"/></svg>', back: '<svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6l6 6"/></svg>' };
 function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 function ls(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return null; }
+
+/* ---------- student sign-in and saving each solve (the teacher sees these in parsons-report.html) ---------- */
+var GOOGLE_CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com";
+var API = "/api/parsons", S = { cred: null, name: "", email: "" };
+function pDecode(t) { try { var p = t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(decodeURIComponent(escape(atob(p)))); } catch (e) { return {}; } }
+/* the time a problem takes starts the first time it is opened (kept on this computer, so a reload does not restart it) */
+function startClock(l, i) { var k = "ist3:parsons-start:" + l + ":" + i; if (!ls(k)) ls(k, Date.now()); }
+function secondsSince(l, i) { var t = ls("ist3:parsons-start:" + l + ":" + i); return t ? Math.max(1, Math.round((Date.now() - t) / 1000)) : 1; }
+function pApi(body) {
+  body.credential = S.cred;
+  return fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (j) {
+    if (j && j.needLogin) { S.cred = null; showSignIn(); }
+    return j;
+  }).catch(function () { return null; });
+}
+/* sends every solve that is not on the server yet (the server keeps the first solve of each problem) */
+function sendSolves() {
+  var keys = Object.keys(localStorage).filter(function (k) { return k.indexOf("ist3:parsons-solved:") === 0; }), n = 0;
+  return keys.reduce(function (p, k) {
+    return p.then(function () {
+      var r = ls(k);
+      if (!r || r.sent || !S.cred) return;
+      return pApi({ action: "save", lesson: r.lesson, lessonNum: r.lesson, lessonTitle: r.lessonTitle, problem: r.problem, title: r.title, seconds: r.seconds, tries: r.tries, points: r.points, solvedAt: r.at }).then(function (j) { if (j && j.ok) { r.sent = true; ls(k, r); n++; } });
+    });
+  }, Promise.resolve()).then(function () { return n; });
+}
+/* called when a problem is solved: keeps the solve on this computer, then sends it if the student is signed in */
+function recordSolve(P, pts) {
+  var L = D.lessons[lid], key = "ist3:parsons-solved:" + L.num + ":" + cur;
+  if (!ls(key)) ls(key, { lesson: L.num, lessonTitle: L.title, problem: cur, title: P.title, at: new Date().toISOString(), seconds: secondsSince(lid, cur), tries: tries, points: pts });
+  if (!S.cred) return Promise.resolve("Sign in (top right) to save this to your teacher's record.");
+  return sendSolves().then(function (n) { return n ? "Saved to your teacher's record." : ""; });
+}
+function showSignIn() {
+  $("who").textContent = S.cred ? "Signed in: " + (S.name || S.email) : "Sign in to save your progress";
+  var g = $("gbtn"); g.innerHTML = "";
+  if (!S.cred && window.google && google.accounts && google.accounts.id) google.accounts.id.renderButton(g, { theme: "filled_blue", size: "medium", text: "signin_with", shape: "rectangular" });
+}
+function onSignIn(resp) {
+  var p = pDecode(resp.credential);
+  if ((p.hd || "").toLowerCase() !== "socialcircleschools.org") { $("who").textContent = "Please use your school account (@socialcircleschools.org)."; return; }
+  S.cred = resp.credential; S.name = p.name || ""; S.email = (p.email || "").toLowerCase(); showSignIn();
+  sendSolves().then(function (n) { if (n) $("who").textContent = "Signed in: " + (S.name || S.email) + " (saved " + n + " earlier solve" + (n === 1 ? "" : "s") + ")"; });
+}
+function initSignIn() {
+  if (!window.google || !google.accounts || !google.accounts.id) { setTimeout(initSignIn, 300); return; }
+  google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onSignIn, hd: "socialcircleschools.org" });
+  showSignIn();
+}
+initSignIn();
 var LESS = Object.keys(D.lessons);
 var view = Q.get("hub") ? "hub" + (Q.get("hub") === "t" ? "p" : Q.get("hub")) : Q.get("l") ? "parsons" : "hubp";
 var lid = Q.get("l") && D.lessons[Q.get("l")] ? Q.get("l") : LESS[0], tlid = Q.get("tl") && TR[Q.get("tl")] ? Q.get("tl") : LESS[0];
@@ -196,7 +249,7 @@ function depthIndent() {
 function readProg() { return Array.prototype.map.call($("prog").children, function (e) { return e.classList.contains("piece") ? { t: e.dataset.t, d: !!e.dataset.d } : null; }).filter(Boolean); }
 function showParsons() {
   var L = D.lessons[lid], P = L.problems[cur], st = ls("ist3:parsons:" + lid) || {}, done = st[cur] && st[cur].done;
-  curP = P; tries = 0; solved = false; sortables.forEach(function (s) { s.destroy(); }); sortables = [];
+  curP = P; tries = 0; solved = false; startClock(lid, cur); sortables.forEach(function (s) { s.destroy(); }); sortables = [];
   document.title = "HTML Parsons " + L.num + " | Intro to Software Technology"; $("badge").textContent = "Parsons · " + L.num;
   var pageTitle = function (src) { var m = /<title>([\s\S]*?)<\/title>/i.exec(src || ""); return m ? m[1].trim() : "Untitled"; };
   var chips = L.problems.map(function (p, i) { return '<a class="chip' + (st[i] && st[i].done ? " done" : "") + '" style="' + (i === cur ? "background:#4F46E5;border-color:#4F46E5;color:#fff" : "") + '" href="?l=' + lid + "&p=" + i + '">' + (i + 1) + "</a>"; }).join("");
@@ -226,8 +279,9 @@ function check(P) {
   tries++; var g = grade(placed, P), els = $("prog").querySelectorAll(".piece");
   Array.prototype.forEach.call(els, function (e, i) { e.classList.remove("ok", "no"); e.classList.add(g.ok[i] ? "ok" : "no"); });
   if (g.full) {
-    solved = true; var pts = Math.max(40, 100 - 15 * (tries - 1)), st = ls("ist3:parsons:" + lid) || {}; if (!st[cur] || pts > (st[cur].best || 0)) st[cur] = { best: pts, done: true, tries: tries }; else st[cur].done = true; ls("ist3:parsons:" + lid, st); ls("ist3:parsons-sum:" + lid, pScore(lid));
+    solved = true; var pts = Math.max(40, 100 - 15 * (tries - 1)), st = ls("ist3:parsons:" + lid) || {}, saving = recordSolve(P, pts); if (!st[cur] || pts > (st[cur].best || 0)) st[cur] = { best: pts, done: true, tries: tries }; else st[cur].done = true; ls("ist3:parsons:" + lid, st); ls("ist3:parsons-sum:" + lid, pScore(lid));
     msg.className = "msg show ok"; msg.textContent = (tries === 1 ? "First try! " : "Solved in " + tries + " tries. ") + "That code builds exactly the page the task asked for.";
+    saving.then(function (t) { if (t) msg.textContent += " " + t; });
     $("pst").className = "pillst ok"; $("pst").textContent = "✓ Done"; $("chk").disabled = true; $("rst").disabled = true; sortables.forEach(function (s) { s.option("disabled", true); });
     var L = D.lessons[lid], nx = $("nx"); nx.style.display = ""; nx.innerHTML = (cur + 1 < L.problems.length ? "Next problem " : "Finish ") + ICON.next;
     nx.onclick = function () { if (cur + 1 < L.problems.length) { cur++; showParsons(); window.scrollTo(0, 0); history.replaceState(null, "", "?l=" + lid + "&p=" + cur + "&u=" + U); } else finishParsons(); };
