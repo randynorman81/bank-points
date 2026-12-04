@@ -5,12 +5,14 @@ import { getStore } from "@netlify/blobs";
 //   - Only the solve is stored, never the code the student dragged around.
 //   - The teacher report needs the ADMIN_PIN environment variable (same one the bank uses).
 
-const JSON_HEADERS = { "Content-Type": "application/json" };
+const JSON_HEADERS = { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Allow-Methods": "POST, GET, OPTIONS" };
 const GOOGLE_CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com";
 const SCHOOL_EMAIL_DOMAIN = "socialcircleschools.org";
 
 const store = () => getStore({ name: "parsons-progress", consistency: "strong" });
 const ok = (obj) => new Response(JSON.stringify(obj), { status: 200, headers: JSON_HEADERS });
+// the report and the practice page can also run from a file on a computer (origin null), so every answer allows cross-origin calls
+
 
 async function verifyGoogleToken(credential) {
   if (!credential) return null;
@@ -75,6 +77,7 @@ async function report() {
 
 export default async (req) => {
   try {
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: JSON_HEADERS });
     if (req.method === "GET") return ok({ ok: true, service: "parsons-progress" });
     if (req.method !== "POST") return ok({ error: "Unsupported method" });
     let body;
