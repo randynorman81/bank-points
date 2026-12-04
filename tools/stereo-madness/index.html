@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stereo Madness | SCHS Computer Science</title>
+<link rel="icon" href="../../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=JetBrains+Mono:wght@600;800&display=swap">
+<style>
+  :root { --bg:#070a1c; --panel:#111633; --rule:#2c356b; --ink:#eef1ff; --soft:#a7b0dd; --hot:#ffd23f; --pink:#ff4fa3; --cyan:#35e0ff; --ok:#4ade80; --bad:#fb7185; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas#game { display: block; touch-action: none; cursor: pointer; border-radius: 10px; }
+  .over { position: fixed; inset: 0; display: flex; justify-content: center; align-items: flex-start; overflow: auto; padding: 3vh 12px; background: rgba(5, 7, 20, 0.86); z-index: 5; }
+  .card { width: 100%; max-width: 760px; margin: auto; background: var(--panel); border: 2px solid var(--rule); border-radius: 18px; padding: 20px 22px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand img { width: 52px; height: 52px; object-fit: contain; background: #fff; border-radius: 10px; padding: 3px; }
+  .brand p { margin: 0; font-family: "Special Elite", monospace; font-size: 0.95rem; color: var(--soft); }
+  .brand h1 { margin: 0; font: 800 1.9rem "JetBrains Mono", monospace; letter-spacing: 0.02em; color: var(--hot); text-shadow: 3px 3px 0 var(--pink); }
+  h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--cyan); margin: 18px 0 8px; }
+  p { margin: 8px 0; }
+  .soft { color: var(--soft); font-size: 0.87rem; }
+  .planes { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+  .pick { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #0b1030; border: 2px solid var(--rule); border-radius: 12px; padding: 8px 4px; color: var(--ink); cursor: pointer; font: 700 0.82rem "Segoe UI", sans-serif; }
+  .pick canvas { width: 100px; height: 52px; }
+  .pick.on { border-color: var(--hot); background: #2a2450; box-shadow: 0 0 14px rgba(255, 210, 63, 0.35); }
+  .seg { display: flex; gap: 8px; flex-wrap: wrap; }
+  .seg button { flex: 1 1 150px; background: #0b1030; border: 2px solid var(--rule); border-radius: 10px; color: var(--ink); padding: 8px; cursor: pointer; font: inherit; }
+  .seg button b { display: block; }
+  .seg button.on { border-color: var(--cyan); background: #10305a; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+  .btn { font: 800 1rem "JetBrains Mono", monospace; border: 0; border-radius: 12px; padding: 12px 22px; cursor: pointer; background: var(--hot); color: #14102c; text-decoration: none; display: inline-block; }
+  .btn.alt { background: transparent; color: var(--ink); border: 2px solid var(--rule); font-size: 0.85rem; padding: 9px 14px; }
+  .signbox { background: #0b1030; border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; margin-top: 14px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .big { font: 800 3rem "JetBrains Mono", monospace; color: var(--hot); margin: 4px 0; }
+  .stats { display: flex; gap: 18px; flex-wrap: wrap; }
+  .miss { max-height: 34vh; overflow: auto; margin: 0; padding: 0; list-style: none; }
+  .miss li { border-left: 4px solid var(--bad); background: #0b1030; border-radius: 6px; padding: 7px 10px; margin-bottom: 6px; }
+  .miss code { font: 600 0.88rem "JetBrains Mono", monospace; color: #fecdd3; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .tools { position: fixed; right: 10px; bottom: 10px; display: flex; gap: 6px; z-index: 4; }
+  .tools button { background: rgba(17, 22, 51, 0.85); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: 0.82rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<div id="stage"><canvas id="game" aria-label="Stereo Madness game"></canvas></div>
+
+<div class="tools">
+  <button type="button" id="pauseBtn" hidden>Pause (P)</button>
+  <button type="button" id="muteBtn">Sound: on</button>
+</div>
+
+<div class="over" id="menu">
+  <div class="card">
+    <div class="brand">
+      <img src="../../assets/logo.png" alt="Social Circle High School logo">
+      <div><p>Social Circle High School &middot; Computer Science</p><h1>STEREO MADNESS</h1></div>
+    </div>
+    <p>Fly your plane through the code. <b style="color:var(--ok)">Fly into correct code</b>, dodge the bugs and the spikes. <b>Hold</b> Space, the up arrow, the mouse or your finger to climb. Let go to dive.</p>
+
+    <h2>Choose your plane</h2>
+    <div class="planes" id="planes"></div>
+
+    <h2>Choose your speed</h2>
+    <div class="seg" id="diffs"></div>
+
+    <div class="signbox">
+      <div><b id="who">Playing as a guest</b><div class="soft" id="source">Practice code. Sign in to fly with your class's code.</div></div>
+      <div id="gbtn"></div>
+    </div>
+
+    <div class="row">
+      <button type="button" class="btn" id="startBtn">TAKE OFF &#9654;</button>
+      <a class="btn alt" href="../../index.html">Back to the CS site</a>
+      <span class="soft" id="best"></span>
+    </div>
+  </div>
+</div>
+
+<div class="over" id="paused" hidden>
+  <div class="card" style="max-width:420px;text-align:center">
+    <div class="big">PAUSED</div>
+    <div class="row" style="justify-content:center"><button type="button" class="btn" id="resumeBtn">Resume</button><button type="button" class="btn alt" id="quitBtn">Quit to menu</button></div>
+  </div>
+</div>
+
+<div class="over" id="end" hidden>
+  <div class="card">
+    <h2 id="endTitle" style="margin-top:0">Flight over</h2>
+    <div class="big" id="endPct">0%</div>
+    <div class="stats" id="endStats"></div>
+    <h2>Check your mistakes</h2>
+    <ul class="miss" id="endMiss"></ul>
+    <div class="row"><button type="button" class="btn" id="againBtn">FLY AGAIN</button><button type="button" class="btn alt" id="menuBtn">Change plane</button></div>
+  </div>
+</div>
+
+<script src="../tag-storm/packs.js?v=20261205"></script>
+<script src="../tag-storm/examples.js?v=20261205"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+(function () {
+"use strict";
+const T = window.TAGSTORM, $ = id => document.getElementById(id);
+const W = 960, H = 540, TOP = 62, FLOOR = 502, PX = 190;
+const MONO = '"JetBrains Mono", Consolas, monospace';
+const cv = $("game"), g = cv.getContext("2d");
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("sm_" + k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("sm_" + k, v); } catch (e) {} }
+};
+
+/* ---------------- planes (all fly the same; pick the look you like) ---------------- */
+function poly(c, pts, fill, stroke) {
+  c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath();
+  c.fillStyle = fill; c.fill(); c.lineWidth = 1.6; c.strokeStyle = stroke || "#0b0f26"; c.stroke();
+}
+function body(c, x, y, rx, ry, fill) { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fillStyle = fill; c.fill(); c.lineWidth = 1.6; c.strokeStyle = "#0b0f26"; c.stroke(); }
+function windows(c, from, to, y, step, color) { c.fillStyle = color; for (let x = from; x <= to; x += step) c.fillRect(x, y, 3, 3); }
+const PLANES = [
+  { id: "jet", name: "Fighter Jet", trail: "#ff9d2e", draw(c) {
+      poly(c, [[-22, -4], [-34, -20], [-24, -20], [-8, -4]], "#7d8bb0");
+      poly(c, [[-32, -6], [8, -8], [36, 0], [8, 7], [-32, 6]], "#b9c4e2");
+      poly(c, [[-12, 2], [-28, 18], [-14, 18], [12, 2]], "#8c9ac2");
+      body(c, 10, -6, 9, 4, "#35e0ff"); } },
+  { id: "airliner", name: "Airliner", trail: "#e5ecff", draw(c) {
+      poly(c, [[-26, -5], [-36, -22], [-27, -22], [-14, -6]], "#e0355a");
+      body(c, 0, 0, 36, 9, "#ffffff"); windows(c, -18, 18, -3, 6, "#3b5bdb");
+      poly(c, [[-2, 3], [-20, 20], [-10, 20], [14, 3]], "#c9d1ea");
+      body(c, -2, 12, 7, 3.5, "#9aa6c9"); } },
+  { id: "af1", name: "Air Force One", trail: "#7fd4ff", draw(c) {
+      poly(c, [[-26, -5], [-37, -23], [-27, -23], [-13, -6]], "#4f9fd6");
+      body(c, 0, 0, 37, 10, "#ffffff");
+      c.save(); c.beginPath(); c.ellipse(0, 0, 36, 9, 0, 0, Math.PI * 2); c.clip();
+      c.fillStyle = "#8fd0ee"; c.fillRect(-40, 0, 80, 11); c.fillStyle = "#16357a"; c.beginPath(); c.moveTo(16, 0); c.lineTo(40, -4); c.lineTo(40, 6); c.fill();
+      c.fillStyle = "#d4a536"; c.fillRect(-40, -1, 60, 1.6); c.restore();
+      windows(c, -16, 12, -5, 6, "#16357a");
+      poly(c, [[-2, 4], [-20, 20], [-10, 20], [14, 4]], "#b9c4e2");
+      body(c, -4, 12, 7, 3.5, "#8fd0ee"); body(c, 6, 9, 6, 3, "#8fd0ee"); } },
+  { id: "paper", name: "Paper Airplane", trail: "#fff6c9", draw(c) {
+      poly(c, [[36, 0], [-34, -16], [-18, 1]], "#ffffff", "#55608a");
+      poly(c, [[36, 0], [-18, 1], [-28, 15]], "#d7ddf2", "#55608a");
+      poly(c, [[36, 0], [-18, 1], [-8, 9]], "#b9c2e0", "#55608a"); } },
+  { id: "biplane", name: "Biplane", trail: "#ffc6c6", draw(c) {
+      c.fillStyle = "#3a2a1c"; c.fillRect(-8, -15, 3, 28); c.fillRect(10, -15, 3, 28);
+      poly(c, [[-28, -3], [-35, -17], [-24, -17], [-16, -3]], "#e8503a");
+      body(c, -2, 1, 30, 8, "#e8503a"); body(c, -4, -8, 5, 4, "#ffd9b3");
+      poly(c, [[-18, -20], [22, -20], [20, -14], [-16, -14]], "#ffd23f");
+      poly(c, [[-16, 11], [20, 11], [18, 17], [-14, 17]], "#ffd23f");
+      c.fillStyle = "#dfe6ff"; c.fillRect(29, -13, 3, 27); } },
+  { id: "stealth", name: "Stealth Bomber", trail: "#b48cff", draw(c) {
+      poly(c, [[38, 1], [-6, -10], [-34, -17], [-22, -3], [-36, 0], [-22, 4], [-34, 17], [-6, 11]], "#3a4063", "#b48cff");
+      body(c, 8, 0, 10, 4, "#6c78b8"); } }
+];
+
+const DIFFS = {
+  cadet: { name: "Cadet", note: "Slower, 5 hearts", speed: 175, hearts: 5, mult: 1 },
+  pilot: { name: "Pilot", note: "Normal, 4 hearts", speed: 220, hearts: 4, mult: 2 },
+  ace: { name: "Ace", note: "Fast, 3 hearts", speed: 275, hearts: 3, mult: 3 }
+};
+/* the five legs of a flight: how many right catches clears each, and whether only one topic counts */
+const LEGS = [
+  { goal: 6, hunt: false, hue: 230, speed: 1 },
+  { goal: 6, hunt: true, hue: 285, speed: 1.05 },
+  { goal: 8, hunt: false, hue: 175, speed: 1.1 },
+  { goal: 7, hunt: true, hue: 335, speed: 1.15 },
+  { goal: 10, hunt: false, hue: 20, speed: 1.24 }
+];
+const TOTAL = LEGS.reduce((n, l) => n + l.goal, 0);
+
+let plane = PLANES.find(p => p.id === store.get("plane", "jet")) || PLANES[0];
+let diffKey = DIFFS[store.get("diff", "pilot")] ? store.get("diff", "pilot") : "pilot";
+
+/* ---------------- the code: the teacher's Tag Storm choices when signed in ---------------- */
+let config = T.defaults(), bank = T.bank(config);
+function useConfig(c) {
+  config = Object.assign(T.defaults(), c || {});
+  bank = T.bank(config);
+  if (bank.valid.length < T.MIN_VALID || bank.broken.length < T.MIN_BROKEN) bank = T.bank(T.defaults());
+}
+const CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com";
+let cred = "", who = null;
+async function signIn(credential) {
+  let me = null;
+  try { me = await (await fetch("/api/tagstorm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "me", credential }) })).json(); } catch (e) {}
+  if (!me || me.error) { $("source").textContent = (me && me.error) || "Could not sign in. Use your school Google account."; return false; }
+  cred = credential; who = me; useConfig(me.config);
+  try { sessionStorage.setItem("ts_cred", credential); } catch (e) {}
+  $("who").textContent = "Playing as " + me.name;
+  $("source").textContent = me.period ? "Flying with the code picked for class " + me.period + "." : "Flying with your teacher's code.";
+  $("gbtn").hidden = true;
+  return true;
+}
+(function () {
+  let old = ""; try { old = sessionStorage.getItem("ts_cred") || ""; } catch (e) {}
+  if (old) signIn(old).then(ok => { if (!ok) { try { sessionStorage.removeItem("ts_cred"); } catch (e) {} $("source").textContent = "Practice code. Sign in to fly with your class's code."; } });
+  let tries = 0;
+  const wait = setInterval(() => {
+    if (window.google && google.accounts && google.accounts.id) {
+      clearInterval(wait);
+      google.accounts.id.initialize({ client_id: CLIENT_ID, hd: "socialcircleschools.org", callback: r => signIn(r.credential) });
+      google.accounts.id.renderButton($("gbtn"), { theme: "filled_blue", size: "medium", text: "signin_with", shape: "pill" });
+    } else if (++tries > 100) clearInterval(wait);
+  }, 100);
+})();
+
+/* ---------------- sound: a small original beat made in the browser ---------------- */
+const Sound = {
+  ac: null, on: store.get("sound", "1") === "1", next: 0, beat: 0,
+  init() { if (!this.ac) { const A = window.AudioContext || window.webkitAudioContext; if (A) this.ac = new A(); } if (this.ac && this.ac.state === "suspended") this.ac.resume(); },
+  tone(freq, at, dur, type, vol, slide) {
+    if (!this.ac || !this.on) return;
+    const o = this.ac.createOscillator(), v = this.ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, at); if (slide) o.frequency.exponentialRampToValueAtTime(slide, at + dur);
+    v.gain.setValueAtTime(vol, at); v.gain.exponentialRampToValueAtTime(0.001, at + dur);
+    o.connect(v); v.connect(this.ac.destination); o.start(at); o.stop(at + dur + 0.02);
+  },
+  music() {
+    if (!this.ac || !this.on) return;
+    const step = 60 / 140 / 2, now = this.ac.currentTime;
+    if (this.next < now) this.next = now + 0.05;
+    while (this.next < now + 0.2) {
+      const b = this.beat++, root = [110, 130.8, 98, 146.8][Math.floor(b / 16) % 4];
+      if (b % 2 === 0) this.tone(130, this.next, 0.14, "sine", 0.22, 45);
+      this.tone(root * [1, 2, 1.5, 2, 1, 2.4, 1.5, 3][b % 8], this.next, 0.13, "square", 0.025);
+      if (b % 4 === 2) this.tone(root * 4, this.next, 0.07, "triangle", 0.05);
+      this.next += step;
+    }
+  },
+  good() { if (this.ac) { const t = this.ac.currentTime; this.tone(660, t, 0.1, "triangle", 0.18); this.tone(990, t + 0.07, 0.14, "triangle", 0.18); } },
+  bad() { if (this.ac) this.tone(200, this.ac.currentTime, 0.35, "sawtooth", 0.2, 60); }
+};
+
+/* ---------------- game state ---------------- */
+const S = { mode: "menu", keys: false, t: 0 };
+const rnd = (a, b) => a + Math.random() * (b - a), any = a => a[Math.floor(Math.random() * a.length)];
+
+function start() {
+  Sound.init();
+  const d = DIFFS[diffKey];
+  Object.assign(S, { mode: "play", d, leg: 0, got: 0, done: 0, score: 0, combo: 0, hearts: d.hearts, y: 270, vy: 0, hold: false, inv: 0, items: [], bits: [], next: 120, banner: 2.6, note: "", noteT: 0, noteOk: true, misses: [], right: 0, wrong: 0, dist: 0, bugRun: 0, wallRun: false, target: "", t: 0 });
+  setLeg(0);
+  $("menu").hidden = $("end").hidden = $("paused").hidden = true; $("pauseBtn").hidden = false;
+  document.activeElement && document.activeElement.blur();
+}
+function setLeg(n) {
+  S.leg = n; S.got = 0; S.items = []; S.banner = 2.6; S.next = 120; S.target = "";
+  if (LEGS[n].hunt) {
+    const count = {}; bank.valid.forEach(v => { if (v.cat) count[v.cat] = (count[v.cat] || 0) + 1; });
+    const cats = Object.keys(count).filter(c => count[c] >= 2);
+    if (cats.length >= 2) S.target = any(cats);
+  }
+}
+const mission = () => (S.target ? "FLY INTO ONLY: " + S.target.toUpperCase() : "FLY INTO CORRECT CODE");
+
+/* long code goes on two or three lines so a bubble never gets too wide */
+function wrap(text, max) {
+  const out = []; let rest = text.trim();
+  while (rest.length > max) {
+    let cut = Math.max(rest.lastIndexOf(" ", max), rest.lastIndexOf("><", max - 1) + 1);
+    if (cut < max * 0.4) cut = max;
+    out.push(rest.slice(0, cut).trim()); rest = rest.slice(cut).trim();
+  }
+  out.push(rest); return out;
+}
+function makeCode(wantRight) {
+  const right = S.target ? bank.valid.filter(v => v.cat === S.target) : bank.valid;
+  const others = S.target ? bank.valid.filter(v => v.cat !== S.target) : [];
+  let e, ok = wantRight, why = "";
+  if (ok) e = any(right);
+  else if (others.length && Math.random() < 0.45) { e = any(others); why = "That code is fine, but it is " + e.cat + ", not " + S.target + "."; }
+  else { e = any(bank.broken); why = e.reason; }
+  const lines = wrap(e.code, 24);
+  g.font = "800 17px " + MONO;
+  const w = Math.max(...lines.map(l => g.measureText(l).width)) + 30, h = lines.length * 22 + 18;
+  return { kind: "code", code: e.code, lines, ok, why, w, h, x: W + 20, y: 270, bob: rnd(0, 6) };
+}
+function pickRight() {
+  const r = S.bugRun >= 2 || Math.random() < 0.55;
+  S.bugRun = r ? 0 : S.bugRun + 1; return r;
+}
+function spawn() {
+  if (!S.wallRun && Math.random() < 0.5 && S.done > 1) {   /* a spike tower from the floor or the ceiling */
+    const up = Math.random() < 0.5, h = rnd(90, 170 + S.leg * 14);
+    S.items.push({ kind: "spike", x: W + 20, w: 46, h, y: up ? FLOOR - h : TOP, up });
+    S.next = 46 + 230; S.wallRun = true; return;
+  }
+  S.wallRun = false;
+  if (Math.random() < 0.38) {   /* a choice: one high, one low */
+    const first = Math.random() < 0.5, a = makeCode(first), b = makeCode(!first);
+    a.y = rnd(125, 160); b.y = rnd(385, 420); b.x = a.x + rnd(0, 30);
+    S.items.push(a, b); S.next = Math.max(a.w, b.w) + 250;
+  } else {
+    const a = makeCode(pickRight()); a.y = rnd(TOP + 55, FLOOR - 55);
+    S.items.push(a); S.next = a.w + 210;
+  }
+}
+
+function say(text, ok) { S.note = text; S.noteOk = ok; S.noteT = ok ? 1.2 : 3.4; }
+function burst(x, y, color, n) { for (let i = 0; i < n; i++) S.bits.push({ x, y, vx: rnd(-220, 220), vy: rnd(-220, 220), life: rnd(0.3, 0.8), color, r: rnd(2, 5) }); }
+function hurt(why) {
+  S.hearts--; S.combo = 0; S.inv = 1.3; Sound.bad(); burst(PX, S.y, "#fb7185", 26); say(why, false);
+  if (S.hearts <= 0) finish(false);
+}
+function touchCode(i) {
+  if (i.ok) {
+    S.combo++; S.right++; S.got++; S.done++; S.score += 100 * S.d.mult * Math.min(5, 1 + Math.floor(S.combo / 3));
+    Sound.good(); burst(i.x + i.w / 2, i.y, "#4ade80", 22); say("Nice! +1", true);
+    if (S.got >= LEGS[S.leg].goal) {
+      if (S.leg === LEGS.length - 1) finish(true);
+      else { setLeg(S.leg + 1); S.hearts = Math.min(S.d.hearts, S.hearts + 1); say("Leg cleared! +1 heart", true); }
+    }
+  } else {
+    S.wrong++; S.misses.push({ code: i.code, why: i.why });
+    if (S.inv <= 0) hurt(i.why);
+  }
+}
+
+function step(dt) {
+  S.t += dt;
+  const speed = S.d.speed * LEGS[S.leg].speed;
+  /* flying: hold to climb, let go to dive */
+  S.vy += (S.hold ? -1150 : 950) * dt; S.vy = Math.max(-340, Math.min(360, S.vy)); S.y += S.vy * dt;
+  if (S.y < TOP + 14) { S.y = TOP + 14; S.vy = Math.max(0, S.vy); }
+  if (S.y > FLOOR - 14) { S.y = FLOOR - 14; S.vy = Math.min(0, S.vy); }
+  S.inv -= dt; S.noteT -= dt; S.dist += speed * dt;
+  if (S.banner > 0) S.banner -= dt;
+  else { S.next -= speed * dt; if (S.next <= 0) spawn(); }
+  if (Math.random() < 0.8) S.bits.push({ x: PX - 36, y: S.y + rnd(-3, 3), vx: -speed * 0.7, vy: rnd(-12, 12), life: 0.45, color: plane.trail, r: rnd(1.5, 3.5) });
+  const me = { l: PX - 27, r: PX + 28, t: S.y - 11, b: S.y + 11 };
+  const items = S.items;
+  for (let n = items.length - 1; n >= 0; n--) {
+    const i = items[n]; i.x -= speed * dt;
+    if (i.x + i.w < -20) { items.splice(n, 1); continue; }
+    if (S.mode !== "play" || items !== S.items) break;
+    if (i.kind === "code") {
+      const cy = i.y + Math.sin(S.t * 2.4 + i.bob) * 5;
+      if (me.r > i.x + 4 && me.l < i.x + i.w - 4 && me.b > cy - i.h / 2 + 3 && me.t < cy + i.h / 2 - 3) { items.splice(n, 1); touchCode(i); }
+    } else if (!i.hit && S.inv <= 0 && me.r > i.x && me.l < i.x + i.w) {
+      /* the tower narrows to a point */
+      const mid = i.x + i.w / 2, near = Math.max(0, Math.min(Math.abs(me.l - mid), Math.abs(me.r - mid), me.l < mid && me.r > mid ? 0 : 1e9));
+      const tip = Math.min(1, near / (i.w / 2)) * 34;
+      if (i.up ? me.b > i.y + tip : me.t < i.y + i.h - tip) { i.hit = true; hurt("You clipped a spike tower. Climb or dive sooner."); }
+    }
+  }
+  S.bits.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; });
+  S.bits = S.bits.filter(b => b.life > 0).slice(-220);
+}
+
+function finish(won) {
+  S.mode = "end"; S.hold = false; $("pauseBtn").hidden = true;
+  const pct = won ? 100 : Math.floor(100 * S.done / TOTAL);
+  const best = Math.max(pct, +store.get("best_" + diffKey, 0)); store.set("best_" + diffKey, best);
+  $("endTitle").textContent = won ? "You landed it!" : "Flight over";
+  $("endPct").textContent = pct + "%";
+  const total = S.right + S.wrong;
+  $("endStats").innerHTML = "";
+  [["Score", S.score.toLocaleString()], ["Right catches", S.right], ["Wrong catches", S.wrong], ["Accuracy", (total ? Math.round(100 * S.right / total) : 0) + "%"], ["Best on " + S.d.name, best + "%"]].forEach(s => {
+    const d = document.createElement("div"); d.innerHTML = "<div class='soft'></div><b></b>"; d.firstChild.textContent = s[0]; d.lastChild.textContent = s[1]; $("endStats").appendChild(d);
+  });
+  const seen = {}; $("endMiss").innerHTML = "";
+  S.misses.filter(m => !seen[m.code] && (seen[m.code] = 1)).forEach(m => {
+    const li = document.createElement("li"); li.innerHTML = "<code></code><div class='soft'></div>"; li.firstChild.textContent = m.code; li.lastChild.textContent = m.why; $("endMiss").appendChild(li);
+  });
+  if (!S.misses.length) $("endMiss").innerHTML = "<li style='border-color:var(--ok)'>No wrong catches this flight.</li>";
+  setTimeout(() => { if (S.mode === "end") $("end").hidden = false; }, 500);
+}
+
+/* ---------------- drawing ---------------- */
+function round(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function text(s, x, y, size, color, align) { g.font = "800 " + size + "px " + MONO; g.fillStyle = color; g.textAlign = align || "left"; g.textBaseline = "middle"; g.fillText(s, x, y); }
+function backdrop(hue, d) {
+  const sky = g.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, "hsl(" + hue + ",70%,11%)"); sky.addColorStop(1, "hsl(" + (hue + 30) + ",70%,27%)");
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  /* far blocks and clouds slide at their own speeds */
+  g.fillStyle = "hsla(" + hue + ",80%,70%,0.07)";
+  for (let i = 0; i < 9; i++) { const s = 60 + (i * 37) % 90, x = ((i * 173 - d * 0.18) % (W + 200) + W + 200) % (W + 200) - 100; g.fillRect(x, 90 + (i * 91) % 300, s, s); }
+  g.fillStyle = "rgba(255,255,255,0.08)";
+  for (let i = 0; i < 6; i++) { const x = ((i * 241 - d * 0.35) % (W + 240) + W + 240) % (W + 240) - 120, y = 100 + (i * 127) % 340; g.beginPath(); g.ellipse(x, y, 52, 15, 0, 0, 7); g.ellipse(x + 26, y - 10, 28, 15, 0, 0, 7); g.fill(); }
+  [[0, TOP], [FLOOR, H - FLOOR]].forEach(band => {
+    g.fillStyle = "hsl(" + hue + ",65%,8%)"; g.fillRect(0, band[0], W, band[1]);
+    g.strokeStyle = "hsla(" + hue + ",90%,70%,0.28)"; g.lineWidth = 1;
+    for (let x = -((d) % 48); x < W; x += 48) { g.beginPath(); g.moveTo(x, band[0]); g.lineTo(x, band[0] + band[1]); g.stroke(); }
+  });
+  g.fillStyle = "hsl(" + hue + ",95%,68%)"; g.fillRect(0, TOP - 2, W, 2); g.fillRect(0, FLOOR, W, 2);
+}
+function drawPlane(c, p, x, y, tilt, scale) { c.save(); c.translate(x, y); c.rotate(tilt); c.scale(scale, scale); c.lineJoin = "round"; p.draw(c); c.restore(); }
+function draw() {
+  const playing = S.mode !== "menu";
+  const hue = playing ? LEGS[S.leg].hue : 230;
+  backdrop(hue, playing ? S.dist : S.t * 60);
+  if (!playing) return;
+  S.bits.forEach(b => { g.globalAlpha = Math.min(1, b.life * 2.2); g.fillStyle = b.color; g.fillRect(b.x - b.r / 2, b.y - b.r / 2, b.r, b.r); });
+  g.globalAlpha = 1;
+  S.items.forEach(i => {
+    if (i.kind === "spike") {
+      const tip = 34, base = i.up ? FLOOR : TOP, end = i.up ? i.y : i.y + i.h, neck = i.up ? i.y + tip : i.y + i.h - tip;
+      g.beginPath(); g.moveTo(i.x, base); g.lineTo(i.x, neck); g.lineTo(i.x + i.w / 2, end); g.lineTo(i.x + i.w, neck); g.lineTo(i.x + i.w, base); g.closePath();
+      g.fillStyle = "#05060f"; g.fill(); g.lineWidth = 3; g.strokeStyle = "hsl(" + hue + ",95%,72%)"; g.stroke();
+    } else {
+      const y = i.y + Math.sin(S.t * 2.4 + i.bob) * 5;
+      /* right and wrong bubbles look the same: reading the code is the game */
+      round(i.x, y - i.h / 2, i.w, i.h, 12); g.fillStyle = "rgba(8,11,32,0.92)"; g.fill();
+      g.lineWidth = 2.5; g.strokeStyle = "#ffd23f"; g.shadowColor = "#ffd23f"; g.shadowBlur = 10; g.stroke(); g.shadowBlur = 0;
+      i.lines.forEach((l, n) => text(l, i.x + i.w / 2, y - (i.lines.length - 1) * 11 + n * 22, 17, "#ffffff", "center"));
+    }
+  });
+  if (!(S.inv > 0 && Math.floor(S.t * 14) % 2)) drawPlane(g, plane, PX, S.y, Math.max(-0.45, Math.min(0.45, S.vy / 650)), 1);
+  /* top bar: progress, hearts, mission, score */
+  const pct = S.done / TOTAL;
+  round(290, 9, 380, 13, 6); g.fillStyle = "rgba(255,255,255,0.14)"; g.fill();
+  if (pct > 0) { round(290, 9, Math.max(12, 380 * pct), 13, 6); g.fillStyle = "#4ade80"; g.fill(); }
+  text(Math.floor(pct * 100) + "%", 680, 16, 13, "#fff");
+  text("♥".repeat(Math.max(0, S.hearts)) + "♡".repeat(Math.max(0, S.d.hearts - S.hearts)), 14, 19, 22, "#ff6b8f");
+  text("SCORE " + S.score.toLocaleString() + (S.combo > 2 ? "  x" + Math.min(5, 1 + Math.floor(S.combo / 3)) : ""), W - 14, 19, 15, "#ffd23f", "right");
+  text("LEG " + (S.leg + 1) + "/" + LEGS.length, 14, 45, 13, "#a7b0dd");
+  text(mission(), W / 2, 45, 16, S.target ? "#35e0ff" : "#ffffff", "center");
+  text(S.got + "/" + LEGS[S.leg].goal, W - 14, 45, 15, "#4ade80", "right");
+  if (S.banner > 0 && S.mode === "play") {
+    g.fillStyle = "rgba(5,7,20,0.72)"; g.fillRect(0, 200, W, 130);
+    text("LEG " + (S.leg + 1), W / 2, 232, 22, "#ffd23f", "center");
+    text(mission(), W / 2, 268, S.target.length > 18 ? 24 : 30, "#fff", "center");
+    text("Hold to climb • let go to dive", W / 2, 305, 15, "#a7b0dd", "center");
+  }
+  if (S.noteT > 0) {
+    const lines = wrap(S.note, 78);
+    g.font = "800 15px " + MONO;
+    const w = Math.max(...lines.map(l => g.measureText(l).width)) + 28, h = lines.length * 20 + 6;
+    round((W - w) / 2, H - h - 6, w, h, 9); g.fillStyle = S.noteOk ? "rgba(20,83,45,0.95)" : "rgba(127,29,55,0.96)"; g.fill();
+    lines.forEach((l, n) => text(l, W / 2, H - h + 7 + n * 20, 15, "#fff", "center"));
+  }
+}
+
+/* ---------------- loop, input, menus ---------------- */
+function fit() {
+  const s = Math.min(innerWidth / W, innerHeight / H), r = Math.min(2, window.devicePixelRatio || 1);
+  cv.style.width = W * s + "px"; cv.style.height = H * s + "px";
+  cv.width = Math.round(W * s * r); cv.height = Math.round(H * s * r);
+  g.setTransform(s * r, 0, 0, s * r, 0, 0);
+}
+addEventListener("resize", fit); fit();
+let last = 0;
+function frame(now) {
+  const dt = Math.min(0.033, (now - last) / 1000 || 0); last = now;
+  if (S.mode === "play") { step(dt); Sound.music(); }
+  else if (S.mode === "menu") S.t += dt;
+  else if (S.mode === "end") { S.bits.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; }); S.bits = S.bits.filter(b => b.life > 0); }
+  draw(); requestAnimationFrame(frame);
+}
+function pause(on) {
+  if (on && S.mode === "play") { S.mode = "pause"; S.hold = false; $("paused").hidden = false; }
+  else if (!on && S.mode === "pause") { S.mode = "play"; $("paused").hidden = true; Sound.init(); }
+}
+function menu() { S.mode = "menu"; S.t = 0; $("end").hidden = $("paused").hidden = true; $("menu").hidden = false; $("pauseBtn").hidden = true; showBest(); }
+const climbKey = e => e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW";
+addEventListener("keydown", e => {
+  if (climbKey(e) && S.mode === "play") { e.preventDefault(); S.hold = true; }
+  else if ((e.code === "KeyP" || e.code === "Escape") && !e.repeat) { if (S.mode === "play") pause(true); else pause(false); }
+});
+addEventListener("keyup", e => { if (climbKey(e)) S.hold = false; });
+cv.addEventListener("pointerdown", e => { e.preventDefault(); if (S.mode === "play") S.hold = true; });
+["pointerup", "pointercancel"].forEach(n => addEventListener(n, () => { S.hold = false; }));
+cv.addEventListener("contextmenu", e => e.preventDefault());
+addEventListener("blur", () => pause(true));
+document.addEventListener("visibilitychange", () => { if (document.hidden) pause(true); });
+
+function showBest() { const b = +store.get("best_" + diffKey, 0); $("best").textContent = b ? "Your best on " + DIFFS[diffKey].name + ": " + b + "%" : ""; }
+PLANES.forEach(p => {
+  const b = document.createElement("button"); b.type = "button"; b.className = "pick" + (p === plane ? " on" : ""); b.setAttribute("aria-pressed", p === plane);
+  const c = document.createElement("canvas"); c.width = 200; c.height = 104; const x = c.getContext("2d"); x.scale(2, 2); drawPlane(x, p, 50, 27, -0.1, 1.15);
+  b.appendChild(c); b.appendChild(document.createTextNode(p.name));
+  b.onclick = () => { plane = p; store.set("plane", p.id); Array.from($("planes").children).forEach(k => { k.classList.toggle("on", k === b); k.setAttribute("aria-pressed", k === b); }); };
+  $("planes").appendChild(b);
+});
+Object.keys(DIFFS).forEach(k => {
+  const b = document.createElement("button"); b.type = "button"; b.className = k === diffKey ? "on" : ""; b.innerHTML = "<b></b><span class='soft'></span>";
+  b.firstChild.textContent = DIFFS[k].name; b.lastChild.textContent = DIFFS[k].note;
+  b.onclick = () => { diffKey = k; store.set("diff", k); Array.from($("diffs").children).forEach(c => c.classList.toggle("on", c === b)); showBest(); };
+  $("diffs").appendChild(b);
+});
+function muteLabel() { $("muteBtn").textContent = "Sound: " + (Sound.on ? "on" : "off"); }
+$("muteBtn").onclick = e => { Sound.on = !Sound.on; store.set("sound", Sound.on ? "1" : "0"); if (Sound.on) Sound.init(); muteLabel(); e.target.blur(); };
+$("pauseBtn").onclick = e => { pause(true); e.target.blur(); };
+$("startBtn").onclick = start; $("againBtn").onclick = start; $("menuBtn").onclick = menu; $("quitBtn").onclick = menu; $("resumeBtn").onclick = () => pause(false);
+muteLabel(); showBest(); requestAnimationFrame(frame);
+window.STEREO = { S, start, step, draw, useConfig, bank: () => bank };
+})();
+</script>
+</body>
+</html>
