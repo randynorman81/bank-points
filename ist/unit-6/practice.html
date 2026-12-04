@@ -161,14 +161,14 @@ function sendSolves() {
     return p.then(function () {
       var r = ls(k);
       if (!r || r.sent || !S.cred) return;
-      return pApi({ action: "save", lesson: r.lesson, lessonNum: r.lesson, lessonTitle: r.lessonTitle, problem: r.problem, title: r.title, seconds: r.seconds, tries: r.tries, points: r.points, solvedAt: r.at }).then(function (j) { if (j && j.ok) { r.sent = true; ls(k, r); n++; } });
+      return pApi({ action: "save", lesson: r.lesson, lessonNum: r.lesson, lessonTitle: r.lessonTitle, problem: r.problem, title: r.title, seconds: r.seconds, tries: r.tries, points: r.points, solvedAt: r.at, startedAt: r.startedAt }).then(function (j) { if (j && j.ok) { r.sent = true; ls(k, r); n++; } });
     });
   }, Promise.resolve()).then(function () { return n; });
 }
 /* called when a problem is solved: keeps the solve on this computer, then sends it if the student is signed in */
 function recordSolve(P, pts) {
   var L = D.lessons[lid], key = "ist3:parsons-solved:" + L.num + ":" + cur;
-  if (!ls(key)) ls(key, { lesson: L.num, lessonTitle: L.title, problem: cur, title: P.title, at: new Date().toISOString(), seconds: secondsSince(lid, cur), tries: tries, points: pts });
+  if (!ls(key)) ls(key, { lesson: L.num, lessonTitle: L.title, problem: cur, title: P.title, at: new Date().toISOString(), startedAt: new Date(ls("ist3:parsons-start:" + lid + ":" + cur) || Date.now()).toISOString(), seconds: secondsSince(lid, cur), tries: tries, points: pts });
   if (!S.cred) return Promise.resolve("Sign in (top right) to save this to your teacher's record.");
   return sendSolves().then(function (n) { return n ? "Saved to your teacher's record." : ""; });
 }

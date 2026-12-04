@@ -47,6 +47,7 @@ async function save(body, user) {
       lesson, lessonNum: str(body.lessonNum, 12), lessonTitle: str(body.lessonTitle, 120),
       problem, title: str(body.title, 160),
       solvedAt: solvedAtOf(body.solvedAt),
+      startedAt: body.startedAt ? solvedAtOf(body.startedAt) : null,
       seconds: Math.round(num(body.seconds, 60 * 60 * 24)),
       tries: Math.max(1, Math.round(num(body.tries, 999))),
       points: Math.round(num(body.points, 100)),

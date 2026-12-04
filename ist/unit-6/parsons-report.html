@@ -40,6 +40,8 @@ button{font:inherit;cursor:pointer}
 .lrow .lt span{font-weight:500;color:var(--soft);margin-left:6px;font-size:12px}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
 .chip{display:inline-grid;place-items:center;min-width:30px;height:28px;padding:0 6px;border-radius:8px;border:1px solid #CBD5E1;background:#F8FAFC;color:#64748B;font-weight:700;font-size:12.5px}
+.chip{cursor:pointer}
+.chip:hover{border-color:var(--acc)}
 .chip.done{background:var(--okl);border-color:#86EFAC;color:#166534}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #E2E8F0;vertical-align:top}
@@ -48,6 +50,16 @@ td.done{color:#166534;font-weight:700}
 .muted{color:var(--soft)}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}
 .stat{background:var(--accl);border-radius:12px;padding:8px 14px;font-size:13px;color:var(--hi)}
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.ov.show{display:flex}
+.mdl{background:#fff;border-radius:16px;max-width:600px;width:100%;max-height:90vh;overflow:auto;padding:20px 22px;position:relative;box-shadow:0 10px 40px rgba(15,23,42,.35)}
+.mdl h2{margin:0 30px 4px 0;font-size:18px;color:var(--hi)}
+.mdl .task{font-size:14px;color:#334155;margin:0 0 14px;background:#F8FAFC;border-radius:10px;padding:10px 12px}
+.mdl dl{display:grid;grid-template-columns:150px 1fr;gap:7px 12px;margin:0;font-size:14px}
+.mdl dt{color:var(--soft);font-weight:600}
+.mdl dd{margin:0;color:var(--hi);font-weight:600}
+.mdl .st-done{color:#166534}.mdl .st-no{color:var(--bad)}
+.mx{position:absolute;top:10px;right:12px;border:0;background:none;font-size:24px;color:var(--soft);cursor:pointer}
 .stat b{display:block;font-size:18px}
 </style>
 </head>
@@ -80,11 +92,12 @@ td.done{color:#166534;font-weight:700}
     </div>
   </div>
 </div>
+<div class="ov" id="modal"><div class="mdl"><button class="mx" id="mx" aria-label="Close">&times;</button><div id="mbody"></div></div></div>
 <script src="practice-data.js"></script>
 <script>
 var API = location.protocol === "file:" ? "https://schscomputerscience.com/api/parsons" : "/api/parsons", DATA = null, SEL = null;
 /* the lessons and their problems, from the same file the Parsons page uses */
-var LESSONS = Object.keys((window.IST3 || { lessons: {} }).lessons).map(function (k) { var L = window.IST3.lessons[k]; return { num: L.num, title: L.title, problems: L.problems.map(function (p) { return p.title; }) }; });
+var LESSONS = Object.keys((window.IST3 || { lessons: {} }).lessons).map(function (k) { var L = window.IST3.lessons[k]; return { num: L.num, title: L.title, problems: L.problems.map(function (p) { return p.title; }), stories: L.problems.map(function (p) { return p.story || ""; }) }; });
 function $(id) { return document.getElementById(id); }
 function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 function fmtTime(s) { s = Math.round(s || 0); var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); }
@@ -99,7 +112,7 @@ function renderHubs() {
     var m = doneMap(st), n = Object.keys(m).length;
     var lessons = LESSONS.map(function (L) {
       var got = L.problems.filter(function (t, i) { return m[L.num + "|" + i]; }).length;
-      var chips = L.problems.map(function (t, i) { var it = m[L.num + "|" + i]; return '<span class="chip' + (it ? " done" : "") + '" title="' + esc((i + 1) + ". " + t + (it ? " · " + fmtTime(it.seconds) + " · " + it.tries + " tries" : " · not solved")) + '">' + (i + 1) + "</span>"; }).join("");
+      var chips = L.problems.map(function (t, i) { var it = m[L.num + "|" + i]; return '<button class="chip' + (it ? " done" : "") + '" data-si="' + si + '" data-l="' + esc(L.num) + '" data-p="' + i + '" title="' + esc((i + 1) + ". " + t + (it ? " · " + fmtTime(it.seconds) + " · " + it.tries + " tries" : " · not solved")) + '">' + (i + 1) + '</button>'; }).join("");
       return '<div class="lrow"><div class="lt"><b>' + esc(L.num) + '</b>' + esc(L.title) + '<span>' + got + ' of ' + L.problems.length + '</span></div><div class="chips">' + chips + '</div></div>';
     }).join("");
     return '<div class="hubc' + (SEL === si ? " sel" : "") + '"><h3><a href="#" data-st="' + si + '">' + esc(st.name || st.email) + '</a></h3><p class="sc">' + esc(st.email) + " · " + n + " of " + totalProblems() + " done</p>" + lessons + "</div>";
@@ -128,7 +141,24 @@ function renderData() {
 function selectStudent(si) { SEL = si; renderHubs(); renderData(); $("dataCard").scrollIntoView({ behavior: "smooth", block: "start" }); }
 function render() { renderHubs(); renderData(); }
 
+function fmtFull(iso) { var d = new Date(iso); return isNaN(d) ? "not recorded" : d.toLocaleString([], { weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" }); }
+function openSolve(si, lnum, pi) {
+  var st = DATA[si], L = LESSONS.filter(function (x) { return x.num === lnum; })[0], m = doneMap(st), it = m[lnum + "|" + pi];
+  var lessonDone = L.problems.filter(function (t, i) { return m[lnum + "|" + i]; }).length;
+  var rows = [["Student", st.name || "(no name)"], ["Email", st.email], ["Lesson", L.num + " " + L.title], ["Problem", (pi + 1) + " of " + L.problems.length], ["Lesson progress", lessonDone + " of " + L.problems.length + " done"]];
+  if (it) rows.push(["Solved at", fmtFull(it.solvedAt)], ["Started at", fmtFull(it.startedAt)], ["Time spent", fmtTime(it.seconds) + " (" + it.seconds + " seconds)"], ["Tries", String(it.tries)], ["Points", String(it.points)]);
+  $("mbody").innerHTML = "<h2>" + esc(L.num) + " · " + (pi + 1) + ". " + esc(L.problems[pi]) + "</h2>" +
+    '<p class="task">' + esc(L.stories[pi] || "(no task text)") + "</p>" +
+    '<dl>' + rows.map(function (r) { return "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("") + "<dt>Status</dt><dd class=" + (it ? "st-done" : "st-no") + ">" + (it ? "Solved" : "Not solved yet") + "</dd></dl>";
+  $("modal").classList.add("show");
+}
+function closeModal() { $("modal").classList.remove("show"); }
+$("mx").onclick = closeModal;
+$("modal").addEventListener("click", function (e) { if (e.target.id === "modal") closeModal(); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
 document.addEventListener("click", function (e) {
+  var c = e.target.closest("button.chip[data-si]");
+  if (c) { openSolve(parseInt(c.getAttribute("data-si"), 10), c.getAttribute("data-l"), parseInt(c.getAttribute("data-p"), 10)); return; }
   var a = e.target.closest("a[data-st]");
   if (a) { e.preventDefault(); selectStudent(parseInt(a.getAttribute("data-st"), 10)); }
 });
