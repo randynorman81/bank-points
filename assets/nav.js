@@ -114,6 +114,7 @@ const TOOLS = [
   { id: "latework", name: "Late Work", url: NAV_ROOT + "late-work.html", description: "List every assignment you've turned in late, so it's ready to grade at the end of the unit." },
   { id: "tag-storm", name: "Tag Storm", url: NAV_ROOT + "tools/tag-storm/index.html", description: "An HTML & CSS arcade game: catch the right tags and selectors before time runs out." },
   { id: "stereo-madness", name: "Stereo Madness", url: NAV_ROOT + "tools/stereo-madness/index.html", description: "Fly a jet, a baseball or Flying Grandma: catch correct tags and attributes, grab power-ups, dodge the bugs." },
+  { id: "lava-dash", name: "Lava Dash", url: NAV_ROOT + "tools/lava-dash/index.html", description: "Jump your box over lava, spikes and saws to the beat, across five levels with ship, ball and wave sections." },
   { id: "py-sprint", name: "Py Sprint", url: NAV_ROOT + "tools/py-sprint/index.html", description: "A live Python coding race: your whole class gets the same APCSP challenge at the same time. Write real Python, pass the tests fastest, and climb the leaderboard." },
   { id: "py-storm", name: "Py Storm", url: NAV_ROOT + "tools/py-storm/index.html", description: "A Python syntax arcade game: click the valid code, dodge the bugs, and race the clock." },
   { id: "trivia", name: "Clark After Dark Trivia", url: NAV_ROOT + "tools/trivia/index.html", description: "1,000 ready-to-run pub trivia games, a searchable 5,000-question bank, a set builder, printable team answer sheets with host bonus points, and PDF / Google Sheets downloads." }
