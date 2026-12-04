@@ -43,6 +43,7 @@ svg.i{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentCo
 .term .bar{display:flex;align-items:center;gap:6px;padding:7px 12px;background:#1E293B}
 .term .bar i{width:10px;height:10px;border-radius:50%;background:#EF4444;display:inline-block}.term .bar i:nth-child(2){background:#F59E0B}.term .bar i:nth-child(3){background:#22C55E}
 .term .bar span{margin-left:8px;font:700 11px Inter;letter-spacing:.06em;text-transform:uppercase;color:#94A3B8}
+.tabbar{background:#1E293B;padding:0 12px 0 12px;display:flex;align-items:flex-end;gap:6px}.tabx{background:#0B1220;color:#E2E8F0;font:600 12px Inter,system-ui,sans-serif;padding:7px 16px;border-radius:8px 8px 0 0;max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .term pre{margin:0;padding:10px 14px 12px;color:#86EFAC;font:12.5px/1.6 var(--mono);white-space:pre-wrap}
 .term pre u{text-decoration:none;color:#7DD3FC;display:block}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
@@ -197,6 +198,7 @@ function showParsons() {
   var L = D.lessons[lid], P = L.problems[cur], st = ls("ist3:parsons:" + lid) || {}, done = st[cur] && st[cur].done;
   curP = P; tries = 0; solved = false; sortables.forEach(function (s) { s.destroy(); }); sortables = [];
   document.title = "HTML Parsons " + L.num + " | Intro to Software Technology"; $("badge").textContent = "Parsons · " + L.num;
+  var pageTitle = function (src) { var m = /<title>([\s\S]*?)<\/title>/i.exec(src || ""); return m ? m[1].trim() : "Untitled"; };
   var chips = L.problems.map(function (p, i) { return '<a class="chip' + (st[i] && st[i].done ? " done" : "") + '" style="' + (i === cur ? "background:#4F46E5;border-color:#4F46E5;color:#fff" : "") + '" href="?l=' + lid + "&p=" + i + '">' + (i + 1) + "</a>"; }).join("");
   var sc = pScore(lid);
   $("main").innerHTML = '<div class="crumb"><a href="?hub=p">' + ICON.back + 'All lessons</a></div><div class="meter">Lesson ' + L.num + ': ' + esc(L.title) + '<div class="bar"><i style="width:' + sc + '%"></i></div><span>' + pDone(lid) + ' of ' + L.problems.length + ' done</span></div><div class="chips" style="margin:0 0 14px">' + chips + "</div>"
@@ -204,7 +206,7 @@ function showParsons() {
     + '<div class="goal"><span>YOUR TASK</span>' + esc(P.story) + "</div>"
     + (P.given ? '<div class="ctxbox"><div class="lab">' + esc(P.givenName) + '</div><pre>' + esc(P.given) + '</pre></div>' : '')
     + '<div class="steps"><div class="lab">' + (P.mode ? 'YOUR CODE NEEDS THESE STEPS' : 'YOUR PAGE NEEDS THESE STEPS') + '</div><ol>' + (P.steps || []).map(function (t) { return "<li>" + bt(t) + "</li>"; }).join("") + '</ol><div class="stnote">' + (P.mode === 'css' ? 'Put the lines in the order that builds the rules. Some pieces are wrong (a missing dot or hash, a misspelled property or value, a missing colon, a missing unit, or a wrong bracket): leave those out. The CSS file indents itself as you build it: lines inside a rule are pushed in.' : 'Put the lines in the order that builds the page. Some pieces are wrong (a missing or mismatched closing tag, a misspelled tag or property, a missing quote, or a missing semicolon between two properties): leave those out. A browser sometimes guesses what you meant, but your code has to be exact. Your page indents itself as you build it: lines inside a box are pushed in.') + '</div></div>'
-    + '<div class="term"><div class="bar"><i></i><i></i><i></i><span>The finished page (this is what the browser shows)</span></div><iframe class="pv" sandbox="" title="The finished page" srcdoc="' + esc(P.html).replace(/"/g, "&quot;") + '"></iframe></div>'
+    + '<div class="term"><div class="bar"><i></i><i></i><i></i></div><div class="tabbar"><div class="tabx">' + esc(pageTitle(P.html)) + '</div></div><iframe class="pv" sandbox="" title="The finished page" srcdoc="' + esc(P.html).replace(/"/g, "&quot;") + '"></iframe></div>'
     + '<div class="cols"><div class="col"><h3>' + ICON.puzzle + ' Pieces <span style="text-transform:none;letter-spacing:0;font-weight:500">(some are not needed)</span></h3><div class="list" id="pool"></div></div>'
     + '<div class="col"><h3>' + ICON.check + ' ' + ((curP && curP.mine) || 'Your page code') + '</h3><div class="list prog" id="prog"><div class="hint" id="hint">Drag pieces here, or tap a piece to move it. Put them in order.</div></div></div></div>'
     + '<div class="msg" id="msg"></div><div class="btns"><button class="btn go" id="chk">' + ICON.check + 'Check my page code</button><button class="btn" id="rst">' + ICON.undo + 'Start over</button><button class="btn go" id="nx" style="display:none">Next ' + ICON.next + "</button></div>"
