@@ -27,6 +27,8 @@
   .badge { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; border: 1px solid var(--gray-500); border-radius: 100px; padding: 2px 9px; color: var(--gray-700); white-space: nowrap; }
   .badge.red { border-color: var(--red); color: var(--red); }
   .error { margin: 8px 0 0; color: var(--red); font-weight: 600; font-size: 0.86rem; }
+  #step2.off { opacity: 0.45; }
+  fieldset .panel { margin-bottom: 16px; }
   .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; transition: opacity 0.15s; }
   .columns.off { opacity: 0.45; }
   .columns .panel { margin: 0; }
@@ -58,7 +60,7 @@
     <img src="../../assets/logo.png" alt="Social Circle High School logo">
     <h1>Google Suites Converter</h1>
   </div>
-  <p class="lead">Turn a Google Docs, Sheets, Slides, Drawings or Drive link into a student-ready link: a clean view, a forced copy, a slideshow or a PDF.</p>
+  <p class="lead">Turn a Google link into a student-ready link in four steps: paste it, say what students should get, pick who can open it (when it matters), then copy.</p>
   <div class="line" style="margin-bottom:16px">
     <button type="button" class="btn btn-ghost btn-sm" id="sample">Try a sample link</button>
     <button type="button" class="btn btn-ghost btn-sm" id="reset">Reset</button>
@@ -77,30 +79,28 @@
   </section>
 
   <fieldset id="controls" disabled>
-    <div class="columns off" id="columns">
-      <section class="panel">
-        <h2>2. Who and how</h2>
-        <p class="sub">How students use the link.</p>
-        <label class="choice"><input type="radio" name="visibility" value="public" checked><span><b>Public view <span class="badge">Best for LMS</span></b><span class="text">A view-only link. Set the file to "Anyone with the link" in Google Drive.</span></span></label>
-        <label class="choice"><input type="radio" name="visibility" value="unlisted"><span><b>Force student copy <span class="badge">Worksheet</span></b><span class="text">Each student is asked to make their own copy, so your master file stays unchanged. Uploaded Drive files download instead.</span></span></label>
-        <label class="choice"><input type="radio" name="visibility" value="private"><span><b>Private <span class="badge">Staff only</span></b><span class="text">Only people you have invited in Google Drive can open it.</span></span></label>
-        <p class="after">Need to change the sharing setting? <a id="share" href="#" target="_blank" rel="noopener noreferrer">Open the file to share it &#8599;</a></p>
-      </section>
+    <section class="panel" id="step2">
+      <h2>2. What should students get?</h2>
+      <p class="sub" id="step2sub">Paste a link above first. Then you will see only the choices that work for that file.</p>
+      <div id="goals">
+        <label class="choice" data-goal="view"><input type="radio" name="goal" value="view" checked><span><b>A clean view <span class="badge">Best for LMS</span></b><span class="text">Students read the file with no editing toolbars.</span></span></label>
+        <label class="choice" data-goal="show"><input type="radio" name="goal" value="show"><span><b>A slideshow <span class="badge">Full screen</span></b><span class="text">The slides open as a slideshow, ready for the board.</span></span></label>
+        <label class="choice" data-goal="copy"><input type="radio" name="goal" value="copy"><span><b>Their own copy <span class="badge">Worksheet</span></b><span class="text">Each student is asked to make a copy, so your master file stays unchanged.</span></span></label>
+        <label class="choice" data-goal="pdf"><input type="radio" name="goal" value="pdf"><span><b>A PDF download <span class="badge red">1 click</span></b><span class="text">The file downloads as a PDF. Good for printed handouts.</span></span></label>
+      </div>
+    </section>
 
-      <section class="panel">
-        <h2>3. Output format</h2>
-        <p class="sub">How the file opens on student devices.</p>
-        <label class="choice"><input type="radio" name="format" value="standard" checked><span><b>Standard clean view</b><span class="text">Opens without editing toolbars.</span></span></label>
-        <label class="choice"><input type="radio" name="format" value="presentation"><span><b>Presentation mode <span class="badge">Full screen</span></b><span class="text">Slides open as a slideshow. Docs and Sheets open in a clean preview.</span></span></label>
-        <label class="choice"><input type="radio" name="format" value="pdf"><span><b>PDF <span class="badge red">1 click</span></b><span class="text">Downloads the file as a PDF.</span></span></label>
-        <p class="after">Use <b>Presentation mode</b> for the board and <b>PDF</b> for printed handouts. PDF replaces the choice in step 2.</p>
-      </section>
-    </div>
+    <section class="panel" id="step3" hidden>
+      <h2>3. Who can open it?</h2>
+      <p class="sub">Only needed for a clean view.</p>
+      <label class="choice"><input type="radio" name="who" value="public" checked><span><b>Anyone with the link</b><span class="text">Students open it without signing in to anything extra. Set the file to "Anyone with the link" in Google Drive.</span></span></label>
+      <label class="choice"><input type="radio" name="who" value="private"><span><b>Only people I invited <span class="badge">Staff only</span></b><span class="text">Only people you added in Google Drive can open it.</span></span></label>
+    </section>
   </fieldset>
 
   <section class="panel" id="output" hidden>
     <div class="head">
-      <h2>Ready to share</h2>
+      <h2>4. Copy your link</h2>
       <button type="button" class="btn btn-ghost btn-sm" id="save">+ Save to list</button>
     </div>
     <p class="sub" id="summary"></p>
@@ -110,6 +110,7 @@
       <a class="btn btn-ghost" id="test" href="#" target="_blank" rel="noopener noreferrer">Test &#8599;</a>
     </div>
     <p class="notice" id="notice"></p>
+    <p class="after">Need to change the sharing setting? <a id="share" href="#" target="_blank" rel="noopener noreferrer">Open the file to share it &#8599;</a></p>
   </section>
 
   <section class="panel" id="history" hidden style="margin-top:16px">
@@ -154,24 +155,26 @@ renderHeader();
     return d ? { type: "drive", label: "Google Drive file", id: d[1], base: "https://drive.google.com/file/d/" + d[1] } : null;
   }
 
-  function build(f, visibility, format) {
+  function build(f, goal, who) {
     const download = "https://drive.google.com/uc?export=download&id=" + f.id;
-    if (format === "pdf") {
+    if (goal === "pdf") {
       if (f.type === "drive") return download;
       return f.base + (f.type === "slides" || f.type === "drawings" ? "/export/pdf" : "/export?format=pdf");
     }
-    if (visibility === "unlisted") return f.type === "drive" ? download : f.base + "/copy";
-    if (format === "presentation") return f.base + (f.type === "slides" ? "/present?start=false&loop=false&delayms=3000" : "/preview");
+    if (goal === "copy") return f.type === "drive" ? download : f.base + "/copy";
+    if (goal === "show") return f.base + "/present?start=false&loop=false&delayms=3000";
     if (f.type === "drive") return f.base + "/view?usp=sharing";
-    return f.base + (visibility === "private" ? "/edit?usp=sharing" : "/preview");
+    return f.base + (who === "private" ? "/edit?usp=sharing" : "/preview");
   }
 
   const picked = name => document.querySelector('input[name="' + name + '"]:checked').value;
-  const VIS = { public: "Public view", unlisted: "Force student copy", private: "Private" };
-  const FMT = { standard: "Standard view", presentation: "Presentation mode", pdf: "PDF" };
+  const GOAL = { view: "Clean view", show: "Slideshow", copy: "Student copy", pdf: "PDF download" };
+  const SHARE = 'In Google Drive, set sharing to <b>"Anyone with the link"</b> so students don\'t hit a request-access screen.';
   const NOTICE = {
-    public: 'In Google Drive, set sharing to <b>"Anyone with the link"</b> so students don\'t hit a request-access screen.',
-    unlisted: 'Students are asked to make their own copy. The master file still needs to be shared as <b>"Anyone with the link can view"</b>.',
+    view: SHARE,
+    show: SHARE,
+    copy: 'Students are asked to make their own copy. The master file still needs to be shared as <b>"Anyone with the link can view"</b>.',
+    pdf: SHARE,
     private: "Only people or groups you added in the file's <b>Share</b> menu can open this link."
   };
 
@@ -181,16 +184,26 @@ renderHeader();
     $("error").hidden = !text.trim() || !!info;
     $("detected").hidden = !info;
     $("controls").disabled = !info;
-    $("columns").classList.toggle("off", !info);
+    $("step2").classList.toggle("off", !info);
     $("output").hidden = !info;
-    if (!info) return;
-    const vis = picked("visibility"), fmt = picked("format"), url = build(info, vis, fmt);
+    $("step3").hidden = true;
+    $("goals").hidden = !info;
+    if (!info) { $("step2sub").textContent = "Paste a link above first. Then you will see only the choices that work for that file."; return; }
+    /* only the goals that work for this kind of file */
+    const ok = { view: true, show: info.type === "slides", copy: true, pdf: true };
+    document.querySelectorAll("[data-goal]").forEach(l => { l.hidden = !ok[l.dataset.goal]; });
+    if (!ok[picked("goal")]) document.querySelector('input[name="goal"][value="view"]').checked = true;
+    const goal = picked("goal");
+    $("step3").hidden = !(goal === "view" && info.type !== "drive");
+    const who = $("step3").hidden ? "public" : picked("who");
+    $("step2sub").textContent = "You have a " + info.label + ". Pick one:";
+    const url = build(info, goal, who);
     $("detected").textContent = "Found: " + info.label;
     $("result").value = url;
     $("test").href = url;
     $("share").href = info.base + (info.type === "drive" ? "/view?usp=sharing" : "/edit?usp=sharing");
-    $("summary").textContent = info.label + " • " + (fmt === "pdf" ? "" : VIS[vis] + " • ") + FMT[fmt];
-    $("notice").innerHTML = NOTICE[vis];
+    $("summary").textContent = info.label + " \u2022 " + GOAL[goal] + (who === "private" ? " \u2022 Invited people only" : "");
+    $("notice").innerHTML = who === "private" ? NOTICE.private : NOTICE[goal];
   }
 
   function copy(text, button) {
@@ -217,7 +230,7 @@ renderHeader();
   document.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener("change", update));
   $("paste").onclick = () => navigator.clipboard.readText().then(t => { $("url").value = t; update(); }, () => alert("Your browser blocked the clipboard. Click in the box and press Ctrl+V."));
   $("sample").onclick = () => { $("url").value = "https://docs.google.com/presentation/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit#slide=id.p"; update(); };
-  $("reset").onclick = () => { $("url").value = ""; document.querySelector('input[value="public"]').checked = true; document.querySelector('input[value="standard"]').checked = true; update(); };
+  $("reset").onclick = () => { $("url").value = ""; document.querySelector('input[name="goal"][value="view"]').checked = true; document.querySelector('input[name="who"][value="public"]').checked = true; update(); };
   $("copy").onclick = e => copy($("result").value, e.target);
   $("save").onclick = () => { if (info) { saved.unshift({ summary: $("summary").textContent, url: $("result").value }); showSaved(); } };
   $("clearList").onclick = () => { saved.length = 0; showSaved(); };
