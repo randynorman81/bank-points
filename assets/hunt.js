@@ -1,0 +1,72 @@
+/* Runs on every page of the site (the Worker adds it). Two small jobs:
+   1. Visit counter: once per browser session it tells /api/visits "someone opened the site". Nothing personal is sent or kept.
+   2. Daily scavenger hunt: if today's golden chip lives on THIS page, a small coin is hidden somewhere in the text. Clicking it
+      takes the student to /tools/hunt/ to answer the questions. It also fills the homepage counter and hunt banner. */
+(function () {
+  "use strict";
+  try { if (window.top !== window.self) return; } catch (e) { return; }
+  if (location.protocol === "file:") return;
+  var G = (function () { try { return sessionStorage; } catch (e) { return null; } })();
+  var L = (function () { try { return localStorage; } catch (e) { return null; } })();
+  var get = function (s, k) { try { return s && s.getItem(k); } catch (e) { return null; } };
+  var set = function (s, k, v) { try { s && s.setItem(k, v); } catch (e) {} };
+  var today = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  function post(body) { return fetch("/api/hunt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
+
+  /* ---- 1. visit counter ---- */
+  if (!get(G, "schsVisit")) {
+    set(G, "schsVisit", "1");
+    var payload = JSON.stringify({ action: "hit", path: location.pathname, newVisitor: !get(L, "schsSeen"), newDay: get(L, "schsDay") !== today });
+    set(L, "schsSeen", "1"); set(L, "schsDay", today);
+    try { fetch("/api/visits", { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, keepalive: true }).catch(function () {}); } catch (e) {}
+  }
+
+  /* ---- homepage extras ---- */
+  var counter = document.getElementById("visit-count"), banner = document.getElementById("hunt-banner");
+  if (counter) fetch("/api/visits").then(function (r) { return r.json(); }).then(function (j) {
+    if (!j || !j.visits) return;
+    var n = j.visits.toLocaleString(), c = (j.countries || []).length;
+    counter.innerHTML = "<a href=\"/tools/visitors/\">" + n + " visits &middot; " + j.today.visits.toLocaleString() + " today" + (c > 1 ? " &middot; from " + c + " countries" : "") + "</a>";
+  }).catch(function () {});
+
+  /* ---- 2. the hunt ---- */
+  function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function norm(p) { var s = String(p || "").split("?")[0].split("#")[0]; try { s = decodeURIComponent(s); } catch (e) {} s = s.replace(/\/index\.html$/, "/").replace(/\.html$/, ""); if (s.length > 1) s = s.replace(/\/$/, ""); return s.toLowerCase(); }
+
+  function showBanner(info) {
+    if (!banner || !info || !info.hunt) return;
+    var left = info.left;
+    banner.hidden = false;
+    banner.innerHTML = "<a href=\"/tools/hunt/\"><span class=\"hb-coin\">&#9733;</span> <b>Daily Hunt:</b> " + (left > 0 ? left + " of " + info.prizes + " prizes left today &middot; win " + info.points + " bank points" : "all " + info.prizes + " prizes are taken today. Come back tomorrow!") + " <span class=\"hb-go\">Play &rarr;</span></a>";
+  }
+
+  var cache = null;
+  try { cache = JSON.parse(get(G, "schsHunt") || "null"); } catch (e) {}
+  function withInfo(cb) {
+    if (cache && cache.date === today && Date.now() - (cache.ts || 0) < 300000) return cb(cache);
+    post({ action: "info" }).then(function (j) { if (j && j.ok) { cache = { ts: Date.now(), date: j.date, target: j.target, salt: j.salt, left: j.left, prizes: j.prizes, points: j.points, hunt: { title: j.hunt.title } }; set(G, "schsHunt", JSON.stringify(cache)); cb(cache); } }).catch(function () {});
+  }
+  withInfo(function (info) {
+    showBanner(info);
+    if (location.pathname.indexOf("/tools/hunt") === 0) return;
+    /* the server sends a one-way fingerprint of the chip's page; only that page asks for the real chip */
+    if (info.target && String(hash(info.date + "|" + info.salt + "|" + norm(location.pathname))) === info.target) {
+      post({ action: "chip", path: location.pathname }).then(function (j) { if (j && j.here) placeChip(j); }).catch(function () {});
+    }
+  });
+
+  function placeChip(j) {
+    var spots = [].slice.call(document.querySelectorAll("main p, main li, article p, .wrap p, .wrap li, p, li, h2, h3")).filter(function (el) { return el.textContent.trim().length > 25 && el.offsetParent !== null; });
+    if (!spots.length) spots = [document.body];
+    var host = spots[j.seed % spots.length];
+    var a = document.createElement("a");
+    a.href = "/tools/hunt/?chip=" + encodeURIComponent(j.token);
+    a.setAttribute("aria-label", "A golden chip. Click to claim it for the daily hunt.");
+    a.title = "You found the golden chip!";
+    a.style.cssText = "display:inline-block;vertical-align:middle;width:18px;height:18px;margin:0 4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f5b301 55%,#b07a00);color:#6b4a00;font:800 11px/18px system-ui,sans-serif;text-align:center;text-decoration:none;box-shadow:0 0 0 1px #b07a00,0 0 6px rgba(245,179,1,.7);opacity:.55;transition:opacity .2s,transform .2s;cursor:pointer;";
+    a.textContent = "★";
+    a.onmouseenter = function () { a.style.opacity = "1"; a.style.transform = "scale(1.35)"; };
+    a.onmouseleave = function () { a.style.opacity = ".55"; a.style.transform = ""; };
+    host.appendChild(a);
+  }
+})();

@@ -16,7 +16,7 @@ const GOOGLE_CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.goo
 const SCHOOL_EMAIL_DOMAIN = "socialcircleschools.org";
 const PERIODS = ["3A", "3B", "4A"];   /* the IST classes (same as IST_PERIODS in code.js) */
 const DIFFS = ["freshman", "deans", "insane"];
-const TEACHER_EMAILS = ["randy.norman@socialcircleschools.org"];
+export const TEACHER_EMAILS = ["randy.norman@socialcircleschools.org"];
 const isTeacher = (user) => !!user && TEACHER_EMAILS.indexOf(user.email) > -1;
 
 const store = () => getStore({ name: "tag-storm", consistency: "strong" });

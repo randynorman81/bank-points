@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Hunt | SCHS Computer Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="icon" href="../../assets/logo.png">
+<style>
+  .title-row { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .title-row img { width: 52px; height: 52px; object-fit: contain; }
+  .title-row h1 { margin: 0; }
+  .lead { margin: 0 0 14px; color: var(--gray-700); }
+  .panel { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; }
+  .panel h2 { margin: 0 0 6px; font-size: 1.1rem; }
+  .sub { margin: 0 0 10px; font-size: 0.88rem; color: var(--gray-700); }
+  .wrapx { max-width: 900px; }
+  .coins { display: flex; gap: 10px; align-items: center; margin: 4px 0 8px; }
+  .coin { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3b0, #f5b301 55%, #b07a00); box-shadow: 0 0 0 2px #b07a00; display: grid; place-items: center; font-weight: 800; color: #6b4a00; }
+  .coin.gone { background: #ddd; box-shadow: 0 0 0 2px #bbb; color: #999; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 8px 0 0; }
+  .step { border: 1.5px solid var(--gray-300); border-radius: var(--radius); padding: 10px 12px; font-size: 0.88rem; }
+  .step b { display: block; margin-bottom: 2px; }
+  .cards { display: grid; gap: 10px; }
+  .card2 { border-left: 5px solid var(--red); background: var(--gray-100); padding: 10px 14px; border-radius: 0 var(--radius) var(--radius) 0; }
+  .card2 b { display: block; margin-bottom: 3px; }
+  .card2 p { margin: 0; font-size: 0.92rem; }
+  pre.code { margin: 8px 0 0; padding: 9px 12px; background: #1b1b1f; color: #e8e8ea; border-radius: 8px; font: 0.84rem/1.45 Consolas, "Courier New", monospace; overflow-x: auto; white-space: pre; }
+  .clue { border: 2px dashed #b07a00; background: #fff9e0; border-radius: var(--radius); padding: 12px 14px; font-size: 0.95rem; }
+  .q { border-top: 1px solid var(--gray-300); padding: 12px 0; }
+  .q:first-of-type { border-top: 0; }
+  .q > b { display: block; margin-bottom: 4px; }
+  .opt { display: flex; gap: 8px; align-items: flex-start; border: 1.5px solid var(--gray-300); border-radius: var(--radius); padding: 7px 10px; margin: 6px 0; cursor: pointer; font-size: 0.92rem; }
+  .opt:hover { background: var(--gray-100); }
+  .opt:has(input:checked) { border-color: var(--black); box-shadow: inset 4px 0 0 var(--red); }
+  .opt input { margin-top: 3px; accent-color: var(--red); }
+  .status { margin: 10px 0 0; padding: 9px 12px; border-left: 4px solid var(--gray-500); background: var(--gray-100); font-size: 0.9rem; }
+  .status.ok { border-color: #1a7f37; }
+  .status.warn { border-color: #b7791f; }
+  .status.bad { border-color: var(--red); }
+  .win { text-align: center; padding: 22px 10px; }
+  .win .big { font-size: 2.2rem; font-weight: 800; margin: 0; }
+  .win-coin { width: 90px; height: 90px; margin: 0 auto 10px; font-size: 2.4rem; }
+  .winners { margin: 0; padding-left: 20px; }
+  .badge { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; border: 1px solid var(--gray-500); border-radius: 100px; padding: 2px 9px; color: var(--gray-700); }
+  .mini, .tarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; border: 1.5px solid var(--gray-500); border-radius: var(--radius); background: var(--white); }
+  .tarea { min-height: 260px; font-family: Consolas, "Courier New", monospace; font-size: 0.82rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 8px 0; }
+  .trow { display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--gray-300); padding: 6px 0; font-size: 0.86rem; }
+  .trow span { flex: 1; min-width: 0; }
+  button.btn { font: inherit; cursor: pointer; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="site-header-root"></div>
+<main>
+  <div class="breadcrumb"><a href="../../index.html">CS Home</a><span class="sep">/</span>Class Tools<span class="sep">/</span>Daily Hunt</div>
+  <div class="wrapx">
+    <div class="title-row"><img src="../../assets/logo.png" alt="Social Circle High School logo"><h1>Daily Hunt</h1></div>
+    <p class="lead">Every day a golden chip hides on one page of this website. The first 3 students to find it and answer the questions win <b>100 bank points</b> each.</p>
+
+    <section class="panel" id="loginBox">
+      <h2>Sign in to play</h2>
+      <p class="sub">Use your school Google account so the points go to the right student.</p>
+      <div id="gbtn"></div>
+    </section>
+    <section class="panel" id="whoBox" hidden>
+      <p class="sub" style="margin:0">Signed in as <b id="whoName"></b> <button type="button" class="btn btn-ghost btn-sm" id="signOut">Sign out</button></p>
+      <div class="status bad" id="notRoster" hidden>You are not on the class list yet, so points cannot be added for you. Tell Mr. Norman.</div>
+    </section>
+
+    <section class="panel">
+      <h2>Today's prizes <span class="badge" id="dateTag"></span></h2>
+      <div class="coins" id="coins"></div>
+      <div class="steps">
+        <div class="step"><b>1. Learn it</b>Read the mission briefing below. It teaches what you need.</div>
+        <div class="step"><b>2. Find the chip</b>Follow the clue to the lesson page. The golden chip is hidden in the text.</div>
+        <div class="step"><b>3. Prove it</b>Click the chip, then answer 3 questions. All 3 right wins.</div>
+      </div>
+    </section>
+
+    <section class="panel" id="mission">
+      <h2 id="mTitle">Today's mission</h2>
+      <p class="sub" id="mMeta"></p>
+      <div class="cards" id="brief"></div>
+      <h2 style="margin-top:16px">Your clue</h2>
+      <div class="clue" id="clue"></div>
+    </section>
+
+    <section class="panel" id="foundBox">
+      <h2>Found it?</h2>
+      <p class="sub" id="foundMsg">Find the golden chip on the page in your clue. When you click it, the questions open up here.</p>
+    </section>
+
+    <section class="panel" id="quiz" hidden>
+      <h2>The questions</h2>
+      <p class="sub">Answer all 3 correctly. A wrong try locks you out for a short time, so use the lesson page.</p>
+      <div id="qs"></div>
+      <div class="row"><button type="button" class="btn btn-primary" id="check">Check my answers</button></div>
+      <div class="status" id="result" hidden></div>
+    </section>
+
+    <section class="panel" id="winBox" hidden>
+      <div class="win"><div class="coin win-coin">&#9733;</div><p class="big" id="winText"></p><p class="sub" id="winSub"></p></div>
+    </section>
+
+    <section class="panel">
+      <h2>Today's winners</h2>
+      <ol class="winners" id="winners"></ol>
+      <p class="sub" id="noWinners" style="margin:0">Nobody yet. Could it be you?</p>
+    </section>
+
+    <section class="panel" id="teacher" hidden>
+      <h2>Teacher controls</h2>
+      <p class="sub">Only you see this. Prizes are added to the bank automatically as ordinary earned points.</p>
+      <div class="row"><label>Hunts come from <select id="tFocus" class="mini" style="width:auto"><option value="all">All courses</option><option value="ist">IST only</option><option value="apcsp">AP CSP only</option><option value="ec">Embedded Computing only</option></select></label></div>
+      <div id="tToday"></div>
+      <h2 style="margin-top:14px;font-size:1rem">Choose a hunt for a day</h2>
+      <div class="row"><select id="tPick" class="mini" style="flex:1"></select><input type="date" id="tDate" class="mini" style="width:auto"><button type="button" class="btn btn-ghost btn-sm" id="tPinBtn">Use this hunt that day</button></div>
+      <div class="status" id="tMsg" hidden></div>
+      <h2 style="margin-top:14px;font-size:1rem">Add your own hunt</h2>
+      <p class="sub">Write a hunt about what you are teaching this week. Format (one item per line, the first answer is the right one):</p>
+      <textarea class="tarea" id="tCustom" spellcheck="false"></textarea>
+      <div class="row"><button type="button" class="btn btn-primary btn-sm" id="tSave">Save my hunt</button><button type="button" class="btn btn-ghost btn-sm" id="tFill">Fill in an example</button></div>
+      <div id="tCustomList"></div>
+    </section>
+  </div>
+</main>
+<footer class="site-footer">Social Circle High School &middot; Computer Science &middot; questions? see Mr. Norman</footer>
+
+<script src="../../assets/nav.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+renderHeader();
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com";
+  let cred = "", info = null, tState = null, timer = 0;
+  try { cred = sessionStorage.getItem("hunt_cred") || ""; } catch (e) {}
+  const api = body => fetch("/api/hunt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ credential: cred }, body)) }).then(r => r.json()).then(j => {
+    if (j && j.needLogin && cred) { cred = ""; try { sessionStorage.removeItem("hunt_cred"); } catch (e) {} }
+    return j;
+  });
+  const chipToken = new URLSearchParams(location.search).get("chip");
+
+  function say(el, msg, cls) { el.hidden = !msg; el.className = "status " + (cls || ""); el.innerHTML = msg || ""; }
+  function drawCoins() {
+    $("coins").innerHTML = Array.from({ length: info.prizes }, (_, i) => '<div class="coin' + (i < info.winners.length ? " gone" : "") + '">' + (i + 1) + "</div>").join("") + '<span class="sub" style="margin:0 0 0 6px">' + (info.left > 0 ? info.left + " of " + info.prizes + " left" : "All taken today") + "</span>";
+    $("winners").innerHTML = info.winners.map(w => "<li><b>" + esc(w.name) + "</b> (place " + w.place + ")</li>").join("");
+    $("noWinners").hidden = info.winners.length > 0;
+  }
+  function draw() {
+    const h = info.hunt;
+    $("dateTag").textContent = new Date(info.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+    $("mTitle").textContent = "Today's mission: " + h.title;
+    $("mMeta").textContent = h.unit + (h.lesson ? " · " + h.lesson : "");
+    $("brief").innerHTML = h.brief.map(b => '<div class="card2"><b>' + esc(b.h) + "</b>" + (b.p ? "<p>" + esc(b.p) + "</p>" : "") + (b.code ? '<pre class="code">' + esc(b.code) + "</pre>" : "") + "</div>").join("");
+    $("clue").textContent = h.clue;
+    drawCoins();
+    const s = info.signedIn;
+    $("loginBox").hidden = !!s; $("whoBox").hidden = !s;
+    if (s) { $("whoName").textContent = s.name; $("notRoster").hidden = s.onRoster || s.teacher; }
+    $("teacher").hidden = !(s && s.teacher);
+    $("quiz").hidden = true; $("winBox").hidden = true;
+    if (info.myPlace) { win(info.myPlace); return; }
+    if (info.found) { $("foundMsg").innerHTML = "<b>You found it!</b> The questions are open."; loadQuestions(); }
+    else $("foundMsg").textContent = s ? "Not found yet. Follow the clue and look for the golden chip on that page." : "Sign in first, then find the chip.";
+    if (s && info.wait) countdown(info.wait);
+  }
+  function win(place) {
+    const nth = place === 1 ? "1st" : place === 2 ? "2nd" : "3rd";
+    $("quiz").hidden = true; $("winBox").hidden = false;
+    $("winText").textContent = nth + " place! +100 points";
+    $("winSub").textContent = "The points were added to your bank. Come back tomorrow for a new hunt.";
+  }
+  function countdown(sec) {
+    clearInterval(timer);
+    const btn = $("check"), r = $("result");
+    btn.disabled = true;
+    timer = setInterval(() => { sec--; if (sec <= 0) { clearInterval(timer); btn.disabled = false; r.hidden = true; } else say(r, "Re-read the lesson page. You can try again in <b>" + sec + "</b> seconds.", "warn"); }, 1000);
+    say(r, "Re-read the lesson page. You can try again in <b>" + sec + "</b> seconds.", "warn");
+  }
+  function loadQuestions() {
+    api({ action: "questions" }).then(j => {
+      if (!j || j.error) { say($("result"), (j && j.error) || "Could not load the questions.", "bad"); return; }
+      $("quiz").hidden = false;
+      $("qs").innerHTML = j.questions.map((q, i) => '<div class="q"><b>' + (i + 1) + ". " + esc(q.q) + "</b>" + (q.code ? '<pre class="code">' + esc(q.code) + "</pre>" : "") + q.choices.map(c => '<label class="opt"><input type="radio" name="q' + i + '" value="' + esc(c) + '"><span>' + esc(c) + "</span></label>").join("") + "</div>").join("");
+    });
+  }
+  $("check").onclick = () => {
+    const qn = document.querySelectorAll(".q").length, answers = [];
+    for (let i = 0; i < qn; i++) { const r = document.querySelector('input[name="q' + i + '"]:checked'); if (!r) { say($("result"), "Answer every question first.", "warn"); return; } answers.push(r.value); }
+    $("check").disabled = true;
+    api({ action: "answer", answers }).then(j => {
+      $("check").disabled = false;
+      if (!j || j.error) { say($("result"), (j && j.error) || "Something went wrong.", "bad"); if (j && j.wait) countdown(j.wait); return; }
+      if (j.correct && j.place) { win(j.place); refresh(); return; }
+      if (j.correct && j.late) { say($("result"), "Every answer is right! But all 3 prizes were already taken today. Come back tomorrow and be faster.", "warn"); refresh(); return; }
+      say($("result"), j.right + " of " + j.of + " correct. Not all right yet.", "bad"); countdown(j.wait || 45);
+    }).catch(() => { $("check").disabled = false; say($("result"), "Could not reach the server.", "bad"); });
+  };
+
+  function refresh() {
+    return api({ action: "info" }).then(j => {
+      if (!j || !j.ok) { $("mTitle").textContent = "The hunt could not load. Try again in a minute."; return; }
+      info = j; draw();
+      if (info.signedIn && info.signedIn.teacher) loadTeacher();
+    });
+  }
+  function afterLogin() {
+    try { sessionStorage.setItem("hunt_cred", cred); } catch (e) {}
+    if (chipToken) {
+      api({ action: "found", token: chipToken }).then(j => {
+        history.replaceState(null, "", location.pathname);
+        refresh().then(() => { if (j && j.error) say($("result"), j.error, "bad"); else $("foundMsg").innerHTML = "<b>You found it!</b> The questions are open."; });
+      });
+    } else refresh();
+  }
+  $("signOut").onclick = () => { cred = ""; try { sessionStorage.removeItem("hunt_cred"); } catch (e) {} try { google.accounts.id.disableAutoSelect(); } catch (e) {} refresh(); };
+  let tries = 0; const wait = setInterval(() => {
+    if (window.google && google.accounts && google.accounts.id) {
+      clearInterval(wait);
+      google.accounts.id.initialize({ client_id: CLIENT_ID, hd: "socialcircleschools.org", callback: r => { cred = r.credential; afterLogin(); } });
+      google.accounts.id.renderButton($("gbtn"), { theme: "filled_blue", size: "large", text: "signin_with", shape: "pill" });
+    } else if (++tries > 100) { clearInterval(wait); $("gbtn").textContent = "Google sign-in did not load. Check your connection and reload."; }
+  }, 100);
+  if (cred) afterLogin(); else { refresh(); if (chipToken) say($("result"), "", ""); }
+  if (chipToken && !cred) $("foundMsg").innerHTML = "<b>You have the chip!</b> Sign in above to claim it.";
+
+  /* ---------------- teacher ---------------- */
+  const SAMPLE = "Title: Tags and attributes\nCourse: ist\nUnit: IST Unit 6\nLesson: HTML Intro\nPage: /ist/unit-6/html-intro-notes.html\nClue: The chip is hiding on the notes page called HTML Intro. Read the lesson and look closely.\nCard: Tags come in pairs | Most tags have an opening tag and a closing tag with a slash. | <p>Hello</p>\nCard: Attributes | Attributes go inside the opening tag and give extra information.\nQ: Which tag closes a paragraph?\nA: </p>\nW: <p/>\nW: <\\p>\nW: </paragraph>\nQ: What is the opening tag of a link?\nCode: <a href=\"page.html\">Go</a>\nA: <a href=\"page.html\">\nW: </a>\nW: Go\nW: <link>\nQ: Where does the visible content of a page go?\nA: Inside <body>\nW: Inside <head>\nW: Inside <title>\nW: After </html>";
+  $("tFill").onclick = () => { $("tCustom").value = SAMPLE; };
+  function parseHunt(text) {
+    const h = { brief: [], qs: [] }; let q = null;
+    text.split(/\r?\n/).forEach(line => {
+      const m = line.match(/^\s*(Title|Course|Unit|Lesson|Page|Clue|Card|Q|Code|A|W)\s*:\s*(.*)$/i); if (!m) return;
+      const k = m[1].toLowerCase(), v = m[2].trim();
+      if (k === "card") { const p = v.split("|").map(s => s.trim()); h.brief.push({ h: p[0] || "", p: p[1] || "", code: (p[2] || "").replace(/\\n/g, "\n") }); }
+      else if (k === "q") { q = { q: v, code: "", a: "", w: [] }; h.qs.push(q); }
+      else if (q && k === "code") q.code = v.replace(/\\n/g, "\n");
+      else if (q && k === "a") q.a = v;
+      else if (q && k === "w") q.w.push(v);
+      else if (["title", "course", "unit", "lesson", "page", "clue"].includes(k)) h[k] = v;
+    });
+    return h;
+  }
+  function loadTeacher() {
+    api({ action: "tState" }).then(j => { if (!j || j.error) return; tState = j; drawTeacher(); });
+  }
+  function drawTeacher() {
+    const j = tState, t = j.today;
+    $("tFocus").value = j.focus;
+    $("tToday").innerHTML = '<p class="sub" style="margin:8px 0 4px"><b>Today\'s hunt:</b> ' + esc(t.hunt.title) + " (" + esc(t.hunt.unit) + ') &middot; chip hides on <a href="' + esc(t.tokenPage) + '" target="_blank" rel="noopener">' + esc(t.tokenPage) + "</a>" + (t.pinned ? " &middot; chosen by you" : "") + "</p>" +
+      "<details><summary class=\"sub\" style=\"cursor:pointer\">Show today's answers (teacher only)</summary>" + t.hunt.qs.map((q, i) => "<p class=\"sub\" style=\"margin:4px 0\">" + (i + 1) + ". " + esc(q.q) + " <b>&rarr; " + esc(q.a) + "</b></p>").join("") + "</details>" +
+      "<p class=\"sub\" style=\"margin:6px 0 0\"><b>Claimed today:</b> " + (t.claims.length ? t.claims.map(c => esc(c.name) + " (" + c.place + ")").join(", ") : "nobody yet") + "</p>";
+    $("tPick").innerHTML = j.library.map(h => '<option value="' + esc(h.id) + '">' + esc((h.custom ? "[mine] " : "") + h.unit + " – " + h.title) + "</option>").join("");
+    const d = new Date(); d.setDate(d.getDate() + 1); $("tDate").value = $("tDate").value || d.toLocaleDateString("en-CA");
+    $("tCustomList").innerHTML = j.custom.length ? "<p class=\"sub\" style=\"margin:10px 0 2px\"><b>My hunts</b></p>" + j.custom.map(h => '<div class="trow"><span>' + esc(h.title) + " (" + esc(h.page) + ')</span><button type="button" class="btn btn-ghost btn-sm" data-del="' + esc(h.id) + '">Delete</button></div>').join("") : "";
+  }
+  $("tFocus").onchange = () => api({ action: "tFocus", focus: $("tFocus").value }).then(j => { if (j && j.ok) { tState = j; drawTeacher(); say($("tMsg"), "Saved. This applies to days that have not started yet.", "ok"); } else say($("tMsg"), (j && j.error) || "Could not save", "bad"); });
+  $("tPinBtn").onclick = () => api({ action: "tPin", id: $("tPick").value, date: $("tDate").value }).then(j => { if (j && j.ok) { tState = j; drawTeacher(); refresh(); say($("tMsg"), "Saved for " + $("tDate").value + ".", "ok"); } else say($("tMsg"), (j && j.error) || "Could not save", "bad"); });
+  $("tSave").onclick = () => { const h = parseHunt($("tCustom").value); api({ action: "tSaveCustom", hunt: h }).then(j => { if (j && j.ok) { tState = j; drawTeacher(); $("tCustom").value = ""; say($("tMsg"), "Hunt saved. Pick it for a day above.", "ok"); } else say($("tMsg"), (j && j.error) || "Could not save", "bad"); }); };
+  $("tCustomList").addEventListener("click", e => { const b = e.target.closest("button[data-del]"); if (b && confirm("Delete this hunt?")) api({ action: "tDeleteCustom", id: b.dataset.del }).then(j => { if (j && j.ok) { tState = j; drawTeacher(); } }); });
+})();
+</script>
+</body>
+</html>

@@ -119,6 +119,7 @@ const TOOLS = [
   { id: "py-sprint", name: "Py Sprint", url: NAV_ROOT + "tools/py-sprint/index.html", description: "A live Python coding race: your whole class gets the same APCSP challenge at the same time. Write real Python, pass the tests fastest, and climb the leaderboard." },
   { id: "py-storm", name: "Py Storm", url: NAV_ROOT + "tools/py-storm/index.html", description: "A Python syntax arcade game: click the valid code, dodge the bugs, and race the clock." },
   { id: "quiz-arena", name: "Quiz Arena", url: NAV_ROOT + "tools/quiz-arena/", description: "Live classroom games for any content: Trivia Gauntlet, Crown Clash, Gold Rush, Vault Heist, a whole-class Boss Raid, and a solo route. The host picks the questions, students join with a 4-letter code." },
+  { id: "daily-hunt", name: "Daily Hunt", url: NAV_ROOT + "tools/hunt/index.html", description: "A golden chip hides on a page of this site every day. Learn the lesson, find it, answer 3 questions, and the first 3 students win 100 bank points." },
   { id: "trivia", name: "Clark After Dark Trivia", url: NAV_ROOT + "tools/trivia/index.html", description: "1,000 ready-to-run pub trivia games, a searchable 5,000-question bank, a set builder, printable team answer sheets with host bonus points, and PDF / Google Sheets downloads." }
 ];
 
@@ -128,6 +129,7 @@ const TEACHER_TOOLS = [
   { id: "rubric-scanner", name: "Rubric Scanner", url: NAV_ROOT + "tools/rubric-scanner/index.html", description: "Print bubble-sheet rubrics, grade by hand, then photograph or scan the stack to get scores and class analytics. Everything stays in your browser." },
   { id: "google-converter", name: "Google Suites Converter", url: NAV_ROOT + "tools/google-converter/index.html", description: "Turn a Google Docs, Sheets, Slides or Drive link into a student view, forced copy, slideshow or PDF link." },
   { id: "dok-analyzer", name: "DOK Test Analyzer", url: NAV_ROOT + "tools/dok/index.html", description: "Upload a test (PDF, Word, CSV or text) or paste a Google Doc link to see each question's Depth of Knowledge level, why, and the DOK percentages for the whole test. Your file stays on your computer." },
+  { id: "visitors", name: "Visitor Counter", url: NAV_ROOT + "tools/visitors/index.html", description: "How many people have visited the site and where in the world they are from." },
   { id: "qr-creator", name: "QR Code Studio", url: NAV_ROOT + "tools/qr-creator/index.html", description: "Make unlimited custom QR codes: colors, shapes, a logo or emoji inside, captions, Wi-Fi, contact and event codes, batch sheets and ZIP downloads." },
   { id: "webp-converter", name: "WebP Converter", url: NAV_ROOT + "tools/webp-converter/index.html", description: "Convert WebP images to PNG right in your browser." },
   { id: "tag-storm-teacher", name: "Tag Storm Progress", url: NAV_ROOT + "tools/tag-storm/teacher.html", description: "See which IST students played Tag Storm, by class: best level, score, time and accuracy." },

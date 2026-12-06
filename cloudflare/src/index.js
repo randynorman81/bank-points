@@ -17,6 +17,8 @@ import rubric from "../../netlify/functions/rubric.js";
 import parsons from "../../netlify/functions/parsons.js";
 import quizarena from "../../netlify/functions/quizarena.js";
 import qrcodes from "../../netlify/functions/qrcodes.js";
+import hunt from "../../netlify/functions/hunt.js";
+import visits from "../../netlify/functions/visits.js";
 import gdoc from "./gdoc.js";
 import { runAwards } from "./awards.js";
 
@@ -36,6 +38,8 @@ export default {
     if (path === "/api/istlab") return istlab(req);
     if (path === "/api/rubric") return rubric(req);
     if (path === "/api/qrcodes") return qrcodes(req);
+    if (path === "/api/hunt") return hunt(req);
+    if (path === "/api/visits") return visits(req);
     if (path === "/api/gdoc") return gdoc(req);
     if (path === "/api/parsons") return parsons(req);
     if (path === "/api/quizarena") return quizarena(req);
@@ -54,7 +58,12 @@ export default {
     const res = await env.ASSETS.fetch(req);
     /* pages always revalidate, so students never get a stale page after a change (their versioned scripts then load fresh too) */
     if ((res.headers.get("content-type") || "").indexOf("text/html") > -1) {
-      const out = new Response(res.body, res); out.headers.set("Cache-Control", "no-cache"); return out;
+      const out = new Response(res.body, res); out.headers.set("Cache-Control", "no-cache");
+      /* every page on the site gets the small helper script for the daily hunt and the visit counter */
+      if (req.method === "GET" && res.status === 200) {
+        try { return new HTMLRewriter().on("body", { element(el) { el.append('<script src="/assets/hunt.js?v=1" defer></script>', { html: true }); } }).transform(out); } catch (e) { return out; }
+      }
+      return out;
     }
     return res;
   },
