@@ -269,7 +269,7 @@ select.inp { appearance: none; background-image: linear-gradient(45deg, transpar
 .boss-wrap { display: grid; gap: 10px; }
 .boss-hp { position: relative; height: 26px; border-radius: 13px; background: rgba(255, 255, 255, 0.08); overflow: hidden; border: 1px solid var(--line-strong); }
 .boss-hp .hp { position: absolute; inset: 0; width: 100%; background: linear-gradient(90deg, #ff5470, #ff8a4c 60%, #ffc531); transition: width 0.4s ease; }
-.boss-hp .lbl { position: absolute; inset: 0; display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 700; color: #12060a; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35); }
+.boss-hp .lbl { position: absolute; inset: 0; display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 700; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.95); }
 .hearts { letter-spacing: 3px; font-size: 17px; }
 .combo-chip { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--amber); }
 .metric { padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); }
@@ -368,6 +368,143 @@ table.results tr:hover td { background: rgba(255, 255, 255, 0.03); }
 @keyframes glowPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(184, 255, 60, 0.35); } 50% { box-shadow: 0 0 28px 4px rgba(184, 255, 60, 0.18); } }
 .glow { animation: glowPulse 2.2s infinite; }
 
+/* ==================== per-game themes ==================== */
+/* Every mode swaps the palette, the page background, the card geometry and its own decor,
+   so the projected screen looks like a different game each time. */
+body { transition: background 0.45s ease; }
+body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 0.45s ease; }
+
+body[data-mode="gauntlet"] {
+  --bg: #0a0424; --lime: #ffd23f; --cyan: #5ce1ff; --pink: #ff7ae0; --violet: #7b61ff; --amber: #ffe28a;
+  background: radial-gradient(900px 520px at 50% -8%, rgba(123, 97, 255, 0.55), transparent 72%), #0a0424;
+}
+body[data-mode="gauntlet"]::before {
+  opacity: 1;
+  background: conic-gradient(from 180deg at 50% -12%, transparent 44%, rgba(255, 255, 255, 0.09) 50%, transparent 56%);
+}
+
+body[data-mode="crown"] {
+  --bg: #170521; --lime: #ffcf5c; --cyan: #e6b3ff; --pink: #ff5f9e; --violet: #a06bff; --amber: #ffe6a3; --radius: 10px;
+  background: radial-gradient(900px 520px at 50% -8%, rgba(255, 95, 158, 0.4), transparent 72%), #170521;
+}
+body[data-mode="crown"]::before {
+  opacity: 1;
+  background: repeating-linear-gradient(135deg, rgba(255, 207, 92, 0.055) 0 2px, transparent 2px 18px);
+}
+
+body[data-mode="goldrush"] {
+  --bg: #1d0c04; --lime: #ffb020; --cyan: #ff7a3d; --pink: #ffd979; --violet: #d2691e; --amber: #ffe9a8; --radius: 14px;
+  background: radial-gradient(1000px 560px at 50% -14%, rgba(255, 138, 0, 0.55), transparent 70%), #1d0c04;
+}
+body[data-mode="goldrush"]::before {
+  opacity: 1;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0 2px, transparent 2px 46px), radial-gradient(60% 40% at 50% 115%, rgba(255, 90, 0, 0.35), transparent 70%);
+}
+
+body[data-mode="heist"] {
+  --bg: #03110b; --lime: #c6ff3d; --cyan: #44ffd2; --pink: #ff3b6b; --violet: #6effb0; --amber: #ffd166; --radius: 6px;
+  background: #03110b;
+}
+body[data-mode="heist"]::before {
+  opacity: 1;
+  background: linear-gradient(rgba(68, 255, 210, 0.05) 1px, transparent 1px) 0 0 / 100% 48px, linear-gradient(90deg, rgba(68, 255, 210, 0.05) 1px, transparent 1px) 0 0 / 48px 100%, radial-gradient(70% 45% at 50% -10%, rgba(198, 255, 61, 0.18), transparent 70%);
+}
+body[data-mode="heist"] .mode-band, body[data-mode="heist"] .chip, body[data-mode="heist"] .q-head, body[data-mode="heist"] .band-name { font-family: 'JetBrains Mono', monospace; }
+
+body[data-mode="relay"] {
+  --bg: #170405; --lime: #ff7a3d; --cyan: #ffd23f; --pink: #ff4d4d; --violet: #ff9f68; --amber: #ffd23f;
+  background: radial-gradient(820px 460px at 50% 112%, rgba(255, 70, 20, 0.55), transparent 72%), radial-gradient(820px 460px at 50% -12%, rgba(120, 20, 10, 0.7), transparent 72%), #170405;
+}
+body[data-mode="relay"]::before { opacity: 1; background: radial-gradient(2px 2px at 20% 80%, rgba(255, 160, 60, 0.6), transparent 60%), radial-gradient(2px 2px at 70% 90%, rgba(255, 120, 40, 0.5), transparent 60%), radial-gradient(1px 1px at 45% 70%, rgba(255, 200, 120, 0.6), transparent 60%); }
+
+body[data-mode="solo"] {
+  --bg: #041c18; --lime: #3ce8b0; --cyan: #6be3ff; --pink: #ffd23f; --violet: #7ee0c9; --amber: #ffd23f;
+  background: radial-gradient(900px 500px at 50% -10%, rgba(20, 120, 100, 0.55), transparent 72%), #041c18;
+}
+body[data-mode="solo"]::before {
+  opacity: 1;
+  background: repeating-radial-gradient(circle at 22% 4%, rgba(60, 232, 176, 0.07) 0 1px, transparent 1px 28px);
+}
+
+/* the ambient blobs belong to the home screen; each game brings its own atmosphere */
+body[data-mode="gauntlet"] .orbs, body[data-mode="crown"] .orbs, body[data-mode="goldrush"] .orbs,
+body[data-mode="heist"] .orbs, body[data-mode="relay"] .orbs, body[data-mode="solo"] .orbs { opacity: 0; }
+
+/* the mode banner on top of every board */
+.mode-band {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 9px 14px; margin-bottom: 12px; border-radius: 12px;
+  border: 1px solid var(--line); background: linear-gradient(90deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
+}
+.mode-band .band-icon { font-size: 20px; line-height: 1; }
+.mode-band .band-name { font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; font-size: 12.5px; }
+.mode-band .band-tag { margin-left: auto; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.mode-band.compact { padding: 7px 11px; margin-bottom: 10px; }
+.mode-band.compact .band-name { font-size: 11px; }
+
+body[data-mode="gauntlet"] .mode-band { background: linear-gradient(90deg, rgba(255, 210, 63, 0.18), rgba(92, 225, 255, 0.06)); border-color: rgba(255, 210, 63, 0.45); }
+body[data-mode="crown"] .mode-band { background: linear-gradient(90deg, rgba(255, 207, 92, 0.26), rgba(160, 107, 255, 0.08)); border-color: rgba(255, 207, 92, 0.6); }
+body[data-mode="crown"] .mode-band .band-name { font-family: Georgia, 'Times New Roman', serif; letter-spacing: 0.2em; }
+body[data-mode="goldrush"] .mode-band { background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 30px), linear-gradient(90deg, rgba(255, 176, 32, 0.3), rgba(210, 105, 30, 0.12)); border-color: rgba(255, 176, 32, 0.55); }
+body[data-mode="heist"] .mode-band { border: 1px dashed rgba(198, 255, 61, 0.6); background: rgba(198, 255, 61, 0.07); }
+body[data-mode="heist"] .mode-band .band-name { letter-spacing: 0.24em; }
+body[data-mode="relay"] .mode-band { background: linear-gradient(90deg, rgba(255, 122, 61, 0.28), rgba(255, 77, 77, 0.08)); border-color: rgba(255, 122, 61, 0.55); }
+body[data-mode="solo"] .mode-band { background: linear-gradient(90deg, rgba(60, 232, 176, 0.22), rgba(107, 227, 255, 0.06)); border-color: rgba(60, 232, 176, 0.45); }
+
+/* card geometry per game */
+body[data-mode="gauntlet"] .stage-card { box-shadow: 0 0 0 1px rgba(255, 210, 63, 0.3), 0 26px 70px rgba(0, 0, 0, 0.55); }
+body[data-mode="crown"] .stage-card { border: 2px solid rgba(255, 207, 92, 0.55); background: linear-gradient(180deg, rgba(255, 207, 92, 0.09), rgba(255, 255, 255, 0.03)); }
+body[data-mode="goldrush"] .stage-card { border-color: rgba(255, 176, 32, 0.45); background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 34px); }
+body[data-mode="heist"] .stage-card { border: 1px dashed rgba(198, 255, 61, 0.55); box-shadow: inset 0 0 80px rgba(198, 255, 61, 0.06); }
+body[data-mode="relay"] .stage-card { border-color: rgba(255, 122, 61, 0.5); box-shadow: inset 0 -60px 80px rgba(255, 80, 20, 0.12); }
+body[data-mode="crown"] .opt { border-radius: 8px; border-color: rgba(255, 207, 92, 0.4); }
+body[data-mode="goldrush"] .opt { border-color: rgba(255, 176, 32, 0.35); }
+body[data-mode="heist"] .opt { border-style: dashed; border-color: rgba(198, 255, 61, 0.4); border-radius: 4px; }
+body[data-mode="relay"] .opt { border-color: rgba(255, 122, 61, 0.4); }
+body[data-mode="gauntlet"] .opt .key { background: rgba(255, 210, 63, 0.28); color: #ffe9a8; }
+
+/* marquee bulbs for the game-show board */
+.marquee { display: flex; justify-content: space-between; gap: 6px; padding: 0 4px 12px; }
+.marquee i { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px var(--lime); opacity: 0.85; animation: bulb 1.6s ease-in-out infinite; }
+.marquee i:nth-child(3n) { animation-delay: 0.35s; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+.marquee i:nth-child(4n) { animation-delay: 0.7s; }
+@keyframes bulb { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+/* crown banner */
+.crown-banner { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 18px; margin-bottom: 12px; border-radius: 10px; border: 1px solid rgba(255, 207, 92, 0.6); background: linear-gradient(100deg, rgba(255, 207, 92, 0.24), rgba(255, 207, 92, 0.05)); }
+.crown-banner .crown-icon { font-size: 30px; filter: drop-shadow(0 0 14px rgba(255, 207, 92, 0.8)); animation: bob 3s ease-in-out infinite; }
+.crown-banner .crown-label { font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.crown-banner .crown-name { font-family: Georgia, serif; font-size: 21px; font-weight: 700; }
+.crown-banner .crown-hint { margin-left: auto; font-size: 11.5px; color: var(--muted); max-width: 260px; }
+
+/* gold rush rail */
+.rail { position: relative; height: 26px; border-radius: 6px; margin-top: 5px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0 2px, transparent 2px 14px); overflow: hidden; }
+.rail .ties { position: absolute; inset: auto 0 4px; height: 2px; background: rgba(255, 176, 32, 0.35); }
+.rail .cart { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 17px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6)); transition: left 0.6s ease; }
+.rail .mine { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-size: 15px; opacity: 0.9; }
+
+/* vault */
+.vault-hero { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; align-items: center; }
+.dial { position: relative; width: 132px; height: 132px; border-radius: 50%; margin: 0 auto; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #2a3a2c, #0b1410 70%); border: 4px solid rgba(198, 255, 61, 0.35); box-shadow: 0 0 40px rgba(198, 255, 61, 0.18), inset 0 0 30px rgba(0, 0, 0, 0.8); }
+.dial::before { content: ''; position: absolute; inset: 12px; border-radius: 50%; border: 1px dashed rgba(198, 255, 61, 0.45); animation: spin 18s linear infinite; }
+.dial::after { content: ''; position: absolute; top: 6px; width: 3px; height: 22px; background: var(--lime); box-shadow: 0 0 10px var(--lime); }
+.dial span { font-size: 40px; filter: drop-shadow(0 0 14px rgba(198, 255, 61, 0.6)); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.vault-figures { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* boss raid */
+.boss-hero { text-align: center; }
+.crest { font-size: 46px; line-height: 1; filter: drop-shadow(0 0 22px rgba(255, 90, 30, 0.7)); animation: bob 4s ease-in-out infinite; }
+.boss-hp.segmented::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.55) 0 2px, transparent 2px 34px); pointer-events: none; }
+.boss-hp .hp.warm { background: linear-gradient(90deg, #ff3b2f, #ff7a3d 60%, #ffd23f); }
+.heart-row { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 20px; }
+.ember-combo { font-family: 'JetBrains Mono', monospace; color: var(--amber); font-size: 13px; }
+
+/* heist decision on the player screen */
+.vault-decision { border-style: dashed; border-color: rgba(198, 255, 61, 0.65); background: radial-gradient(circle at 50% 0%, rgba(198, 255, 61, 0.16), rgba(198, 255, 61, 0.02)); }
+.vault-decision .dial { width: 96px; height: 96px; margin: 0 auto 10px; }
+.vault-decision .dial span { font-size: 30px; }
+
 /* ---------- responsive ---------- */
 @media (max-width: 980px) {
   .hero { grid-template-columns: 1fr; }
@@ -378,6 +515,8 @@ table.results tr:hover td { background: rgba(255, 255, 255, 0.03); }
 }
 @media (max-width: 640px) {
   .wrap { padding: 18px 13px 60px; }
+  .vault-hero { grid-template-columns: 1fr; }
+  .crown-banner .crown-hint { margin-left: 0; }
   .mode-grid, .steps, .grid2, .grid3, .deck-cards, .opts, .answer-grid { grid-template-columns: 1fr; }
   .podium { grid-template-columns: 1fr; align-items: stretch; }
   .podium-slot.p1 { transform: none; order: -1; }

@@ -34,6 +34,7 @@
   /* ==================== HOME ==================== */
   QA.renderHome = function () {
     var S = QA.S;
+    QA.setMode('home');
     var modes = ['gauntlet', 'crown', 'goldrush', 'heist', 'relay', 'solo'];
     var resume = S.hostCode && S.pin
       ? '<div class="card tight" style="margin-bottom:16px;border-color:rgba(184,255,60,.4);background:rgba(184,255,60,.07)">' +
@@ -250,6 +251,7 @@
 
   QA.renderSetup = function () {
     var S = QA.S;
+    QA.setMode(S.mode);
     var count = S.deck ? S.deck.questions.length : 0;
     document.getElementById('app').innerHTML =
       '<div class="wrap">' +
@@ -503,49 +505,80 @@
     }).join('') + '</div>';
   }
 
-  function modePanel(room, d) {
+  function modeBand(mode, compact) {
+    var m = QA.MODES[mode];
+    return '<div class="mode-band' + (compact ? ' compact' : '') + '"><span class="band-icon">' + m.emoji + '</span>' +
+      '<span class="band-name">' + esc(m.name) + '</span><span class="band-tag">' + esc(m.tagText) + '</span></div>';
+  }
+
+  function marquee() {
+    var dots = '';
+    for (var i = 0; i < 16; i++) dots += '<i></i>';
+    return '<div class="marquee" aria-hidden="true">' + dots + '</div>';
+  }
+
+  /* the hero of a self-paced board: each mode gets its own projected layout, not a shared stat card */
+  function modeHero(room, d) {
     var players = d.players || [];
     if (room.mode === 'relay') {
       var boss = room.boss || { hp: 0, maxHp: 1 };
       var pct = Math.max(0, Math.min(100, (boss.hp / boss.maxHp) * 100));
       var hearts = '';
-      for (var i = 0; i < (room.team.maxHearts || 3); i++) hearts += i < room.team.hearts ? '❤️' : '🤍';
-      var healers = players.slice().sort(function (a, b) { return (b.damage || 0) - (a.damage || 0); }).slice(0, 5);
-      return '<div class="card mode-panel"><div class="row between wrap"><div class="panel-title">🐲 The boss</div>' +
-        '<div class="row"><span class="hearts">' + hearts + '</span><span class="combo-chip">combo x' + (1 + Math.min(12, room.team.combo || 0) * 0.1).toFixed(1) + '</span></div></div>' +
-        '<div class="boss-hp" style="margin:10px 0 14px"><div class="hp" style="width:' + pct + '%"></div><div class="lbl">' + QA.fmt(boss.hp) + ' / ' + QA.fmt(boss.maxHp) + ' HP</div></div>' +
-        '<div class="grid3" style="margin-bottom:14px">' +
-          '<div class="metric"><div class="k">Total damage</div><div class="v">' + QA.fmt(room.team.damage) + '</div></div>' +
-          '<div class="metric"><div class="k">Correct answers</div><div class="v">' + QA.fmt(room.team.solved) + '</div></div>' +
+      for (var i = 0; i < (room.team.maxHearts || 3); i++) hearts += i < room.team.hearts ? '❤️' : '🖤';
+      var fighters = players.slice().sort(function (a, b) { return (b.damage || 0) - (a.damage || 0); }).slice(0, 5);
+      return '<div class="row between wrap"><div class="panel-title">🐲 The boss</div>' +
+        '<span class="chip">⏱ <span id="match-clock" class="mono">—</span></span></div>' +
+        '<div class="boss-hero">' +
+        '<div class="crest">🐲</div>' +
+        '<div class="boss-hp segmented" style="margin:10px 0 0"><div class="hp warm" style="width:' + pct + '%"></div>' +
+        '<div class="lbl">' + QA.fmt(boss.hp) + ' / ' + QA.fmt(boss.maxHp) + ' HP</div></div>' +
+        '<div class="heart-row" style="margin-top:10px"><span>' + hearts + '</span><span class="ember-combo">COMBO x' +
+        (1 + Math.min(12, room.team.combo || 0) * 0.1).toFixed(1) + '</span></div>' +
+        '<div class="grid3" style="margin-top:16px">' +
+          '<div class="metric"><div class="k">Damage dealt</div><div class="v">' + QA.fmt(room.team.damage) + '</div></div>' +
+          '<div class="metric"><div class="k">Hits landed</div><div class="v">' + QA.fmt(room.team.solved) + '</div></div>' +
           '<div class="metric"><div class="k">Best combo</div><div class="v">x' + (1 + Math.min(12, room.team.bestCombo || 0) * 0.1).toFixed(1) + '</div></div>' +
         '</div>' +
-        '<div class="row wrap" style="gap:8px">' + healers.map(function (p) {
-          return '<span class="chip">' + esc(p.name) + ' · ' + QA.fmt(p.damage) + ' dmg</span>';
-        }).join('') + '</div></div>';
+        '<div class="row wrap" style="gap:8px;justify-content:center;margin-top:14px">' + (fighters.length ? fighters.map(function (p) {
+          return '<span class="chip">' + QA.avatar(p.name) + ' ' + esc(p.name) + ' · ' + QA.fmt(p.damage) + ' dmg</span>';
+        }).join('') : '<span class="help">Nobody has landed a hit yet.</span>') + '</div>' +
+        '</div>';
     }
     if (room.mode === 'goldrush') {
       var per = room.settings.questionsPerPlayer || 12;
-      var racers = players.slice().sort(function (a, b) { return (b.qi || 0) - (a.qi || 0) || b.score - a.score; }).slice(0, 12);
-      return '<div class="card mode-panel"><div class="row between"><div class="panel-title">💰 The race</div><span class="help">' + per + ' questions each · ' + Math.round((room.remainingMs || 0) / 1000) + 's left</span></div>' +
-        '<div class="stack" style="margin-top:10px">' + racers.map(function (p) {
-          var pp = Math.max(0, Math.min(100, ((p.qi || 0) / per) * 100));
-          return '<div><div class="row between"><span class="small">' + QA.avatar(p.name) + ' ' + esc(p.name) + (p.finishMs ? ' 🏁' : '') + '</span><span class="mono small" style="color:var(--lime)">' + QA.fmt(p.score) + '</span></div>' +
-            '<div class="timer-track" style="margin:4px 0 0"><div class="timer-fill" style="width:' + pp + '%"></div></div></div>';
-        }).join('') + '</div></div>';
+      var racers = players.slice().sort(function (a, b) { return (b.qi || 0) - (a.qi || 0) || b.score - a.score; }).slice(0, 10);
+      return '<div class="row between wrap"><div class="panel-title">💰 First to the mine wins</div>' +
+        '<span class="chip">⏱ <span id="match-clock" class="mono">—</span></span></div>' +
+        '<div class="timer-track"><div class="timer-fill" id="match-fill" style="width:100%"></div></div>' +
+        '<div class="stack" style="margin-top:14px">' + (racers.length ? racers.map(function (p) {
+          var pp = Math.max(2, Math.min(96, ((p.qi || 0) / per) * 100));
+          return '<div><div class="row between"><span class="small">' + QA.avatar(p.name) + ' ' + esc(p.name) +
+            ' <span class="help">' + (p.qi || 0) + '/' + per + '</span></span>' +
+            '<span class="mono small" style="color:var(--amber)">' + QA.fmt(p.score) + ' gold</span></div>' +
+            '<div class="rail"><span class="ties"></span><span class="cart" style="left:' + pp + '%">' + (p.finishMs ? '🏁' : '🚃') + '</span><span class="mine">⛏️</span></div></div>';
+        }).join('') : '<div class="empty">Waiting for the first miner…</div>') + '</div>' +
+        '<p class="help center" style="margin-top:12px">Everyone answers at their own pace. A wrong answer costs gold and resets the streak.</p>';
     }
     if (room.mode === 'heist') {
-      var vault = players.slice().sort(function (a, b) { return (b.banked || 0) - (a.banked || 0); }).slice(0, 12);
-      return '<div class="card mode-panel"><div class="row between"><div class="panel-title">🗝️ Vault status</div><span class="help">' + Math.round((room.remainingMs || 0) / 1000) + 's left</span></div>' +
-        '<div class="stack" style="margin-top:10px">' + vault.map(function (p) {
+      var bankedTotal = players.reduce(function (a, p) { return a + (p.banked || 0); }, 0);
+      var atRisk = players.reduce(function (a, p) { return a + (p.bag || 0); }, 0);
+      var biggest = players.slice().sort(function (a, b) { return (b.bag || 0) - (a.bag || 0); })[0];
+      var vault = players.slice().sort(function (a, b) {
+        return ((b.banked || 0) + (b.bag || 0)) - ((a.banked || 0) + (a.bag || 0)) || (b.bag || 0) - (a.bag || 0);
+      }).slice(0, 6);
+      return '<div class="row between wrap"><div class="panel-title">🗝️ The vault floor</div>' +
+        '<span class="chip">⏱ <span id="match-clock" class="mono">—</span></span></div>' +
+        '<div class="vault-hero" style="margin-top:14px">' +
+          '<div class="dial"><span>💎</span></div>' +
+          '<div><div class="vault-figures">' +
+            '<div class="metric"><div class="k">Banked</div><div class="v">' + QA.fmt(bankedTotal) + '</div></div>' +
+            '<div class="metric"><div class="k">At risk right now</div><div class="v">' + QA.fmt(atRisk) + '</div></div>' +
+          '</div><div class="help" style="margin-top:10px">' + (biggest && biggest.bag ? '🎒 Biggest bag: ' + esc(biggest.name) + ' (' + QA.fmt(biggest.bag) + ')' : 'No bags on the table yet.') + '</div></div>' +
+        '</div>' +
+        '<div class="stack" style="margin-top:14px">' + (vault.length ? vault.map(function (p) {
           return '<div class="row between"><span class="small">' + QA.avatar(p.name) + ' ' + esc(p.name) + '</span>' +
-            '<span class="row"><span class="chip gold">banked ' + QA.fmt(p.banked) + '</span><span class="chip">bag ' + QA.fmt(p.bag) + '</span></span></div>';
-        }).join('') + '</div></div>';
-    }
-    if (room.mode === 'crown') {
-      var crown = players.find(function (p) { return p.pid === room.crownUid; });
-      return '<div class="card mode-panel"><div class="row between wrap"><div class="panel-title">👑 Crown holder</div>' +
-        '<span class="chip crown">' + (crown ? esc(crown.name) : 'nobody yet') + '</span></div>' +
-        '<p class="help" style="margin-top:8px">First correct answer each question takes the crown. While you hold it, every correct answer scores 1.5x.</p></div>';
+            '<span class="row"><span class="chip gold">🏦 ' + QA.fmt(p.banked) + '</span><span class="chip">🎒 ' + QA.fmt(p.bag) + '</span></span></div>';
+        }).join('') : '<div class="empty">Waiting for the first heist…</div>') + '</div>';
     }
     return '';
   }
@@ -559,6 +592,7 @@
 
     var stage = hostPaced
       ? '<div class="card stage-card">' +
+          (room.mode === 'gauntlet' ? marquee() : '') +
           '<div class="q-head"><span>Question ' + (room.qIndex + 1) + ' / ' + room.questionCount + '</span>' +
             '<span><span id="timer-sec" class="mono">—</span></span></div>' +
           '<div class="timer-track"><div class="timer-fill" id="timer-fill" style="width:100%"></div></div>' +
@@ -573,37 +607,33 @@
             '<button class="btn ghost danger" data-act="host-end">End game</button>' +
           '</div>' +
         '</div>'
-      : '<div class="card stage-card">' +
-          '<div class="row between wrap"><div class="panel-title">' + m.emoji + ' ' + esc(m.name) + '</div>' +
-          '<div class="row"><span class="tag live">Live</span><span class="chip">⏱ <span id="match-clock" class="mono">—</span></span></div></div>' +
-          '<div class="timer-track"><div class="timer-fill" id="match-fill" style="width:100%"></div></div>' +
-          '<p class="small muted">Everyone is answering their own questions right now. Keep this on the projector and watch the board move.</p>' +
-          '<div class="grid3" style="margin-top:14px">' +
-            '<div class="metric"><div class="k">Players</div><div class="v">' + players.length + '</div></div>' +
-            '<div class="metric"><div class="k">Joined in</div><div class="v">' + players.filter(function (p) { return p.correct > 0; }).length + '</div></div>' +
-            (room.mode === 'relay'
-              ? '<div class="metric"><div class="k">Boss HP</div><div class="v">' + QA.fmt((room.boss || {}).hp) + '</div></div>'
-              : '<div class="metric"><div class="k">Leader</div><div class="v" style="font-size:16px">' + esc((players[0] || {}).name || '—') + '</div></div>') +
-          '</div>' +
-          '<div class="host-controls"><button class="btn ghost danger" data-act="host-end">End game</button>' +
+      : '<div class="card stage-card">' + modeHero(room, d) +
+          '<div class="host-controls" style="margin-top:16px"><button class="btn ghost danger" data-act="host-end">End game</button>' +
             '<button class="btn sm" data-act="copy-link">Copy student link</button></div>' +
         '</div>';
 
     return '<div class="wrap">' +
-      '<div class="row between wrap" style="margin-bottom:14px">' +
-        '<div class="row"><span class="code mono" style="font-size:22px;letter-spacing:.16em;color:var(--lime)">' + esc(room.code) + '</span>' +
-        '<span class="tag">' + esc(m.name) + '</span></div>' +
+      '<div class="row between wrap" style="margin-bottom:10px">' +
+        '<div class="row"><span class="code mono" style="font-size:22px;letter-spacing:.16em;color:var(--lime)">' + esc(room.code) + '</span></div>' +
         '<div class="row"><button class="btn sm" data-act="copy-link">Copy student link</button>' +
         '<button class="btn sm ghost" data-act="host-leave">Home</button></div>' +
       '</div>' +
+      modeBand(room.mode) +
+      (room.mode === 'crown' ? crownBanner(room, players) : '') +
       '<div class="live-grid">' +
         stage +
         '<aside class="card"><div class="panel-title">🏆 Leaderboard</div>' + boardMarkup(players, '') + '</aside>' +
-        modePanel(room, d) +
       '</div>' +
-      (room.mode === 'crown' && room.crownUid ? '<div class="help center" style="margin-top:18px">👑 Crown: ' +
-        esc((players.find(function (p) { return p.pid === room.crownUid; }) || {}).name || 'nobody') + '</div>' : '') +
     '</div>';
+  }
+
+  QA.modeBand = modeBand;
+
+  function crownBanner(room, players) {
+    var crown = players.find(function (p) { return p.pid === room.crownUid; });
+    return '<div class="crown-banner"><span class="crown-icon">👑</span>' +
+      '<div><div class="crown-label">Crown holder</div><div class="crown-name">' + (crown ? esc(crown.name) : 'Up for grabs') + '</div></div>' +
+      '<div class="crown-hint">First correct answer each question takes the crown. The holder scores 1.5x.</div></div>';
   }
 
   function resultsMarkup(room, d) {
@@ -651,6 +681,7 @@
     var S = QA.S, d = S.hostData;
     if (!d || !d.room) return;
     var room = d.room;
+    QA.setMode(room.mode);
     QA.syncClock(room, d.serverNow);
     QA.clock.matchTotal = (room.durationSec || 0) * 1000;
     document.getElementById('app').innerHTML = room.status === 'lobby' ? lobbyMarkup(room, d)

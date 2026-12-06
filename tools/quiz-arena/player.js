@@ -13,6 +13,7 @@
   /* ==================== JOIN ==================== */
   QA.renderJoin = function () {
     var S = QA.S;
+    QA.setMode('home');
     shell(
       '<div class="card" style="max-width:470px;margin:30px auto 0;padding:26px">' +
         '<div class="row between"><span class="tag live">Player</span><span style="font-size:24px">🎮</span></div>' +
@@ -156,6 +157,7 @@
       return;
     }
     var room = d.room, me = d.me, players = d.players || [];
+    QA.setMode(room.mode);
     QA.syncClock(room, d.serverNow);
     QA.clock.matchTotal = (room.durationSec || 0) * 1000;
 
@@ -184,12 +186,13 @@
         (room.mode === 'crown' && room.crownUid === me.pid ? '<span class="chip crown">👑 CROWN</span>' : '') +
       '</div></div>';
 
-    var body = '';
+    var body = QA.modeBand(room.mode, true);
     if (room.mode === 'relay') body += bossBar(room);
     body += flashCard();
 
     if (me.deciding) {
-      body += '<div class="card"><div class="decision">' +
+      body += '<div class="card"><div class="decision vault-decision">' +
+        '<div class="dial"><span>💎</span></div>' +
         '<div class="small muted">The bag is yours… for now</div>' +
         '<div class="bag">' + QA.fmt(me.bag) + '</div>' +
         '<div class="small muted">Bank it, or push for the next question and risk it all.</div>' +
@@ -339,6 +342,7 @@
   }
 
   QA.renderSoloPick = function () {
+    QA.setMode('solo');
     var decks = soloDecks();
     document.getElementById('app').innerHTML = '<div class="wrap">' +
       '<button class="btn sm ghost" data-act="home" style="padding-left:0">← Back</button>' +
@@ -371,6 +375,7 @@
   }
 
   QA.renderSoloMap = function () {
+    QA.setMode('solo');
     var S = QA.S;
     var solo = S.solo;
     var route = solo.route;
@@ -443,6 +448,7 @@
   };
 
   QA.paintSolo = function () {
+    QA.setMode('solo');
     var S = QA.S, run = S.run;
     if (!run) return QA.go('soloPick');
     if (run.done) return;

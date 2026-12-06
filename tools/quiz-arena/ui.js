@@ -199,6 +199,8 @@
   QA.teamDot = function (team) {
     return team ? '<span class="team-dot team-' + QA.esc(team) + '"></span>' : '';
   };
+  /* each game mode gets its own palette, background and card geometry through body[data-mode] */
+  QA.setMode = function (mode) { document.body.dataset.mode = mode || 'home'; };
   QA.copy = async function (text) {
     try { await navigator.clipboard.writeText(text); QA.toast('Copied'); }
     catch (e) { window.prompt('Copy this:', text); }
