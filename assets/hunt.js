@@ -56,17 +56,31 @@
   });
 
   function placeChip(j) {
-    var spots = [].slice.call(document.querySelectorAll("main p, main li, article p, .wrap p, .wrap li, p, li, h2, h3")).filter(function (el) { return el.textContent.trim().length > 25 && el.offsetParent !== null; });
-    if (!spots.length) spots = [document.body];
-    var host = spots[j.seed % spots.length];
-    var a = document.createElement("a");
-    a.href = "/tools/hunt/?chip=" + encodeURIComponent(j.token);
-    a.setAttribute("aria-label", "A golden chip. Click to claim it for the daily hunt.");
-    a.title = "You found the golden chip!";
-    a.style.cssText = "display:inline-block;vertical-align:middle;width:18px;height:18px;margin:0 4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f5b301 55%,#b07a00);color:#6b4a00;font:800 11px/18px system-ui,sans-serif;text-align:center;text-decoration:none;box-shadow:0 0 0 1px #b07a00,0 0 6px rgba(245,179,1,.7);opacity:.55;transition:opacity .2s,transform .2s;cursor:pointer;";
-    a.textContent = "★";
-    a.onmouseenter = function () { a.style.opacity = "1"; a.style.transform = "scale(1.35)"; };
-    a.onmouseleave = function () { a.style.opacity = ".55"; a.style.transform = ""; };
-    host.appendChild(a);
+    /* some pages build parts of themselves with scripts after loading, so wait for the page, and put the chip back if a script wipes it */
+    var a = null, tries = 0, scheduled = false;
+    function make() {
+      a = document.createElement("a");
+      a.href = "/tools/hunt/?chip=" + encodeURIComponent(j.token);
+      a.setAttribute("aria-label", "A golden chip. Click to claim it for the daily hunt.");
+      a.title = "You found the golden chip!";
+      a.style.cssText = "display:inline-block;vertical-align:middle;width:18px;height:18px;margin:0 4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f5b301 55%,#b07a00);color:#6b4a00;font:800 11px/18px system-ui,sans-serif;text-align:center;text-decoration:none;box-shadow:0 0 0 1px #b07a00,0 0 6px rgba(245,179,1,.7);opacity:.55;transition:opacity .2s,transform .2s;cursor:pointer;";
+      a.textContent = "\u2605";
+      a.onmouseenter = function () { a.style.opacity = "1"; a.style.transform = "scale(1.35)"; };
+      a.onmouseleave = function () { a.style.opacity = ".55"; a.style.transform = ""; };
+    }
+    function put() {
+      scheduled = false;
+      if (a && a.isConnected) return;
+      if (++tries > 8) return;
+      /* skip parts of the page that scripts rebuild (assignment cards, menus) so the chip sits in the lesson text */
+      var spots = [].slice.call(document.querySelectorAll("main p, main li, article p, .wrap p, .wrap li, p, li, h2, h3")).filter(function (el) {
+        return el.textContent.trim().length > 25 && el.offsetParent !== null && !el.closest("[class*=assign], [class*=ia-], #site-header-root, nav, header, footer, script, pre, code");
+      });
+      var host = spots.length ? spots[j.seed % spots.length] : document.body;
+      make(); host.appendChild(a);
+    }
+    function later() { if (!scheduled) { scheduled = true; setTimeout(put, 600); } }
+    var go = function () { setTimeout(put, 900); try { new MutationObserver(function () { if (!a || !a.isConnected) later(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {} };
+    if (document.readyState === "complete") go(); else window.addEventListener("load", go);
   }
 })();
