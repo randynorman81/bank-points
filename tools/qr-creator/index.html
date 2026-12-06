@@ -19,7 +19,10 @@
   .panel .sub { margin: 0 0 10px; font-size: 0.86rem; color: var(--gray-700); }
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 18px; align-items: start; }
   @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .sticky { position: static !important; max-height: none; overflow: visible; } }
-  .sticky { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+  .sticky { position: sticky; top: 10px; }
+  .sticky .status { padding: 6px 10px; margin-top: 8px; font-size: 0.8rem; }
+  .sticky .panel { padding: 12px 14px; }
+  @media (max-height: 780px), (max-width: 900px) { .sticky { position: static; } }
   .sticky .panel:last-child { margin-bottom: 0; }
   .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
   .tabs button { font: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; border: 1.5px solid var(--gray-300); background: var(--white); border-radius: 100px; padding: 5px 12px; }
@@ -45,7 +48,7 @@
   .row label.chk { font-size: 0.86rem; font-weight: 600; display: flex; gap: 6px; align-items: center; cursor: pointer; }
   .row input[type=range] { accent-color: var(--red); }
   .stage { background: repeating-conic-gradient(#e9e9e9 0 25%, #fff 0 50%) 0 0 / 18px 18px; border: 1.5px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; justify-content: center; }
-  .stage svg { width: 100%; max-width: min(340px, 38vh); height: auto; display: block; }
+  .stage svg { width: 100%; max-width: min(290px, 26vh); height: auto; display: block; }
   .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   button.btn { font: inherit; cursor: pointer; }
   .status { margin: 10px 0 0; padding: 9px 12px; border-left: 4px solid var(--gray-500); background: var(--gray-100); font-size: 0.84rem; }
@@ -201,6 +204,13 @@
       </section>
 
       <section class="panel">
+        <h2>My saved styles</h2>
+        <p class="sub">Saves the colors, shapes, logo and frame in this browser, so every code can match.</p>
+        <div class="row" style="margin-top:0"><input type="text" id="styleName" placeholder="Name this style" style="flex:1;font:inherit;padding:7px 10px;border:1.5px solid var(--gray-500);border-radius:var(--radius)"><button type="button" class="btn btn-ghost btn-sm" id="styleSave">Save</button></div>
+        <div id="styleList"></div>
+        <div class="row"><button type="button" class="btn btn-ghost btn-sm" id="randomStyle">Surprise me</button><button type="button" class="btn btn-ghost btn-sm" id="resetAll">Reset everything</button></div>
+      </section>
+      <section class="panel">
         <h2>6. Batch: many codes at once</h2>
         <p class="sub">One code per line. To add a label under each code, type the label, then <b>|</b>, then the content (example: <code>Station 1 | https://example.com/s1</code>). Uses the colors, shapes, logo and frame chosen above. Content is treated as a link or plain text.</p>
         <label class="f"><textarea id="bulk" placeholder="Station 1 | https://example.com/one&#10;Station 2 | https://example.com/two&#10;https://example.com/three"></textarea></label>
@@ -235,18 +245,11 @@
           <button type="button" class="btn btn-ghost" id="copyImg">Copy picture</button>
           <button type="button" class="btn btn-ghost" id="print1">Print</button>
         </div>
-        <p class="sub" style="margin:10px 0 0">SVG stays sharp at any size, even on a banner. The text inside the code:</p>
-        <code id="payload" style="display:block;font-size:0.78rem;word-break:break-all;max-height:90px;overflow:auto;background:var(--gray-100);padding:6px 8px;border-radius:6px"></code>
+        <p class="sub" style="margin:8px 0 2px;font-size:0.78rem">SVG stays sharp at any size. Text inside the code:</p>
+        <code id="payload" style="display:block;font-size:0.78rem;word-break:break-all;max-height:44px;overflow:auto;background:var(--gray-100);padding:6px 8px;border-radius:6px"></code>
       </section>
 
 
-      <section class="panel">
-        <h2>My saved styles</h2>
-        <p class="sub">Saves the colors, shapes, logo and frame in this browser, so every code can match.</p>
-        <div class="row" style="margin-top:0"><input type="text" id="styleName" placeholder="Name this style" style="flex:1;font:inherit;padding:7px 10px;border:1.5px solid var(--gray-500);border-radius:var(--radius)"><button type="button" class="btn btn-ghost btn-sm" id="styleSave">Save</button></div>
-        <div id="styleList"></div>
-        <div class="row"><button type="button" class="btn btn-ghost btn-sm" id="randomStyle">Surprise me</button><button type="button" class="btn btn-ghost btn-sm" id="resetAll">Reset everything</button></div>
-      </section>
     </aside>
   </div>
 
