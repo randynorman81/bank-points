@@ -196,7 +196,7 @@ const h2 = await call({ action: "answer", code, pid: h.pid, token: h.token, choi
 check(h2.ok && h2.me.bag > 0, "bag grows again");
 const hp = await call({ action: "push", code, pid: h.pid, token: h.token });
 check(hp.ok && hp.me.question, "push serves the next question", hp.me.question && hp.me.question.prompt);
-const h3 = await call({ action: "answer", code, pid: h.pid, token: h.token, choice: (right(code, 3) + 1) % 4 });
+const h3 = await call({ action: "answer", code, pid: h.pid, token: h.token, choice: (right(code, 2) + 1) % 4 });
 check(h3.ok && !h3.result.correct && h3.me.bag === 0, "a wrong answer wipes the unbanked bag");
 check(h3.me.banked === h1.me.bag, "banked gold survives a miss");
 await host("roomEnd", { code });

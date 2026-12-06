@@ -16,7 +16,7 @@
     QA.setMode('home');
     shell(
       '<div class="card" style="max-width:470px;margin:30px auto 0;padding:26px">' +
-        '<div class="row between"><span class="tag live">Player</span><span style="font-size:24px">🎮</span></div>' +
+        '<div class="row between"><span class="tag">Player</span>' + QA.icon('users', 22) + '</div>' +
         '<h1 style="font-size:27px;margin-top:12px">Join a game</h1>' +
         '<p class="small muted" style="margin-top:4px">Type the code on the board and pick a nickname. Your teacher sees the nickname, so keep it school-appropriate.</p>' +
         '<div class="stack" style="margin-top:18px">' +
@@ -77,20 +77,20 @@
     var boss = room.boss || { hp: 0, maxHp: 1 };
     var pct = Math.max(0, Math.min(100, (boss.hp / boss.maxHp) * 100));
     var hearts = '';
-    for (var i = 0; i < (room.team.maxHearts || 3); i++) hearts += i < room.team.hearts ? '❤️' : '🤍';
+    for (var i = 0; i < (room.team.maxHearts || 3); i++) hearts += '<span class="pip' + (i < room.team.hearts ? ' on' : '') + '">' + QA.icon('heart', 15) + '</span>';
     var mult = (1 + Math.min(12, room.team.combo || 0) * 0.1).toFixed(1);
-    return '<div class="card tight" style="margin-bottom:14px;border-color:rgba(255,84,112,.4)">' +
-      '<div class="row between"><span class="small" style="font-weight:700">🐲 Class boss</span>' +
-      '<span class="row"><span class="hearts">' + hearts + '</span><span class="chip">combo x' + mult + '</span></span></div>' +
-      '<div class="boss-hp" style="margin-top:8px"><div class="hp" style="width:' + pct + '%"></div>' +
-      '<div class="lbl">' + QA.fmt(boss.hp) + ' HP left</div></div></div>';
+    return '<div class="card tight" style="margin-bottom:14px">' +
+      '<div class="row between"><span class="row" style="gap:6px;font-weight:800;font-size:13px">' + QA.icon('flame', 17) + 'Class boss</span>' +
+      '<span class="row"><span class="hearts">' + hearts + '</span><span class="chip">x' + mult + ' combo</span></span></div>' +
+      '<div class="boss-hp" style="margin-top:10px"><div class="hp" style="width:' + pct + '%"></div>' +
+      '<div class="lbl"><span>' + QA.fmt(boss.hp) + ' HP left</span></div></div></div>';
   }
 
   function flashCard() {
     var f = QA.S.flash;
     if (!f) return '';
     return '<div class="feedback ' + (f.correct ? 'good' : 'bad') + '" style="margin-bottom:12px">' +
-      '<div class="row between"><h4>' + (f.correct ? '✓ Correct' : '✕ Missed it') + '</h4>' +
+      '<div class="row between"><h4>' + (f.correct ? QA.icon('check', 16) + 'Correct' : QA.icon('x', 16) + 'Missed it') + '</h4>' +
       '<span class="pts-pop">' + (f.pts > 0 ? '+' + QA.fmt(f.pts) : f.tag || '') + '</span></div>' +
       (f.explain ? '<p>' + esc(f.explain) + '</p>' : (f.tag ? '<p>' + esc(f.tag) + '</p>' : '')) +
       '</div>';
@@ -102,29 +102,32 @@
       if (chosen === i) cls = chosenCorrect ? ' correct' : ' wrong';
       else if (revealAnswer != null && revealAnswer === i) cls = ' correct';
       else if (chosen != null || revealAnswer != null) cls = ' dim';
-      return '<button class="answer' + cls + '" data-act="answer" data-choice="' + i + '"' + (locked ? ' disabled' : '') + '>' +
+      return '<button class="answer c' + i + cls + '" data-act="answer" data-choice="' + i + '"' + (locked ? ' disabled' : '') + '>' +
         '<span class="key">' + 'ABCDEF'[i] + '</span><span>' + esc(c) + '</span></button>';
     }).join('') + '</div>';
   }
 
   function lobbyView(room, me, players) {
+    var m = QA.MODES[room.mode];
     return '<div class="card center" style="padding:34px">' +
-      '<div style="font-size:46px">' + QA.avatar(me ? me.name : QA.S.name) + '</div>' +
-      '<h1 style="font-size:30px;margin-top:8px">You\'re in!</h1>' +
-      '<p class="muted">' + esc(me ? me.name : QA.S.name) + ' · room <b class="mono" style="color:var(--lime)">' + esc(room.code) + '</b></p>' +
-      '<p class="small muted" style="margin-top:12px">' + esc(QA.MODES[room.mode].emoji + ' ' + QA.MODES[room.mode].name) + ' · waiting for the host to start.</p>' +
-      '<div class="row center" style="justify-content:center;margin-top:16px"><span class="chip">' + players.length + ' players ready</span></div>' +
+      '<div style="display:grid;place-items:center">' + QA.avatar(me ? me.name : QA.S.name, 'lg') + '</div>' +
+      '<h1 style="font-size:30px;margin-top:12px">You\'re in</h1>' +
+      '<p class="muted" style="margin-top:4px">' + esc(me ? me.name : QA.S.name) + ' · room <b class="mono">' + esc(room.code) + '</b></p>' +
+      '<div class="row" style="justify-content:center;margin-top:14px">' +
+        '<span class="chip plain">' + QA.icon(m.icon, 14) + esc(m.name) + '</span>' +
+        '<span class="chip plain">' + players.length + ' players ready</span></div>' +
+      '<p class="small muted" style="margin-top:16px">Waiting for the host to start.</p>' +
     '</div>' +
     (players.length ? '<div class="card" style="margin-top:14px"><div class="panel-title">In the lobby</div><div class="row wrap" style="gap:7px">' +
       players.map(function (p) {
-        return '<span class="chip">' + QA.avatar(p.name) + ' ' + esc(p.name) + '</span>';
+        return '<span class="chip plain">' + QA.avatar(p.name) + esc(p.name) + '</span>';
       }).join('') + '</div></div>' : '');
   }
 
   function finishedView(me, room) {
     return '<div class="card center" style="padding:30px">' +
-      '<div style="font-size:40px">🏁</div>' +
-      '<h1 style="font-size:28px;margin-top:6px">You finished</h1>' +
+      '<div style="display:grid;place-items:center;color:var(--accent)">' + QA.icon('flag', 40) + '</div>' +
+      '<h1 style="font-size:28px;margin-top:8px">You finished</h1>' +
       '<p class="muted">' + QA.fmt(me.score) + ' points · rank #' + me.rank + '</p>' +
       '<p class="small muted" style="margin-top:10px">Hang tight — the board keeps moving until the host ends the game.</p>' +
       '</div>';
@@ -134,9 +137,9 @@
     var rows = (room.results && room.results.players) || players;
     var myRank = me.rank;
     var won = room.mode === 'relay' ? (room.results && room.results.won) : myRank === 1;
-    return '<div class="card center" style="padding:30px;border-color:' + (won ? 'rgba(184,255,60,.5)' : 'var(--line)') + '">' +
-      '<div style="font-size:44px">' + (won ? '🏆' : '🎯') + '</div>' +
-      '<h1 style="font-size:32px;margin-top:6px">' + (room.mode === 'relay' ? (room.results && room.results.won ? 'The class won!' : 'The boss survived') : 'You placed #' + myRank) + '</h1>' +
+    return '<div class="card center" style="padding:30px">' +
+      '<div style="display:grid;place-items:center;color:' + (won ? 'var(--gold)' : 'var(--accent)') + '">' + QA.icon(won ? 'trophy' : 'target', 46) + '</div>' +
+      '<h1 style="font-size:30px;margin-top:8px">' + (room.mode === 'relay' ? (room.results && room.results.won ? 'The class won!' : 'The boss survived') : 'You placed #' + myRank) + '</h1>' +
       '<p class="muted">' + QA.fmt(room.mode === 'heist' ? me.banked : me.score) + ' points · ' + me.correct + ' correct · ' + me.wrong + ' missed</p>' +
       '<div class="podium" style="margin-top:18px">' +
         [1, 0, 2].map(function (idx) {
@@ -174,16 +177,16 @@
     var m = QA.MODES[room.mode];
     var hostPaced = m.pace === 'host';
     var top = '<div class="player-top">' +
-      '<div class="row"><div class="avatar">' + QA.avatar(me.name) + '</div>' +
-        '<div><div style="font-weight:700;font-size:14.5px">' + esc(me.name) + '</div>' +
-        '<div class="help">' + esc(m.emoji + ' ' + m.name) + ' · room ' + esc(room.code) + '</div></div></div>' +
+      '<div class="row">' + QA.avatar(me.name) +
+        '<div><div style="font-weight:800;font-size:14.5px">' + esc(me.name) + '</div>' +
+        '<div class="help" style="display:flex;align-items:center;gap:5px">' + QA.icon(m.icon, 13) + esc(m.name) + ' · room ' + esc(room.code) + '</div></div></div>' +
       '<div class="row wrap">' +
         (room.mode === 'heist'
-          ? '<span class="score-chip">🏦 <span class="v">' + QA.fmt(me.banked) + '</span></span>'
-          : '<span class="score-chip">⭐ <span class="v">' + QA.fmt(me.score) + '</span></span>') +
+          ? '<span class="score-chip">' + QA.icon('bank', 16) + '<span class="v">' + QA.fmt(me.banked) + '</span></span>'
+          : '<span class="score-chip">' + QA.icon('star', 16) + '<span class="v">' + QA.fmt(me.score) + '</span></span>') +
         '<span class="chip">#' + me.rank + '</span>' +
-        (me.streak > 1 ? '<span class="chip gold">🔥 ' + me.streak + '</span>' : '') +
-        (room.mode === 'crown' && room.crownUid === me.pid ? '<span class="chip crown">👑 CROWN</span>' : '') +
+        (me.streak > 1 ? '<span class="chip gold">' + QA.icon('flame', 13) + me.streak + '</span>' : '') +
+        (room.mode === 'crown' && room.crownUid === me.pid ? '<span class="chip crown">' + QA.icon('crown', 13) + 'CROWN</span>' : '') +
       '</div></div>';
 
     var body = QA.modeBand(room.mode, true);
@@ -191,23 +194,23 @@
     body += flashCard();
 
     if (me.deciding) {
-      body += '<div class="card"><div class="decision vault-decision">' +
-        '<div class="dial"><span>💎</span></div>' +
-        '<div class="small muted">The bag is yours… for now</div>' +
+      body += '<div class="decision vault-decision">' +
+        '<div class="dial">' + QA.icon('gem', 30) + '</div>' +
+        '<div class="small muted" style="font-weight:700">The bag is yours… for now</div>' +
         '<div class="bag">' + QA.fmt(me.bag) + '</div>' +
-        '<div class="small muted">Bank it, or push for the next question and risk it all.</div>' +
+        '<div class="small muted">Bank it, or take the next question and risk the lot.</div>' +
         '<div class="choices">' +
-          '<button class="btn primary lg" data-act="bank">🏦 Bank it</button>' +
-          '<button class="btn hot lg" data-act="push">🃏 Push my luck</button>' +
-        '</div></div></div>' +
-        '<div class="card tight" style="margin-top:14px"><div class="panel-title">🏆 Leaderboard</div>' + board(players, me.pid) + '</div>';
+          '<button class="btn primary lg" data-act="bank">' + QA.icon('bank', 18) + 'Bank it</button>' +
+          '<button class="btn hot lg" data-act="push">' + QA.icon('bolt', 18) + 'Push my luck</button>' +
+        '</div></div>' +
+        '<div class="card tight" style="margin-top:14px"><div class="panel-title">' + QA.icon('trophy', 16) + 'Leaderboard</div>' + board(players, me.pid) + '</div>';
       shell(top + body);
       return;
     }
 
     if (me.finishMs) {
       body += finishedView(me, room);
-      body += '<div class="card tight" style="margin-top:14px"><div class="panel-title">🏆 Leaderboard</div>' + board(players, me.pid) + '</div>';
+      body += '<div class="card tight" style="margin-top:14px"><div class="panel-title">' + QA.icon('trophy', 16) + 'Leaderboard</div>' + board(players, me.pid) + '</div>';
       shell(top + body);
       return;
     }
@@ -233,25 +236,30 @@
       answerButtons(q, chosen, hostPaced ? me.answered : false, revealAnswer, answeredNow ? me.lastAnswer.correct : false) +
       (answeredNow
         ? '<div class="feedback ' + (me.lastAnswer.correct ? 'good' : 'bad') + '" style="margin-top:14px">' +
-            '<div class="row between"><h4>' + (me.lastAnswer.correct ? '✓ Locked in' : '✕ Not this time') + '</h4>' +
+            '<div class="row between"><h4>' + (me.lastAnswer.correct ? QA.icon('check', 16) + 'Locked in' : QA.icon('x', 16) + 'Not this time') + '</h4>' +
             '<span class="pts-pop">' + (me.lastAnswer.pts > 0 ? '+' + QA.fmt(me.lastAnswer.pts) : 'no points') + '</span></div>' +
             '<p>' + esc(me.lastAnswer.tag || (me.lastAnswer.correct ? 'Nice.' : 'Streak reset.')) + '</p></div>'
         : '') +
       (revealAnswer != null && me.reveal && me.reveal.explain ? '<div class="feedback good" style="margin-top:10px"><h4>Why</h4><p>' + esc(me.reveal.explain) + '</p></div>' : '') +
       '</div>';
 
-    body += '<div class="card tight" style="margin-top:14px"><div class="panel-title">🏆 Leaderboard</div>' + board(players, me.pid) + '</div>';
+    body += '<div class="card tight" style="margin-top:14px"><div class="panel-title">' + QA.icon('trophy', 16) + 'Leaderboard</div>' + board(players, me.pid) + '</div>';
     shell(top + body);
   };
 
   function board(players, meId) {
-    if (!players.length) return '<div class="empty">Nobody yet.</div>';
+    if (!players.length) return '<div class="board-row empty-row">Nobody yet.</div>';
     var max = Math.max.apply(null, players.map(function (p) { return p.score || 0; }).concat([1]));
-    return '<div class="board">' + players.slice(0, 12).map(function (p) {
-      return '<div class="board-row' + (p.pid === meId ? ' me' : '') + '">' +
+    /* six rows fit a phone or a Chromebook; if the player is further down, their own row still rides along */
+    var shown = players.slice(0, 5);
+    var meRow = meId ? players.filter(function (p) { return p.pid === meId; })[0] : null;
+    if (meRow && shown.indexOf(meRow) < 0) shown.push(meRow);
+    return '<div class="board">' + shown.map(function (p) {
+      var badge = p.rank <= 3 ? ' r' + p.rank : '';
+      return '<div class="board-row' + badge + (p.pid === meId ? ' me' : '') + '">' +
         '<div class="bar" style="width:' + Math.round(((p.score || 0) / max) * 100) + '%"></div>' +
         '<div class="board-rank">' + p.rank + '</div>' +
-        '<div class="board-name">' + QA.teamDot(p.team) + esc(p.name) + (p.streak > 1 ? ' 🔥' : '') + '</div>' +
+        '<div class="board-name">' + QA.teamDot(p.team) + esc(p.name) + (p.streak > 1 ? '<span class="streak">' + QA.icon('flame', 12) + '</span>' : '') + '</div>' +
         '<div class="board-score">' + QA.fmt(p.score) + '</div></div>';
     }).join('') + '</div>';
   }
@@ -352,7 +360,7 @@
         var p = progressFor(d.key);
         var stars = p.stars.reduce(function (a, b) { return a + (b || 0); }, 0);
         return '<button class="mode-card" data-act="solo-go" data-key="' + esc(d.key) + '">' +
-          '<div class="row between"><span class="emoji">' + d.emoji + '</span><span class="tag solo">⭐ ' + stars + '</span></div>' +
+          '<div class="row between"><span class="emoji">' + d.emoji + '</span><span class="tag solo">' + QA.icon('star', 13) + stars + '</span></div>' +
           '<h3>' + esc(d.title) + '</h3><p>' + esc(d.blurb) + '</p></button>';
       }).join('') + '</div>' +
       '<div class="card" style="margin-top:20px"><div class="row between wrap">' +
@@ -387,14 +395,14 @@
       '<button class="btn sm ghost" data-act="solo-open" style="padding-left:0">← All decks</button>' +
       '<div class="row between wrap" style="margin-top:8px"><div><h1 style="font-size:30px">' + esc(solo.deck.title) + '</h1>' +
       '<p class="small muted">' + route.length + ' stages · ' + solo.deck.questions.length + ' questions</p></div>' +
-      '<span class="tag solo">⭐ ' + totalStars + ' / ' + (route.length * 3) + '</span></div>' +
+      '<span class="tag solo">' + QA.icon('star', 13) + totalStars + ' of ' + (route.length * 3) + '</span></div>' +
       '<div class="route">' + route.map(function (st, i) {
         var stars = prog.stars[i] || 0;
         var prevDone = i === 0 || (prog.stars[i - 1] || 0) > 0;
         var locked = !prevDone;
         return '<div class="stage-wrap">' + (i ? '<div class="path' + ((prog.stars[i - 1] || 0) > 0 ? ' done' : '') + '"></div>' : '') +
           '<div class="stage ' + (locked ? 'locked' : '') + (stars ? ' done' : '') + (i === next && !locked ? ' next' : '') + '" data-act="solo-stage" data-i="' + i + '">' +
-          '<div class="n">STAGE ' + (i + 1) + '</div><div class="icon">' + (locked ? '🔒' : stars === 3 ? '🏆' : stars ? '⭐' : '🎯') + '</div>' +
+          '<div class="n">STAGE ' + (i + 1) + '</div><div class="icon">' + (locked ? QA.icon('lock', 26) : stars === 3 ? QA.icon('trophy', 26) : stars ? QA.icon('star', 26) : QA.icon('target', 26)) + '</div>' +
           '<div class="name">' + esc(st.name) + '</div>' +
           '<div class="stars">' + [0, 1, 2].map(function (k) { return k < stars ? '★' : '☆'; }).join('') + '</div></div></div>';
       }).join('') + '</div>' +
@@ -457,19 +465,19 @@
     var prog = progressFor(S.solo.deckKey);
     var stageStars = prog.stars[run.stage] || 0;
     var hearts = '';
-    for (var i = 0; i < 3; i++) hearts += i < run.hearts ? '❤️' : '🤍';
+    for (var i = 0; i < 3; i++) hearts += '<span class="pip' + (i < run.hearts ? ' on' : '') + '">' + QA.icon('heart', 15) + '</span>';
     var body = '<div class="wrap narrow">' +
       '<div class="row between wrap" style="margin-bottom:12px">' +
         '<div class="row"><button class="btn sm ghost" data-act="solo-map" style="padding-left:0">←</button>' +
         '<div><div style="font-weight:700">' + esc(S.solo.deck.title) + '</div>' +
         '<div class="help">Stage ' + (run.stage + 1) + ' · question ' + (run.i + 1) + ' / ' + run.qs.length + '</div></div></div>' +
-        '<div class="row"><span class="chip">' + hearts + '</span>' +
-        '<span class="score-chip">⭐ <span class="v">' + QA.fmt(run.score) + '</span></span>' +
-        (run.streak > 1 ? '<span class="chip gold">🔥 ' + run.streak + '</span>' : '') + '</div>' +
+        '<div class="row"><span class="chip"><span class="hearts">' + hearts + '</span></span>' +
+        '<span class="score-chip">' + QA.icon('star', 16) + '<span class="v">' + QA.fmt(run.score) + '</span></span>' +
+        (run.streak > 1 ? '<span class="chip gold">' + QA.icon('flame', 13) + run.streak + '</span>' : '') + '</div>' +
       '</div>' +
       '<div class="timer-track" style="margin:0 0 14px"><div class="timer-fill" style="width:' + Math.round((run.i / run.qs.length) * 100) + '%"></div></div>' +
       (run.flash ? '<div class="feedback ' + (run.flash.correct ? 'good' : 'bad') + '" style="margin-bottom:12px">' +
-        '<div class="row between"><h4>' + (run.flash.correct ? '✓ Correct' : '✕ Missed it') + '</h4>' +
+        '<div class="row between"><h4>' + (run.flash.correct ? QA.icon('check', 16) + 'Correct' : QA.icon('x', 16) + 'Missed it') + '</h4>' +
         '<span class="pts-pop">' + (run.flash.pts ? '+' + QA.fmt(run.flash.pts) : '') + '</span></div>' +
         (q.explain ? '<p>' + esc(q.explain) + '</p>' : '') + '</div>' : '') +
       '<div class="card" id="q-card">' +
@@ -486,7 +494,7 @@
         }).join('') + '</div>' +
         (run.answered
           ? '<div class="feedback ' + (run.chosen === q.answer ? 'good' : 'bad') + '" style="margin-top:14px">' +
-              '<div class="row between"><h4>' + (run.chosen === q.answer ? '✓ Nice' : '✕ The answer was ' + esc(q.choices[q.answer])) + '</h4>' +
+              '<div class="row between"><h4>' + (run.chosen === q.answer ? QA.icon('check', 16) + 'Nice' : QA.icon('x', 16) + 'Answer: ' + esc(q.choices[q.answer])) + '</h4>' +
               '<span class="pts-pop">' + (run.chosen === q.answer ? '+' + QA.fmt(run.lastPts || 0) : 'no points') + '</span></div>' +
               (q.explain ? '<p>' + esc(q.explain) + '</p>' : '') + '</div>' +
             '<button class="btn primary wide" data-act="solo-next" style="margin-top:12px">' +
@@ -560,9 +568,9 @@
     var next = run.stage + 1 < S.solo.route.length ? run.stage + 1 : -1;
     document.getElementById('app').innerHTML = '<div class="wrap narrow">' +
       '<div class="card center" style="padding:32px;border-color:' + (stars ? 'rgba(184,255,60,.45)' : 'rgba(255,84,112,.45)') + '">' +
-        '<div style="font-size:44px">' + (stars === 3 ? '🏆' : stars ? '⭐' : '💔') + '</div>' +
-        '<h1 style="font-size:30px;margin-top:6px">' + (outOfHearts ? 'Out of hearts' : stars === 3 ? 'Perfect stage!' : 'Stage cleared') + '</h1>' +
-        '<div style="font-size:30px;color:var(--amber);letter-spacing:6px;margin:8px 0">' + [0, 1, 2].map(function (k) { return k < stars ? '★' : '☆'; }).join('') + '</div>' +
+        '<div style="display:grid;place-items:center;color:' + (stars ? 'var(--gold)' : 'var(--bad)') + '">' + QA.icon(stars === 3 ? 'trophy' : stars ? 'star' : 'heart', 44) + '</div>' +
+        '<h1 style="font-size:30px;margin-top:8px">' + (outOfHearts ? 'Out of hearts' : stars === 3 ? 'Perfect stage' : 'Stage cleared') + '</h1>' +
+        '<div style="font-size:30px;color:var(--gold);letter-spacing:6px;margin:8px 0">' + [0, 1, 2].map(function (k) { return k < stars ? '★' : '☆'; }).join('') + '</div>' +
         '<p class="muted">' + QA.fmt(run.score) + ' points · ' + run.wrong + ' missed</p>' +
         '<div class="row" style="justify-content:center;margin-top:18px;flex-wrap:wrap">' +
           '<button class="btn" data-act="solo-map">Route map</button>' +

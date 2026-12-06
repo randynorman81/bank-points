@@ -185,15 +185,16 @@
     S.sound = !S.sound;
     store.set('sound', S.sound);
     var b = document.getElementById('sound-btn');
-    if (b) b.textContent = S.sound ? '🔊' : '🔇';
+    if (b) b.innerHTML = QA.icon(S.sound ? 'sound' : 'mute', 18);
     if (S.sound) QA.beep('click');
   };
 
   QA.actions['help'] = function () {
     var M = QA.MODES;
     var rows = ['gauntlet', 'crown', 'goldrush', 'heist', 'relay'].map(function (k) {
-      return '<div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.09)">' +
-        '<b>' + M[k].emoji + ' ' + M[k].name + '</b><div class="help" style="margin-top:2px">' + M[k].blurb + '</div></div>';
+      return '<div style="padding:11px 0;border-bottom:2px solid var(--line)">' +
+        '<b style="display:flex;align-items:center;gap:7px">' + QA.icon(M[k].icon, 17) + M[k].name + '</b>' +
+        '<div class="help" style="margin-top:3px">' + M[k].blurb + '</div></div>';
     }).join('');
     QA.modal({
       title: 'How to play',
@@ -210,7 +211,7 @@
     /* the /quiz/CODE short link redirects here with ?code=CODE */
     var code = (params.get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     var soundBtn = document.getElementById('sound-btn');
-    if (soundBtn) soundBtn.textContent = S.sound ? '🔊' : '🔇';
+    if (soundBtn) soundBtn.innerHTML = QA.icon(S.sound ? 'sound' : 'mute', 18);
 
     if (code) {
       S.pendingCode = code;
