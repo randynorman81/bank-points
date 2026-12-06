@@ -18,8 +18,9 @@
   .panel h2 { margin: 0 0 4px; font-size: 1.05rem; }
   .panel .sub { margin: 0 0 10px; font-size: 0.86rem; color: var(--gray-700); }
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 18px; align-items: start; }
-  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .sticky { position: static !important; } }
-  .sticky { position: sticky; top: 12px; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .sticky { position: static !important; max-height: none; overflow: visible; } }
+  .sticky { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+  .sticky .panel:last-child { margin-bottom: 0; }
   .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
   .tabs button { font: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; border: 1.5px solid var(--gray-300); background: var(--white); border-radius: 100px; padding: 5px 12px; }
   .tabs button.on { background: var(--black); color: var(--white); border-color: var(--black); }
@@ -44,7 +45,7 @@
   .row label.chk { font-size: 0.86rem; font-weight: 600; display: flex; gap: 6px; align-items: center; cursor: pointer; }
   .row input[type=range] { accent-color: var(--red); }
   .stage { background: repeating-conic-gradient(#e9e9e9 0 25%, #fff 0 50%) 0 0 / 18px 18px; border: 1.5px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; justify-content: center; }
-  .stage svg { width: 100%; max-width: 340px; height: auto; display: block; }
+  .stage svg { width: 100%; max-width: min(340px, 38vh); height: auto; display: block; }
   .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   button.btn { font: inherit; cursor: pointer; }
   .status { margin: 10px 0 0; padding: 9px 12px; border-left: 4px solid var(--gray-500); background: var(--gray-100); font-size: 0.84rem; }
@@ -62,7 +63,11 @@
   .ideas { margin: 0; padding-left: 18px; font-size: 0.86rem; color: var(--gray-700); }
   .ideas li { margin: 3px 0; }
   #mineList { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 18px; }
-  #acctOut { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; } #acctOut .sub { margin: 0; flex: 1 1 320px; }
+  .acct { width: fit-content; max-width: 100%; padding: 10px 14px; }
+  .acct.in { width: auto; }
+  .acct h2 { font-size: 0.95rem; }
+  #acctOut { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; } #acctOut .sub { margin: 0; max-width: 460px; font-size: 0.82rem; }
+  #gbtn { flex: none; line-height: 0; }
   .acct .who { font-size: 0.86rem; margin: 0 0 8px; }
   .mine { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--gray-300); padding: 8px 0; }
   .mine .th { width: 54px; flex: none; border: 1px solid var(--gray-300); border-radius: 6px; overflow: hidden; background: #fff; }
@@ -594,7 +599,7 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
   function say(msg, cls) { const m = $("saveMsg"); m.hidden = !msg; m.className = "status " + (cls || ""); m.textContent = msg || ""; }
   function drawAcct(note) {
     const inn = !!cred && !!acct;
-    $("acctOut").hidden = inn; $("acctIn").hidden = !inn;
+    $("acctOut").hidden = inn; $("acctIn").hidden = !inn; $("acct").classList.toggle("in", inn);
     if (!inn) { let n = $("acctOut").querySelector(".status"); if (n) n.remove(); if (note) { n = document.createElement("div"); n.className = "status warn"; n.textContent = note; $("acctOut").prepend(n); } return; }
     $("acctName").textContent = acct.name || acct.email;
     $("acctBlocked").hidden = acct.allowed; $("acctOk").hidden = !acct.allowed;
