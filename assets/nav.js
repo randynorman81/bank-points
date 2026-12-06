@@ -127,6 +127,7 @@ const TOOLS = [
 const TEACHER_TOOLS = [
   { id: "rubric-scanner", name: "Rubric Scanner", url: NAV_ROOT + "tools/rubric-scanner/index.html", description: "Print bubble-sheet rubrics, grade by hand, then photograph or scan the stack to get scores and class analytics. Everything stays in your browser." },
   { id: "google-converter", name: "Google Suites Converter", url: NAV_ROOT + "tools/google-converter/index.html", description: "Turn a Google Docs, Sheets, Slides or Drive link into a student view, forced copy, slideshow or PDF link." },
+  { id: "dok-analyzer", name: "DOK Test Analyzer", url: NAV_ROOT + "tools/dok/index.html", description: "Upload a test (PDF, Word, CSV or text) or paste a Google Doc link to see each question's Depth of Knowledge level, why, and the DOK percentages for the whole test. Your file stays on your computer." },
   { id: "qr-creator", name: "QR Code Studio", url: NAV_ROOT + "tools/qr-creator/index.html", description: "Make unlimited custom QR codes: colors, shapes, a logo or emoji inside, captions, Wi-Fi, contact and event codes, batch sheets and ZIP downloads." },
   { id: "webp-converter", name: "WebP Converter", url: NAV_ROOT + "tools/webp-converter/index.html", description: "Convert WebP images to PNG right in your browser." },
   { id: "tag-storm-teacher", name: "Tag Storm Progress", url: NAV_ROOT + "tools/tag-storm/teacher.html", description: "See which IST students played Tag Storm, by class: best level, score, time and accuracy." },
