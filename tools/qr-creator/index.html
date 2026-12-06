@@ -61,6 +61,15 @@
   .saved b { flex: 1; font-size: 0.86rem; }
   .ideas { margin: 0; padding-left: 18px; font-size: 0.86rem; color: var(--gray-700); }
   .ideas li { margin: 3px 0; }
+  .acct .who { font-size: 0.86rem; margin: 0 0 8px; }
+  .mine { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--gray-300); padding: 8px 0; }
+  .mine .th { width: 54px; flex: none; border: 1px solid var(--gray-300); border-radius: 6px; overflow: hidden; background: #fff; }
+  .mine .th svg { display: block; width: 100%; height: auto; }
+  .mine .nm { flex: 1; min-width: 0; font-size: 0.86rem; }
+  .mine .nm b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mine .nm span { color: var(--gray-700); font-size: 0.76rem; }
+  .mine.cur { background: var(--gray-100); box-shadow: inset 4px 0 0 var(--red); padding-left: 10px; }
+  .mini { width: 100%; box-sizing: border-box; font: inherit; padding: 7px 10px; border: 1.5px solid var(--gray-500); border-radius: var(--radius); }
   [hidden] { display: none !important; }
   #printArea { display: none; }
   @media print {
@@ -208,6 +217,32 @@
         <code id="payload" style="display:block;font-size:0.78rem;word-break:break-all;max-height:90px;overflow:auto;background:var(--gray-100);padding:6px 8px;border-radius:6px"></code>
       </section>
 
+      <section class="panel acct" id="acct">
+        <h2>Teacher login</h2>
+        <div id="acctOut">
+          <p class="sub">Sign in with Google to keep your codes in your own list and open them on any computer. You can still make and download codes without signing in.</p>
+          <div id="gbtn"></div>
+        </div>
+        <div id="acctIn" hidden>
+          <p class="who">Signed in as <b id="acctName"></b> <button type="button" class="btn btn-ghost btn-sm" id="signOut">Sign out</button></p>
+          <div id="acctBlocked" class="status bad" hidden></div>
+          <div id="acctOk" hidden>
+            <p class="sub" id="editing" hidden></p>
+            <div class="row" style="margin:0"><input type="text" class="mini" id="saveName" placeholder="Name this code (for example: Room 12 Wi-Fi)" maxlength="80" style="flex:1"></div>
+            <div class="btns"><button type="button" class="btn btn-primary btn-sm" id="saveCode">Save to my list</button><button type="button" class="btn btn-ghost btn-sm" id="saveNew" hidden>Save as a new code</button><button type="button" class="btn btn-ghost btn-sm" id="stopEdit" hidden>Start a fresh code</button></div>
+            <div class="status" id="saveMsg" hidden></div>
+            <h2 style="margin-top:14px;font-size:0.95rem">My saved codes <span class="badge" id="mineCount"></span></h2>
+            <div id="mineList"></div>
+            <div id="ownerBox" hidden>
+              <h2 style="margin-top:14px;font-size:0.95rem">Teachers who can save codes</h2>
+              <p class="sub" style="margin-bottom:6px">You are always allowed. Add the Google email of any teacher you want to give access.</p>
+              <div class="row" style="margin:0"><input type="email" class="mini" id="tEmail" placeholder="teacher@school.org" style="flex:1"><button type="button" class="btn btn-ghost btn-sm" id="tAdd">Add</button></div>
+              <div id="tList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="panel">
         <h2>My saved styles</h2>
         <p class="sub">Saves the colors, shapes, logo and frame in this browser, so every code can match.</p>
@@ -218,7 +253,7 @@
     </aside>
   </div>
 
-  <p class="hint" style="margin-top:20px">Everything is made right here in your browser. Your links, passwords and pictures are never uploaded or stored on a server, and codes never expire.</p>
+  <p class="hint" style="margin-top:20px">Codes are made right here in your browser. Nothing is uploaded unless you sign in and press Save, and then only you (not other teachers) can see it. Codes never expire.</p>
 </main>
 
 <div id="printArea"></div>
@@ -229,6 +264,7 @@
 
 <script src="../../assets/nav.js"></script>
 <script src="qrcode.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 renderHeader();
 qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
@@ -554,6 +590,74 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
   };
   const DEFAULT = getStyle();
   $("resetAll").onclick = () => { setStyle(DEFAULT); Object.keys(vals).forEach(k => delete vals[k]); drawFields(); refresh(); };
+
+  /* ---------- teacher login: my saved codes ---------- */
+  const CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com";
+  let cred = "", acct = null, editId = "";
+  try { cred = sessionStorage.getItem("qr_cred") || ""; } catch (e) {}
+  const api = body => fetch("/api/qrcodes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ credential: cred }, body)) }).then(r => r.json()).then(j => {
+    if (j && j.needLogin) { cred = ""; acct = null; try { sessionStorage.removeItem("qr_cred"); } catch (e) {} drawAcct("Your sign-in ran out. Please sign in again."); }
+    return j;
+  });
+  function say(msg, cls) { const m = $("saveMsg"); m.hidden = !msg; m.className = "status " + (cls || ""); m.textContent = msg || ""; }
+  function drawAcct(note) {
+    const inn = !!cred && !!acct;
+    $("acctOut").hidden = inn; $("acctIn").hidden = !inn;
+    if (!inn) { let n = $("acctOut").querySelector(".status"); if (n) n.remove(); if (note) { n = document.createElement("div"); n.className = "status warn"; n.textContent = note; $("acctOut").prepend(n); } return; }
+    $("acctName").textContent = acct.name || acct.email;
+    $("acctBlocked").hidden = acct.allowed; $("acctOk").hidden = !acct.allowed;
+    if (!acct.allowed) { $("acctBlocked").textContent = "This Google account (" + acct.email + ") is not on the teacher list yet. Ask Mr. Norman to add it, then sign in again."; return; }
+    $("mineCount").textContent = acct.codes.length + " of " + acct.max;
+    const cur = acct.codes.find(c => c.id === editId);
+    if (editId && !cur) editId = "";
+    $("editing").hidden = !editId; $("editing").innerHTML = editId ? "Editing <b>" + esc(cur.name) + "</b>. Saving updates it." : "";
+    $("saveCode").textContent = editId ? "Update this code" : "Save to my list"; $("saveNew").hidden = $("stopEdit").hidden = !editId;
+    $("mineList").innerHTML = acct.codes.length ? acct.codes.map(c => {
+      let thumb = ""; try { const t = TYPES.find(x => x.id === c.type) || TYPES[0]; const txt = t.make(c.vals || {}); if (txt) thumb = buildSvg(txt, Object.assign({}, DEFAULT, c.style)).svg(0, false); } catch (e) {}
+      const t = TYPES.find(x => x.id === c.type);
+      return '<div class="mine' + (c.id === editId ? " cur" : "") + '"><div class="th">' + thumb + '</div><div class="nm"><b>' + esc(c.name) + "</b><span>" + esc(t ? t.label : c.type) + " &middot; " + new Date(c.updated).toLocaleDateString() + '</span></div><button type="button" class="btn btn-ghost btn-sm" data-a="open" data-id="' + c.id + '">Open</button><button type="button" class="btn btn-ghost btn-sm" data-a="del" data-id="' + c.id + '">Delete</button></div>';
+    }).join("") : '<p class="sub" style="margin:6px 0 0">Nothing saved yet. Make a code, name it, and press Save.</p>';
+    $("ownerBox").hidden = !acct.owner;
+  }
+  function loadMe(quiet) {
+    return api({ action: "me" }).then(j => {
+      if (!j || j.error) { if (!quiet && j && j.error && !j.needLogin) drawAcct(j.error); return; }
+      acct = j; try { sessionStorage.setItem("qr_cred", cred); } catch (e) {}
+      drawAcct(); if (j.owner) loadTeachers();
+    }).catch(() => drawAcct("Could not reach the server. Try again."));
+  }
+  function loadTeachers() {
+    api({ action: "teachers" }).then(j => { if (!j || j.error) return; $("tList").innerHTML = j.emails.length ? j.emails.map(e => '<div class="saved"><b>' + esc(e) + '</b><button type="button" class="btn btn-ghost btn-sm" data-e="' + esc(e) + '">Remove</button></div>').join("") : '<p class="sub" style="margin:6px 0 0">No other teachers yet.</p>'; });
+  }
+  $("tAdd").onclick = () => { const e = $("tEmail").value.trim(); if (!e) return; api({ action: "addTeacher", email: e }).then(j => { if (j.error) alert(j.error); else { $("tEmail").value = ""; loadTeachers(); } }); };
+  $("tList").addEventListener("click", e => { const b = e.target.closest("button[data-e]"); if (b && confirm("Remove " + b.dataset.e + " from the teacher list? Their saved codes are kept.")) api({ action: "removeTeacher", email: b.dataset.e }).then(loadTeachers); });
+  function saveNow(asNew) {
+    const text = payloadNow(); if (!text) { say("Make a code first (fill in the box on the left).", "warn"); return; }
+    const name = $("saveName").value.trim() || (editId && !asNew ? acct.codes.find(c => c.id === editId).name : "") || "Untitled code";
+    $("saveCode").disabled = true;
+    api({ action: "save", id: asNew ? "" : editId, name, type: type.id, vals: vals[type.id] || {}, style: getStyle() }).then(j => {
+      $("saveCode").disabled = false;
+      if (!j || j.error) { say((j && j.error) || "Could not save.", "bad"); return; }
+      acct.codes = j.codes; editId = j.id; $("saveName").value = ""; drawAcct(); say("Saved.", "ok");
+    }).catch(() => { $("saveCode").disabled = false; say("Could not reach the server.", "bad"); });
+  }
+  $("saveCode").onclick = () => saveNow(false);
+  $("saveNew").onclick = () => saveNow(true);
+  $("stopEdit").onclick = () => { editId = ""; $("saveName").value = ""; say(""); drawAcct(); };
+  $("mineList").addEventListener("click", e => {
+    const b = e.target.closest("button[data-a]"); if (!b) return; const c = acct.codes.find(x => x.id === b.dataset.id); if (!c) return;
+    if (b.dataset.a === "open") { type = TYPES.find(t => t.id === c.type) || TYPES[0]; vals[type.id] = JSON.parse(JSON.stringify(c.vals || {})); setStyle(Object.assign({}, DEFAULT, c.style)); drawFields(); editId = c.id; $("saveName").value = c.name; refresh(); drawAcct(); say("Opened. Change anything, then press Update.", ""); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    else if (confirm('Delete "' + c.name + '"? This cannot be undone.')) api({ action: "delete", id: c.id }).then(j => { if (j && j.codes) { acct.codes = j.codes; if (editId === c.id) editId = ""; drawAcct(); } });
+  });
+  $("signOut").onclick = () => { cred = ""; acct = null; editId = ""; try { sessionStorage.removeItem("qr_cred"); } catch (e) {} try { google.accounts.id.disableAutoSelect(); } catch (e) {} drawAcct(); };
+  let tries = 0; const wait = setInterval(() => {
+    if (window.google && google.accounts && google.accounts.id) {
+      clearInterval(wait);
+      google.accounts.id.initialize({ client_id: CLIENT_ID, callback: r => { cred = r.credential; loadMe(); } });
+      google.accounts.id.renderButton($("gbtn"), { theme: "filled_blue", size: "large", text: "signin_with", shape: "pill" });
+    } else if (++tries > 100) { clearInterval(wait); $("gbtn").textContent = "Google sign-in did not load. Check your connection and reload."; }
+  }, 100);
+  if (cred) loadMe(true);
 
   document.querySelectorAll("[data-s]").forEach(el => el.addEventListener("input", refresh));
   document.querySelectorAll("[data-s]").forEach(el => el.addEventListener("change", refresh));

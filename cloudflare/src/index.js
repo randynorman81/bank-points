@@ -16,6 +16,7 @@ import istlab from "../../netlify/functions/istlab.js";
 import rubric from "../../netlify/functions/rubric.js";
 import parsons from "../../netlify/functions/parsons.js";
 import quizarena from "../../netlify/functions/quizarena.js";
+import qrcodes from "../../netlify/functions/qrcodes.js";
 import gdoc from "./gdoc.js";
 import { runAwards } from "./awards.js";
 
@@ -34,6 +35,7 @@ export default {
     if (path === "/api/tagstorm") return tagstorm(req);
     if (path === "/api/istlab") return istlab(req);
     if (path === "/api/rubric") return rubric(req);
+    if (path === "/api/qrcodes") return qrcodes(req);
     if (path === "/api/gdoc") return gdoc(req);
     if (path === "/api/parsons") return parsons(req);
     if (path === "/api/quizarena") return quizarena(req);
