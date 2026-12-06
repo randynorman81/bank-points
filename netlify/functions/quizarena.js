@@ -403,8 +403,12 @@ function gradeSelfPaced(doc, p, chosen, now) {
       t.missed = (t.missed || 0) + 1;
       p.streak = 0;
       p.wrong = (p.wrong || 0) + 1;
-      p.statusText = "Team lost a heart";
-      tag = "Team lost a heart";
+      /* optional: a miss feeds the boss back a slice of its max HP */
+      const healPct = room.settings.bossHeal || 0;
+      const heal = healPct ? Math.round(room.boss.maxHp * healPct / 100) : 0;
+      if (heal) room.boss.hp = Math.min(room.boss.maxHp, room.boss.hp + heal);
+      p.statusText = heal ? "Team lost a heart · boss healed " + heal : "Team lost a heart";
+      tag = heal ? "Team lost a heart · boss +" + heal + " HP" : "Team lost a heart";
     }
     p.qi = (p.qi || 0) + 1;
     p.qStartMs = now;
@@ -479,7 +483,8 @@ async function roomCreate(body) {
       questionsPerPlayer: clamp(r.questionsPerPlayer, 3, 60) || (mode === "goldrush" || mode === "heist" ? 12 : 20),
       teams,
       hearts: clamp(r.hearts, 1, 9) || 3,
-      bossHp: clamp(r.bossHp, 500, 20000) || 3000
+      bossHp: clamp(r.bossHp, 500, 20000) || 3000,
+      bossHeal: clamp(r.bossHeal, 0, 50)
     },
     questions: deck.questions,
     crownUid: "",

@@ -228,6 +228,83 @@
       (ICONS[name] || ICONS.spark) + '</svg>';
   };
 
+  /* The raid boss is one creature drawn at five moods, so the class can watch it lose its
+     temper as its health drops. Same head every time; brows, eyes and mouth carry the mood. */
+  var BOSS_MOOD = ['Smug', 'Annoyed', 'Angry', 'Furious', 'Cornered'];
+  QA.bossStage = function (pct) {
+    var p = Number(pct) || 0;
+    if (p > 72) return 1;
+    if (p > 48) return 2;
+    if (p > 26) return 3;
+    if (p > 10) return 4;
+    return 5;
+  };
+  QA.bossMood = function (pct) { return BOSS_MOOD[QA.bossStage(pct) - 1]; };
+
+  QA.bossSvg = function (pct, size, ko) {
+    var stage = ko ? 0 : QA.bossStage(pct);
+    var s = size || 150;
+    var brow = [0, -5, 3, 14, 21, 27][stage];
+
+    var eye = function (cx) {
+      var pupil;
+      if (stage === 0) {
+        pupil = '<path d="M' + (cx - 9) + ' 80 l18 15 M' + (cx + 9) + ' 80 l-18 15" stroke="#3b1409" stroke-width="5" stroke-linecap="round"/>';
+      } else if (stage >= 4) {
+        pupil = '<ellipse cx="' + cx + '" cy="88" rx="3.2" ry="8.4" fill="#3b1409"/>';
+      } else {
+        pupil = '<circle cx="' + cx + '" cy="88" r="' + (stage === 3 ? 5.8 : 7) + '" fill="#3b1409"/>';
+      }
+      return '<ellipse cx="' + cx + '" cy="88" rx="16" ry="14" fill="' + (stage >= 4 ? '#ffe3a6' : '#fff6ee') + '"/>' + pupil;
+    };
+
+    var lids = stage === 1
+      ? '<path d="M58 76 q16 12 32 0 v-16 h-32 z" fill="#f4623a"/><path d="M110 76 q16 12 32 0 v-16 h-32 z" fill="#f4623a"/>'
+      : '';
+
+    var mouths = {
+      0: '<path d="M70 126 Q100 168 130 126 Q100 150 70 126 Z" fill="#3b1409"/>' +
+         '<path d="M92 150 q8 16 16 0 z" fill="#e0607a"/>' +
+         '<path d="M82 128 l4 10 l4 -10 Z" fill="#fff6ef"/><path d="M108 128 l4 10 l4 -10 Z" fill="#fff6ef"/>',
+      1: '<path d="M78 130 Q102 146 122 124" stroke="#5f1c0c" stroke-width="5.5" fill="none" stroke-linecap="round"/>' +
+         '<path d="M106 130 l5 10 l4 -10 Z" fill="#fff6ef"/>',
+      2: '<path d="M76 138 Q100 124 124 138" stroke="#5f1c0c" stroke-width="5.5" fill="none" stroke-linecap="round"/>',
+      3: '<path d="M70 126 Q100 110 130 126 Q100 164 70 126 Z" fill="#3b1409"/>' +
+         '<path d="M82 124 l6 14 l6 -14 Z" fill="#fff6ef"/><path d="M106 124 l6 14 l6 -14 Z" fill="#fff6ef"/>',
+      4: '<path d="M62 122 Q100 98 138 122 Q100 176 62 122 Z" fill="#3b1409"/>' +
+         '<path d="M74 122 l6 16 l6 -16 Z" fill="#fff6ef"/><path d="M94 118 l6 17 l6 -17 Z" fill="#fff6ef"/><path d="M114 122 l6 16 l6 -16 Z" fill="#fff6ef"/>' +
+         '<path d="M88 145 l6 -13 l6 13 Z" fill="#fff6ef"/><path d="M104 147 l6 -13 l6 13 Z" fill="#fff6ef"/>',
+      5: '<path d="M58 120 Q100 94 142 120 Q100 182 58 120 Z" fill="#3b1409"/>' +
+         '<path d="M70 120 l6 17 l6 -17 Z" fill="#fff6ef"/><path d="M92 115 l6 18 l6 -18 Z" fill="#fff6ef"/><path d="M114 120 l6 17 l6 -17 Z" fill="#fff6ef"/>' +
+         '<path d="M84 148 l6 -14 l6 14 Z" fill="#fff6ef"/><path d="M100 152 l6 -14 l6 14 Z" fill="#fff6ef"/><path d="M112 148 l6 -14 l6 14 Z" fill="#fff6ef"/>'
+    };
+
+    var steam = stage >= 4
+      ? '<g class="boss-steam" fill="#ffd9c2" opacity="0.5">' +
+        '<circle cx="58" cy="28" r="8"/><circle cx="72" cy="16" r="5"/>' +
+        '<circle cx="142" cy="28" r="8"/><circle cx="128" cy="14" r="5"/></g>'
+      : '';
+    var sweat = stage === 5
+      ? '<path d="M148 84 q7 11 0 16 q-7 -5 0 -16 z" fill="#9fe0ff" opacity="0.92"/>'
+      : '';
+
+    return '<svg class="boss-art" data-stage="' + stage + '" viewBox="0 0 200 200" width="' + s + '" height="' + s + '" ' +
+      'role="img" aria-label="Boss: ' + (ko ? 'defeated' : BOSS_MOOD[stage - 1]) + '">' +
+      '<g class="boss-body">' +
+        '<path d="M56 50 C46 30 33 20 20 17 C25 35 30 52 37 68 Z" fill="#e8cfa6" stroke="#3b1409" stroke-width="3" stroke-linejoin="round"/>' +
+        '<path d="M144 50 C154 30 167 20 180 17 C175 35 170 52 163 68 Z" fill="#e8cfa6" stroke="#3b1409" stroke-width="3" stroke-linejoin="round"/>' +
+        '<path d="M100 20 C137 20 161 45 162 83 C163 124 138 161 100 173 C62 161 37 124 38 83 C39 45 63 20 100 20 Z" fill="#f4623a" stroke="#3b1409" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M62 98 C70 132 86 154 100 162 C114 154 130 132 138 98 C120 110 80 110 62 98 Z" fill="#d94a24" opacity="0.5"/>' +
+        steam +
+        eye(74) + eye(126) + lids +
+        '<g transform="rotate(' + brow + ' 74 68)"><path d="M56 69 L92 62" stroke="#7c2a13" stroke-width="' + (stage >= 4 ? 11 : 9) + '" stroke-linecap="round"/></g>' +
+        '<g transform="rotate(' + (-brow) + ' 126 68)"><path d="M144 69 L108 62" stroke="#7c2a13" stroke-width="' + (stage >= 4 ? 11 : 9) + '" stroke-linecap="round"/></g>' +
+        '<ellipse cx="92" cy="106" rx="3" ry="2.4" fill="#7c2a13"/><ellipse cx="108" cy="106" rx="3" ry="2.4" fill="#7c2a13"/>' +
+        mouths[stage] + sweat +
+      '</g>' +
+    '</svg>';
+  };
+
   /* a player's mark is a monogram in a fixed palette, so rosters read like a real class list */
   var AV_COLORS = ['#4438e6', '#c9531a', '#0e8f69', '#7b2d6b', '#2f6fd0', '#b8541a', '#1a7f8f', '#8a3ab0'];
   QA.avatar = function (name, extra) {

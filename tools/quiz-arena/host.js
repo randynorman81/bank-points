@@ -241,6 +241,9 @@
     if (S.mode === 'relay') {
       out += '<div class="grid2"><div class="field"><label>Team hearts</label><input class="inp" type="number" min="1" max="9" data-bind="cfg.hearts" value="' + S.cfg.hearts + '"></div>' +
         '<div class="field"><label>Boss HP</label><input class="inp" type="number" min="500" max="20000" step="100" data-bind="cfg.bossHp" value="' + S.cfg.bossHp + '"></div></div>';
+      out += '<div class="field"><label>Boss heals on a miss (% of max HP)</label>' +
+        '<input class="inp" type="number" min="0" max="50" step="1" data-bind="cfg.bossHeal" value="' + S.cfg.bossHeal + '">' +
+        '<span class="help">0 turns it off. At 5%, a miss on a 9,000 HP boss gives back 450.</span></div>';
       out += '<p class="help">Boss HP about 300 per player keeps a 30-student raid to roughly ten questions each.</p>';
     }
     out += '<div class="field"><label>Teams (optional)</label><select class="inp" data-bind="cfg.teams">' +
@@ -410,7 +413,8 @@
           questionsPerPlayer: Number(S.cfg.per) || 12,
           teams: Number(S.cfg.teams) || 0,
           hearts: Number(S.cfg.hearts) || 3,
-          bossHp: Number(S.cfg.bossHp) || 3000
+          bossHp: Number(S.cfg.bossHp) || 3000,
+          bossHeal: Number(S.cfg.bossHeal) || 0
         },
         questions: S.deck.questions.map(function (q) {
           return { prompt: q.prompt, choices: q.choices, answer: q.answer, explain: q.explain, topic: q.topic };
@@ -523,17 +527,21 @@
     if (room.mode === 'relay') {
       var boss = room.boss || { hp: 0, maxHp: 1 };
       var pct = Math.max(0, Math.min(100, (boss.hp / boss.maxHp) * 100));
+      var healPct = Number(room.settings.bossHeal) || 0;
+      var healAmt = Math.round((boss.maxHp || 0) * healPct / 100);
       var hearts = '';
       for (var i = 0; i < (room.team.maxHearts || 3); i++) hearts += '<span class="pip' + (i < room.team.hearts ? ' on' : '') + '">' + QA.icon('heart', 18) + '</span>';
       var fighters = players.slice().sort(function (a, b) { return (b.damage || 0) - (a.damage || 0); }).slice(0, 5);
-      return '<div class="row between wrap"><div class="panel-title" style="margin:0">' + QA.icon('flame', 18) + 'The boss</div>' +
+      return '<div class="row between wrap"><div class="panel-title" style="margin:0">' + QA.icon('flame', 18) + 'The boss' +
+          '<span class="boss-mood">' + QA.bossMood(pct) + '</span></div>' +
         '<span class="chip">' + QA.icon('clock', 14) + '<span id="match-clock" class="mono">—</span></span></div>' +
-        '<div class="boss-hero" style="margin-top:8px">' +
-        '<div class="crest">' + QA.icon('flame', 58) + '</div>' +
+        '<div class="boss-hero" style="margin-top:10px">' +
+        '<div class="boss-portrait" style="width:184px">' + QA.bossSvg(pct, 184) + '</div>' +
         '<div class="boss-hp segmented"><div class="hp" style="width:' + pct + '%"></div>' +
         '<div class="lbl"><span>' + QA.fmt(boss.hp) + ' / ' + QA.fmt(boss.maxHp) + ' HP</span></div></div>' +
         '<div class="heart-row" style="margin-top:12px"><span class="hearts">' + hearts + '</span><span class="ember-combo">COMBO x' +
         (1 + Math.min(12, room.team.combo || 0) * 0.1).toFixed(1) + '</span></div>' +
+        (healAmt ? '<p class="help center" style="margin-top:10px">A miss costs a heart and heals the boss ' + QA.fmt(healAmt) + ' HP.</p>' : '') +
         '<div class="grid3" style="margin-top:18px">' +
           '<div class="metric"><div class="k">Damage dealt</div><div class="v">' + QA.fmt(room.team.damage) + '</div></div>' +
           '<div class="metric"><div class="k">Hits landed</div><div class="v">' + QA.fmt(room.team.solved) + '</div></div>' +
@@ -645,8 +653,8 @@
     var m = QA.MODES[room.mode];
     var top = rows.slice(0, 3);
     var banner = room.mode === 'relay'
-      ? (res.won ? '<div class="card center"><div style="display:grid;place-items:center;color:var(--gold)">' + QA.icon('trophy', 48) + '</div><h1 style="font-size:32px;margin-top:10px">Boss down</h1><p class="muted">The whole class beat it together.</p></div>'
-        : '<div class="card center"><div style="display:grid;place-items:center;color:var(--bad)">' + QA.icon('heart', 48) + '</div><h1 style="font-size:32px;margin-top:10px">The boss survived</h1><p class="muted">Run it back with more hearts or less HP.</p></div>')
+      ? (res.won ? '<div class="card center"><div class="boss-portrait" style="width:108px">' + QA.bossSvg(0, 108, true) + '</div><h1 style="font-size:32px;margin-top:10px">Boss down</h1><p class="muted">The whole class beat it together.</p></div>'
+        : '<div class="card center"><div class="boss-portrait" style="width:118px">' + QA.bossSvg(((room.boss || {}).hp || 0) / (((room.boss || {}).maxHp) || 1) * 100, 118) + '</div><h1 style="font-size:32px;margin-top:10px">The boss survived</h1><p class="muted">Run it back with more hearts or less HP.</p></div>')
       : '<div class="card center"><div style="display:grid;place-items:center;color:var(--gold)">' + QA.icon('trophy', 48) + '</div>' +
         '<h1 style="font-size:30px;margin-top:10px">' + esc((top[0] || {}).name || 'Nobody') + ' takes it</h1>' +
         '<p class="muted">' + esc(m.name) + ' · ' + esc(room.deckTitle) + '</p></div>';

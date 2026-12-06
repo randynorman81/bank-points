@@ -80,10 +80,14 @@
     for (var i = 0; i < (room.team.maxHearts || 3); i++) hearts += '<span class="pip' + (i < room.team.hearts ? ' on' : '') + '">' + QA.icon('heart', 15) + '</span>';
     var mult = (1 + Math.min(12, room.team.combo || 0) * 0.1).toFixed(1);
     return '<div class="card tight" style="margin-bottom:14px">' +
-      '<div class="row between"><span class="row" style="gap:6px;font-weight:800;font-size:13px">' + QA.icon('flame', 17) + 'Class boss</span>' +
+      '<div class="row between"><span class="row" style="gap:6px;font-weight:800;font-size:13px">' + QA.icon('flame', 17) + 'Class boss' +
+        '<span class="boss-mood">' + QA.bossMood(pct) + '</span></span>' +
       '<span class="row"><span class="hearts">' + hearts + '</span><span class="chip">x' + mult + ' combo</span></span></div>' +
-      '<div class="boss-hp" style="margin-top:10px"><div class="hp" style="width:' + pct + '%"></div>' +
-      '<div class="lbl"><span>' + QA.fmt(boss.hp) + ' HP left</span></div></div></div>';
+      '<div class="row" style="gap:10px;margin-top:8px">' +
+        '<div class="boss-portrait sm">' + QA.bossSvg(pct, 56) + '</div>' +
+        '<div class="boss-hp" style="flex:1"><div class="hp" style="width:' + pct + '%"></div>' +
+        '<div class="lbl"><span>' + QA.fmt(boss.hp) + ' HP left</span></div></div>' +
+      '</div></div>';
   }
 
   function flashCard() {

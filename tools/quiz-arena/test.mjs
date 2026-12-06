@@ -220,6 +220,7 @@ const r3q = docOf(code).room.questions[docOf(code).players[r1p.pid].qi % 6];
 const r3 = await call({ action: "answer", code, pid: r1p.pid, token: r1p.token, choice: (r3q.answer + 1) % r3q.choices.length });
 check(r3.ok && r3.room.team.hearts === 2, "a wrong answer costs the team a heart", r3.room.team);
 eq(r3.room.team.combo, 0, "a wrong answer resets the combo");
+eq(r3.room.boss.hp, r2.room.boss.hp, "a miss does not heal the boss by default");
 for (let i = 0; i < 8 && docOf(code).room.status === "live"; i++) {
   const pp = i % 2 ? r1p : r2p;
   const dd = docOf(code);
@@ -237,6 +238,19 @@ await host("roomStart", { code });
 const lw = await call({ action: "answer", code, pid: loser.pid, token: loser.token, choice: (right(code, 0) + 1) % 4 });
 eq(lw.room.status, "results", "losing the last heart ends the raid");
 eq(lw.room.results.won, false, "the class loses together");
+
+created = await host("roomCreate", { room: { mode: "relay", hearts: 3, bossHp: 4000, bossHeal: 10 }, questions: DECK });
+code = created.code;
+const healer = await call({ action: "join", code, name: "Healer" });
+await host("roomStart", { code });
+for (let i = 0; i < 5; i++) {
+  const qi = docOf(code).players[healer.pid].qi % docOf(code).room.questions.length;
+  await call({ action: "answer", code, pid: healer.pid, token: healer.token, choice: docOf(code).room.questions[qi].answer });
+}
+const beforeMiss = docOf(code).room.boss.hp;
+const missQi = docOf(code).players[healer.pid].qi % docOf(code).room.questions.length;
+const healMiss = await call({ action: "answer", code, pid: healer.pid, token: healer.token, choice: (docOf(code).room.questions[missQi].answer + 1) % docOf(code).room.questions[missQi].choices.length });
+eq(healMiss.room.boss.hp, Math.min(4000, beforeMiss + 400), "a miss heals the boss when the setting is on");
 
 /* ==================== DECK LIBRARY ==================== */
 console.log("\n== Saved decks ==");

@@ -14,7 +14,7 @@
     tab: 'starter',
     draft: '',
     mode: 'gauntlet',
-    cfg: { qsec: 25, minutes: 6, per: 12, teams: 0, hearts: 3, bossHp: 3000, title: '' },
+    cfg: { qsec: 25, minutes: 6, per: 12, teams: 0, hearts: 3, bossHp: 3000, bossHeal: 0, title: '' },
     hostData: null,
     seat: null,
     playerData: null,
