@@ -61,7 +61,7 @@ export default {
       const out = new Response(res.body, res); out.headers.set("Cache-Control", "no-cache");
       /* every page on the site gets the small helper script for the daily hunt and the visit counter */
       if (req.method === "GET" && res.status === 200) {
-        try { return new HTMLRewriter().on("body", { element(el) { el.append('<script src="/assets/hunt.js?v=2" defer></script>', { html: true }); } }).transform(out); } catch (e) { return out; }
+        try { return new HTMLRewriter().on("body", { element(el) { el.append('<script src="/assets/hunt.js?v=3" defer></script>', { html: true }); } }).transform(out); } catch (e) { return out; }
       }
       return out;
     }

@@ -26,7 +26,7 @@
   if (counter) fetch("/api/visits").then(function (r) { return r.json(); }).then(function (j) {
     if (!j || !j.visits) return;
     var n = j.visits.toLocaleString(), c = (j.countries || []).length;
-    counter.innerHTML = "<a href=\"/tools/visitors/\">" + n + " visits &middot; " + j.today.visits.toLocaleString() + " today" + (c > 1 ? " &middot; from " + c + " countries" : "") + "</a>";
+    counter.innerHTML = "<a href=\"/tools/visitors/\">" + n + (j.visits === 1 ? " visit" : " visits") + " &middot; " + j.today.visits.toLocaleString() + " today" + (c > 1 ? " &middot; from " + c + " countries" : "") + "</a>";
   }).catch(function () {});
 
   /* ---- 2. the hunt ---- */
