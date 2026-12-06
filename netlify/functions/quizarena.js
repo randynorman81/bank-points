@@ -27,7 +27,9 @@ const TEAM_NAMES = ["Crimson", "Cobalt", "Golden", "Violet"];
 
 const store = () => getStore({ name: "quiz-arena", consistency: "strong" });
 const ok = (obj) => new Response(JSON.stringify(obj), { status: 200, headers: JSON_HEADERS });
-const isAdmin = (body) => !!body && body.pin === (process.env.ADMIN_PIN || "1234");
+/* The teacher PIN for this tool. Set QUIZ_ARENA_PIN as a Worker secret to change it without touching code. */
+const TEACHER_PIN = process.env.QUIZ_ARENA_PIN || "1945";
+const isAdmin = (body) => !!body && String(body.pin) === TEACHER_PIN;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Number(v) || 0));
 const text = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n);
 const cleanCode = (c) => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);

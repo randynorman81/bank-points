@@ -46,6 +46,10 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     let p = decodeURIComponent(req.url.split("?")[0]);
+    /* the same short links the Worker serves in production (redirects keep relative assets working) */
+    if (p === "/quiz" || p === "/quiz/") { res.writeHead(302, { Location: "/tools/quiz-arena/" }); res.end(); return; }
+    const short = p.match(/^\/quiz\/([A-Za-z0-9]{3,8})\/?$/);
+    if (short) { res.writeHead(302, { Location: "/tools/quiz-arena/?code=" + short[1].toUpperCase() }); res.end(); return; }
     if (p.endsWith("/")) p += "index.html";
     const f = path.join(ROOT, p);
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end("not found"); return; }

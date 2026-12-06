@@ -39,6 +39,16 @@ export default {
     if (path === "/api/quizarena") return quizarena(req);
     if (path.startsWith("/api/")) return data(req);
     if (path === "/sat") return env.ASSETS.fetch(new Request(new URL("/sat-english/", req.url), req));
+    /* Quiz Arena short link for students: /quiz and /quiz/CODE.
+       These redirect to the real page so its relative scripts and styles still load;
+       the code rides along as ?code=, which prefills the join form. */
+    if (path === "/quiz" || path === "/quiz/") {
+      return new Response(null, { status: 302, headers: { Location: "/tools/quiz-arena/" } });
+    }
+    const quizCode = path.match(/^\/quiz\/([A-Za-z0-9]{3,8})\/?$/);
+    if (quizCode) {
+      return new Response(null, { status: 302, headers: { Location: "/tools/quiz-arena/?code=" + quizCode[1].toUpperCase() } });
+    }
     const res = await env.ASSETS.fetch(req);
     /* pages always revalidate, so students never get a stale page after a change (their versioned scripts then load fresh too) */
     if ((res.headers.get("content-type") || "").indexOf("text/html") > -1) {

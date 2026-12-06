@@ -45,7 +45,7 @@ const call = async (body) => {
   const res = await handler(new Request("http://localhost/api/quizarena", { method: "POST", body: JSON.stringify(body) }));
   return res.json();
 };
-const PIN = "1234";
+const PIN = "1945";
 const keyOf = (code) => {
   const doc = JSON.parse(mem.get("r:" + code));
   return doc.room.questions;

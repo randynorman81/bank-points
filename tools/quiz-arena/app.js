@@ -207,6 +207,7 @@
   /* ---------------- boot ---------------- */
   async function boot() {
     var params = new URLSearchParams(location.search);
+    /* the /quiz/CODE short link redirects here with ?code=CODE */
     var code = (params.get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     var soundBtn = document.getElementById('sound-btn');
     if (soundBtn) soundBtn.textContent = S.sound ? '🔊' : '🔇';
