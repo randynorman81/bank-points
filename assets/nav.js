@@ -118,6 +118,7 @@ const TOOLS = [
   { id: "py-dash", name: "Py Dash", url: NAV_ROOT + "tools/py-dash/index.html", description: "A Geometry Dash-style Python runner for AP CSP: jump the spikes, then answer the code gate by gliding under A or jumping into B. A wrong answer ends the run and explains why." },
   { id: "py-sprint", name: "Py Sprint", url: NAV_ROOT + "tools/py-sprint/index.html", description: "A live Python coding race: your whole class gets the same APCSP challenge at the same time. Write real Python, pass the tests fastest, and climb the leaderboard." },
   { id: "py-storm", name: "Py Storm", url: NAV_ROOT + "tools/py-storm/index.html", description: "A Python syntax arcade game: click the valid code, dodge the bugs, and race the clock." },
+  { id: "quiz-arena", name: "Quiz Arena", url: NAV_ROOT + "tools/quiz-arena/", description: "Live classroom games for any content: Trivia Gauntlet, Crown Clash, Gold Rush, Vault Heist, a whole-class Boss Raid, and a solo route. The host picks the questions, students join with a 4-letter code." },
   { id: "trivia", name: "Clark After Dark Trivia", url: NAV_ROOT + "tools/trivia/index.html", description: "1,000 ready-to-run pub trivia games, a searchable 5,000-question bank, a set builder, printable team answer sheets with host bonus points, and PDF / Google Sheets downloads." }
 ];
 
@@ -128,6 +129,7 @@ const TEACHER_TOOLS = [
   { id: "google-converter", name: "Google Suites Converter", url: NAV_ROOT + "tools/google-converter/index.html", description: "Turn a Google Docs, Sheets, Slides or Drive link into a student view, forced copy, slideshow or PDF link." },
   { id: "webp-converter", name: "WebP Converter", url: NAV_ROOT + "tools/webp-converter/index.html", description: "Convert WebP images to PNG right in your browser." },
   { id: "tag-storm-teacher", name: "Tag Storm Progress", url: NAV_ROOT + "tools/tag-storm/teacher.html", description: "See which IST students played Tag Storm, by class: best level, score, time and accuracy." },
+  { id: "quiz-arena-host", name: "Quiz Arena (Host a Game)", url: NAV_ROOT + "tools/quiz-arena/?host=1", description: "Start a live classroom game from any question set: pick a starter deck, paste a unit review, or load a saved deck, then project the join code." },
   { id: "py-sprint-host", name: "Py Sprint (Host a Race)", url: NAV_ROOT + "tools/py-sprint/index.html", description: "Host a live Python coding race for a class: pick challenges, share the room code, project the live race track, and export results." },
   { id: "py-storm-teacher", name: "Py Storm Progress", url: NAV_ROOT + "tools/py-storm/teacher.html", description: "See which AP CSP students played Py Storm, by class: best level, score, time and accuracy." },
   { id: "packet-quest-teacher", name: "Packet Quest Dashboard", url: NAV_ROOT + "apcsp/packet-quest/teacher.html", description: "Open Packet Quest missions for each AP CSP period and see completion grades and mastery by Big Idea and CED topic." }
