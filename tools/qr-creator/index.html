@@ -17,13 +17,13 @@
   .panel { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; }
   .panel h2 { margin: 0 0 4px; font-size: 1.05rem; }
   .panel .sub { margin: 0 0 10px; font-size: 0.86rem; color: var(--gray-700); }
-  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; align-items: start; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 18px; align-items: start; }
   @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .sticky { position: static !important; } }
   .sticky { position: sticky; top: 12px; }
   .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
   .tabs button { font: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; border: 1.5px solid var(--gray-300); background: var(--white); border-radius: 100px; padding: 5px 12px; }
   .tabs button.on { background: var(--black); color: var(--white); border-color: var(--black); }
-  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 14px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 14px; }
   .f { display: block; font-size: 0.84rem; font-weight: 700; }
   .f input[type=text], .f input[type=email], .f input[type=url], .f input[type=tel], .f input[type=number], .f input[type=datetime-local], .f select, .f textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 3px; font: inherit; font-weight: 400; padding: 8px 10px; border: 1.5px solid var(--gray-500); border-radius: var(--radius); background: var(--white); }
   .f textarea { min-height: 84px; resize: vertical; }
@@ -61,6 +61,8 @@
   .saved b { flex: 1; font-size: 0.86rem; }
   .ideas { margin: 0; padding-left: 18px; font-size: 0.86rem; color: var(--gray-700); }
   .ideas li { margin: 3px 0; }
+  #mineList { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 18px; }
+  #acctOut { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; } #acctOut .sub { margin: 0; flex: 1 1 320px; }
   .acct .who { font-size: 0.86rem; margin: 0 0 8px; }
   .mine { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--gray-300); padding: 8px 0; }
   .mine .th { width: 54px; flex: none; border: 1px solid var(--gray-300); border-radius: 6px; overflow: hidden; background: #fff; }
@@ -84,7 +86,7 @@
 
 <div id="site-header-root"></div>
 
-<main>
+<main class="wide">
   <div class="breadcrumb"><a href="../../index.html">CS Home</a><span class="sep">/</span>Teacher Tools<span class="sep">/</span>QR Code Studio</div>
 
   <div class="title-row">
@@ -92,6 +94,32 @@
     <h1>QR Code Studio</h1>
   </div>
   <p class="lead">Make as many QR codes as you like: your own colors, shapes, a logo or emoji in the middle, and a caption. Link, Wi-Fi, contact card, calendar event and more. Batch mode makes a whole set at once.</p>
+
+  <section class="panel acct" id="acct">
+        <h2>Teacher login</h2>
+        <div id="acctOut">
+          <p class="sub">Sign in with Google to keep your codes in your own list and open them on any computer. You can still make and download codes without signing in.</p>
+          <div id="gbtn"></div>
+        </div>
+        <div id="acctIn" hidden>
+          <p class="who">Signed in as <b id="acctName"></b> <button type="button" class="btn btn-ghost btn-sm" id="signOut">Sign out</button></p>
+          <div id="acctBlocked" class="status bad" hidden></div>
+          <div id="acctOk" hidden>
+            <p class="sub" id="editing" hidden></p>
+            <div class="row" style="margin:0"><input type="text" class="mini" id="saveName" placeholder="Name this code (for example: Room 12 Wi-Fi)" maxlength="80" style="flex:1"></div>
+            <div class="btns"><button type="button" class="btn btn-primary btn-sm" id="saveCode">Save to my list</button><button type="button" class="btn btn-ghost btn-sm" id="saveNew" hidden>Save as a new code</button><button type="button" class="btn btn-ghost btn-sm" id="stopEdit" hidden>Start a fresh code</button></div>
+            <div class="status" id="saveMsg" hidden></div>
+            <h2 style="margin-top:14px;font-size:0.95rem">My saved codes <span class="badge" id="mineCount"></span></h2>
+            <div id="mineList"></div>
+            <div id="ownerBox" hidden>
+              <h2 style="margin-top:14px;font-size:0.95rem">Teachers who can save codes</h2>
+              <p class="sub" style="margin-bottom:6px">You are always allowed. Add the Google email of any teacher you want to give access.</p>
+              <div class="row" style="margin:0"><input type="email" class="mini" id="tEmail" placeholder="teacher@school.org" style="flex:1"><button type="button" class="btn btn-ghost btn-sm" id="tAdd">Add</button></div>
+              <div id="tList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
 
   <div class="layout">
     <div>
@@ -184,17 +212,6 @@
         <div class="bulkgrid" id="bulkGrid"></div>
       </section>
 
-      <section class="panel">
-        <h2>Ideas for class</h2>
-        <ul class="ideas">
-          <li><b>Scavenger hunt:</b> one code per station in Batch mode, print the sheet, tape them around the room.</li>
-          <li><b>Wi-Fi poster:</b> pick the Wi-Fi tab, add a caption like "Guest Wi-Fi", print it.</li>
-          <li><b>Assignment door:</b> a code for each assignment link, so students scan instead of typing.</li>
-          <li><b>Contact card:</b> the Contact tab makes a code that adds you to a phone's contacts.</li>
-          <li><b>Open-house or parent night:</b> an Event code adds the date to a phone calendar.</li>
-          <li><b>Locker, lab or laptop labels:</b> numbered batch codes that link to a check-out form.</li>
-        </ul>
-      </section>
     </div>
 
     <aside class="sticky">
@@ -217,31 +234,6 @@
         <code id="payload" style="display:block;font-size:0.78rem;word-break:break-all;max-height:90px;overflow:auto;background:var(--gray-100);padding:6px 8px;border-radius:6px"></code>
       </section>
 
-      <section class="panel acct" id="acct">
-        <h2>Teacher login</h2>
-        <div id="acctOut">
-          <p class="sub">Sign in with Google to keep your codes in your own list and open them on any computer. You can still make and download codes without signing in.</p>
-          <div id="gbtn"></div>
-        </div>
-        <div id="acctIn" hidden>
-          <p class="who">Signed in as <b id="acctName"></b> <button type="button" class="btn btn-ghost btn-sm" id="signOut">Sign out</button></p>
-          <div id="acctBlocked" class="status bad" hidden></div>
-          <div id="acctOk" hidden>
-            <p class="sub" id="editing" hidden></p>
-            <div class="row" style="margin:0"><input type="text" class="mini" id="saveName" placeholder="Name this code (for example: Room 12 Wi-Fi)" maxlength="80" style="flex:1"></div>
-            <div class="btns"><button type="button" class="btn btn-primary btn-sm" id="saveCode">Save to my list</button><button type="button" class="btn btn-ghost btn-sm" id="saveNew" hidden>Save as a new code</button><button type="button" class="btn btn-ghost btn-sm" id="stopEdit" hidden>Start a fresh code</button></div>
-            <div class="status" id="saveMsg" hidden></div>
-            <h2 style="margin-top:14px;font-size:0.95rem">My saved codes <span class="badge" id="mineCount"></span></h2>
-            <div id="mineList"></div>
-            <div id="ownerBox" hidden>
-              <h2 style="margin-top:14px;font-size:0.95rem">Teachers who can save codes</h2>
-              <p class="sub" style="margin-bottom:6px">You are always allowed. Add the Google email of any teacher you want to give access.</p>
-              <div class="row" style="margin:0"><input type="email" class="mini" id="tEmail" placeholder="teacher@school.org" style="flex:1"><button type="button" class="btn btn-ghost btn-sm" id="tAdd">Add</button></div>
-              <div id="tList"></div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       <section class="panel">
         <h2>My saved styles</h2>
