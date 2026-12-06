@@ -119,6 +119,7 @@ const TOOLS = [
   { id: "py-sprint", name: "Py Sprint", url: NAV_ROOT + "tools/py-sprint/index.html", description: "A live Python coding race: your whole class gets the same APCSP challenge at the same time. Write real Python, pass the tests fastest, and climb the leaderboard." },
   { id: "py-storm", name: "Py Storm", url: NAV_ROOT + "tools/py-storm/index.html", description: "A Python syntax arcade game: click the valid code, dodge the bugs, and race the clock." },
   { id: "quiz-arena", name: "Quiz Arena", url: NAV_ROOT + "tools/quiz-arena/", description: "Live classroom games for any content: Trivia Gauntlet, Crown Clash, Gold Rush, Vault Heist, a whole-class Boss Raid, and a solo route. The host picks the questions, students join with a 4-letter code." },
+  { id: "ask-norman", name: "Ask Mr. Norman", url: NAV_ROOT + "tools/ask/index.html", description: "Sign in with your school Google account and send Mr. Norman a private message with a question about class." },
   { id: "daily-hunt", name: "Daily Hunt", url: NAV_ROOT + "tools/hunt/index.html", description: "A golden chip hides on a page of this site every day. Learn the lesson, find it, answer 3 questions, and the first 3 students win 100 bank points." },
   { id: "trivia", name: "Clark After Dark Trivia", url: NAV_ROOT + "tools/trivia/index.html", description: "1,000 ready-to-run pub trivia games, a searchable 5,000-question bank, a set builder, printable team answer sheets with host bonus points, and PDF / Google Sheets downloads." }
 ];

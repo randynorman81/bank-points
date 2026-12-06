@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ask Mr. Norman | SCHS Computer Science</title>
+<link rel="icon" href="../../assets/logo.png">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 30% 20%, #2a2f4a, #0c0d16); font-family: -apple-system, "Segoe UI", Inter, system-ui, sans-serif; color: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 12px; }
+  a.back { color: #aab; font-size: 14px; text-decoration: none; align-self: center; }
+  a.back:hover { color: #fff; }
+  .wrap { display: flex; gap: 18px; align-items: stretch; justify-content: center; width: 100%; }
+  .ph { width: 390px; max-width: 100%; height: min(780px, 90vh); background: #000; border-radius: 48px; padding: 11px; box-shadow: 0 30px 80px #000a, inset 0 0 0 2px #444; flex: none; }
+  .scr { height: 100%; background: #fff; border-radius: 38px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+  .scr:before { content: ""; position: absolute; top: 9px; left: 50%; transform: translateX(-50%); width: 100px; height: 26px; background: #000; border-radius: 20px; z-index: 3; }
+  .nb { display: flex; align-items: flex-end; justify-content: center; padding: 44px 14px 8px; background: #f6f6f6; border-bottom: 1px solid #ddd; }
+  .av { display: flex; flex-direction: column; align-items: center; }
+  .av img { height: 44px; width: 44px; border-radius: 50%; background: #e5e5ea; padding: 3px; }
+  .av b { font-size: 12px; margin-top: 2px; }
+  .av small { font-size: 10px; color: #888; }
+  .th { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .b { max-width: 80%; padding: 8px 13px; border-radius: 18px; font-size: 15px; line-height: 1.3; word-wrap: break-word; overflow-wrap: anywhere; white-space: pre-wrap; animation: pop .2s; }
+  @keyframes pop { from { opacity: 0; transform: scale(.9) translateY(8px); } }
+  .them { background: #e9e9eb; align-self: flex-start; border-bottom-left-radius: 5px; }
+  .me { background: #007aff; color: #fff; align-self: flex-end; border-bottom-right-radius: 5px; }
+  .ts { align-self: center; font-size: 11px; color: #8e8e93; margin: 6px 0 0; }
+  .note { align-self: center; text-align: center; font-size: 12px; color: #8e8e93; background: #f2f2f7; border-radius: 12px; padding: 8px 12px; max-width: 90%; }
+  .bar { display: flex; gap: 8px; align-items: flex-end; padding: 8px 12px 20px; border-top: 1px solid #eee; background: #fff; }
+  .bar textarea { flex: 1; resize: none; max-height: 90px; border: 1px solid #ddd; border-radius: 18px; padding: 8px 14px; font: inherit; font-size: 15px; outline: none; }
+  .bar textarea:focus { border-color: #007aff; }
+  .bar button { width: 34px; height: 34px; border-radius: 50%; border: 0; background: #007aff; color: #fff; font-size: 18px; cursor: pointer; flex: none; }
+  .bar button:disabled { background: #b8d7ff; cursor: default; }
+  .login { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: 14px; }
+  .login h2 { margin: 0; font-size: 22px; }
+  .login p { margin: 0; color: #555; font-size: 14px; line-height: 1.5; }
+  .err { color: #c8102e; font-size: 13px; text-align: center; padding: 0 14px 4px; min-height: 18px; }
+  .out { color: #007aff; background: none; border: 0; font: inherit; font-size: 12px; cursor: pointer; }
+  /* teacher inbox */
+  .inbox { width: 330px; max-width: 100%; height: min(780px, 90vh); background: #fff; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; flex: none; }
+  .inbox h3 { margin: 0; padding: 16px 16px 10px; font-size: 20px; border-bottom: 1px solid #eee; }
+  .inbox .list { flex: 1; overflow-y: auto; }
+  .row { display: flex; gap: 10px; padding: 11px 14px; border-bottom: 1px solid #f0f0f0; cursor: pointer; align-items: center; }
+  .row:hover, .row.on { background: #f2f2f7; }
+  .row .dot { width: 10px; height: 10px; border-radius: 50%; background: #007aff; flex: none; visibility: hidden; }
+  .row.unread .dot { visibility: visible; }
+  .row .tx { min-width: 0; flex: 1; }
+  .row .tx b { display: block; font-size: 14px; }
+  .row .tx span { display: block; font-size: 12.5px; color: #777; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row.unread .tx b { color: #007aff; }
+  .empty { padding: 30px 16px; text-align: center; color: #888; font-size: 14px; }
+  .who { font-size: 13px; padding: 4px 12px 0; color: #888; text-align: center; }
+  [hidden] { display: none !important; }
+  @media (max-width: 780px) { body { padding: 0; justify-content: flex-start; } .wrap { flex-direction: column; align-items: center; } .ph { width: 100%; height: 100vh; border-radius: 0; padding: 0; box-shadow: none; } .scr { border-radius: 0; } .scr:before { display: none; } .nb { padding-top: 14px; } .inbox { width: 100%; height: 38vh; border-radius: 0; } }
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">&larr; Back to the CS site</a>
+<div class="wrap">
+  <div class="inbox" id="inbox" hidden>
+    <h3>Student messages <span id="unreadTag" style="font-size:13px;color:#007aff"></span></h3>
+    <div class="list" id="list"></div>
+  </div>
+  <div class="ph"><div class="scr">
+    <div class="nb"><div class="av"><img src="../../assets/logo.png" alt="Social Circle Indian head"><b id="title">Mr. Norman</b><small id="subtitle">Ask a question about class</small></div></div>
+    <div class="login" id="login">
+      <h2>Ask Mr. Norman</h2>
+      <p>Sign in with your school Google account to send a private message. Only you and Mr. Norman can see it.</p>
+      <div id="gbtn"></div>
+      <p style="font-size:12px;color:#888">Questions about class or assignments only. Never share a password.</p>
+    </div>
+    <div class="th" id="th" hidden></div>
+    <div class="err" id="err"></div>
+    <div class="who" id="who" hidden><span id="whoName"></span> &middot; <button type="button" class="out" id="signOut">Sign out</button></div>
+    <div class="bar" id="bar" hidden><textarea id="msg" rows="1" maxlength="600" placeholder="Message"></textarea><button type="button" id="send" aria-label="Send">&uarr;</button></div>
+  </div></div>
+</div>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com";
+  let cred = "", teacher = false, current = "", me = null, polling = 0;
+  try { cred = sessionStorage.getItem("ask_cred") || ""; } catch (e) {}
+  const api = body => fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ credential: cred }, body)) }).then(r => r.json()).then(j => {
+    if (j && j.needLogin) { cred = ""; try { sessionStorage.removeItem("ask_cred"); } catch (e) {} showLogin("Please sign in again."); }
+    return j;
+  });
+  const fmtTime = iso => { const d = new Date(iso), t = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); return d.toDateString() === new Date().toDateString() ? "Today " + t : d.toLocaleDateString([], { month: "short", day: "numeric" }) + " " + t; };
+  function showLogin(msg) { $("login").hidden = false; $("th").hidden = true; $("bar").hidden = true; $("who").hidden = true; $("inbox").hidden = true; $("err").textContent = msg || ""; clearInterval(polling); }
+
+  /* messages */
+  function drawThread(t, asTeacher) {
+    const box = $("th"), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80, count = box.children.length;
+    let html = "", prev = 0;
+    if (!t.messages.length) html = '<div class="note">' + (asTeacher ? "No messages yet." : "Say hi, or ask your question. Mr. Norman will answer here when he can, so check back later.") + "</div>";
+    t.messages.forEach(m => {
+      const at = Date.parse(m.at); if (at - prev > 1800000) html += '<div class="ts">' + fmtTime(m.at) + "</div>"; prev = at;
+      const mine = asTeacher ? m.from === "t" : m.from === "s";
+      html += '<div class="b ' + (mine ? "me" : "them") + '"></div>';
+    });
+    box.innerHTML = html;
+    let i = 0; box.querySelectorAll(".b").forEach(el => { el.textContent = t.messages[i++].text; });
+    if (atEnd || count === 0) box.scrollTop = box.scrollHeight;
+  }
+  function enterChat() {
+    $("login").hidden = true; $("th").hidden = false; $("bar").hidden = false; $("who").hidden = false;
+    clearInterval(polling); polling = setInterval(() => { if (!document.hidden) refresh(); }, 8000);
+  }
+  function refresh() {
+    if (teacher) { loadInbox(); if (current) openThreadFor(current, true); return; }
+    api({ action: "me" }).then(j => {
+      if (!j || !j.ok) { $("err").textContent = (j && j.error) || "Could not load."; return; }
+      me = j; $("whoName").textContent = j.name; drawThread(j.thread, false);
+      if (j.thread.unreadS) api({ action: "read" });
+    });
+  }
+  $("send").onclick = () => {
+    const text = $("msg").value.trim(); if (!text) return;
+    if (teacher && !current) { $("err").textContent = "Pick a student on the left first."; return; }
+    $("send").disabled = true; $("err").textContent = "";
+    const action = teacher ? "tReply" : "send";
+    api(Object.assign({ action, text }, teacher ? { email: current } : {})).then(j => {
+      $("send").disabled = false;
+      if (!j || j.error) { $("err").textContent = (j && j.error) || "Could not send."; return; }
+      $("msg").value = ""; $("msg").style.height = ""; drawThread(j.thread, teacher); $("th").scrollTop = $("th").scrollHeight; if (teacher) loadInbox();
+    }).catch(() => { $("send").disabled = false; $("err").textContent = "Could not reach the server."; });
+  };
+  $("msg").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("send").click(); } });
+  $("msg").addEventListener("input", e => { e.target.style.height = "auto"; e.target.style.height = Math.min(90, e.target.scrollHeight) + "px"; });
+
+  /* teacher inbox */
+  function loadInbox() {
+    api({ action: "tInbox" }).then(j => {
+      if (!j || !j.ok) return;
+      $("unreadTag").textContent = j.unread ? j.unread + " unread" : "";
+      $("list").innerHTML = j.threads.length ? "" : '<div class="empty">No messages yet. When a student writes, it shows up here.</div>';
+      j.threads.forEach(t => {
+        const row = document.createElement("div"); row.className = "row" + (t.unreadT ? " unread" : "") + (t.email === current ? " on" : "");
+        row.innerHTML = '<i class="dot"></i><div class="tx"><b></b><span></span></div>';
+        row.querySelector("b").textContent = t.name || t.email; row.querySelector("span").textContent = (t.last.from === "t" ? "You: " : "") + t.last.text;
+        row.onclick = () => { current = t.email; openThreadFor(t.email); };
+        $("list").appendChild(row);
+      });
+    });
+  }
+  function openThreadFor(email, quiet) {
+    api({ action: "tOpen", email }).then(j => {
+      if (!j || !j.ok) return;
+      $("title").textContent = j.thread.name; $("subtitle").textContent = j.thread.email; drawThread(j.thread, true);
+      if (!quiet) { document.querySelectorAll(".row").forEach(r => r.classList.remove("on")); loadInbox(); }
+    });
+  }
+
+  /* sign in */
+  function afterLogin() {
+    try { sessionStorage.setItem("ask_cred", cred); } catch (e) {}
+    api({ action: "me" }).then(j => {
+      if (!j || !j.ok) { showLogin((j && j.error) || "Could not sign in."); return; }
+      me = j; teacher = j.teacher; enterChat(); $("whoName").textContent = j.name;
+      if (teacher) { $("inbox").hidden = false; $("title").textContent = "Student messages"; $("subtitle").textContent = "Pick a conversation on the left"; $("th").innerHTML = '<div class="note">Choose a student to read and reply.</div>'; $("msg").placeholder = "Reply"; loadInbox(); }
+      else drawThread(j.thread, false), j.thread.unreadS && api({ action: "read" });
+    });
+  }
+  $("signOut").onclick = () => { cred = ""; teacher = false; current = ""; try { sessionStorage.removeItem("ask_cred"); } catch (e) {} try { google.accounts.id.disableAutoSelect(); } catch (e) {} $("title").textContent = "Mr. Norman"; $("subtitle").textContent = "Ask a question about class"; showLogin(""); };
+  let tries = 0; const wait = setInterval(() => {
+    if (window.google && google.accounts && google.accounts.id) {
+      clearInterval(wait);
+      google.accounts.id.initialize({ client_id: CLIENT_ID, hd: "socialcircleschools.org", callback: r => { cred = r.credential; afterLogin(); } });
+      google.accounts.id.renderButton($("gbtn"), { theme: "filled_blue", size: "large", text: "signin_with", shape: "pill" });
+    } else if (++tries > 100) { clearInterval(wait); $("gbtn").textContent = "Google sign-in did not load. Reload the page."; }
+  }, 100);
+  if (cred) afterLogin();
+})();
+</script>
+</body>
+</html>
