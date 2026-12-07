@@ -136,12 +136,12 @@ const EXTRA_GAMES = [
 // on every page. To add one: add one object here.
 const TEACHER_TOOLS = [
   { id: "rubric-scanner", name: "Rubric Scanner", url: NAV_ROOT + "tools/rubric-scanner/index.html", description: "Print bubble-sheet rubrics, grade by hand, then photograph or scan the stack to get scores and class analytics. Everything stays in your browser." },
-  { id: "google-converter", name: "Google Suites Converter", url: NAV_ROOT + "tools/google-converter/index.html", description: "Turn a Google Docs, Sheets, Slides or Drive link into a student view, forced copy, slideshow or PDF link." },
+  { id: "google-converter", group: "Converters", name: "Google Doc Converter", url: NAV_ROOT + "tools/google-converter/index.html", description: "Turn a Google Docs, Sheets, Slides or Drive link into a student view, forced copy, slideshow or PDF link." },
   { id: "dok-analyzer", name: "DOK Test Analyzer", url: NAV_ROOT + "tools/dok/index.html", description: "Upload a test (PDF, Word, CSV or text) or paste a Google Doc link to see each question's Depth of Knowledge level, why, and the DOK percentages for the whole test. Your file stays on your computer." },
   { id: "visitors", name: "Visitor Counter", url: NAV_ROOT + "tools/visitors/index.html", description: "How many people have visited the site and where in the world they are from." },
   { id: "qr-creator", name: "QR Code Studio", url: NAV_ROOT + "tools/qr-creator/index.html", description: "Make unlimited custom QR codes: colors, shapes, a logo or emoji inside, captions, Wi-Fi, contact and event codes, batch sheets and ZIP downloads." },
-  { id: "webp-converter", name: "WebP Converter", url: NAV_ROOT + "tools/webp-converter/index.html", description: "Convert WebP images to PNG right in your browser." },
-  { id: "tag-storm-teacher", name: "Tag Storm Progress", url: NAV_ROOT + "tools/tag-storm/teacher.html", description: "See which IST students played Tag Storm, by class: best level, score, time and accuracy." },
+  { id: "webp-converter", group: "Converters", name: "WebP Converter", url: NAV_ROOT + "tools/webp-converter/index.html", description: "Convert WebP images to PNG right in your browser." },
+  { id: "tag-storm-teacher", inGames: true, name: "Tag Storm Progress", url: NAV_ROOT + "tools/tag-storm/teacher.html", description: "See which IST students played Tag Storm, by class: best level, score, time and accuracy." },
   { id: "quiz-arena-host", inGames: true, name: "Quiz Arena (Host a Game)", url: NAV_ROOT + "tools/quiz-arena/?host=1", description: "Start a live classroom game from any question set: pick a starter deck, paste a unit review, or load a saved deck, then project the join code." },
   { id: "py-sprint-host", inGames: true, name: "Py Sprint (Host a Race)", url: NAV_ROOT + "tools/py-sprint/index.html", description: "Host a live Python coding race for a class: pick challenges, share the room code, project the live race track, and export results." },
   { id: "py-storm-teacher", inGames: true, name: "Py Storm Progress", url: NAV_ROOT + "tools/py-storm/teacher.html", description: "See which AP CSP students played Py Storm, by class: best level, score, time and accuracy." },
@@ -265,9 +265,10 @@ function gamesDropdownMarkup() {
 }
 
 function teacherToolsDropdownMarkup() {
-  const links = TEACHER_TOOLS.filter(t => !t.inGames).map(t =>
-    `<a href="${t.url}">${escapeHtmlNav(t.name)}</a>`
-  ).join("");
+  const link = t => `<a href="${t.url}">${escapeHtmlNav(t.name)}</a>`;
+  const mine = TEACHER_TOOLS.filter(t => !t.inGames);
+  const links = mine.filter(t => !t.group).map(link).join("") +
+    `<hr><div class="dropdown-heading">Converters</div>` + mine.filter(t => t.group === "Converters").map(link).join("");
 
   return `
     <div class="nav-item" data-course="teacher-tools">
