@@ -11,6 +11,7 @@ import { TEACHER_EMAILS } from "./tagstorm.js";
 const JSON_HEADERS = { "Content-Type": "application/json" };
 const GOOGLE_CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com";
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|curl|wget|python-requests|monitor|uptime|facebookexternalhit|bingpreview/i;
+const HIDDEN = ["CN"];   // countries that are neither counted nor shown
 const MAX_CITIES = 400, MAX_PATHS = 200, KEEP_DAYS = 120;
 
 const store = () => getStore({ name: "visits", consistency: "strong" });
@@ -36,6 +37,7 @@ async function hit(req, body) {
   if (BOT.test(req.headers.get("user-agent") || "")) return { ok: true, skipped: "bot" };
   const cf = req.cf || {};
   const country = clean(cf.country, 2).toUpperCase() || "??", region = clean(cf.region, 60), city = clean(cf.city, 60);
+  if (HIDDEN.includes(country)) return { ok: true, skipped: "country" };
   const path = clean(String(body.path || "/").split("?")[0], 120) || "/", date = today();
   for (let i = 0; i < 8; i++) {
     const cur = await store().getWithMetadata("stats", { type: "json" });
@@ -57,10 +59,12 @@ async function hit(req, body) {
 
 async function summary(detail) {
   const s = (await store().get("stats", { type: "json" })) || blank(), date = today();
-  const top = (m, n) => Object.keys(m).map((k) => [k, m[k]]).sort((a, b) => b[1] - a[1]).slice(0, n);
+  const shown = (k) => !HIDDEN.includes(k.split("|")[0]);
+  const hidden = HIDDEN.reduce((a, c) => a + (s.byCountry[c] || 0), 0);   // counted before the filter existed
+  const top = (m, n) => Object.keys(m).filter(shown).map((k) => [k, m[k]]).sort((a, b) => b[1] - a[1]).slice(0, n);
   const days = Object.keys(s.days).sort().slice(-30).map((d) => ({ date: d, visits: s.days[d].visits, visitors: s.days[d].visitors }));
-  const out = { ok: true, since: s.since, visits: s.visits, visitors: s.visitors, today: s.days[date] || { visits: 0, visitors: 0 }, countries: top(s.byCountry, 60), regions: top(s.byRegion, 80), days };
-  if (detail) { out.cities = top(s.byCity, 150); out.paths = top(s.byPath, 40); }
+  const out = { ok: true, since: s.since, visits: s.visits - hidden, visitors: Math.max(0, s.visitors - hidden), today: s.days[date] || { visits: 0, visitors: 0 }, countries: top(s.byCountry, 60), regions: top(s.byRegion, 80), days };
+  if (detail) { out.cities = top(s.byCity, 150); out.paths = Object.keys(s.byPath).map((k) => [k, s.byPath[k]]).sort((a, b) => b[1] - a[1]).slice(0, 40); }
   return out;
 }
 

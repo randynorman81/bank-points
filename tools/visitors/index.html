@@ -28,6 +28,7 @@
   .days { display: flex; align-items: flex-end; gap: 3px; height: 120px; margin-top: 6px; }
   .days div { flex: 1; background: var(--red); border-radius: 3px 3px 0 0; min-height: 2px; position: relative; }
   .days div:hover::after { content: attr(data-t); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: #111; color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; white-space: nowrap; z-index: 2; }
+  .map { width: 100%; min-height: 220px; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -48,6 +49,9 @@
 
   <section class="panel"><h2>Last 30 days</h2><div class="days" id="days"></div><p class="sub" style="margin:6px 0 0">Each bar is one day of visits. Hover for the number.</p></section>
 
+  <section class="panel"><h2>Where in the world</h2><div class="map" id="worldMap">Loading map&hellip;</div><p class="sub">Darker red means more visits. Hover over a country for the number.</p></section>
+  <section class="panel"><h2>United States</h2><div class="map" id="usMap">Loading map&hellip;</div></section>
+
   <div class="two">
     <section class="panel"><h2>Where visitors are from: countries</h2><div id="countries"></div></section>
     <section class="panel"><h2>States and regions</h2><div id="regions"></div></section>
@@ -66,6 +70,7 @@
 <footer class="site-footer">Social Circle High School &middot; Computer Science &middot; questions? see Mr. Norman</footer>
 <script src="../../assets/nav.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://www.gstatic.com/charts/loader.js"></script>
 <script>
 renderHeader();
 (function () {
@@ -78,7 +83,20 @@ renderHeader();
     const max = rows.length ? rows[0][1] : 1;
     $(host).innerHTML = rows.length ? rows.map(r => '<div class="bar"><span>' + esc(label(r[0])) + '</span><span><i style="width:' + Math.max(2, Math.round(100 * r[1] / max)) + '%"></i></span><em>' + r[1].toLocaleString() + "</em></div>").join("") : '<p class="sub">Nothing counted yet.</p>';
   }
+  /* maps: Google GeoChart colors each country (and each US state) by its visit count */
+  let latest = null, mapsReady = false;
+  function draw() {
+    if (!latest || !mapsReady) return;
+    const style = { colorAxis: { minValue: 0, colors: ["#f6c6cb", "#b3121f"] }, legend: "none", backgroundColor: "#dceefb", datalessRegionColor: "#ffffff", keepAspectRatio: true };
+    const chart = (host, head, rows, extra) => new google.visualization.GeoChart($(host)).draw(google.visualization.arrayToDataTable([head].concat(rows)), Object.assign({ height: Math.min(520, Math.round($(host).clientWidth * .6)) }, style, extra));
+    chart("worldMap", ["Country", "Visits"], latest.countries.filter(c => c[0] !== "??").map(c => [{ v: c[0], f: country(c[0]) }, c[1]]), {});
+    chart("usMap", ["State", "Visits"], latest.regions.filter(r => r[0].indexOf("US|") === 0).map(r => [r[0].slice(3), r[1]]), { region: "US", resolution: "provinces" });
+  }
+  if (window.google && google.charts) { google.charts.load("current", { packages: ["geochart"] }); google.charts.setOnLoadCallback(() => { mapsReady = true; draw(); }); }
+  else { $("worldMap").textContent = $("usMap").textContent = "The map could not load. The lists below have the same numbers."; }
+  addEventListener("resize", draw);
   function show(j) {
+    latest = j; draw();
     $("sVisits").textContent = j.visits.toLocaleString(); $("sToday").textContent = j.today.visits.toLocaleString();
     $("sVisitors").textContent = j.visitors.toLocaleString(); $("sCountries").textContent = j.countries.filter(c => c[0] !== "??").length.toLocaleString();
     $("since").textContent = "Counting since " + new Date(j.since).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }) + ".";
