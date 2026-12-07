@@ -722,7 +722,9 @@ function ownImageLink(t) {
   if (!m || (m[1] !== location.origin + API && m[1] !== API)) return false;
   return ((S.cloud && S.cloud.images) || []).some(function (i) { return i.id === m[2]; });
 }
-function pasteOK(t) { return copiedExample(t) || ownImageLink(t) || SANDBOX || isTeacher() || ownText(t) || !markupIn(t) || (pasteFree() && googleFontsOnly(t)) || faviconOnly(t); }
+/* a website address by itself (Amazon links are full of = signs, which looked like code). Editor picture links are left to ownImageLink. */
+function webLink(t) { var u = String(t || "").trim().replace(/^["']|["']$/g, ""); return /^https?:\/\/[^\s<>"']+$/i.test(u) && !/\/api\/code\?img=/i.test(u); }
+function pasteOK(t) { return webLink(t) || copiedExample(t) || ownImageLink(t) || SANDBOX || isTeacher() || ownText(t) || !markupIn(t) || (pasteFree() && googleFontsOnly(t)) || faviconOnly(t); }
 /* NO PASTING BETWEEN ASSIGNMENTS: students may look at their older assignments, and copy and paste inside the SAME assignment,
    but code that came from a different assignment cannot be pasted into this one (students only; the sandbox and the teacher are free). */
 var crossMsg = "You can't paste code from a different assignment. Build this one fresh (you can still copy and paste inside this assignment).";
