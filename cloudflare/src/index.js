@@ -18,7 +18,6 @@ import parsons from "../../netlify/functions/parsons.js";
 import quizarena from "../../netlify/functions/quizarena.js";
 import qrcodes from "../../netlify/functions/qrcodes.js";
 import hunt from "../../netlify/functions/hunt.js";
-import visits from "../../netlify/functions/visits.js";
 import chat from "../../netlify/functions/chat.js";
 import datappt from "../../netlify/functions/datappt.js";
 import gdoc from "./gdoc.js";
@@ -41,7 +40,6 @@ export default {
     if (path === "/api/rubric") return rubric(req);
     if (path === "/api/qrcodes") return qrcodes(req);
     if (path === "/api/hunt") return hunt(req);
-    if (path === "/api/visits") return visits(req);
     if (path === "/api/chat") return chat(req);
     if (path === "/api/datappt") return datappt(req);
     if (path === "/api/gdoc") return gdoc(req);

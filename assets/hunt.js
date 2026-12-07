@@ -1,30 +1,18 @@
-/* Runs on every page of the site (the Worker adds it). Two small jobs:
-   1. Visit counter: once per browser session it tells /api/visits "someone opened the site". Nothing personal is sent or kept.
-   2. Daily scavenger hunt: if today's golden chip lives on THIS page, a small coin is hidden somewhere in the text. Clicking it
-      takes the student to /tools/hunt/ to answer the questions. It also fills the homepage hunt banner. */
+/* Runs on every page of the site (the Worker adds it). Daily scavenger hunt: if today's golden chip lives on THIS page, a small coin is hidden
+   somewhere in the text. Clicking it takes the student to /tools/hunt/ to answer the questions. It also fills the homepage hunt banner. */
 (function () {
   "use strict";
   try { if (window.top !== window.self) return; } catch (e) { return; }
   if (location.protocol === "file:") return;
   var G = (function () { try { return sessionStorage; } catch (e) { return null; } })();
-  var L = (function () { try { return localStorage; } catch (e) { return null; } })();
   var get = function (s, k) { try { return s && s.getItem(k); } catch (e) { return null; } };
   var set = function (s, k, v) { try { s && s.setItem(k, v); } catch (e) {} };
   var today = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
   function post(body) { return fetch("/api/hunt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
 
-  /* ---- 1. visit counter ---- */
-  if (!get(G, "schsVisit")) {
-    set(G, "schsVisit", "1");
-    var payload = JSON.stringify({ action: "hit", path: location.pathname, newVisitor: !get(L, "schsSeen"), newDay: get(L, "schsDay") !== today });
-    set(L, "schsSeen", "1"); set(L, "schsDay", today);
-    try { fetch("/api/visits", { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, keepalive: true }).catch(function () {}); } catch (e) {}
-  }
-
-  /* ---- homepage extras ---- */
   var banner = document.getElementById("hunt-banner");
 
-  /* ---- 2. the hunt ---- */
+  /* ---- the hunt ---- */
   function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function norm(p) { var s = String(p || "").split("?")[0].split("#")[0]; try { s = decodeURIComponent(s); } catch (e) {} s = s.replace(/\/index\.html$/, "/").replace(/\.html$/, ""); if (s.length > 1) s = s.replace(/\/$/, ""); return s.toLowerCase(); }
 

@@ -13,7 +13,6 @@ globalThis.__v = 0; globalThis.__getStore = o => mk(typeof o === "string" ? o : 
 const load = async (file, extra) => { let src = fs.readFileSync(path.join(root, "netlify/functions", file), "utf8").replace('import { getStore } from "@netlify/blobs";', "const getStore = globalThis.__getStore;");
   if (extra) src = extra(src); const tmp = path.join(root, "netlify/functions", ".t-" + file.replace(".js", ".mjs")); fs.writeFileSync(tmp, src); const m = (await import(pathToFileURL(tmp).href)).default; fs.unlinkSync(tmp); return m; };
 const hunt = await load("hunt.js");
-const visits = await load("visits.js", s => s.replace(/import \{ TEACHER_EMAILS \} from "\.\/tagstorm\.js";/, "const TEACHER_EMAILS = [globalThis.__owner];"));
 const D = "socialcircleschools.org";
 const users = { t: OWNER, a: "ann.lee@" + D, b: "bo.kim@" + D, c: "cy.wu@" + D, d: "di.ray@" + D, x: "nobody@" + D, out: "x@gmail.com" };
 const CLIENT = fs.readFileSync(path.join(root, "netlify/functions/hunt.js"), "utf8").match(/GOOGLE_CLIENT_ID = "([^"]+)"/)[1];
@@ -66,17 +65,4 @@ check("custom needs fields", !!(await call(hunt, "t", { action: "tSaveCustom", h
 const good = { title: "Mine", course: "ist", page: "/ist/index.html", clue: "Look here", brief: [{ h: "H", p: "P" }], qs: [{ q: "Q1", a: "yes", w: ["n1", "n2", "n3"] }] };
 check("custom saved", (await call(hunt, "t", { action: "tSaveCustom", hunt: good })).custom.length === 1);
 check("focus saved", (await call(hunt, "t", { action: "tFocus", focus: "apcsp" })).focus === "apcsp");
-const hit = (ua, cf, body) => visits(Object.assign(new Request("http://x/api/visits", { method: "POST", headers: { "user-agent": ua }, body: JSON.stringify(Object.assign({ action: "hit", path: "/ist/" }, body)) }), { cf }));
-await hit("Mozilla/5.0", { country: "US", region: "Georgia", city: "Social Circle" }, { newVisitor: true, newDay: true });
-await hit("Mozilla/5.0", { country: "US", region: "Georgia", city: "Atlanta" }, { newVisitor: false, newDay: true });
-await hit("Mozilla/5.0", { country: "CA", region: "Ontario", city: "Toronto" }, { newVisitor: true, newDay: true });
-await hit("Googlebot/2.1", { country: "US" }, {});
-await Promise.all([1, 2, 3, 4, 5, 6].map(() => hit("Mozilla/5.0", { country: "US", region: "Georgia", city: "Social Circle" }, {})));
-const sum = await visits(new Request("http://x/api/visits")).then(r => r.json());
-check("visit counts (bot skipped, concurrent hits all counted)", sum.visits === 9 && sum.visitors === 2 && sum.today.visits === 9);
-check("countries and regions listed", sum.countries[0][0] === "US" && sum.countries[0][1] === 8 && sum.regions[0][0] === "US|Georgia");
-check("public summary hides cities and pages", !sum.cities && !sum.paths);
-check("detail needs owner", (await call(visits, "a", { action: "detail" })).needLogin);
-const det = await call(visits, "t", { action: "detail" }); check("owner sees cities", det.ok && det.cities[0][0] === "US|Georgia|Social Circle" && det.paths[0][0] === "/ist/");
-check("no personal data stored", !JSON.stringify([...stores.visits.values()]).match(/@|Mozilla|\d+\.\d+\.\d+\.\d+/));
 console.log(fails ? fails + " FAILED" : "all passed"); process.exit(fails ? 1 : 0);
