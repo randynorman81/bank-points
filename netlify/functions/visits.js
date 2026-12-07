@@ -12,6 +12,7 @@ const JSON_HEADERS = { "Content-Type": "application/json" };
 const GOOGLE_CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com";
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|curl|wget|python-requests|monitor|uptime|facebookexternalhit|bingpreview/i;
 const HIDDEN = ["CN"];   // countries that are neither counted nor shown
+const FILTER_FROM = "2026-12-07";   // day the filter started: older hidden visits are taken out of this day and before
 const MAX_CITIES = 400, MAX_PATHS = 200, KEEP_DAYS = 120;
 
 const store = () => getStore({ name: "visits", consistency: "strong" });
@@ -62,6 +63,11 @@ async function summary(detail) {
   const shown = (k) => !HIDDEN.includes(k.split("|")[0]);
   const hidden = HIDDEN.reduce((a, c) => a + (s.byCountry[c] || 0), 0);   // counted before the filter existed
   const top = (m, n) => Object.keys(m).filter(shown).map((k) => [k, m[k]]).sort((a, b) => b[1] - a[1]).slice(0, n);
+  let rest = hidden;
+  Object.keys(s.days).sort().reverse().filter((d) => d <= FILTER_FROM).forEach((d) => {
+    const day = s.days[d], cut = Math.min(rest, day.visits); rest -= cut;
+    s.days[d] = { visits: day.visits - cut, visitors: Math.max(0, day.visitors - cut) };
+  });
   const days = Object.keys(s.days).sort().slice(-30).map((d) => ({ date: d, visits: s.days[d].visits, visitors: s.days[d].visitors }));
   const out = { ok: true, since: s.since, visits: s.visits - hidden, visitors: Math.max(0, s.visitors - hidden), today: s.days[date] || { visits: 0, visitors: 0 }, countries: top(s.byCountry, 60), regions: top(s.byRegion, 80), days };
   if (detail) { out.cities = top(s.byCity, 150); out.paths = Object.keys(s.byPath).map((k) => [k, s.byPath[k]]).sort((a, b) => b[1] - a[1]).slice(0, 40); }
