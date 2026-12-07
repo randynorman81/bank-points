@@ -131,6 +131,8 @@
   function ancestor(node, tags) { var p = node.parent; while (p && p.tag !== "#root") { if (tags.indexOf(p.tag) > -1) return p; p = p.parent; } return null; }
 
   /* ---------- CSS parsing ---------- */
+  var COLOR_FN = /^(rgb|rgba|hsl|hsla)\([\d\s.,%\/]+\)$/i;
+  function isColorOnly(v) { v = String(v).replace(/\s*!important\s*$/i, "").trim().toLowerCase(); return !!NAMED[v] || /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(v) || COLOR_FN.test(v); }
   function parseDecls(str, line, where, issues) {
     var out = [];
     var trimmed = str.trim();
@@ -152,6 +154,8 @@
         var s = suggest(prop, KNOWN_PROPS);
         issues.push({ line: line, msg: where + ': "' + prop + '" is not a property we know' + (s ? " (did you mean " + s + "?)" : "") + "." });
       }
+      /* "background: lightblue" paints the same as "background-color: lightblue", so a background that is just a color counts as one */
+      if (prop === "background" && isColorOnly(val)) prop = "background-color";
       out.push({ prop: prop, value: val, line: line });
     });
     return out;
@@ -225,7 +229,7 @@
   /* style values on one element (style attribute only), lower-cased, without the trailing semicolon */
   function declOf(c, el, prop) { return c.inline.filter(function (d) { return d.el === el && d.prop === prop; }).map(function (d) { return String(d.value).replace(/;$/, "").trim().toLowerCase(); }); }
   function hasDecl(c, el, prop, re) { return declOf(c, el, prop).some(function (v) { return !re || (typeof re === "function" ? re(v) : re.test(v)); }); }
-  function isNamedColor(v) { return !!NAMED[v] || /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v); }
+  function isNamedColor(v) { return isColorOnly(v); }
   function colorsDiffer(c, el) { var a = declOf(c, el, "color")[0], b = declOf(c, el, "background-color")[0]; return !!a && !!b && a !== b; }
   function bothColors(c, el) { return hasDecl(c, el, "color", isNamedColor) && hasDecl(c, el, "background-color", isNamedColor); }
   function realLinks(c) { return c.all("a").filter(function (a) { return /^https:\/\//i.test(a.attrs.href || "") && !/example\.com/i.test(a.attrs.href || ""); }); }
