@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App-style template preview | SCHS Computer Science</title>
+<link rel="icon" href="../../assets/logo.png">
+<link rel="stylesheet" id="fonts">
+<style id="design"></style>
+<style>
+  #picker{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:30;display:flex;gap:8px;align-items:center;background:#111;color:#fff;border:1px solid #555;border-radius:99px;padding:6px 8px;font:600 14px system-ui,sans-serif;white-space:nowrap;box-shadow:0 8px 24px #0008}
+  #picker a{color:#fff;text-decoration:none;padding:7px 12px;border-radius:99px;background:#2b2b2b}
+  #picker a:hover{background:#b3121f}
+  .thumb #picker{display:none}
+  #picker{left:auto;transform:none;right:10px;bottom:104px;opacity:.94}
+  @media(max-width:600px){#name{display:none}}
+</style>
+</head>
+<body>
+<div id="root" style="display:contents"></div>
+<nav id="picker" aria-label="Template preview"><a id="prev" href="#">&larr;</a><span id="name"></span><a id="next" href="#">&rarr;</a><a href="index.html">All templates</a></nav>
+<script src="../../assets/nav.js"></script>
+<script src="../page-templates/templates.js?v=1"></script>
+<script src="apps.js?v=2"></script>
+<script>
+(function () {
+  const P = window.APP_TEMPLATES, S = window.PAGE_TEMPLATES, q = new URLSearchParams(location.search);
+  let n = P.LIST.findIndex(t => t.id === q.get("t")); if (n < 0) n = 0;
+  const t = P.LIST[n], thumb = q.has("thumb");
+  document.documentElement.classList.toggle("thumb", thumb);
+  document.getElementById("fonts").href = P.fontLink(t);
+  document.getElementById("design").textContent = P.css(t);
+  const data = S.siteData(new URL("../../", location.href));
+  const render = () => { document.getElementById("root").innerHTML = t.html(data); };
+  render();
+  document.getElementById("name").textContent = (n + 1) + " of " + P.LIST.length + ": " + t.name;
+  const go = step => "view.html?t=" + P.LIST[(n + step + P.LIST.length) % P.LIST.length].id;
+  document.getElementById("prev").href = go(-1); document.getElementById("next").href = go(1);
+  if (!thumb) fetch("/api/announcements?action=currentLessons").then(r => r.json()).then(d => {
+    data.lessons = data.courses.filter(c => (d.lessons || {})[c.id]).map(c => ({ course: c.shortName, text: d.lessons[c.id] }));
+    if (data.lessons.length) render();
+  }).catch(() => {});
+})();
+</script>
+</body>
+</html>
