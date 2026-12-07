@@ -460,7 +460,7 @@ function renderToolsGrid(containerId) {
   const container = document.getElementById(containerId || "tools-grid-root");
   if (!container) return;
 
-  container.innerHTML = TOOLS.map(t => {
+  container.innerHTML = TOOLS.filter(t => !t.game).map(t => {
     if (t.courseLinks) {
       const perCourse = COURSES.map(course => {
         const link = t.courseLinks[course.id];
