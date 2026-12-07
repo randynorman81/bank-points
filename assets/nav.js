@@ -136,9 +136,6 @@ const EXTRA_GAMES = [
 // on every page. To add one: add one object here.
 const TEACHER_TOOLS = [
   { id: "rubric-scanner", name: "Rubric Scanner", url: NAV_ROOT + "tools/rubric-scanner/index.html", description: "Print bubble-sheet rubrics, grade by hand, then photograph or scan the stack to get scores and class analytics. Everything stays in your browser." },
-  { id: "app-templates", name: "App-Style Templates", url: NAV_ROOT + "tools/app-templates/index.html", description: "25 class pages laid out like apps and websites students know, each with its own structure. Preview or download." },
-  { id: "page-templates", name: "Page Templates", url: NAV_ROOT + "tools/page-templates/index.html", description: "25 designs for the Computer Science home page, filled with your real courses and tools. Preview or download." },
-  { id: "site-themes", name: "Site Themes", url: NAV_ROOT + "tools/site-themes/index.html", description: "25 looks for the whole website (colors, fonts, layout). Preview them on your real pages, then download or pick one." },
   { id: "google-converter", name: "Google Suites Converter", url: NAV_ROOT + "tools/google-converter/index.html", description: "Turn a Google Docs, Sheets, Slides or Drive link into a student view, forced copy, slideshow or PDF link." },
   { id: "dok-analyzer", name: "DOK Test Analyzer", url: NAV_ROOT + "tools/dok/index.html", description: "Upload a test (PDF, Word, CSV or text) or paste a Google Doc link to see each question's Depth of Knowledge level, why, and the DOK percentages for the whole test. Your file stays on your computer." },
   { id: "visitors", name: "Visitor Counter", url: NAV_ROOT + "tools/visitors/index.html", description: "How many people have visited the site and where in the world they are from." },
