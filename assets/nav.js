@@ -142,10 +142,10 @@ const TEACHER_TOOLS = [
   { id: "qr-creator", name: "QR Code Studio", url: NAV_ROOT + "tools/qr-creator/index.html", description: "Make unlimited custom QR codes: colors, shapes, a logo or emoji inside, captions, Wi-Fi, contact and event codes, batch sheets and ZIP downloads." },
   { id: "webp-converter", name: "WebP Converter", url: NAV_ROOT + "tools/webp-converter/index.html", description: "Convert WebP images to PNG right in your browser." },
   { id: "tag-storm-teacher", name: "Tag Storm Progress", url: NAV_ROOT + "tools/tag-storm/teacher.html", description: "See which IST students played Tag Storm, by class: best level, score, time and accuracy." },
-  { id: "quiz-arena-host", name: "Quiz Arena (Host a Game)", url: NAV_ROOT + "tools/quiz-arena/?host=1", description: "Start a live classroom game from any question set: pick a starter deck, paste a unit review, or load a saved deck, then project the join code." },
-  { id: "py-sprint-host", name: "Py Sprint (Host a Race)", url: NAV_ROOT + "tools/py-sprint/index.html", description: "Host a live Python coding race for a class: pick challenges, share the room code, project the live race track, and export results." },
-  { id: "py-storm-teacher", name: "Py Storm Progress", url: NAV_ROOT + "tools/py-storm/teacher.html", description: "See which AP CSP students played Py Storm, by class: best level, score, time and accuracy." },
-  { id: "packet-quest-teacher", name: "Packet Quest Dashboard", url: NAV_ROOT + "apcsp/packet-quest/teacher.html", description: "Open Packet Quest missions for each AP CSP period and see completion grades and mastery by Big Idea and CED topic." }
+  { id: "quiz-arena-host", inGames: true, name: "Quiz Arena (Host a Game)", url: NAV_ROOT + "tools/quiz-arena/?host=1", description: "Start a live classroom game from any question set: pick a starter deck, paste a unit review, or load a saved deck, then project the join code." },
+  { id: "py-sprint-host", inGames: true, name: "Py Sprint (Host a Race)", url: NAV_ROOT + "tools/py-sprint/index.html", description: "Host a live Python coding race for a class: pick challenges, share the room code, project the live race track, and export results." },
+  { id: "py-storm-teacher", inGames: true, name: "Py Storm Progress", url: NAV_ROOT + "tools/py-storm/teacher.html", description: "See which AP CSP students played Py Storm, by class: best level, score, time and accuracy." },
+  { id: "packet-quest-teacher", inGames: true, name: "Packet Quest Dashboard", url: NAV_ROOT + "apcsp/packet-quest/teacher.html", description: "Open Packet Quest missions for each AP CSP period and see completion grades and mastery by Big Idea and CED topic." }
 ];
 
 // Site search: a client-side index of everything a search box on this site
@@ -255,15 +255,17 @@ function gamesDropdownMarkup() {
   return `
     <div class="nav-item" data-course="games">
       <button type="button" class="nav-link" aria-haspopup="true" aria-expanded="false">Games &#9662;</button>
-      <div class="dropdown-panel">
+      <div class="dropdown-panel" style="max-height:min(70vh,520px);overflow-y:auto">
         ${links}
+        <hr><div class="dropdown-heading">For the teacher</div>
+        ${TEACHER_TOOLS.filter(t => t.inGames).map(t => `<a href="${t.url}">${escapeHtmlNav(t.name)}</a>`).join("")}
       </div>
     </div>
   `;
 }
 
 function teacherToolsDropdownMarkup() {
-  const links = TEACHER_TOOLS.map(t =>
+  const links = TEACHER_TOOLS.filter(t => !t.inGames).map(t =>
     `<a href="${t.url}">${escapeHtmlNav(t.name)}</a>`
   ).join("");
 
