@@ -111,19 +111,25 @@ const COURSES = [
 // instead of a link.
 const TOOLS = [
   { id: "bank", name: "Bank Points", url: NAV_ROOT + "bank/index.html", description: "Sign in with your school Google account to see your own extra credit points, or request to use some on an assignment." },
-  { id: "arcade", name: "Extra Credit Arcade", url: NAV_ROOT + "tools/arcade/", description: "Play classic NES games in your browser and earn Bank Points for how far you get, verified by your teacher." },
+  { id: "arcade", game: true, name: "Extra Credit Arcade", url: NAV_ROOT + "tools/arcade/", description: "Play classic NES games in your browser and earn Bank Points for how far you get, verified by your teacher." },
   { id: "submit-ec", name: "Submit Extra Credit", url: "https://docs.google.com/forms/d/e/1FAIpQLSde_IWMSrUn3FU485jZa0_1s7hFOkwK2ZMjBAS0KEVKrhRykw/viewform", description: "Upload proof of extra credit work. Mr. Norman grades it and adds points to your Bank if it's correct." },
   { id: "latework", name: "Late Work", url: NAV_ROOT + "late-work.html", description: "List every assignment you've turned in late, so it's ready to grade at the end of the unit." },
-  { id: "tag-storm", name: "Tag Storm", url: NAV_ROOT + "tools/tag-storm/index.html", description: "An HTML & CSS arcade game: catch the right tags and selectors before time runs out." },
-  { id: "stereo-madness", name: "Flying Grandma's Code Chase", url: NAV_ROOT + "tools/stereo-madness/index.html", description: "Fly a jet, a baseball or Flying Grandma: catch correct tags and attributes, grab power-ups, dodge the bugs." },
-  { id: "lava-dash", name: "Lava Dash", url: NAV_ROOT + "tools/lava-dash/index.html", description: "Jump your box over lava, spikes and saws to the beat, across five levels with ship, ball and wave sections." },
-  { id: "py-dash", name: "Py Dash", url: NAV_ROOT + "tools/py-dash/index.html", description: "A Geometry Dash-style Python runner for AP CSP: jump the spikes, then answer the code gate by gliding under A or jumping into B. A wrong answer ends the run and explains why." },
-  { id: "py-sprint", name: "Py Sprint", url: NAV_ROOT + "tools/py-sprint/index.html", description: "A live Python coding race: your whole class gets the same APCSP challenge at the same time. Write real Python, pass the tests fastest, and climb the leaderboard." },
-  { id: "py-storm", name: "Py Storm", url: NAV_ROOT + "tools/py-storm/index.html", description: "A Python syntax arcade game: click the valid code, dodge the bugs, and race the clock." },
-  { id: "quiz-arena", name: "Quiz Arena", url: NAV_ROOT + "tools/quiz-arena/", description: "Live classroom games for any content: Trivia Gauntlet, Crown Clash, Gold Rush, Vault Heist, a whole-class Boss Raid, and a solo route. The host picks the questions, students join with a 4-letter code." },
+  { id: "tag-storm", game: true, name: "Tag Storm", url: NAV_ROOT + "tools/tag-storm/index.html", description: "An HTML & CSS arcade game: catch the right tags and selectors before time runs out." },
+  { id: "stereo-madness", game: true, name: "Flying Grandma's Code Chase", url: NAV_ROOT + "tools/stereo-madness/index.html", description: "Fly a jet, a baseball or Flying Grandma: catch correct tags and attributes, grab power-ups, dodge the bugs." },
+  { id: "lava-dash", game: true, name: "Lava Dash", url: NAV_ROOT + "tools/lava-dash/index.html", description: "Jump your box over lava, spikes and saws to the beat, across five levels with ship, ball and wave sections." },
+  { id: "py-dash", game: true, name: "Py Dash", url: NAV_ROOT + "tools/py-dash/index.html", description: "A Geometry Dash-style Python runner for AP CSP: jump the spikes, then answer the code gate by gliding under A or jumping into B. A wrong answer ends the run and explains why." },
+  { id: "py-sprint", game: true, name: "Py Sprint", url: NAV_ROOT + "tools/py-sprint/index.html", description: "A live Python coding race: your whole class gets the same APCSP challenge at the same time. Write real Python, pass the tests fastest, and climb the leaderboard." },
+  { id: "py-storm", game: true, name: "Py Storm", url: NAV_ROOT + "tools/py-storm/index.html", description: "A Python syntax arcade game: click the valid code, dodge the bugs, and race the clock." },
+  { id: "quiz-arena", game: true, name: "Quiz Arena", url: NAV_ROOT + "tools/quiz-arena/", description: "Live classroom games for any content: Trivia Gauntlet, Crown Clash, Gold Rush, Vault Heist, a whole-class Boss Raid, and a solo route. The host picks the questions, students join with a 4-letter code." },
   { id: "ask-norman", name: "Ask Mr. Norman", url: NAV_ROOT + "tools/ask/index.html", description: "Sign in with your school Google account and send Mr. Norman a private message with a question about class." },
-  { id: "daily-hunt", name: "Daily Hunt", url: NAV_ROOT + "tools/hunt/index.html", description: "A golden chip hides on a page of this site every day. Learn the lesson, find it, answer 3 questions, and the first 3 students win 100 bank points." },
-  { id: "trivia", name: "Clark After Dark Trivia", url: NAV_ROOT + "tools/trivia/index.html", description: "1,000 ready-to-run pub trivia games, a searchable 5,000-question bank, a set builder, printable team answer sheets with host bonus points, and PDF / Google Sheets downloads." }
+  { id: "daily-hunt", game: true, name: "Daily Hunt", url: NAV_ROOT + "tools/hunt/index.html", description: "A golden chip hides on a page of this site every day. Learn the lesson, find it, answer 3 questions, and the first 3 students win 100 bank points." },
+  { id: "trivia", game: true, name: "Clark After Dark Trivia", url: NAV_ROOT + "tools/trivia/index.html", description: "1,000 ready-to-run pub trivia games, a searchable 5,000-question bank, a set builder, printable team answer sheets with host bonus points, and PDF / Google Sheets downloads." }
+];
+
+// Games that are listed only in the "Games" menu (not as class tools elsewhere).
+// TOOLS entries marked game: true show up there too.
+const EXTRA_GAMES = [
+  { name: "Packet Quest", url: NAV_ROOT + "apcsp/packet-quest/index.html" }
 ];
 
 // Tools for teachers (not students). Shows up in a "Teacher Tools" dropdown
@@ -217,7 +223,7 @@ function announcementsDropdownMarkup() {
 }
 
 function toolsDropdownMarkup() {
-  const toolLinks = TOOLS.map(t => {
+  const toolLinks = TOOLS.filter(t => !t.game).map(t => {
     if (t.courseLinks) {
       // A tool with a separate page per course (right now, just Quizzes) --
       // list it as a heading followed by one link per class, the same
@@ -239,6 +245,21 @@ function toolsDropdownMarkup() {
       <button type="button" class="nav-link" aria-haspopup="true" aria-expanded="false">Class Tools &#9662;</button>
       <div class="dropdown-panel">
         ${toolLinks}
+      </div>
+    </div>
+  `;
+}
+
+function gamesDropdownMarkup() {
+  const links = TOOLS.filter(t => t.game).concat(EXTRA_GAMES).map(t =>
+    `<a class="external" href="${t.url}" target="_blank" rel="noopener">${escapeHtmlNav(t.name)}</a>`
+  ).join("");
+
+  return `
+    <div class="nav-item" data-course="games">
+      <button type="button" class="nav-link" aria-haspopup="true" aria-expanded="false">Games &#9662;</button>
+      <div class="dropdown-panel">
+        ${links}
       </div>
     </div>
   `;
@@ -281,6 +302,7 @@ function renderHeader(opts) {
         </a>
         <nav class="main-nav">
           ${toolsDropdown}
+          ${gamesDropdownMarkup()}
           ${teacherToolsDropdownMarkup()}
           ${announcementsDropdown}
           <div class="nav-item${opts.current === "presentations" ? " current" : ""}">
