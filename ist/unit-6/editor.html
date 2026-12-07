@@ -153,6 +153,7 @@ a.tipbtn{display:inline-block;text-decoration:none;padding:6px 14px;font-size:13
 #paneAns .tipbtn,#paneAns .helpstep{background:#fef3c7;color:#92400e;border-color:#d97706}
 #hlBody p{margin:0 0 10px;line-height:1.6}#hlBody ul,#hlBody ol{margin:0 0 10px;padding-left:22px}#hlBody li{margin:4px 0}
 #hlBody pre.tex{background:#05070B;border:1px solid var(--rule);border-radius:8px;padding:10px 12px;margin:0 0 10px;font:13px/1.55 "JetBrains Mono",monospace;overflow:auto;white-space:pre;color:#E6EAF2}
+#hlBody .excopy{margin:-4px 0 12px}
 #hlBody .tgood{background:#052e22;border:1px solid #14532d;border-radius:8px;padding:8px 12px;margin:0 0 10px;color:#86efac}
 #hlBody .twarn{background:#3b1d0e;border:1px solid #7c2d12;border-radius:8px;padding:8px 12px;margin:0 0 10px;color:#fdba74}
 #hlBody table.trows{border-collapse:collapse;width:100%;margin:0 0 10px;font-size:13px}#hlBody table.trows td{border:1px solid var(--rule);padding:6px 9px;vertical-align:top}#hlBody table.trows td:first-child{font-family:"JetBrains Mono",monospace;white-space:nowrap}
@@ -721,13 +722,13 @@ function ownImageLink(t) {
   if (!m || (m[1] !== location.origin + API && m[1] !== API)) return false;
   return ((S.cloud && S.cloud.images) || []).some(function (i) { return i.id === m[2]; });
 }
-function pasteOK(t) { return ownImageLink(t) || SANDBOX || isTeacher() || ownText(t) || !markupIn(t) || (pasteFree() && googleFontsOnly(t)) || faviconOnly(t); }
+function pasteOK(t) { return copiedExample(t) || ownImageLink(t) || SANDBOX || isTeacher() || ownText(t) || !markupIn(t) || (pasteFree() && googleFontsOnly(t)) || faviconOnly(t); }
 /* NO PASTING BETWEEN ASSIGNMENTS: students may look at their older assignments, and copy and paste inside the SAME assignment,
    but code that came from a different assignment cannot be pasted into this one (students only; the sandbox and the teacher are free). */
 var crossMsg = "You can't paste code from a different assignment. Build this one fresh (you can still copy and paste inside this assignment).";
 function crossLesson(t) {
   if (SANDBOX || isTeacher()) return false;
-  if (ownImageLink(t)) return false;
+  if (ownImageLink(t) || copiedExample(t)) return false;
   if (pasteFree() && googleFontsOnly(t)) return false;   /* Google Fonts links are allowed everywhere from 3.5 on, even if they were used in another assignment */
   if (faviconOnly(t)) return false;                       /* so is the favicon link from the cheat sheet */
   var CR = String.fromCharCode(13), LF = String.fromCharCode(10);
@@ -1672,7 +1673,7 @@ function stepTips(bl, idx) {
 function tipSec(sx) {
   var NL = String.fromCharCode(10);
   if (sx.p) return "<p>" + wtText(sx.p) + "</p>";
-  if (sx.ex) return '<pre class="tex">' + sx.ex.map(esc).join(NL) + "</pre>";
+  if (sx.ex) return '<pre class="tex">' + sx.ex.map(esc).join(NL) + '</pre><button type="button" class="btn sm excopy">&#128203; Copy this example</button>';
   if (sx.steps) return "<ol>" + sx.steps.map(function (x) { return "<li>" + wtText(x) + "</li>"; }).join("") + "</ol>";
   if (sx.list) return "<ul>" + sx.list.map(function (x) { return "<li>" + wtText(x) + "</li>"; }).join("") + "</ul>";
   if (sx.good) return '<div class="tgood">' + wtText(sx.good) + "</div>";
@@ -1683,6 +1684,17 @@ function tipSec(sx) {
   return "";
 }
 var hlBackFn = null;
+/* the Copy button under an example in a yellow idea popup: that example may then be pasted into the assignment */
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest(".excopy"); if (!b) return;
+  var t = b.previousElementSibling.textContent; lsSet("u7:excopy", t);
+  var no = function () { toast("Could not copy. Type it from the example instead."); };
+  try { navigator.clipboard.writeText(t).then(function () { toast("Example copied. Paste it in your code, then change it to make it yours."); }, no); } catch (er) { no(); }
+});
+function copiedExample(t) {
+  var cr = String.fromCharCode(13), a = String(t || "").split(cr).join("").trim();
+  return !!a && a === String(lsGet("u7:excopy") || "").split(cr).join("").trim();
+}
 document.addEventListener("input", function (ev) { if (ev.target && ev.target.id === "cgFilterH" && window.U7_COLORGRID) { var bx = document.getElementById("cgBoxH"); if (bx) bx.innerHTML = U7_COLORGRID({ filter: ev.target.value }); } });
 function hlShow(title, html, back) { $("hlTitle").textContent = title; $("hlBody").innerHTML = html; hlBackFn = back || null; $("hlBack").style.display = back ? "" : "none"; $("mHelp").classList.add("show"); $("hlBody").scrollTop = 0; }
 function openTip(id, back) { var t = window.U7_TIPS && window.U7_TIPS.topics[id]; if (t) hlShow(t.title, t.sections.map(tipSec).join(""), back); }
