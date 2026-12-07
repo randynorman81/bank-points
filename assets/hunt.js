@@ -1,7 +1,7 @@
 /* Runs on every page of the site (the Worker adds it). Two small jobs:
    1. Visit counter: once per browser session it tells /api/visits "someone opened the site". Nothing personal is sent or kept.
    2. Daily scavenger hunt: if today's golden chip lives on THIS page, a small coin is hidden somewhere in the text. Clicking it
-      takes the student to /tools/hunt/ to answer the questions. It also fills the homepage counter and hunt banner. */
+      takes the student to /tools/hunt/ to answer the questions. It also fills the homepage hunt banner. */
 (function () {
   "use strict";
   try { if (window.top !== window.self) return; } catch (e) { return; }
@@ -22,18 +22,7 @@
   }
 
   /* ---- homepage extras ---- */
-  var counter = document.getElementById("visit-count"), banner = document.getElementById("hunt-banner");
-  if (counter) fetch("/api/visits").then(function (r) { return r.json(); }).then(function (j) {
-    if (!j || !j.visits) return;
-    var c = (j.countries || []).filter(function (x) { return x[0] !== "??"; }).length;
-    /* 1980s seven-segment readout */
-    var ON = ["abcdef", "bc", "abged", "abgcd", "fgbc", "afgcd", "afgedc", "abc", "abcdefg", "abfgcd"];
-    var SEG = { a: "8,2 32,2 28,8 12,8", b: "34,4 34,31 28,28 28,10", c: "34,37 34,64 28,58 28,40", d: "8,66 32,66 28,60 12,60", e: "6,37 12,40 12,58 6,64", f: "6,4 12,10 12,28 6,31", g: "8,34 12,31 28,31 32,34 28,37 12,37" };
-    var digits = ("000000" + j.visits).slice(-Math.max(6, String(j.visits).length)).split("").map(function (d) {
-      return "<svg viewBox=\"0 0 40 68\" aria-hidden=\"true\">" + "abcdefg".split("").map(function (s) { return "<polygon class=\"" + (ON[+d].indexOf(s) > -1 ? "on" : "off") + "\" points=\"" + SEG[s] + "\"/>"; }).join("") + "</svg>";
-    }).join("");
-    counter.innerHTML = "<a href=\"/tools/visitors/\" aria-label=\"" + j.visits + " visits. See the visitor map.\"><span class=\"rc-title\">&#9733; YOU ARE VISITOR &#9733;</span><span class=\"rc-screen\">" + digits + "</span><span class=\"rc-sub\">" + j.today.visits.toLocaleString() + " TODAY" + (c > 1 ? " &middot; " + c + " COUNTRIES" : "") + "</span><span class=\"rc-go\">PRESS HERE FOR THE MAP &#9654;</span></a>";
-  }).catch(function () {});
+  var banner = document.getElementById("hunt-banner");
 
   /* ---- 2. the hunt ---- */
   function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
