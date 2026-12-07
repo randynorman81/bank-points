@@ -79,11 +79,11 @@
       { label: "Symbols at least 3 times", text: "**Symbols** like © ♥ ★ →: at least **3** (copy and paste them as text)", spec: ["count", "ch-symbol", 3] }
     ],
     "6.6": [
-      { label: "Links with an href at least 6 times", text: "**Links**: at least **6** (the a tag with a real href, and real link text, never \"click here\")", spec: ["count", "attr-href", 6] },
-      { label: "A link that opens in a new tab", text: "A link that **opens in a new tab** (target set to _blank): at least **1**", spec: ["count", "attr-newtab", 1] },
-      { label: "A link that stays in the same tab", text: "A link that **stays in the same tab**: at least **1**", spec: ["count", "attr-sametab", 1] },
-      { label: "A link around a heading, a paragraph, or words", text: "A link around **a heading, a paragraph, or a few words**: at least **1**", spec: ["count", "a-wrap", 1] },
-      { label: "A clickable image", text: "A **clickable image** (an img inside an a tag): at least **1**", spec: ["count", "attr-imglink", 1] }
+      { label: "At least 3 pictures, and every picture is a link", text: "**Clickable pictures**: at least **3** pictures, and **every picture** on your page is a **link** to a website about what the picture shows (the img tag goes inside the a tag)", spec: ["custom", "allImgsLinked"] },
+      { label: "At least 4 extra links on words, not on pictures", text: "**4 extra links** in your regular content (on words, not on pictures): real https:// addresses, with link text that says where it goes, never \"click here\"", spec: ["custom", "textLinks4"] },
+      { label: "2 of the extra links open in the same tab", text: "**2 of your extra links open in the same tab** (no target)", spec: ["custom", "textSame2"] },
+      { label: "2 of the extra links open in a new tab", text: "**2 of your extra links open in a new tab** (target set to _blank)", spec: ["custom", "textNew2"] },
+      { label: "A link around a heading, a paragraph, or words", text: "A link around **a heading, a paragraph, or a few words**: at least **1**", spec: ["count", "a-wrap", 1] }
     ],
     "6.5": [
       { label: "Lists (ul or ol) at least 3 times", text: "**Lists**: at least **3** (the ul bulleted list or the ol numbered list)", spec: ["sum", ["ul", "ol"], 3] },
@@ -136,7 +136,7 @@
   CL.noSizeLimit = { "6.2": 1 };
   CL.noColorLimit = { "6.2": 1 };   /* 3.2 is supposed to be ugly: no limit on how many colors */
   CL.maxColors = function (lesson) { return lesson === "6.2" ? 6 : 5; };
-  CL.newHead = { "6.2": "New this lesson (the number tells you how many)" };
+  CL.newHead = { "6.2": "New this lesson (the number tells you how many)", "6.6": "New this lesson: links (the number tells you how many)" };
   CL.intro = { "6.2": "**The Ugliest Website Ever.** Pick a theme and make the most **eye-burning** page you can using **text colors** and **background colors**. Ugly on purpose is the goal, but every word must still be there. Build the skeleton, then the checklist tells you what your page needs **somewhere**. Styles go inside a **style attribute**, with a **semicolon** between properties. Use named colors: you can use any of the 140 color names." };
   CL.bonusText = {
     "6.2": "**BONUS (+5 points):** use **at least 10 different named colors** on your page (text colors and background colors together). Look through the list of 140 color names for ones you have never used. Your teacher may also add extra credit for good design",
@@ -169,8 +169,8 @@
     { label: "A horizontal line (hr) at least once", text: "**A horizontal line**: the hr tag at least **1** time", spec: ["count", "hr", 1] },
     { label: "A span with a style at least once", text: "**A span with its own style**: at least **1** (a span around a few words, with a color or another style)", spec: ["custom", "spans1"] }
   ];
-  CL.minImgs = { "6.75": 6, "6.6": 6, "6.5": 6 };   /* 3.7 already asks for 6 in its new items */
-  CL.minLinks = { "6.5": 6 };                        /* 3.9 already asks for 6 in its new items */
+  CL.minImgs = { "6.75": 6, "6.6": 3, "6.5": 6 };   /* 3.7 already asks for 6 in its new items */
+  CL.minLinks = { "6.5": 6 };                        /* 3.9 asks for its links in its new items */
   /* the fonts limit applies once fonts are taught (3.5 on) */
   CL.noBoldItalicRule = { "6.2": 1, "6.20": 1, "6.21": 1, "6.22": 1, "6.35": 1 };   /* before 3.4 nobody has met bold and italic tags, so no rule about b and i; 3.5 drops the "never use b or i" limit, and the 3-fonts limit (so 3.5 is not in fontLimit) */
   CL.fontLimit = { "6.4": 1, "6.7": 1, "6.75": 1, "6.6": 1, "6.5": 1 };

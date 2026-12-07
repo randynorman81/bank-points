@@ -671,6 +671,14 @@
     function styledSpans(c) { return c.all("span").filter(function (k) { return k.attrs.style !== undefined && /:/.test(k.attrs.style); }).length; }
     function distinctFonts(c) { var n = {}; c.inline.forEach(function (d) { if (d.prop === "font-family") { var f = String(d.value).replace(/;$/, "").split(",")[0].replace(/['"]/g, "").trim().toLowerCase(); if (f) n[f] = 1; } }); return Object.keys(n).length; }
     var transform = function (v) { return v === "uppercase" || v === "lowercase" || v === "capitalize"; };
+    function realHref(a) { var h = String(a.attrs.href || "").trim(); return /^https?:\/\/[^\s\/]+\.[^\s]+/i.test(h) && !/\/\/(www\.)?example\.com/i.test(h); }
+    function newTab(a) { return String(a.attrs.target || "").trim().toLowerCase() === "_blank"; }
+    /* links on words: real address, visible words inside, and no picture inside */
+    function textLinks(c) {
+      var withImg = c.all("img").map(function (i) { return c.ancestor(i, ["a"]); });
+      function words(n) { return n.tag === "#text" ? String(n.text || n.value || n.data || "") : (n.children || []).map(words).join(""); }
+      return c.all("a").filter(function (a) { return withImg.indexOf(a) < 0 && realHref(a) && /\S/.test(words(a)); });
+    }
     var CUSTOM = {
       pxSizes3: function (c) { return (TE["v-px"](c) || 0) >= 3 && distinctVals(c, "font-size", h.isPx).length >= 3; },
       tt3x2: function (c) { return withProp(c, "text-transform", transform).length >= 3 && distinctVals(c, "text-transform", transform).length >= 2; },
@@ -693,6 +701,11 @@
       bg8: function (c) { return withProp(c, "background-color", named).length >= 8; },
       both6: function (c) { return notBody(c).filter(function (x) { return x.tag !== "#text" && bothStyled(c, x); }).length >= 6; },
       pattern3: function (c) { var seen = {}, best = 0; notBody(c).forEach(function (x) { if (x.tag === "#text" || !bothStyled(c, x)) return; var k = h.vals(c, x, "color")[0] + "|" + h.vals(c, x, "background-color")[0]; seen[k] = (seen[k] || 0) + 1; if (seen[k] > best) best = seen[k]; }); return best >= 3; },
+      /* 3.9: a "real" link goes to a web address that is not the example.com placeholder the Insert button writes */
+      allImgsLinked: function (c) { var im = c.all("img"); return im.length >= 3 && im.every(function (i) { var a = c.ancestor(i, ["a"]); return !!a && realHref(a) && String(a.attrs.href).trim() !== String(i.attrs.src || "").trim(); }); },
+      textLinks4: function (c) { return textLinks(c).length >= 4; },
+      textSame2: function (c) { return textLinks(c).filter(function (a) { return !newTab(a); }).length >= 2; },
+      textNew2: function (c) { return textLinks(c).filter(newTab).length >= 2; },
       imgWidthOnly: function (c) { var im = c.all("img"); return im.length >= 1 && im.every(function (i) { return (has(c, i, "width") || i.attrs.width !== undefined) && !has(c, i, "height") && i.attrs.height === undefined; }); }
     };
     function spec(c, s) {
