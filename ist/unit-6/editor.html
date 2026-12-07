@@ -432,7 +432,7 @@ details summary{cursor:pointer;color:var(--soft);font-size:13px;margin:6px 0}
 <script src="answers-w.js?v=20261126"></script>
 <script src="answers-w2.js?v=20261126"></script>
 <script src="examples.js?v=20261118"></script>
-<script src="html-check.js?v=20261202"></script>
+<script src="html-check.js?v=20261207"></script>
 <script src="lab-lessons.js?v=20261127d"></script>
 <script src="step-checks.js?v=20261117"></script>
 <script src="step-checks-a.js?v=20261117"></script>
@@ -1709,10 +1709,10 @@ document.addEventListener("click", function (e) {
 });
 /* "Open in new tab": the page in its own browser tab (same limits as the preview), with its <title> on the tab */
 function openInTab() {
-  var doc = H.previewDoc(getHtml(), getCss()), base = '<base href="' + location.origin + '/">';
+  var doc = H.previewDoc(getHtml(), getCss()), base = '<base href="' + location.origin + '/" target="_top">';   /* a link with no target replaces this tab; target="_blank" still opens another */
   doc = /<head\b[^>]*>/i.test(doc) ? doc.replace(/<head\b[^>]*>/i, function (m) { return m + base; }) : base + doc;
   var tm = new RegExp("<title[^>]*>([^]*?)</title>", "i").exec(getHtml()), title = tm ? tm[1].replace(/<[^>]*>/g, "").trim() : "";
-  var wrap = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(title || "(no title yet)") + '</title>' + (pageIcon(getHtml()) ? '<link rel="icon" href="' + esc(pageIcon(getHtml())) + '">' : '') + '<style>html,body{margin:0;height:100%;background:#fff}iframe{border:0;width:100%;height:100%;display:block}</style></head><body><iframe sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="' + doc.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '"></iframe></body></html>';
+  var wrap = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(title || "(no title yet)") + '</title>' + (pageIcon(getHtml()) ? '<link rel="icon" href="' + esc(pageIcon(getHtml())) + '">' : '') + '<style>html,body{margin:0;height:100%;background:#fff}iframe{border:0;width:100%;height:100%;display:block}</style></head><body><iframe sandbox="allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" srcdoc="' + doc.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '"></iframe></body></html>';
   var url = URL.createObjectURL(new Blob([wrap], { type: "text/html" })), w = window.open(url, "_blank");
   if (!w) toast("Your browser blocked the new tab. Allow pop-ups for this site and try again.");
   setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
