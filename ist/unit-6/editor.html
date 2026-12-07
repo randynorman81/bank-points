@@ -86,6 +86,9 @@ body.plaincode #code{color:#E6EAF2!important}body.plaincode #hl{visibility:hidde
 #code::selection{background:rgba(96,130,220,.38)!important;color:transparent}
 .codebox{position:relative;flex:1;min-width:0;min-height:0;display:flex}
 #hl{position:absolute;top:0;left:0;right:0;bottom:0;margin:0;overflow:hidden;overflow-y:scroll;scrollbar-color:transparent transparent;pointer-events:none;z-index:1;color:#E6EAF2;font:14px/21px "JetBrains Mono",monospace;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;box-sizing:border-box}
+/* LAST word on how lines wrap (must stay after the #hl "font:" shorthand, which resets the letter settings). The typing box and the
+   colored copy only wrap at the same spots when they may break between any two letters. */
+#code,#hl,#mirror{white-space:break-spaces;line-break:anywhere;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;font-kerning:none}
 .t-tag{color:#FB7185}.t-style{color:#F472B6}.t-attr{color:#FBBF24}.t-id{color:#22D3EE}.t-id-v{color:#67E8F9}.t-class{color:#A78BFA}.t-class-v{color:#C4B5FD}.t-val{color:#86EFAC}.t-br{color:#7C8AA5}.t-eq{color:#7C8AA5}
 .c-prop{color:#60A5FA}.c-hex{color:#FDBA74}.c-num{color:#FDBA74}.c-kw{color:#34D399}.c-pun{color:#7C8AA5}.c-cm{color:#5B6B85;font-style:italic}
 #ansPane{display:none;position:absolute;inset:0;z-index:6;background:#080B11;overflow:auto;padding:14px 16px 40px}
@@ -1483,8 +1486,12 @@ function paintHL() {
 /* safety net: the cursor must always be exactly right, so if the colored copy differs from the typed text or wraps to a different height, show the typed text itself (no colors) */
 function hlCheck() {
   if (!ta.clientHeight) return;
+  /* measure the true text height of both (a box taller than its text would hide a difference): the colored copy has exactly one extra line */
+  var top = ta.scrollTop;
+  ta.style.alignSelf = "flex-start"; ta.style.height = hlEl.style.height = "0px"; hlEl.style.bottom = "auto";   /* height only: the width must not change */
   var d = hlEl.scrollHeight - ta.scrollHeight;
-  var bad = hlEl.textContent !== ta.value + "\n " || hlEl.clientWidth !== ta.clientWidth || d < -2 || d > 23;
+  ta.style.alignSelf = ta.style.height = hlEl.style.height = hlEl.style.bottom = ""; ta.scrollTop = top;
+  var bad = hlEl.textContent !== ta.value + "\n " || hlEl.clientWidth !== ta.clientWidth || d < 19 || d > 23;
   document.body.classList.toggle("plaincode", bad);
 }
 ta.addEventListener("scroll", paintHL); ta.addEventListener("input", paintHL);
