@@ -713,12 +713,20 @@ function googleFontsOnly(t) {
 /* The ONE other piece of markup that may be pasted: a single favicon link, <link rel="icon" href="...">, copied from the cheat sheet (3.7 and later). Nothing else rides along. */
 var RE_FAV1 = /^\s*<link\s+rel\s*=\s*["']icon["']\s+href\s*=\s*["'][^"'<>]*["']\s*>\s*$/i, RE_FAV2 = /^\s*<link\s+href\s*=\s*["'][^"'<>]*["']\s+rel\s*=\s*["']icon["']\s*>\s*$/i;
 function faviconOnly(t) { return !!(window.HTMLCheck && HTMLCheck.ORDER.indexOf(S.lesson) >= HTMLCheck.ORDER.indexOf("6.7")) && (RE_FAV1.test(String(t || "")) || RE_FAV2.test(String(t || ""))); }
-function pasteOK(t) { return SANDBOX || isTeacher() || ownText(t) || !markupIn(t) || (pasteFree() && googleFontsOnly(t)) || faviconOnly(t); }
+/* the web address the editor made for one of this student's OWN uploaded pictures: it can be pasted into any assignment, as often as they like.
+   Only the address itself (quotes around it are fine), never code around it. */
+function ownImageLink(t) {
+  var m = String(t || "").trim().replace(/^["']|["']$/g, "").match(/^(.*)\?img=([A-Za-z0-9_-]+)$/);
+  if (!m || (m[1] !== location.origin + API && m[1] !== API)) return false;
+  return ((S.cloud && S.cloud.images) || []).some(function (i) { return i.id === m[2]; });
+}
+function pasteOK(t) { return ownImageLink(t) || SANDBOX || isTeacher() || ownText(t) || !markupIn(t) || (pasteFree() && googleFontsOnly(t)) || faviconOnly(t); }
 /* NO PASTING BETWEEN ASSIGNMENTS: students may look at their older assignments, and copy and paste inside the SAME assignment,
    but code that came from a different assignment cannot be pasted into this one (students only; the sandbox and the teacher are free). */
 var crossMsg = "You can't paste code from a different assignment. Build this one fresh (you can still copy and paste inside this assignment).";
 function crossLesson(t) {
   if (SANDBOX || isTeacher()) return false;
+  if (ownImageLink(t)) return false;
   if (pasteFree() && googleFontsOnly(t)) return false;   /* Google Fonts links are allowed everywhere from 3.5 on, even if they were used in another assignment */
   if (faviconOnly(t)) return false;                       /* so is the favicon link from the cheat sheet */
   var CR = String.fromCharCode(13), LF = String.fromCharCode(10);
