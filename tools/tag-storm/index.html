@@ -6,8 +6,8 @@
   <title>TAG STORM — HTML5 &amp; CSS Arcade</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="packs.js?v=20261205"></script>
-  <script src="examples.js?v=20261205"></script>
+  <script src="packs.js?v=20261207"></script>
+  <script src="examples.js?v=20261207"></script>
   <!-- Tone.js for procedural arcade synth audio -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <!-- Fonts -->
@@ -914,10 +914,12 @@
         }
 
         const fromTop = preferredFromTop !== null ? preferredFromTop : (Math.random() < 0.5);
-        const fontSize = text.length > 26 ? 11 : (text.length > 20 ? 12 : 13);
+        const lines = TAGSTORM.pretty(text).split('\n');
+        const longest = Math.max(...lines.map(l => l.length));
+        const fontSize = longest > 26 ? 11 : (longest > 20 ? 12 : 13);
         ctx.font = `700 ${fontSize}px "JetBrains Mono", monospace`;
-        const cw = Math.min(W - 24, Math.max(128, ctx.measureText(text).width + 38));
-        const ch = 42;
+        const cw = Math.min(W - 24, Math.max(128, Math.max(...lines.map(l => ctx.measureText(l).width)) + 38));
+        const ch = 42 + (lines.length - 1) * (fontSize + 4);
         const x = findSafeX(cw, fromTop);
 
         const baseSpd = game.diff.baseSpeed + (game.wave - 1) * game.diff.speedPerLevel;
@@ -926,6 +928,7 @@
         game.capsules.push({
           id: Math.random(),
           text,
+          lines,
           fontSize,
           isPowerup: false,
           powerupType: '',
@@ -1529,7 +1532,12 @@
           ctx.font = `700 ${c.fontSize}px "JetBrains Mono", monospace`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(c.text, c.x + c.w / 2 + 5, c.y + c.h / 2);
+          if (c.lines && c.lines.length > 1) {   /* nested code: left-aligned block so the indents line up */
+            const wide = Math.max(...c.lines.map(l => ctx.measureText(l).width)), step = c.fontSize + 4;
+            ctx.textAlign = 'left';
+            c.lines.forEach((l, i) => ctx.fillText(l, c.x + c.w / 2 + 5 - wide / 2, c.y + c.h / 2 + (i - (c.lines.length - 1) / 2) * step));
+            ctx.textAlign = 'center';
+          } else ctx.fillText(c.text, c.x + c.w / 2 + 5, c.y + c.h / 2);
 
           // Wave 1 Training-Wheel Hint Badge
           if (c.tutorialHint) {
@@ -1836,7 +1844,7 @@
           autopsy.innerHTML = game.mistakes.map(m => `
             <div class="bg-slate-950 border border-rose-500/35 rounded-xl p-2.5">
               <div class="flex items-center justify-between gap-2 mb-1">
-                <code class="font-mono text-xs font-bold text-rose-300">${escapeHtml(m.code)}</code>
+                <code class="font-mono text-xs font-bold text-rose-300" style="white-space:pre-wrap">${escapeHtml(TAGSTORM.pretty(m.code))}</code>
                 <span class="font-mono text-[10px] text-slate-500">Lv ${m.level}</span>
               </div>
               <div class="text-xs text-slate-300">${escapeHtml(m.reason)}</div>

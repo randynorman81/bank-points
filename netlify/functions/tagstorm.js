@@ -66,16 +66,19 @@ async function periodFor(user, doc) {
 const T = () => globalThis.TAGSTORM;
 async function readConfig() {
   const c = (await store().get("config", { type: "json" })) || {};
-  return { all: Object.assign(T().defaults(), c.all || {}), classes: c.classes || {}, topics: c.topics || [], updated: c.updated || "" };
+  return { all: Object.assign(T().defaults(), c.all || {}), classes: c.classes || {}, topics: c.topics || [], own: c.own || [], updated: c.updated || "" };
 }
 /* the saved topics a settings entry has turned on, with their snippets */
-const withTopics = (cfg, lib) => Object.assign({}, cfg, { topicData: (cfg.topics || []).map((id) => lib.find((t) => t.id === id)).filter(Boolean) });
+const withTopics = (cfg, all) => Object.assign({}, cfg, {
+  topicData: (cfg.topics || []).map((id) => all.topics.find((t) => t.id === id)).filter(Boolean),
+  ownData: all.own.filter((e) => (cfg.picked || []).indexOf(e.code) > -1)
+});
 async function configFor(period) {
   const c = await readConfig();
-  return withTopics(period && c.classes[period] ? Object.assign(T().defaults(), c.classes[period]) : c.all, c.topics);
+  return withTopics(period && c.classes[period] ? Object.assign(T().defaults(), c.classes[period]) : c.all, c);
 }
 /* keep only known settings, with sensible limits */
-function cleanConfig(x) {
+function cleanConfig(x, own) {
   const d = T().defaults(); x = x && typeof x === "object" ? x : {};
   const str = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
   const list = (v, n) => (Array.isArray(v) ? v : []).slice(0, n);
@@ -98,7 +101,7 @@ function cleanConfig(x) {
     customValid: list(x.customValid, 80).map((v) => ({ code: str(v && v.code, 60), cat: str(v && v.cat, 30) || "Custom" })).filter((v) => v.code),
     customBroken: list(x.customBroken, 80).map((v) => ({ code: str(v && v.code, 60), reason: str(v && v.reason, 160) || "Syntax error in this snippet." })).filter((v) => v.code),
     customOnly: x.customOnly === true,
-    picked: list(x.picked, 3000).map((v) => String(v)).filter((v) => T().example(v)),
+    picked: list(x.picked, 3000).map((v) => String(v)).filter((v) => T().example(v) || (own || []).some((e) => e.code === v)),
     topics: list(x.topics, 60).map((v) => str(v, 20)).filter((v) => /^[a-z0-9]+$/.test(v)),
     modes: { VALID: modes.VALID !== false, CATEGORY: modes.CATEGORY !== false, BUILD: modes.BUILD !== false, BOSS: modes.BOSS !== false },
     theme: T().THEMES[x.theme] ? x.theme : d.theme,
@@ -192,7 +195,7 @@ async function run(body, user) {
     secs,
     acc: num(body.acc, 0, 100),
     ec: won && verified ? num(body.ec, 0, live && live.ecMax != null ? live.ecMax : 100) : 0,
-    miss: (Array.isArray(body.miss) ? body.miss : []).slice(0, 40).map((v) => String(v).slice(0, 60)),
+    miss: (Array.isArray(body.miss) ? body.miss : []).slice(0, 40).map((v) => String(v).slice(0, 120)),
     by: cleanTally(body.by)
   };
   if (!won && live) rec.level = Math.min(rec.level, live.levels.length + 1);   /* can't claim a level the server never saw */
@@ -216,7 +219,7 @@ async function adminSaveConfig(body) {
   const cfg = await readConfig();
   if (body.remove === true && target !== "all") delete cfg.classes[target];
   else {
-    const next = cleanConfig(body.config), bank = T().bank(withTopics(next, cfg.topics));
+    const next = cleanConfig(body.config, cfg.own), bank = T().bank(withTopics(next, cfg));
     if (bank.valid.length < T().MIN_VALID || bank.broken.length < T().MIN_BROKEN) return { error: "Not enough code is chosen. The game needs at least " + T().MIN_VALID + " correct and " + T().MIN_BROKEN + " broken snippets." };
     if (target === "all") cfg.all = next; else cfg.classes[target] = next;
   }
@@ -258,6 +261,29 @@ async function adminDeleteTopic(body) {
   await store().setJSON("config", cfg);
   return { ok: true, config: cfg };
 }
+/* single examples the teacher types under an item; saved right away, chosen per class like the built-in ones */
+async function adminAddOwn(body) {
+  const str = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+  const key = str(body.key, 50), code = String(body.code || "").replace(/[\u0000-\u001f]/g, " ").trim(), ok = body.ok === true;
+  if (!/^(tag|attr|prop|value):\S+$/.test(key)) return { error: "Unknown item" };
+  if (!code) return { error: "Type some code first." };
+  if (code.length > 120) return { error: "That example is too long (120 characters at most)." };
+  const cfg = await readConfig();
+  if (T().example(code) || cfg.own.some((e) => e.code === code)) return { error: "That example is already in the game." };
+  if (cfg.own.length >= 400) return { error: "You have 400 examples of your own. Delete some first." };
+  cfg.own.push({ key, code, ok, reason: ok ? "" : str(body.reason, 160) || "Syntax error in this snippet.", cat: T().topicOf(code), keys: [key] });
+  cfg.updated = now();
+  await store().setJSON("config", cfg);
+  return { ok: true, config: cfg };
+}
+async function adminDeleteOwn(body) {
+  const cfg = await readConfig(), code = String(body.code || "");
+  cfg.own = cfg.own.filter((e) => e.code !== code);
+  [cfg.all].concat(Object.values(cfg.classes)).forEach((c) => { if (c.picked) c.picked = c.picked.filter((v) => v !== code); });
+  cfg.updated = now();
+  await store().setJSON("config", cfg);
+  return { ok: true, config: cfg };
+}
 async function adminReset(body) {
   const email = String(body.email || "").toLowerCase();
   if (!email) return { error: "No student" };
@@ -273,11 +299,13 @@ export default async (req) => {
     let body;
     try { body = await req.json(); } catch (e) { return ok({ error: "Malformed request" }); }
     const action = body.action;
-    if (["adminAll", "adminReset", "adminSaveConfig", "adminSaveTopic", "adminDeleteTopic"].indexOf(action) > -1) {
+    if (["adminAll", "adminReset", "adminSaveConfig", "adminSaveTopic", "adminDeleteTopic", "adminAddOwn", "adminDeleteOwn"].indexOf(action) > -1) {
       if (!(body.pin ? isAdmin(body) : isTeacher(await verifyGoogleToken(body.credential)))) return ok({ error: body.pin ? "Invalid PIN" : "Sign in with the teacher account.", needLogin: true });
       if (action === "adminSaveConfig") return ok(await adminSaveConfig(body));
       if (action === "adminSaveTopic") return ok(await adminSaveTopic(body));
       if (action === "adminDeleteTopic") return ok(await adminDeleteTopic(body));
+      if (action === "adminAddOwn") return ok(await adminAddOwn(body));
+      if (action === "adminDeleteOwn") return ok(await adminDeleteOwn(body));
       return ok(action === "adminAll" ? await adminAll() : await adminReset(body));
     }
     const user = await verifyGoogleToken(body.credential);

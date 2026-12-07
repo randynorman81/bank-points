@@ -202,12 +202,63 @@
     valuesIn(code).forEach((v) => { if (!isUsed(cfg, 'Values', v)) out.push('value ' + v); });
     return out;
   };
+  /* how a snippet is SHOWN: nested code goes on separate indented lines. Only line breaks and indents are added,
+     so a broken line keeps its bug. The stored snippet stays the one-line version. */
+  const BOX = 'html|head|body|div|ul|ol|table|thead|tbody|tr|form|nav|select|style|main|header|footer|section';
+  const BLOCK = new RegExp('^<(?:' + BOX + '|p|h[1-6]|li|td|th|title|link|meta|script|hr|img|input|label|button|textarea|option|a)\\b', 'i');
+  const VOIDS = /^<(?:br|hr|img|input|link|meta|!)/i;
+  const pad = (list) => list.map((l) => '    ' + l);
+  /* split into the top-level pieces: whole elements and runs of text */
+  const pieces = (s) => {
+    const out = []; let cur = '', depth = 0;
+    (s.match(/<[^<>]*>?|[^<]+/g) || []).forEach((t) => {
+      cur += t;
+      if (t.charAt(0) === '<') {
+        if (/^<[\/\\]/.test(t)) depth--; else if (!VOIDS.test(t)) depth++;
+      }
+      if (depth <= 0) { out.push(cur); cur = ''; depth = 0; }
+    });
+    if (cur) out.push(cur);
+    return out;
+  };
+  const cssLines = (s) => {
+    const m = /^([^<>{}();:=]+?)\s*([{(])\s*([^{}]*?)\s*([})]?)$/.exec(s);
+    if (!m || !m[3]) return null;
+    return [m[1] + ' ' + m[2]].concat(pad(m[3].split(/;\s*(?=\S)/).map((d, i, a) => (i < a.length - 1 ? d + ';' : d))), m[4] ? [m[4]] : []);
+  };
+  const layout = (s) => {
+    const css = cssLines(s);
+    if (css) return css;
+    const open = new RegExp('^(?:<(' + BOX + ')(?:\\s[^<>]*)?>|<(' + BOX + ')\\s+(?=<)|(' + BOX + ')>)', 'i').exec(s);
+    if (open) {
+      const name = (open[1] || open[2] || open[3]).toLowerCase();
+      let rest = s.slice(open[0].length), close = '';
+      const c = /(?:<[\/\\]?[a-z0-9]+>?|\/[a-z0-9]+>)$/i.exec(rest);
+      if (c) {
+        const n = c[0].replace(/[<>\/\\]/g, ''), before = rest.slice(0, c.index);
+        const opened = (before.match(new RegExp('<' + n + '\\b', 'gi')) || []).length, shut = (before.match(new RegExp('</' + n + '\\b', 'gi')) || []).length;
+        if (opened <= shut || n.toLowerCase() === name) { close = c[0]; rest = before; }
+      }
+      const css2 = name === 'style' ? cssLines(rest.trim()) : null;
+      if (css2 || rest.indexOf('<') > -1) {
+        const inner = css2 || [].concat.apply([], pieces(rest).map(layout));
+        return [open[0].trim()].concat(pad(inner), close ? [close] : []);
+      }
+      return [s];
+    }
+    const p = pieces(s);
+    if (p.length > 1 && p.every((x) => BLOCK.test(x))) return [].concat.apply([], p.map(layout));
+    return [s];
+  };
+  const pretty = (code) => layout(String(code)).join('\n');
+
   /* picked = the example lines the teacher chose (see examples.js). topicData = the teacher's own topics that are
      turned on (the server and the teacher page fill it in from cfg.topics). When there is either one, the game plays
      exactly those lines and nothing built in. */
   function bank(cfg) {
     const mine = cfg.topicData || [];
-    const picked = root.TAGSTORM.example ? (cfg.picked || []).map(root.TAGSTORM.example).filter(Boolean) : [];
+    const own = {}; (cfg.ownData || []).forEach((e) => { own[e.code] = e; });   /* examples the teacher typed */
+    const picked = root.TAGSTORM.example ? (cfg.picked || []).map((c) => own[c] || root.TAGSTORM.example(c)).filter(Boolean) : [];
     if (mine.length || picked.length) {
       const valid = [], broken = [];
       picked.forEach((e) => (e.ok ? valid.push({ code: e.code, cat: e.cat, pack: 'custom' }) : broken.push({ code: e.code, reason: e.reason, cat: e.cat, pack: 'custom' })));
@@ -235,5 +286,5 @@
     return { valid, broken, categories, blueprints };
   }
 
-  root.TAGSTORM = { PACKS: HTML_PACKS, BLUEPRINTS: BUILD_BLUEPRINTS, THEMES: ARENA_THEMES, defaults, tagsIn, attrsIn, propsIn, valuesIn, blockers, isUsed, bank, MIN_VALID: 4, MIN_BROKEN: 3 };
+  root.TAGSTORM = { PACKS: HTML_PACKS, BLUEPRINTS: BUILD_BLUEPRINTS, THEMES: ARENA_THEMES, defaults, pretty, tagsIn, attrsIn, propsIn, valuesIn, blockers, isUsed, bank, MIN_VALID: 4, MIN_BROKEN: 3 };
 })(typeof window !== 'undefined' ? window : globalThis);

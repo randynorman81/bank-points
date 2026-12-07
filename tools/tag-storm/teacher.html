@@ -63,7 +63,8 @@ textarea{font:13px ui-monospace,monospace;width:100%;resize:vertical}
 .ex span,.rv span{display:block;font-size:12px;color:var(--soft)}
 .ex.good code,.rv .good code{color:#6EE7B7}.ex.bad code,.rv .bad code{color:#FCA5A5}
 .ex.on{border:2px solid #22c55e;background:#10321f}
-.ex.on code::before{content:"\2713  ";color:#fff}
+.own-add{margin-top:10px;display:flex;flex-direction:column;gap:5px;border-top:1px dashed var(--rule);padding-top:8px}.own-add input{width:100%}.owndel{margin:-1px 0 6px}
+.ex.on code::before{content:"\2713  ";color:#fff;float:left}
 .cat{margin:14px 0 6px;color:#FED7AA}
 .rv{list-style:none;margin:0;padding:0;min-width:0}
 .rv li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:5px 9px;border-bottom:1px solid var(--rule)}
@@ -121,8 +122,8 @@ textarea{font:13px ui-monospace,monospace;width:100%;resize:vertical}
   <main id="main"></main>
 </div>
 <div id="ov" class="ov hidden"><div class="ovp" id="ovp"></div></div>
-<script src="packs.js?v=20261205"></script>
-<script src="examples.js?v=20261205"></script>
+<script src="packs.js?v=20261207"></script>
+<script src="examples.js?v=20261207"></script>
 <script>
 (function () {
 "use strict";
@@ -212,7 +213,7 @@ function missed(list) {
   list.forEach(function (s) { s.runs.forEach(function (x) { (x.miss || []).forEach(function (c) { var e = m[c] || (m[c] = { code: c, n: 0, who: {} }); e.n++; e.who[s.email] = 1; }); }); });
   var reasons = {};
   Object.keys(T.PACKS).forEach(function (k) { T.PACKS[k].broken.forEach(function (b) { reasons[b.code] = b.reason; }); });
-  list.forEach(function (s) { s.runs.forEach(function (x) { (x.miss || []).forEach(function (c) { if (T.example(c) && !T.example(c).ok) reasons[c] = T.example(c).reason; }); }); });
+  list.forEach(function (s) { s.runs.forEach(function (x) { (x.miss || []).forEach(function (c) { var e = exOf(c); if (e && !e.ok) reasons[c] = e.reason; }); }); });
   (DATA.config.topics || []).forEach(function (t) { t.broken.forEach(function (b) { reasons[b.code] = b.reason; }); });
   var cfgs = [DATA.config.all].concat(Object.keys(DATA.config.classes).map(function (k) { return DATA.config.classes[k]; }));
   cfgs.forEach(function (c) { (c.customBroken || []).forEach(function (b) { reasons[b.code] = b.reason; }); });
@@ -265,7 +266,7 @@ function trackerHTML() {
   var grown = played.filter(function (s) { return s.plays >= 4; }).map(function (s) { var a = s.runs.slice(0, 3), b = s.runs.slice(-3); return { s: s, d: Math.round(avg(b.map(lvl).map(Number)) * 10 - avg(a.map(lvl).map(Number)) * 10) / 10, a: Math.round(avg(b.map(function (x) { return x.acc; })) - avg(a.map(function (x) { return x.acc; }))) }; }).filter(function (g) { return g.d > 0 || g.a > 0; }).sort(function (x, y) { return y.d - x.d || y.a - x.a; }).slice(0, 10);
   var none = sel.filter(function (s) { return !s.plays; });
   var who = PERIOD === "ALL" ? "all classes" : PERIOD;
-  h += "<div class='two'><div class='box'><h2>Most-clicked bugs (" + who + ")</h2>" + (miss.length ? "<div class='scroll short'><table><thead><tr><th>Snippet</th><th>Students</th><th>Clicks</th></tr></thead><tbody>" + miss.map(function (m) { return "<tr><td><code>" + esc(m.code) + "</code><div class='note'>" + esc(m.reason) + "</div></td><td class='mono'>" + m.students + "</td><td class='mono'>" + m.n + "</td></tr>"; }).join("") + "</tbody></table></div>" : "<p class='note'>Wrong clicks are recorded for runs played from now on.</p>") + "</div>" +
+  h += "<div class='two'><div class='box'><h2>Most-clicked bugs (" + who + ")</h2>" + (miss.length ? "<div class='scroll short'><table><thead><tr><th>Snippet</th><th>Students</th><th>Clicks</th></tr></thead><tbody>" + miss.map(function (m) { return "<tr><td><code style='white-space:pre-wrap'>" + esc(T.pretty(m.code)) + "</code><div class='note'>" + esc(m.reason) + "</div></td><td class='mono'>" + m.students + "</td><td class='mono'>" + m.n + "</td></tr>"; }).join("") + "</tbody></table></div>" : "<p class='note'>Wrong clicks are recorded for runs played from now on.</p>") + "</div>" +
     "<div class='box'><h2>May need help (" + help.length + ")</h2><p class='note'>Under 70% accuracy, or never past level 3.</p>" + (help.length ? "<div class='scroll short'><table><thead><tr><th>Student</th><th>Class</th><th>Accuracy</th><th>Best level</th></tr></thead><tbody>" + help.map(function (s) { return "<tr><td>" + nameBtn(s) + "</td><td>" + esc(s.period || "?") + "</td><td class='mono'>" + s.acc + "%</td><td class='mono'>" + s.bestLevel + "/10</td></tr>"; }).join("") + "</tbody></table></div>" : "<p class='note'>Nobody right now.</p>") + "</div></div>";
   h += "<div class='two'><div class='box'><h2>Most improved</h2><p class='note'>First 3 runs against last 3 runs.</p>" + (grown.length ? "<table><thead><tr><th>Student</th><th>Class</th><th>Levels</th><th>Accuracy</th></tr></thead><tbody>" + grown.map(function (g) { return "<tr><td>" + nameBtn(g.s) + "</td><td>" + esc(g.s.period || "?") + "</td><td class='mono'>" + (g.d > 0 ? "+" : "") + g.d + "</td><td class='mono'>" + (g.a > 0 ? "+" : "") + g.a + "%</td></tr>"; }).join("") + "</tbody></table>" : "<p class='note'>Needs students with 4 or more runs.</p>") + "</div>" +
     "<div class='box'><h2>Have not played (" + none.length + ")</h2>" + (none.length ? "<div class='row'>" + none.map(function (s) { return "<span>" + nameBtn(s) + " <span class='note'>" + esc(s.period || "?") + "</span></span>"; }).join("") + "</div>" : "<p class='note'>Everyone has played.</p>") + "</div></div>";
@@ -333,72 +334,45 @@ function allSnippets() {
   return list.concat(DRAFT.customValid.map(function (x) { return x.code; }), DRAFT.customBroken.map(function (x) { return x.code; }));
 }
 function countLine() {
-  var mine = topicsOn(), b = T.bank(Object.assign({}, DRAFT, { topicData: mine })), ok = b.valid.length >= T.MIN_VALID && b.broken.length >= T.MIN_BROKEN;
+  var mine = topicsOn(), b = T.bank(Object.assign({}, DRAFT, { topicData: mine, ownData: ownList() })), ok = b.valid.length >= T.MIN_VALID && b.broken.length >= T.MIN_BROKEN;
   var own = mine.length || DRAFT.picked.length, from = own ? " from your choices" : " from the built-in snippets, <b>" + (DRAFT.modes.BUILD ? b.blueprints.length : 0) + "</b> build puzzles";
   return { ok: ok, text: "<b>" + b.valid.length + "</b> correct and <b>" + b.broken.length + "</b> broken snippets in play" + from + "." + (ok ? "" : " <span style='color:var(--bad)'>" + (own ? "Choose more code" : "Pick lessons, then choose examples") + ": at least " + T.MIN_VALID + " correct and " + T.MIN_BROKEN + " broken.</span>") };
 }
-/* ---- my topics: made once, saved on the server, used with one click ---- */
-var FORM = { id: "", name: "", valid: "", broken: "", msg: "", old: false };
+/* ---- examples the teacher typed, kept under their item ---- */
+var OWNFORM = {};
+function ownList() { return (DATA.config && DATA.config.own) || []; }
+function exOf(code) { return ownList().filter(function (e) { return e.code === code; })[0] || T.example(code); }
+/* topics made on the older "Add my own" form can still be turned on and off or deleted */
 function topicBoard() {
-  var lib = library(), legacy = DRAFT.customValid.length + DRAFT.customBroken.length;
-  var h = "<div class='box'><h2>3. Add my own</h2><p class='note'>Type your own code and save it as a topic. Each topic is saved as a button: click it to use it (green means on).</p>";
-  h += lib.length ? "<div class='lgrid'>" + lib.map(function (t) {
+  var lib = library(); if (!lib.length) return "";
+  return "<div class='box'><h2>My saved topics</h2><p class='note'>Green means on.</p><div class='lgrid'>" + lib.map(function (t) {
     var on = DRAFT.topics.indexOf(t.id) > -1;
-    return "<div class='topic'><button class='big k-tag" + (on ? " on" : "") + "' data-topic='" + t.id + "' aria-pressed='" + on + "'><small>Topic</small><b>" + esc(t.name) + "</b><span>" + t.valid.length + " correct &middot; " + t.broken.length + " broken</span></button><div class='row'><button class='btn sm' data-edit='" + t.id + "'>Edit</button><button class='btn sm' data-del='" + t.id + "'>Delete</button></div></div>";
-  }).join("") + "</div>" : "<p class='note'>No topics yet. Make your first one below.</p>";
-  if (legacy) h += "<p class='note'>You have " + legacy + " older snippets of your own. <button class='btn sm' id='tOld'>Put them in a new topic</button></p>";
-  h += "<h3 id='tHead'>" + (FORM.id ? "Edit topic" : "New topic") + "</h3><input type='text' id='tName' maxlength='30' placeholder='Topic name, like Links' value='" + esc(FORM.name) + "' style='width:100%;max-width:420px'>" +
-    "<div class='two' style='margin:10px 0'><label class='f'>Correct code, one per line<textarea id='tValid' rows='7' spellcheck='false' placeholder='&lt;h1&gt;Welcome&lt;/h1&gt;&#10;&lt;p&gt;Hello&lt;/p&gt;'>" + esc(FORM.valid) + "</textarea></label>" +
-    "<label class='f'>Broken code, one per line. Add  |  and why it is wrong<textarea id='tBroken' rows='7' spellcheck='false' placeholder='&lt;h1&gt;Title&lt;/h2&gt; | The closing tag does not match'>" + esc(FORM.broken) + "</textarea></label></div>" +
-    "<div class='row'><button class='btn pri' id='tSave'>" + (FORM.id ? "Save changes" : "Create topic") + "</button>" + "<button class='btn sm' id='tNew'>Clear form</button>" + "<span class='note' id='tMsg'>" + FORM.msg + "</span></div></div>";
-  return h;
+    return "<div class='topic'><button class='big k-tag" + (on ? " on" : "") + "' data-topic='" + t.id + "' aria-pressed='" + on + "'><small>Topic</small><b>" + esc(t.name) + "</b><span>" + t.valid.length + " correct &middot; " + t.broken.length + " broken</span></button><div class='row'><button class='btn sm' data-del='" + t.id + "'>Delete</button></div></div>";
+  }).join("") + "</div></div>";
 }
-function lines(text) { return String(text).split("\n").map(function (x) { return x.trim(); }).filter(Boolean); }
-function brokenLine(x) { var i = x.indexOf(" | "); return i < 0 ? { code: x, reason: "" } : { code: x.slice(0, i).trim(), reason: x.slice(i + 3).trim() }; }
+function addForm(key, ok) {
+  var f = OWNFORM[key + ok] || {}, k = esc(key);
+  return "<div class='own-add'><textarea data-owncode='" + k + "' data-ok='" + ok + "' rows='3' spellcheck='false' placeholder='Add my own " + (ok ? "correct" : "broken") + " example (Enter makes a new line)'>" + esc(f.code || "") + "</textarea>" +
+    (ok ? "" : "<input type='text' data-ownwhy='" + k + "' maxlength='160' placeholder='Why is it wrong?' value='" + esc(f.reason || "") + "'>") +
+    "<div class='row'><button class='btn sm' data-ownadd='" + k + "' data-ok='" + ok + "'>Add " + (ok ? "correct" : "broken") + " example</button><span class='note' style='color:var(--bad)'>" + esc(f.msg || "") + "</span></div></div>";
+}
+/* typed over several lines, stored as one (the page lays it out again) */
+function oneLine(text) {
+  return String(text).split("\n").map(function (x) { return x.trim(); }).filter(Boolean).reduce(function (a, b) { return !a ? b : a + (/>$/.test(a) || /^</.test(b) ? "" : " ") + b; }, "");
+}
 function redraw() { var y = window.scrollY; render(); window.scrollTo(0, y); }
 function bindTopics(main) {
   var each = function (sel, fn) { Array.prototype.forEach.call(main.querySelectorAll(sel), fn); };
-  [["tName", "name"], ["tValid", "valid"], ["tBroken", "broken"]].forEach(function (f) { $(f[0]).oninput = function () { FORM[f[1]] = this.value; }; });
   each("[data-topic]", function (el) { el.onclick = function () { var id = el.getAttribute("data-topic"), i = DRAFT.topics.indexOf(id); if (i < 0) DRAFT.topics.push(id); else DRAFT.topics.splice(i, 1); changed(true); }; });
-  each("[data-edit]", function (el) { el.onclick = function () {
-    var t = library().filter(function (x) { return x.id === el.getAttribute("data-edit"); })[0];
-    FORM = { id: t.id, name: t.name, valid: t.valid.join("\n"), broken: t.broken.map(function (b) { return b.code + " | " + b.reason; }).join("\n"), msg: "", old: false };
-    redraw(); $("tHead").scrollIntoView({ block: "center" });
-  }; });
   each("[data-del]", function (el) { el.onclick = function () {
     var id = el.getAttribute("data-del"), t = library().filter(function (x) { return x.id === id; })[0];
     if (!confirm("Delete the topic \"" + t.name + "\" for every class? This cannot be undone.")) return;
     api({ action: "adminDeleteTopic", id: id }).then(function (j) {
       if (!j || j.error) { alert((j && j.error) || "Could not delete"); return; }
       DATA.config = j.config; DRAFT.topics = DRAFT.topics.filter(function (v) { return v !== id; });
-      if (FORM.id === id) FORM = { id: "", name: "", valid: "", broken: "", msg: "", old: false };
       redraw();
     }).catch(function () { alert("Network error"); });
   }; });
-  if ($("tOld")) $("tOld").onclick = function () {
-    FORM = { id: "", name: "My snippets", valid: DRAFT.customValid.map(function (x) { return x.code; }).join("\n"), broken: DRAFT.customBroken.map(function (x) { return x.code + " | " + x.reason; }).join("\n"), msg: "Check them, then press Create topic.", old: true };
-    redraw(); $("tHead").scrollIntoView({ block: "center" });
-  };
-  if ($("tNew")) $("tNew").onclick = function () { FORM = { id: "", name: "", valid: "", broken: "", msg: "", old: false }; redraw(); };
-  $("tSave").onclick = function () {
-    var say = function (m) { $("tMsg").innerHTML = "<span style='color:var(--bad)'>" + esc(m) + "</span>"; };
-    var valid = lines(FORM.valid), broken = lines(FORM.broken).map(brokenLine);
-    var long = valid.concat(broken.map(function (b) { return b.code; })).filter(function (c) { return c.length > 60; })[0];
-    if (!FORM.name.trim()) return say("Give the topic a name.");
-    if (!valid.length && !broken.length) return say("Add at least one line of code.");
-    if (long) return say("This line is over 60 characters: " + long);
-    var btn = this; btn.disabled = true;
-    api({ action: "adminSaveTopic", topic: { id: FORM.id, name: FORM.name, valid: valid, broken: broken } }).then(function (j) {
-      if (!j || j.error) { btn.disabled = false; return say((j && j.error) || "Could not save"); }
-      DATA.config = j.config;
-      var isNew = !FORM.id;
-      if (isNew) DRAFT.topics.push(j.id);
-      if (FORM.old) { DRAFT.customValid = []; DRAFT.customBroken = []; }
-      FORM = { id: "", name: "", valid: "", broken: "", msg: isNew ? "Topic saved and turned on. Check it in the list at the bottom, then press Save." : "Topic saved.", old: false };
-      changed(isNew);
-      if (!isNew) redraw();
-    }).catch(function () { btn.disabled = false; say("Network error"); });
-  };
 }
 /* every tag, attribute, property and value each lesson covers (Units 3-6, from ist-units-3-6-concepts-by-lesson) */
 var LESSON_ITEMS = T.LESSON_ITEMS;
@@ -428,15 +402,21 @@ function lessonCard(l, num, title, lists, have, foot) {
   }).join("");
   return "<section class='lcard" + (total && on === total ? " all" : "") + "'><h3><span>" + num + "</span> " + esc(title) + "</h3><div class='lbar'><em>" + on + " of " + total + " on</em>" + foot + "</div>" + body + "</section>";
 }
+/* the items a lesson introduces: anything already taught in an earlier lesson is left out */
+function newItems(l, kind) {
+  var before = {};
+  LESSON_ORDER.slice(0, LESSON_ORDER.indexOf(l)).forEach(function (p) { (LESSON_ITEMS[p][KIND_LIST[kind]] || []).forEach(function (x) { before[x] = 1; }); });
+  return (LESSON_ITEMS[l][KIND_LIST[kind]] || []).filter(function (x) { return !before[x]; });
+}
 function lessonBoard() {
   var have = {}, placed = {};
   [["tag", "Tags"], ["attr", "Attrs"], ["prop", "Props"], ["value", "Values"]].forEach(function (k) { have[k[0]] = {}; placed[k[0]] = {}; foundItems(k[1]).forEach(function (x) { have[k[0]][x] = true; }); });
   LESSON_ORDER.forEach(function (l) { KINDS.forEach(function (kind) { (LESSON_ITEMS[l][KIND_LIST[kind]] || []).forEach(function (x) { placed[kind][x] = true; }); }); });
-  var h = "<div class='box board'><h2>1. Pick what you have taught</h2><p class='note'>Click a button to turn it on (green). Examples for every item you turn on are made for you in step 2. An item taught in more than one lesson lights up in each of them.</p>" +
+  var h = "<div class='box board'><h2>1. Pick what you have taught</h2><p class='note'>Click a button to turn it on (green). Examples for every item you turn on are made for you in step 2. Each lesson shows only what is new in it.</p>" +
     "<div class='row'><button class='btn sm' data-allitems='1'>Select all</button> <button class='btn sm' data-noitems='1'>Clear all</button></div>";
   UNITS.forEach(function (u) {
-    h += "<div class='unithd'>" + u[1] + "</div><div class='lgrid wide'>" + LESSON_ORDER.filter(function (l) { return l.split(".")[0] === u[0]; }).map(function (l) {
-      return lessonCard(l, l, LESSON_TITLE[l].replace(l + " ", ""), KINDS.map(function (kind) { return LESSON_ITEMS[l][KIND_LIST[kind]] || []; }), have, "<button class='btn sm' data-addlesson='" + l + "'>Add all</button><button class='btn sm' data-removelesson='" + l + "'>Remove all</button>");
+    h += "<div class='unithd'>" + u[1] + "</div><div class='lgrid wide'>" + LESSON_ORDER.filter(function (l) { return l.split(".")[0] === u[0] && KINDS.some(function (k) { return newItems(l, k).length; }); }).map(function (l) {
+      return lessonCard(l, l, LESSON_TITLE[l].replace(l + " ", ""), KINDS.map(function (kind) { return newItems(l, kind); }), have, "<button class='btn sm' data-addlesson='" + l + "'>Add all</button><button class='btn sm' data-removelesson='" + l + "'>Remove all</button>");
     }).join("") + "</div>";
   });
   var other = KINDS.map(function (kind) { return Object.keys(have[kind]).filter(function (x) { return !placed[kind][x]; }).sort(); });
@@ -448,7 +428,7 @@ function pickedItems() {
   var seen = {}, list = [];
   LESSON_ORDER.forEach(function (l) { KINDS.forEach(function (kind) { (LESSON_ITEMS[l][KIND_LIST[kind]] || []).forEach(function (x) {
     var key = kind + ":" + x;
-    if (seen[key] || (DRAFT[USE_KEY[kind]] || []).indexOf(x) < 0 || !T.examplesFor(kind, x).length) return;
+    if (seen[key] || (DRAFT[USE_KEY[kind]] || []).indexOf(x) < 0) return;
     seen[key] = 1; list.push({ key: key, kind: kind, name: x, lesson: l });
   }); }); });
   return list;
@@ -456,10 +436,10 @@ function pickedItems() {
 /* a chosen example stays only while one of its items is still turned on in step 1 */
 function prunePicked() {
   var on = {}; pickedItems().forEach(function (i) { on[i.key] = 1; });
-  DRAFT.picked = DRAFT.picked.filter(function (c) { var e = T.example(c); return e && e.keys.some(function (k) { return on[k]; }); });
+  DRAFT.picked = DRAFT.picked.filter(function (c) { var e = exOf(c); return e && e.keys.some(function (k) { return on[k]; }); });
 }
 function itemName(i) { var t = itemLabel(i.kind, i.name, i.lesson); return t[1] + " " + t[0].toLowerCase(); }
-function exampleList(key) { var i = key.indexOf(":"); return T.examplesFor(key.slice(0, i), key.slice(i + 1)); }
+function exampleList(key) { var i = key.indexOf(":"); return T.examplesFor(key.slice(0, i), key.slice(i + 1)).concat(ownList().filter(function (e) { return e.key === key; })); }
 /* add examples to the choices; some = only the first 3 correct and 2 broken */
 function useExamples(keys, some) {
   var have = {}; DRAFT.picked.forEach(function (c) { have[c] = 1; });
@@ -479,7 +459,8 @@ function exampleBoard() {
     "<div class='row' style='margin-bottom:10px'><button class='btn sm' data-mix='*'>Pick a mix from every item (3 correct + 2 broken)</button> <button class='btn sm' data-exall='*'>Choose all</button> <button class='btn sm' data-exnone='*'>Clear my choices</button></div>";
   h += list.map(function (i) {
     var ex = exampleList(i.key), n = ex.filter(function (e) { return have[e.code]; }).length, open = OPEN[i.key] === undefined ? list.length <= 2 : OPEN[i.key];
-    var col = function (ok) { return "<div><h3>" + (ok ? "Correct code" : "Broken code (bugs)") + "</h3>" + ex.filter(function (e) { return e.ok === ok; }).map(function (e) { return "<button class='ex " + (ok ? "good" : "bad") + (have[e.code] ? " on" : "") + "' data-ex='" + esc(e.code) + "' aria-pressed='" + !!have[e.code] + "'><code>" + esc(e.code) + "</code>" + (ok ? "" : "<span>" + esc(e.reason) + "</span>") + "</button>"; }).join("") + "</div>"; };
+    var col = function (ok) { return "<div><h3>" + (ok ? "Correct code" : "Broken code (bugs)") + "</h3>" + ex.filter(function (e) { return e.ok === ok; }).map(function (e) { var mineEx = !T.example(e.code);
+      return "<button class='ex " + (ok ? "good" : "bad") + (have[e.code] ? " on" : "") + "' data-ex='" + esc(e.code) + "' aria-pressed='" + !!have[e.code] + "'><code>" + esc(T.pretty(e.code)) + "</code>" + (ok ? "" : "<span>" + esc(e.reason) + "</span>") + "</button>" + (mineEx ? "<button class='btn sm owndel' data-owndel='" + esc(e.code) + "'>Delete my example</button>" : ""); }).join("") + addForm(i.key, ok) + "</div>"; };
     return "<details class='exg' data-key='" + esc(i.key) + "'" + (open ? " open" : "") + "><summary><b>" + esc(itemName(i)) + "</b><span class='note'>" + i.lesson + "</span><span class='pill " + (n ? "win" : "none") + "'>" + n + " of " + ex.length + " chosen</span></summary>" +
       (open ? "<div class='exbody'><div class='row'><button class='btn sm' data-mix='" + esc(i.key) + "'>Pick a mix</button> <button class='btn sm' data-exall='" + esc(i.key) + "'>Choose all</button> <button class='btn sm' data-exnone='" + esc(i.key) + "'>None</button></div><div class='two'>" + col(true) + col(false) + "</div></div>" : "") + "</details>";
   }).join("");
@@ -487,12 +468,12 @@ function exampleBoard() {
 }
 /* ---- the final check: every line students can get, grouped by topic ---- */
 function reviewBoard() {
-  var mine = topicsOn(), b = T.bank(Object.assign({}, DRAFT, { topicData: mine })), own = mine.length || DRAFT.picked.length, cats = [], by = {};
+  var mine = topicsOn(), b = T.bank(Object.assign({}, DRAFT, { topicData: mine, ownData: ownList() })), own = mine.length || DRAFT.picked.length, cats = [], by = {};
   var put = function (e, ok) { var c = e.cat || (T.PACKS[e.pack] ? T.PACKS[e.pack].catLabel : "Other"); if (!by[c]) { by[c] = [[], []]; cats.push(c); } by[c][ok ? 0 : 1].push(e); };
   b.valid.forEach(function (e) { put(e, true); }); b.broken.forEach(function (e) { put(e, false); });
-  var row = function (e, ok) { return "<li class='" + (ok ? "good" : "bad") + "'><div><code>" + esc(e.code) + "</code>" + (ok ? "" : "<span>" + esc(e.reason) + "</span>") + "</div>" + (DRAFT.picked.indexOf(e.code) > -1 ? "<button class='btn sm' data-unpick='" + esc(e.code) + "' aria-label='Remove'>&times;</button>" : "") + "</li>"; };
+  var row = function (e, ok) { return "<li class='" + (ok ? "good" : "bad") + "'><div><code>" + esc(T.pretty(e.code)) + "</code>" + (ok ? "" : "<span>" + esc(e.reason) + "</span>") + "</div>" + (DRAFT.picked.indexOf(e.code) > -1 ? "<button class='btn sm' data-unpick='" + esc(e.code) + "' aria-label='Remove'>&times;</button>" : "") + "</li>"; };
   return "<div class='box' id='review'><h2>Check before the game: " + b.valid.length + " correct, " + b.broken.length + " broken</h2><p class='note'>" +
-    (own ? "This is every line students can get. Build Code levels are left out, because those puzzles are built in. Remove an example with &times;; change your own lines with Edit in step 3." : "You have not chosen any code yet, so students get these built-in snippets. Choose examples in step 2 or add your own in step 3 to replace them.") + "</p>" +
+    (own ? "This is every line students can get. Build Code levels are left out, because those puzzles are built in. Remove an example with &times;." : "You have not chosen any code yet, so students get these built-in snippets. Choose or add examples in step 2 to replace them.") + "</p>" +
     (cats.map(function (c) { return "<h3 class='cat'>" + esc(c) + "</h3><div class='two'><ul class='rv'>" + (by[c][0].map(function (e) { return row(e, true); }).join("") || "<li class='note'>No correct lines</li>") + "</ul><ul class='rv'>" + (by[c][1].map(function (e) { return row(e, false); }).join("") || "<li class='note'>No broken lines</li>") + "</ul></div>"; }).join("") || "<p class='note'>Nothing yet.</p>") + "</div>";
 }
 function bindExamples(main) {
@@ -500,6 +481,27 @@ function bindExamples(main) {
   var keys = function (k) { return k === "*" ? pickedItems().map(function (i) { return i.key; }) : [k]; };
   each("details.exg", function (d) { d.ontoggle = function () { var k = d.getAttribute("data-key"); OPEN[k] = d.open; if (d.open && !d.querySelector(".exbody")) redraw(); }; });
   each("[data-ex]", function (el) { el.onclick = function () { var c = el.getAttribute("data-ex"), i = DRAFT.picked.indexOf(c); if (i < 0) DRAFT.picked.push(c); else DRAFT.picked.splice(i, 1); changed(true); }; });
+  each("[data-owncode]", function (el) { el.oninput = function () { var k = el.getAttribute("data-owncode") + el.getAttribute("data-ok"); (OWNFORM[k] = OWNFORM[k] || {}).code = el.value; }; });
+  each("[data-ownwhy]", function (el) { el.oninput = function () { var k = el.getAttribute("data-ownwhy") + "false"; (OWNFORM[k] = OWNFORM[k] || {}).reason = el.value; }; });
+  each("[data-ownadd]", function (el) { el.onclick = function () {
+    var key = el.getAttribute("data-ownadd"), ok = el.getAttribute("data-ok") === "true", f = OWNFORM[key + ok] || (OWNFORM[key + ok] = {}), code = oneLine(f.code || "");
+    var say = function (m) { f.msg = m; OPEN[key] = true; redraw(); };
+    if (!code) return say("Type some code first.");
+    if (!ok && !String(f.reason || "").trim()) return say("Say why it is wrong.");
+    el.disabled = true;
+    api({ action: "adminAddOwn", key: key, ok: ok, code: code, reason: f.reason || "" }).then(function (j) {
+      if (!j || j.error) return say((j && j.error) || "Could not save");
+      DATA.config = j.config; delete OWNFORM[key + ok]; OPEN[key] = true; DRAFT.picked.push(code); changed(true);
+    }).catch(function () { say("Network error"); });
+  }; });
+  each("[data-owndel]", function (el) { el.onclick = function () {
+    var code = el.getAttribute("data-owndel");
+    if (!confirm("Delete this example of yours for every class? This cannot be undone.")) return;
+    api({ action: "adminDeleteOwn", code: code }).then(function (j) {
+      if (!j || j.error) { alert((j && j.error) || "Could not delete"); return; }
+      DATA.config = j.config; DRAFT.picked = DRAFT.picked.filter(function (c) { return c !== code; }); redraw();
+    }).catch(function () { alert("Network error"); });
+  }; });
   each("[data-unpick]", function (el) { el.onclick = function () { var i = DRAFT.picked.indexOf(el.getAttribute("data-unpick")); if (i > -1) DRAFT.picked.splice(i, 1); changed(true); }; });
   each("[data-mix]", function (el) { el.onclick = function () { useExamples(keys(el.getAttribute("data-mix")), true); changed(true); }; });
   each("[data-exall]", function (el) { el.onclick = function () { useExamples(keys(el.getAttribute("data-exall")), false); changed(true); }; });
@@ -512,7 +514,7 @@ function bindExamples(main) {
 }
 function lessonSet(l, add) {
   ["tag", "attr", "prop", "value"].forEach(function (kind) {
-    var uk = USE_KEY[kind], lk = KIND_LIST[kind], items = LESSON_ITEMS[l][lk] || [], cur = DRAFT[uk] || [];
+    var uk = USE_KEY[kind], items = newItems(l, kind), cur = DRAFT[uk] || [];
     if (add) items.forEach(function (x) { if (cur.indexOf(x) < 0) cur.push(x); });
     else cur = cur.filter(function (x) { return items.indexOf(x) < 0; });
     DRAFT[uk] = cur;

@@ -319,7 +319,7 @@
   Object.keys(info).forEach((c) => { const e = info[c]; e.cat = topic(e.ok ? c : (items[e.keys[0]].filter((x) => x.ok)[0] || e).code); });
 
   Object.assign(T, {
-    LESSON_ITEMS, LESSON_TITLE, LESSON_ORDER,
+    LESSON_ITEMS, LESSON_TITLE, LESSON_ORDER, topicOf: topic,
     examplesFor: (kind, name) => items[kind + ':' + name] || [],
     example: (code) => (Object.prototype.hasOwnProperty.call(info, code) ? info[code] : null)
   });
