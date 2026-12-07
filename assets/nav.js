@@ -93,11 +93,13 @@ const COURSES = [
       { n: 1, title: "What Is an Embedded System?", migrated: true, path: "ec/unit-1/index.html", badge: "Google Classroom" },
       { n: 2, title: "Arduino Foundations", migrated: true, path: "ec/unit-2/index.html", badge: ["Circuit Editor", "Google Classroom"] },
       { n: 3, title: "Outputs: Light, Sound, and Motion", migrated: true, path: "ec/unit-3/index.html", badge: ["Circuit Editor", "Google Classroom"] },
-      { n: 4, title: "Intro to C++", migrated: true, path: "ec/unit-4/index.html", badge: "Codecademy" },
-      { n: 5, title: "Intro to Arduino", migrated: true, path: "ec/unit-9/index.html", badge: "CodeHS" },
-      { n: 6, title: "Sensors — Program Control with Arduino", migrated: true, path: "ec/unit-13/index.html", badge: "CodeHS" },
-      { n: 7, title: "Advanced Arduino", migrated: true, path: "ec/unit-18/index.html", badge: "CodeHS" },
-      { n: 8, title: "Final Exam", migrated: true, path: "ec/unit-19/index.html", badge: "CodeHS" }
+      { n: 4, title: "Sensors", migrated: true, path: "ec/new-unit-4/index.html", badge: "Google Classroom" },
+      { n: 5, title: "Motors", migrated: true, path: "ec/new-unit-5/index.html", badge: "Google Classroom" },
+      { n: 6, title: "How Devices Talk", migrated: true, path: "ec/new-unit-6/index.html", badge: "Google Classroom" },
+      { n: 7, title: "Cloud, Privacy and Security", migrated: true, path: "ec/new-unit-7/index.html", badge: "Google Classroom" },
+      { n: 8, title: "State Machines and Programming Words", migrated: true, path: "ec/new-unit-8/index.html", badge: "Google Classroom" },
+      { n: 9, title: "Fixing Problems", migrated: true, path: "ec/new-unit-9/index.html", badge: "Google Classroom" },
+      { n: 10, title: "Final Project", migrated: true, path: "ec/new-unit-10/index.html", badge: "Google Classroom" }
     ]
   }
 ];
