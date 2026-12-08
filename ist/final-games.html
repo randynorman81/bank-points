@@ -66,6 +66,9 @@
   .pick label{display:flex;gap:8px;padding:4px 2px;align-items:flex-start}
   .pick h4{margin:10px 0 2px;color:var(--gold)}
   .pick h4 button{padding:2px 10px;font-size:13px}
+  .goals{border-color:var(--gold)}
+  .goal{margin:10px 0}
+  .goal span{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}
   .confetti{position:fixed;top:-20px;font-size:24px;pointer-events:none;animation:fall 2.4s linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
   @media(max-width:640px){.cards{grid-template-columns:repeat(3,1fr)}.choices{grid-template-columns:1fr}.flip{font-size:12px;min-height:106px;padding:5px}.tile{font-size:14px;padding:8px}.cols{grid-template-columns:1fr 1.4fr;gap:8px}}
@@ -78,7 +81,7 @@
   <h1>&#127942; IST Final Review Games</h1>
   <div id="app"><p class="sub">Loading&hellip;</p></div>
 </main>
-<script src="final-cards.js?v=2"></script>
+<script src="final-cards.js?v=3"></script>
 <script>
 "use strict";
 const CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com";
@@ -125,7 +128,7 @@ function flush(closing) {
   if (closing && navigator.sendBeacon && navigator.sendBeacon("/api/istfinal", JSON.stringify(body))) return;
   queue = queue.then(async () => {
     for (let i = 0; i < 3; i++) {
-      try { const r = await api(body); if (r.needLogin) signOut(r.error); if (!r.error || r.needLogin) return; } catch (e) {}
+      try { const r = await api(body); if (r.needLogin) signOut(r.error); if (r.bonus && me) gotBonus(r.bonus); if (!r.error || r.needLogin) return; } catch (e) {}
       await new Promise(done => setTimeout(done, 2000));
     }
   });
@@ -196,6 +199,31 @@ function choicesFor(card) {
   return shuffle([card].concat(others.slice(0, 3)));
 }
 
+/* ---------- final exam bonuses ---------- */
+const matched = game => CARDS.filter(c => seenIn(c, game)).length;
+const BONUS = { memory: "Memory Match", speed: "Speed Match", quiz: "Quiz Streak" };
+function gotBonus(bonus) {
+  const fresh = Object.keys(bonus).filter(k => !(me.bonus || {})[k]);
+  me.bonus = bonus;
+  if (fresh.length) { win(); confetti(); alert("You earned 3 points on your final exam for " + fresh.map(k => BONUS[k]).join(" and ") + "! It is saved for Mr. Norman."); }
+}
+const progress = game => game === "quiz" ? "🔥 In a row: " + me.streak + " / " + me.goal : "🏅 Study guide matched: " + matched(game) + " / " + CARDS.length;
+function goals() {
+  const box = el("div", "panel goals");
+  box.append(el("h2", "", "🎓 Earn up to 9 points on your final exam"), el("p", "sub", "You must be signed in. Your progress is saved."));
+  const goal = (key, how, have, need, note) => {
+    const done = (me.bonus || {})[key], row = el("div", "goal"), top = el("span"), bar = el("div", "bar"), fill = el("i");
+    top.append(el("b", "", (done ? "✅ " : "") + "+3 " + BONUS[key] + ": " + how), el("b", "", done ? "Earned!" : have + " / " + need));
+    fill.style.width = (done ? 100 : Math.min(100, have / need * 100)) + "%"; bar.append(fill); row.append(top, bar);
+    if (note) row.append(el("small", "", note));
+    box.append(row);
+  };
+  goal("memory", "match the whole study guide", matched("memory"), CARDS.length);
+  goal("speed", "match the whole study guide", matched("speed"), CARDS.length);
+  goal("quiz", me.goal + " right in a row", me.streak, me.goal, "Pick the topic \"Everything\". One wrong answer starts the count over. Your best so far: " + me.best + ".");
+  return box;
+}
+
 /* ---------- shared screens ---------- */
 function stop() { clearInterval(timer); timer = null; run++; }
 function hud(parts) { const h = el("div", "hud"); parts.forEach(p => h.appendChild(p)); return h; }
@@ -225,7 +253,7 @@ function menu() {
   game("⚡", "Speed Match", "Race the clock to connect pairs.", "speed", speed);
   game("🔥", "Quiz Streak", "Multiple choice. Streak bonuses, 3 lives.", "quiz", () => quiz("quiz"));
   game("🌎", "Real World", "Match everyday examples and analogies to ideas.", "real", () => quiz("real"));
-  app.replaceChildren(row, el("p", "sub", "You got " + mastered + " of " + list.length + " facts right on your last try."), bar, grid);
+  app.replaceChildren(row, el("p", "sub", "You got " + mastered + " of " + list.length + " facts right on your last try."), bar, goals(), grid);
 }
 
 /* ---------- flash cards ---------- */
@@ -311,10 +339,10 @@ function memory() {
   stop(); begin("memory", topicName()); const mine = run;
   const pairs = pick(6, "memory");
   const deck = shuffle(pairs.flatMap(c => [{ c, text: c.term, term: true }, { c, text: c.mean }]));
-  const tries = el("div"), found = el("div"), time = el("div"), msg = el("div", "msg"), grid = el("div", "cards");
+  const tries = el("div"), found = el("div"), time = el("div"), msg = el("div", "msg"), grid = el("div", "cards"), total = el("div");
   let open = [], n = 0, matched = 0, seconds;
   const missed = new Set(), seen = new Set();
-  const show = () => { tries.textContent = "Tries: " + n; found.textContent = "Pairs: " + matched + " / " + pairs.length; };
+  const show = () => { total.textContent = progress("memory"); tries.textContent = "Tries: " + n; found.textContent = "Pairs: " + matched + " / " + pairs.length; };
   const flip = (b, fn) => { b.classList.add("turn"); setTimeout(() => { fn(); b.classList.remove("turn"); }, 140); };
   const side = (card, term) => card.c.id + (term ? "t" : "m");
   deck.forEach((card, i) => {
@@ -334,13 +362,13 @@ function memory() {
         if (hit) { x.b.className = y.b.className = "flip done"; x.b.disabled = y.b.disabled = true; matched++; answer(x.card.c, !missed.has(x.card.c)); good(); msg.textContent = "✅ " + x.card.c.term + ": " + x.card.c.mean; }
         else { [x.b, y.b].forEach(c => flip(c, () => { c.className = "flip down turn"; c.textContent = "?"; c.setAttribute("aria-label", "Hidden card"); })); bad(); msg.textContent = "Not a match. Remember where they are!"; }
         open = []; show();
-        if (matched === pairs.length) { const t = seconds(); finish("🃏", "You matched them all!", [n + " tries in " + t + " seconds.", covered("memory")], memory, n, [...missed]); }
+        if (matched === pairs.length) { const t = seconds(); finish("🃏", "You matched them all!", [n + " tries in " + t + " seconds.", progress("memory")], memory, n, [...missed]); }
       }, hit ? 500 : 1500);
       show();
     };
     grid.append(b);
   });
-  app.replaceChildren(backRow(memory), hud([tries, found, time]), grid, msg);
+  app.replaceChildren(backRow(memory), hud([total]), hud([tries, found, time]), grid, msg);
   seconds = clock(time); show();
 }
 
@@ -348,10 +376,10 @@ function memory() {
 function speed() {
   stop(); begin("speed", topicName()); const mine = run;
   const size = 5, all = pick(15, "speed"), rounds = Math.ceil(all.length / size);
-  const roundBox = el("div"), time = el("div"), missBox = el("div"), msg = el("div", "msg"), board = el("div", "cols");
+  const roundBox = el("div"), time = el("div"), missBox = el("div"), msg = el("div", "msg"), board = el("div", "cols"), total = el("div");
   let round = 0, left = 0, misses = 0, chosen = null, seconds;
   const missed = new Set();
-  const show = () => { roundBox.textContent = "Round " + (Math.min(round, rounds - 1) + 1) + " / " + rounds; missBox.textContent = "Misses: " + misses + " (+3s each)"; };
+  const show = () => { total.textContent = progress("speed"); roundBox.textContent = "Round " + (Math.min(round, rounds - 1) + 1) + " / " + rounds; missBox.textContent = "Misses: " + misses + " (+3s each)"; };
   function deal() {
     const set = all.slice(round * size, (round + 1) * size); left = set.length; chosen = null;
     const terms = el("div"), means = el("div");
@@ -359,54 +387,86 @@ function speed() {
     shuffle(set).forEach(c => { const b = btn("tile", c.mean, () => {
       if (!chosen) { msg.textContent = "Tap a term on the left first."; return; }
       if (chosen.c === c) {
-        good(); answer(c, !missed.has(c)); [chosen.b, b].forEach(x => { x.className = "tile done"; x.disabled = true; }); chosen = null; msg.textContent = "✅ Nice!";
+        good(); answer(c, !missed.has(c)); show(); [chosen.b, b].forEach(x => { x.className = "tile done"; x.disabled = true; }); chosen = null; msg.textContent = "✅ Nice!";
         if (--left === 0) {
-          if (++round === rounds) { const t = seconds() + misses * 3; finish("⚡", "Finished!", ["Your time: " + t + " seconds (" + misses + " misses).", covered("speed")], speed, t, [...missed]); }
+          if (++round === rounds) { const t = seconds() + misses * 3; finish("⚡", "Finished!", ["Your time: " + t + " seconds (" + misses + " misses).", progress("speed")], speed, t, [...missed]); }
           else { show(); setTimeout(() => { if (mine === run) deal(); }, 500); }
         }
       } else { misses++; missed.add(chosen.c); bad(); show(); msg.textContent = "❌ Try again."; b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); setTimeout(() => b.classList.remove("no"), 400); }
     }); means.append(b); });
     board.replaceChildren(terms, means); show(); msg.textContent = "Tap a term, then its meaning.";
   }
-  app.replaceChildren(backRow(speed), hud([roundBox, time, missBox]), board, msg);
+  app.replaceChildren(backRow(speed), hud([total]), hud([roundBox, time, missBox]), board, msg);
   seconds = clock(time); deal();
 }
 
 /* ---------- quiz streak and real world ---------- */
+let away = false;
+document.addEventListener("visibilitychange", () => { if (document.hidden) away = true; });
+// Quiz Streak on "Everything" is the bonus run: the server picks and grades each question.
 function quiz(kind) {
   stop(); begin(kind, topicName()); const mine = run;
-  const list = pick(15, kind), missed = [];
+  const ranked = kind === "quiz" && topic === "all";
+  const list = ranked ? Array(15).fill(null) : pick(15, kind), missed = [];
   let i = 0, score = 0, streak = 0, lives = 3, right = 0;
-  function ask() {
-    const card = list[i];
-    // quiz alternates "which term" and "what does it mean"; real world gives an example to name
-    const byMeaning = kind === "quiz" && i % 2 === 1;
+  function offline() {
+    const box = el("div", "end"); box.append(el("p", "", "Could not reach the server. Your streak is safe."), btn("on", "Try again", () => { if (mine === run) ask(); }), btn("", "All games", menu));
+    app.replaceChildren(box);
+  }
+  async function ask() {
+    let card = list[i], options, byMeaning = false;
+    if (ranked) {
+      let r;
+      try { r = await call("quizNext"); } catch (e) { r = {}; }
+      if (mine !== run) return;
+      if (r.needLogin) return signOut(r.error);
+      if (!r.q) return offline();
+      card = BY[r.q.id]; byMeaning = r.q.by; options = r.q.ids.map(id => BY[id]);
+      if (!card || options.some(o => !o)) return offline();
+    } else {
+      // quiz alternates "which term" and "what does it mean"; real world gives an example to name
+      byMeaning = kind === "quiz" && i % 2 === 1; options = choicesFor(card);
+    }
+    away = false;
     const prompt = kind === "real" ? card.real : byMeaning ? card.term : card.mean;
     const lead = kind === "real" ? "Which idea is this example or analogy about?" : byMeaning ? "What does this mean or do?" : "Which one is being described?";
     const face = c => byMeaning ? c.mean : c.term;
     const bar = el("div", "bar"), fill = el("i"); fill.style.width = (i / list.length * 100) + "%"; bar.append(fill);
-    const stats = [el("div", "", "Score: " + score), el("div", "", "🔥 Streak: " + streak), el("div", "", "❤️".repeat(lives)), el("div", "", (i + 1) + " / " + list.length)];
+    const inRow = () => ranked ? progress("quiz") : "🔥 Streak: " + streak;
+    const stats = [el("div", "", "Score: " + score), el("div", "", inRow()), el("div", "", "❤️".repeat(lives)), el("div", "", (i + 1) + " / " + list.length)];
     const msg = el("div", "msg"), box = el("div", "choices"), next = el("div", "row"), q = el("div", "q");
     q.append(el("small", "", lead), document.createTextNode(prompt));
-    const options = choicesFor(card);
     options.forEach(opt => {
-      const b = btn("choice", face(opt), () => {
-        [...box.children].forEach((c, n) => { c.disabled = true; if (options[n] === card) c.classList.add("yes"); });
-        answer(card, opt === card);
-        if (opt === card) {
+      const b = btn("choice", face(opt), async () => {
+        [...box.children].forEach(c => { c.disabled = true; });
+        let ok = opt === card;
+        if (ranked) {
+          msg.textContent = "Checking…";
+          let r;
+          try { r = await call("quizAnswer", { qid: card.id, pick: opt.id, away }); } catch (e) { r = {}; }
+          if (mine !== run) return;
+          if (r.needLogin) return signOut(r.error);
+          if (r.stale) return ask();
+          if (!r.ok) return offline();
+          ok = r.right; me.streak = r.streak; me.best = r.best; gotBonus(r.bonus);
+        }
+        [...box.children].forEach((c, n) => { if (options[n] === card) c.classList.add("yes"); });
+        answer(card, ok);
+        if (ok) {
           streak++; right++; const gain = 100 + Math.min(streak - 1, 5) * 25; score += gain; good();
           msg.textContent = "✅ +" + gain + (kind === "real" ? "  " + card.term + ": " + card.mean : streak >= 3 ? "  🔥 " + streak + " in a row!" : "");
           if (streak % 5 === 0) confetti();
         } else { b.classList.add("no"); streak = 0; lives--; bad(); missed.push(card); msg.textContent = "❌ " + card.term + ": " + card.mean; }
-        stats[0].textContent = "Score: " + score; stats[1].textContent = "🔥 Streak: " + streak; stats[2].textContent = lives ? "❤️".repeat(lives) : "💔";
+        stats[0].textContent = "Score: " + score; stats[1].textContent = inRow(); stats[2].textContent = lives ? "❤️".repeat(lives) : "💔";
         if (session) { session.score = score; session.dirty = true; }
         const over = lives === 0 || i === list.length - 1;
-        const go = btn("on", over ? "See results" : "Next →", () => { if (mine !== run) return; if (over) finish(lives ? "🏆" : "💪", lives ? "You made it!" : "Out of lives!", [score + " points", right + " correct", covered(kind)], () => quiz(kind), score, missed); else { i++; ask(); } });
+        const go = btn("on", over ? "See results" : "Next →", () => { if (mine !== run) return; if (over) finish(lives ? "🏆" : "💪", lives ? "You made it!" : "Out of lives!", [score + " points", right + " correct", ranked ? progress("quiz") + " (keeps going next round)" : covered(kind)], () => quiz(kind), score, missed); else { i++; ask(); } });
         next.append(go); go.focus();
       });
       box.append(b);
     });
-    app.replaceChildren(backRow(() => quiz(kind)), hud(stats), bar, q, box, msg, next);
+    const note = kind === "quiz" && !ranked ? el("p", "sub", "Practice only. Pick the topic \"Everything\" to count toward the bonus.") : "";
+    app.replaceChildren(backRow(() => quiz(kind)), hud(stats), note, bar, q, box, msg, next);
   }
   ask();
 }

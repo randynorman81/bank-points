@@ -257,5 +257,5 @@ LESSONS.forEach(function (l) {
   TITLES[l[0]] = l[1];
   l[2].forEach(function (r, i) { CARDS.push({ id: l[0] + "-" + (i + 1), lesson: l[0], unit: l[0].charAt(0), group: r[0], term: r[1], mean: r[2], real: r[3] }); });
 });
-window.IST_FINAL = { cards: CARDS, titles: TITLES, lessons: LESSONS.map(function (l) { return l[0]; }) };
+(typeof window !== "undefined" ? window : globalThis).IST_FINAL = { cards: CARDS, titles: TITLES, lessons: LESSONS.map(function (l) { return l[0]; }) };
 })();

@@ -1,4 +1,5 @@
 import { getStore } from "@netlify/blobs";
+import "../../ist/final-cards.js";   // sets IST_FINAL: the same cards the games use
 
 // IST FINAL REVIEW GAMES backend (ist/final-games.html, dashboard ist/final-games-teacher.html).
 //   - Students sign in once with their school Google account; the server then hands out its own 12 hour key,
@@ -13,6 +14,11 @@ const TEACHER_EMAILS = ["randy.norman@socialcircleschools.org"];
 const PERIODS = ["3A", "3B", "4A"];
 const GAMES = ["flash", "memory", "speed", "quiz", "real"];
 const KEY_HOURS = 12;
+const STREAK_GOAL = 50;   // quiz answers in a row for the bonus
+const cards = () => globalThis.IST_FINAL.cards;
+const cardById = (id) => cards().find((c) => c.id === id);
+const newQuiz = () => ({ streak: 0, best: 0, used: [], secs: [], away: 0, pending: null });
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const store = () => getStore({ name: "ist-final", consistency: "strong" });
 const enc = (s) => encodeURIComponent(s);
 const now = () => new Date().toISOString();
@@ -53,7 +59,7 @@ async function update(email, fn) {
   }
   throw new Error("Busy, please try again");
 }
-const publicState = (doc) => ({ ok: true, email: doc.email, name: doc.name, period: doc.period, periods: PERIODS, cards: doc.cards, decks: doc.decks });
+const publicState = (doc) => ({ ok: true, email: doc.email, name: doc.name, period: doc.period, periods: PERIODS, cards: doc.cards, decks: doc.decks, bonus: doc.bonus || {}, streak: (doc.quiz || {}).streak || 0, best: (doc.quiz || {}).best || 0, goal: STREAK_GOAL });
 
 async function login(body) {
   const user = await verifyGoogleToken(body.credential);
@@ -106,7 +112,7 @@ const log = (body) => withKey(body, (d) => {
   if (batch === 1) day.rounds++;
   row.secs += secs; d.secs += secs; day.secs += secs;
   for (const ev of (Array.isArray(body.events) ? body.events : []).slice(0, 200)) {
-    const c = cardId(ev && ev[0]); if (!c) continue;
+    const c = cardId(ev && ev[0]); if (!c || !cardById(c)) continue;
     if (!d.cards[c] && Object.keys(d.cards).length >= 600) continue;
     const ok = ev[1] ? 1 : 0, rec = d.cards[c] || (d.cards[c] = { r: 0, w: 0, g: {} });
     rec[ok ? "r" : "w"]++; rec.g[game] = (rec.g[game] || 0) + 1; rec.last = ok; rec.at = now();
@@ -116,6 +122,40 @@ const log = (body) => withKey(body, (d) => {
   if (s.done) row.done = true;
   const keep = Object.keys(d.days).sort().slice(-200);
   d.days = Object.fromEntries(keep.map((k) => [k, d.days[k]]));
+  // Matching bonuses: every study guide card has been matched in that game.
+  d.bonus = d.bonus || {};
+  for (const g of ["memory", "speed"]) if (!d.bonus[g] && cards().every((c) => d.cards[c.id] && d.cards[c.id].g[g])) d.bonus[g] = now();
+  return { reply: (doc) => ({ ok: true, bonus: doc.bonus }) };
+});
+
+// The 50-in-a-row streak is run by the server: it picks each question, keeps it until it is answered
+// (so a hard one cannot be skipped by leaving) and grades the answer itself.
+const quizNext = (body) => withKey(body, (d) => {
+  const q = d.quiz || (d.quiz = newQuiz());
+  if (!q.pending || !q.pending.ids.every(cardById)) {
+    const seen = (c) => ((d.cards[c.id] || {}).g || {}).quiz || 0;
+    const pool = shuffle(cards().filter((c) => q.used.indexOf(c.id) < 0)).sort((a, b) => seen(a) - seen(b));
+    const card = pool[0] || cards()[0];
+    const others = shuffle(cards().filter((c) => c.group === card.group && c.id !== card.id)).slice(0, 3);
+    q.pending = { id: card.id, by: Math.random() < 0.5, ids: shuffle([card].concat(others)).map((c) => c.id), at: Date.now() };
+  }
+  const { id, by, ids } = q.pending;
+  return { reply: () => ({ ok: true, q: { id, by, ids } }) };
+});
+const quizAnswer = (body) => withKey(body, (d) => {
+  const q = d.quiz, p = q && q.pending;
+  if (!p || p.id !== body.qid) return { stop: true, reply: () => ({ ok: true, stale: true }) };
+  const right = body.pick === p.id;
+  d.bonus = d.bonus || {};
+  q.pending = null;
+  if (right) {
+    q.streak++; q.used.push(p.id); q.secs.push(Math.round((Date.now() - p.at) / 100) / 10);
+    if (body.away) q.away++;
+    q.best = Math.max(q.best, q.streak);
+    if (q.streak >= STREAK_GOAL && !d.bonus.quiz) { d.bonus.quiz = now(); d.quizProof = { secs: q.secs.slice(-STREAK_GOAL), away: q.away }; }
+    if (q.used.length >= cards().length) q.used = [];
+  } else Object.assign(q, { streak: 0, used: [], secs: [], away: 0 });
+  return { reply: (doc) => ({ ok: true, right, streak: doc.quiz.streak, best: doc.quiz.best, bonus: doc.bonus }) };
 });
 
 const saveDecks = (body) => withKey(body, (d) => {
@@ -148,7 +188,7 @@ export default async (req) => {
     if (req.method !== "POST") return ok({ error: "Unsupported method" });
     let body; try { body = await req.json(); } catch (e) { return ok({ error: "Malformed request" }); }
     if (body.action === "adminAll") return ok(isAdmin(body) ? await adminAll() : { error: "Invalid PIN" });
-    const run = { login, me, setPeriod, log, saveDecks }[body.action];
+    const run = { login, me, setPeriod, log, saveDecks, quizNext, quizAnswer }[body.action];
     return ok(run ? await run(body) : { error: "Unknown action" });
   } catch (err) { return new Response(JSON.stringify({ error: "Server error: " + err.message }), { status: 500, headers: JSON_HEADERS }); }
 };
