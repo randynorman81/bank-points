@@ -28,6 +28,10 @@
   .menu .ico{font-size:46px;display:block}
   .menu strong{display:block;font-size:21px;margin:6px 0}
   .menu span{color:var(--soft);display:block}
+  .menu button.points{border:4px solid var(--good);box-shadow:0 0 18px rgba(46,204,113,.55)}
+  .menu button.points:hover{border-color:var(--good)}
+  .menu b{display:inline-block;background:var(--good);color:#06240f;border-radius:99px;padding:3px 12px;margin-bottom:8px;font-size:14px}
+  .menu small{display:block;margin-top:8px;font-size:14px}
   .menu em{display:block;margin-top:8px;color:var(--gold);font-style:normal;font-size:14px}
   .hud{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0}
   .hud div{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700}
@@ -247,7 +251,12 @@ function menu() {
   const list = inTopic(), mastered = list.filter(c => rec(c).last === 1).length;
   const bar = el("div", "bar"), fill = el("i"); fill.style.width = (mastered / list.length * 100) + "%"; bar.append(fill);
   const grid = el("div", "menu");
-  const game = (icon, name, about, id, fn) => { const b = btn("", undefined, fn); b.append(el("span", "ico", icon), el("strong", "", name), el("span", "", about), el("em", "", covered(id))); grid.append(b); };
+  const game = (icon, name, about, id, fn) => { const b = btn("", undefined, fn); b.append(el("span", "ico", icon), el("strong", "", name), el("span", "", about), el("em", "", covered(id))); grid.append(b);
+    const how = { memory: "Match all " + CARDS.length + " study guide facts", speed: "Match all " + CARDS.length + " study guide facts", quiz: "Get " + me.goal + " right in a row (topic: Everything)" }[id];
+    if (!how) return;
+    const done = (me.bonus || {})[id];
+    b.classList.add("points"); b.prepend(el("b", "", done ? "✅ +3 points earned" : "⭐ +3 final exam points"));
+    b.append(el("small", "", how)); };
   game("📚", "Flash Cards", "Vocab and definitions. Build your own decks.", "flash", decks);
   game("🃏", "Memory Match", "Flip cards to pair terms with meanings.", "memory", memory);
   game("⚡", "Speed Match", "Race the clock to connect pairs.", "speed", speed);
