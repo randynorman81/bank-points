@@ -1,0 +1,202 @@
+/* Records the HTML-links walkthrough clips.
+   Each clip is rendered frame by frame from stage.html (so the typing is smooth and the same
+   every time), then encoded to H.264 MP4 for the site.
+   usage: node tools/videos/html-links/record.mjs [clip ...]   (no arguments = all six) */
+import { spawn } from 'node:child_process';
+import http from 'node:http';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '../../..');
+const OUT = path.join(ROOT, 'ist/downloads/videos/html-links');
+const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const FPS = 30;
+const WIDTH = 1440;
+const HEIGHT = 810;
+
+const SLUGS = {
+  '1': '1-your-first-link',
+  '2': '2-same-tab-or-new-tab',
+  '3': '3-link-to-your-own-page',
+  '4': '4-make-anything-a-link',
+  '5': '5-make-a-picture-a-link',
+  '6': '6-link-text-that-works'
+};
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml'
+};
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const run = (cmd, args) => new Promise((resolve, reject) => {
+  const p = spawn(cmd, args, { stdio: ['ignore', 'ignore', 'pipe'] });
+  let err = '';
+  p.stderr.on('data', (d) => { err += d; });
+  p.on('close', (code) => (code === 0 ? resolve() : reject(new Error(cmd + ' failed: ' + err.slice(-800)))));
+});
+
+/* a very small static server, so the stage and its picture load over http like the real site */
+function serve() {
+  return new Promise((resolve) => {
+    const server = http.createServer(async (req, res) => {
+      const url = new URL(req.url, 'http://127.0.0.1');
+      const file = path.join(ROOT, decodeURIComponent(url.pathname));
+      if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+      try {
+        const body = await fs.readFile(file);
+        res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
+        res.end(body);
+      } catch {
+        res.writeHead(404).end('not found');
+      }
+    });
+    server.on('error', (e) => { throw e; });
+    server.listen(0, '127.0.0.1', () => resolve(server));
+  });
+}
+
+async function main() {
+  const wanted = process.argv.slice(2).filter((a) => SLUGS[a]);
+  const clips = wanted.length ? wanted : Object.keys(SLUGS);
+
+  await fs.mkdir(OUT, { recursive: true });
+  const server = await serve();
+  const origin = `http://127.0.0.1:${server.address().port}`;
+
+  const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'qa-link-video-profile-'));
+  const chrome = spawn(CHROME, [
+    '--headless=new',
+    '--remote-debugging-port=0',
+    `--user-data-dir=${profile}`,
+    '--no-first-run', '--no-default-browser-check', '--hide-scrollbars',
+    '--force-device-scale-factor=1', '--disable-gpu', 'about:blank'
+  ], { stdio: 'ignore' });
+
+  let info, devPort;
+  for (let i = 0; i < 150 && !info; i++) {
+    try {
+      if (!devPort) {
+        const raw = await fs.readFile(path.join(profile, 'DevToolsActivePort'), 'utf8');
+        devPort = raw.split('\n')[0].trim();
+      }
+      info = await (await fetch(`http://127.0.0.1:${devPort}/json/version`)).json();
+    } catch { await sleep(100); }
+  }
+  if (!info) { chrome.kill(); server.close(); throw new Error('Chrome did not start'); }
+
+  const ws = new WebSocket(info.webSocketDebuggerUrl);
+  await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
+  let seq = 0;
+  const pending = new Map();
+  ws.onmessage = (ev) => {
+    const m = JSON.parse(ev.data);
+    if (m.id && pending.has(m.id)) {
+      const [res, rej] = pending.get(m.id);
+      pending.delete(m.id);
+      m.error ? rej(new Error(JSON.stringify(m.error))) : res(m.result);
+    }
+  };
+  const send = (method, params = {}, sessionId) => new Promise((res, rej) => {
+    const id = ++seq;
+    pending.set(id, [res, rej]);
+    ws.send(JSON.stringify({ id, method, params, sessionId }));
+  });
+
+  const created = await send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await send('Target.attachToTarget', { targetId: created.targetId, flatten: true });
+  await send('Page.enable', {}, sessionId);
+  await send('Runtime.enable', {}, sessionId);
+  await send('Emulation.setDeviceMetricsOverride',
+    { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: false }, sessionId);
+
+  const evaluate = async (expression) => {
+    const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, sessionId);
+    if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails).slice(0, 600));
+    return r.result.value;
+  };
+  const shoot = async () => (await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false }, sessionId)).data;
+  const waitFor = async (expr, ms = 15000) => {
+    const started = Date.now();
+    while (Date.now() - started < ms) {
+      try { if (await evaluate(expr)) return true; } catch { /* page still loading */ }
+      await sleep(80);
+    }
+    throw new Error('timed out waiting for ' + expr);
+  };
+
+  const summary = [];
+  try {
+    for (const id of clips) {
+      const url = `${origin}/tools/videos/html-links/stage.html?clip=${id}`;
+      await send('Page.navigate', { url }, sessionId);
+      await waitFor('window.__ready === true && typeof window.renderAt === "function"');
+      await evaluate('document.fonts.ready.then(function () { return true; })');
+      await sleep(250);
+
+      const duration = await evaluate('window.__duration');
+      const posterMs = await evaluate('window.__poster');
+      const frames = Math.ceil((duration / 1000) * FPS);
+      const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'qa-linkvid-'));
+      let posterSaved = false;
+
+      for (let f = 0; f < frames; f++) {
+        const ms = (f / FPS) * 1000;
+        const changed = await evaluate(`window.renderAt(${ms.toFixed(1)})`);
+        if (changed) { await waitFor('window.__previewReady()'); await sleep(120); }
+        const png = await shoot();
+        const name = String(f).padStart(5, '0');
+        await fs.writeFile(path.join(tmp, `f${name}.png`), Buffer.from(png, 'base64'));
+        if (!posterSaved && ms >= posterMs) {
+          posterSaved = true;
+          await fs.writeFile(path.join(tmp, 'poster.png'), Buffer.from(png, 'base64'));
+        }
+      }
+
+      const slug = SLUGS[id];
+      const mp4 = path.join(OUT, slug + '.mp4');
+      await run('ffmpeg', [
+        '-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(tmp, 'f%05d.png'),
+        '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p',
+        '-movflags', '+faststart', mp4
+      ]);
+      await run('ffmpeg', [
+        '-y', '-loglevel', 'error', '-i', path.join(tmp, 'poster.png'), '-q:v', '3',
+        path.join(OUT, slug + '.jpg')
+      ]);
+      await fs.rm(tmp, { recursive: true, force: true });
+
+      /* guard against a code line that runs off the right edge of the editor */
+      const fit = await evaluate(`(function () {
+        var box = document.getElementById('code');
+        var widest = 0;
+        Array.prototype.forEach.call(box.querySelectorAll('.src'), function (el) {
+          widest = Math.max(widest, el.scrollWidth);
+        });
+        return { widest: widest, room: box.clientWidth - 32 };
+      })()`);
+      if (fit.widest > fit.room + 1) console.log('WARNING clip ' + id + ': code line ' + fit.widest + 'px in ' + fit.room + 'px');
+
+      const { size } = await fs.stat(mp4);
+      summary.push({ clip: id, file: slug + '.mp4', seconds: +(duration / 1000).toFixed(1), frames, mb: +(size / 1048576).toFixed(2) });
+      console.log(JSON.stringify(summary[summary.length - 1]));
+    }
+  } finally {
+    try { ws.close(); } catch { /* ignore */ }
+    chrome.kill();
+    server.close();
+    for (let i = 0; i < 5; i++) {
+      try { await fs.rm(profile, { recursive: true, force: true }); break; } catch { await sleep(200); }
+    }
+  }
+  console.log('recorded ' + summary.length + ' clip(s) into ist/downloads/videos/html-links');
+}
+
+main().catch((e) => { console.error(e.message); process.exit(1); });

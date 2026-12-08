@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HTML links walkthrough stage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0B0E14; color: #E8ECF3;
+    font-family: Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .stage { height: 100%; display: grid; grid-template-rows: 64px minmax(0, 1fr) 122px; padding: 0 28px; }
+
+  header { display: flex; align-items: center; gap: 18px; border-bottom: 1px solid #26304A; min-width: 0; }
+  .kicker { font: 700 12px/1 "JetBrains Mono", monospace; letter-spacing: 0.15em; color: #FB923C;
+    background: rgba(251, 146, 60, 0.12); border: 1px solid rgba(251, 146, 60, 0.35);
+    padding: 8px 11px; border-radius: 6px; white-space: nowrap; }
+  .film { font: 800 23px/1 Manrope, sans-serif; letter-spacing: -0.01em; flex: 1; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meta { display: flex; align-items: center; gap: 16px; white-space: nowrap; }
+  .clipno, .count { font: 700 12px/1 "JetBrains Mono", monospace; letter-spacing: 0.13em; color: #93A0B8; }
+  .count { color: #FB923C; }
+
+  main { display: grid; grid-template-columns: 1.42fr 1fr; gap: 20px; padding: 20px 0; min-height: 0; }
+  .pane { background: #121722; border: 1px solid #26304A; border-radius: 14px; overflow: hidden;
+    display: flex; flex-direction: column; min-width: 0; min-height: 0; transition: border-color 0.2s; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; height: 40px;
+    padding: 0 16px; background: #171D2B; border-bottom: 1px solid #26304A;
+    font: 700 11.5px/1 "JetBrains Mono", monospace; letter-spacing: 0.12em; color: #93A0B8;
+    text-transform: uppercase; }
+  .head .file { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 2px; background: #FB923C; }
+  .mode { color: #34D399; }
+  .mode.off { color: #39496B; }
+
+  #code { flex: 1; margin: 0; padding: 15px 16px; overflow: hidden;
+    font: 400 18.5px/1.62 "JetBrains Mono", monospace; white-space: pre; tab-size: 2; }
+  .line { display: flex; gap: 16px; }
+  .num { width: 22px; text-align: right; color: #39496B; flex: none; }
+  .src { flex: 1; min-width: 0; white-space: pre; }
+  .p { color: #5B6A8C; }
+  .tn { color: #7DD3FC; }
+  .an { color: #FBBF24; }
+  .s { color: #86EFAC; }
+  .tx { color: #E8ECF3; }
+  .caret { display: inline-block; width: 10px; height: 22px; background: #FB923C;
+    vertical-align: -4px; border-radius: 1px; }
+
+  .pane.view { background: #171D2B; }
+  .pane.view.flash { border-color: rgba(251, 146, 60, 0.75); }
+  .bar { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 12px;
+    background: #0D1220; border-bottom: 1px solid #26304A; }
+  .dots { display: flex; gap: 5px; flex: none; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: #2B3550; }
+  .addr { flex: 1; min-width: 0; background: #121722; border: 1px solid #26304A; border-radius: 6px;
+    padding: 4px 9px; font: 500 12px/1.35 "JetBrains Mono", monospace; color: #93A0B8;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .frame { flex: 1; min-height: 0; background: #fff; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+
+  footer { border-top: 1px solid #26304A; display: grid; grid-template-columns: 84px 1fr;
+    gap: 18px; align-items: center; padding: 16px 0 18px; }
+  .capnum { font: 700 11px/1.2 "JetBrains Mono", monospace; letter-spacing: 0.13em; color: #FB923C;
+    border: 1px solid rgba(251, 146, 60, 0.35); background: rgba(251, 146, 60, 0.1);
+    border-radius: 6px; padding: 9px 6px; text-align: center; }
+  .cap { font: 600 21px/1.45 Manrope, sans-serif; color: #E8ECF3; }
+  .cap code { font: 500 0.9em "JetBrains Mono", monospace; background: #171D2B;
+    border: 1px solid #26304A; color: #FDA96B; padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
+  .cap b { color: #fff; }
+  .track { position: fixed; left: 0; right: 0; bottom: 0; height: 3px; background: #161D2B; }
+  .fill { height: 100%; width: 0; background: #FB923C; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header>
+    <span class="kicker">HTML &middot; LESSON 3.9</span>
+    <span class="film" id="film"></span>
+    <span class="meta"><span class="clipno" id="clipno"></span><span class="count" id="count"></span></span>
+  </header>
+  <main>
+    <section class="pane">
+      <div class="head"><span class="file"><span class="dot"></span><span id="addr-left">index.html</span></span><span class="mode" id="mode">EDITING</span></div>
+      <pre id="code"></pre>
+    </section>
+    <section class="pane view" id="view">
+      <div class="head"><span>Your page</span><span class="mode">LIVE</span></div>
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="addr" id="addr">index.html</span></div>
+      <div class="frame"><iframe id="prev" title="preview"></iframe></div>
+    </section>
+  </main>
+  <footer>
+    <div class="capnum" id="capnum">START</div>
+    <div class="cap" id="cap"></div>
+  </footer>
+  <div class="track"><div class="fill" id="fill"></div></div>
+</div>
+<script src="clips.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var id = q.get('clip') || '1';
+  var clip = window.CLIPS[id];
+  if (!clip) { document.body.textContent = 'No clip ' + id; return; }
+  var by = function (i) { return document.getElementById(i); };
+  var film = by('film'), count = by('count'), clipno = by('clipno'), codeEl = by('code'),
+    capEl = by('cap'), capnumEl = by('capnum'), fill = by('fill'), prev = by('prev'),
+    addr = by('addr'), addrLeft = by('addr-left'), modeEl = by('mode'), view = by('view');
+
+  var total = Object.keys(window.CLIPS).length;
+  film.textContent = clip.title;
+  clipno.textContent = 'CLIP ' + id + ' / ' + total;
+  addr.textContent = clip.file;
+  addrLeft.textContent = clip.file;
+
+  var LEAD = 950, SPEED = 26, PAUSE = 620, HOLD = 1500, INTRO = 2600, TAIL = 3600;
+  var events = [], t = INTRO;
+  clip.steps.forEach(function (step, i) {
+    var start = t;
+    var typeStart = start + (step.lead != null ? step.lead : LEAD);
+    var marks = [], ct = typeStart;
+    String(step.insert || '').split('').forEach(function (ch) {
+      marks.push(ct);
+      ct += (step.speed || SPEED);
+      if (ch === '\n') ct += 210;
+      else if (ch === '>') ct += 45;
+    });
+    var typedEnd = marks.length ? ct : typeStart + 400;
+    var previewAt = typedEnd + (step.pause != null ? step.pause : PAUSE);
+    var end = previewAt + (step.hold != null ? step.hold : HOLD);
+    events.push({ i: i, step: step, start: start, marks: marks, typedEnd: typedEnd, previewAt: previewAt, end: end });
+    t = end;
+  });
+  var outroAt = t;
+  var duration = t + (clip.tail || TAIL);
+  window.__duration = duration;
+
+  var fullCode = clip.base;
+  events.forEach(function (e) { fullCode += (e.step.insert || ''); });
+  var codeAt = [clip.base];
+  events.forEach(function (e) { codeAt.push(codeAt[codeAt.length - 1] + (e.step.insert || '')); });
+
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function hlLine(src) {
+    var out = '', i = 0;
+    while (i < src.length) {
+      var lt = src.indexOf('<', i);
+      if (lt < 0) { out += '<span class="tx">' + esc(src.slice(i)) + '</span>'; break; }
+      if (lt > i) out += '<span class="tx">' + esc(src.slice(i, lt)) + '</span>';
+      if (src.slice(lt, lt + 2) === '<!') {
+        var dEnd = src.indexOf('>', lt);
+        if (dEnd < 0) { out += '<span class="p">' + esc(src.slice(lt)) + '</span>'; break; }
+        out += '<span class="p">' + esc(src.slice(lt, dEnd + 1)) + '</span>';
+        i = dEnd + 1;
+        continue;
+      }
+      var j = lt + 1, s = '<span class="p">&lt;</span>';
+      if (src[j] === '/') { s += '<span class="p">/</span>'; j++; }
+      var m = /^[a-zA-Z][\w-]*/.exec(src.slice(j));
+      if (m) { s += '<span class="tn">' + esc(m[0]) + '</span>'; j += m[0].length; }
+      while (j < src.length) {
+        var ch = src[j];
+        if (ch === '>') { s += '<span class="p">&gt;</span>'; j++; break; }
+        if (/\s/.test(ch)) { s += esc(ch); j++; continue; }
+        var a = /^[a-zA-Z-]+/.exec(src.slice(j));
+        if (a) {
+          s += '<span class="an">' + esc(a[0]) + '</span>';
+          j += a[0].length;
+          if (src[j] === '=') {
+            s += '<span class="p">=</span>'; j++;
+            var quote = src[j];
+            if (quote === '"' || quote === "'") {
+              var close = src.indexOf(quote, j + 1);
+              if (close < 0) { s += '<span class="s">' + esc(src.slice(j)) + '</span>'; j = src.length; }
+              else { s += '<span class="s">' + esc(src.slice(j, close + 1)) + '</span>'; j = close + 1; }
+            }
+          }
+          continue;
+        }
+        s += esc(ch); j++;
+      }
+      out += s;
+      i = j;
+    }
+    return out;
+  }
+
+  var shownPreview = null, lastPreviewAt = -1;
+  function setPreview(code, at) {
+    if (code === shownPreview) return false;
+    shownPreview = code;
+    lastPreviewAt = at;
+    prev.srcdoc = code;
+    return true;
+  }
+
+  function render(t) {
+    var idx = -1;
+    for (var k = 0; k < events.length; k++) if (t >= events[k].start) idx = k;
+
+    var code, caption, label;
+    if (idx < 0) {
+      code = clip.base; caption = clip.intro; label = 'START';
+    } else if (t >= outroAt) {
+      code = fullCode; caption = clip.outro; label = 'DONE';
+    } else {
+      var ev = events[idx], typed = 0;
+      for (var m = 0; m < ev.marks.length; m++) if (ev.marks[m] <= t) typed++;
+      code = codeAt[idx] + (ev.step.insert || '').slice(0, typed);
+      caption = ev.step.caption; label = 'STEP ' + (idx + 1);
+    }
+
+    capEl.innerHTML = caption;
+    capnumEl.textContent = label;
+    count.textContent = idx < 0 ? 'STEP 0 / ' + events.length
+      : (t >= outroAt ? 'DONE' : 'STEP ' + (idx + 1) + ' / ' + events.length);
+
+    var lines = code.split('\n');
+    var blink = Math.floor(t / 520) % 2 === 0;
+    var typing = idx >= 0 && t < events[idx].typedEnd;
+    var showCaret = !(t >= outroAt) && (typing || blink);
+    var rows = '';
+    for (var n = 0; n < lines.length; n++) {
+      var body = hlLine(lines[n]);
+      if (n === lines.length - 1 && showCaret) body += '<span class="caret"></span>';
+      rows += '<div class="line"><span class="num">' + (n + 1) + '</span><span class="src">' + (lines[n] ? '' : ' ') + body + '</span></div>';
+    }
+    codeEl.innerHTML = rows;
+    codeEl.scrollTop = codeEl.scrollHeight;
+
+    modeEl.textContent = typing ? 'EDITING' : 'SAVED';
+    modeEl.className = 'mode' + (typing ? '' : ' off');
+
+    var pIdx = -1;
+    for (var p = 0; p < events.length; p++) {
+      if (events[p].step.preview !== false && t >= events[p].previewAt) pIdx = p;
+    }
+    var pcode = pIdx < 0 ? clip.base : codeAt[pIdx + 1];
+    var pat = pIdx < 0 ? 0 : events[pIdx].previewAt;
+    var changed = setPreview(pcode, pat);
+
+    view.className = 'pane view' + (pat && t - pat < 800 ? ' flash' : '');
+
+    fill.style.width = Math.min(100, (t / duration) * 100).toFixed(2) + '%';
+    window.__poster = Math.round((events[Math.max(0, events.length - 2)].previewAt + 800));
+    return changed;
+  }
+
+  window.renderAt = function (ms) { return render(ms); };
+  window.__previewReady = function () {
+    try {
+      var d = prev.contentDocument;
+      if (!d || d.readyState !== 'complete') return false;
+      var imgs = d.images || [];
+      for (var i = 0; i < imgs.length; i++) if (!imgs[i].complete) return false;
+      return true;
+    } catch (e) { return true; }
+  };
+
+  window.renderAt(0);
+  var fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+  fontsReady.then(function () { render(0); window.__ready = true; });
+})();
+</script>
+</body>
+</html>
