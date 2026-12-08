@@ -1649,7 +1649,7 @@ function renderAssignment() {
 function updateProg() { /* the "steps checked off" counter and bar were removed on purpose */ }
 /* AP exam pseudocode blocks get a Copy pseudocode button: it copies the block as # comment lines (no indent, no lone braces, arrows as <-) so a student can paste it into the code box instead of typing the arrows and braces. Pseudocode only; Python code samples stay uncopyable. */
 function isPseudo(src) { return /←|^\s*(PROCEDURE |REPEAT |FOR EACH |DISPLAY\(|INPUT\()/m.test(String(src || "")); }
-function pseudoAsComments(src) { return String(src).split("\n").map(function (l) { return l.replace(/^\s+|\s+$/g, ""); }).filter(function (l) { return l && l !== "{" && l !== "}"; }).map(function (l) { return "# " + l.replace(/←/g, "<-"); }).join("\n"); }
+function pseudoAsComments(src) { return String(src).split("\n").map(function (l) { return l.replace(/^\s+|\s+$/g, ""); }).filter(function (l) { return l && l !== "{" && l !== "}"; }).map(function (l) { return "# " + l.replace(/←/g, "<-").replace(/≥/g, ">=").replace(/≤/g, "<=").replace(/≠/g, "!="); }).join("\n"); }
 $("assBody").addEventListener("click", function (e) {
   var btn = e.target.closest ? e.target.closest("button.pcopy") : null; if (!btn) return;
   var A = (window.PY_ASSIGN || {})[slot], b = A && A.blocks && A.blocks[+btn.getAttribute("data-pc")]; if (!b || !isPseudo(b.code)) return;

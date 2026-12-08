@@ -607,8 +607,10 @@ function quotesToComments(code) {
   }
   return lines.join("\n");
 }
+/* The exam symbols count the same as the typed ones in a comment line (pasted pseudocode). In real code they stay as typed: Python cannot run them. */
+const examSymbols = (code) => code.replace(/^[ 	]*#.*$/gm, (l) => l.replace(/≥/g, ">=").replace(/≤/g, "<=").replace(/≠/g, "!=").replace(/←/g, "<-"));
 function scoreCore(checks, code, output) {
-  code = quotesToComments(tidySpaces(code));
+  code = examSymbols(quotesToComments(tidySpaces(code)));
   /* unc: this assignment lets students comment out finished work, so a commented-out line of code still counts. Checks about code are scored on a copy with the comment marks stripped; checks about comments (their pattern has a #, or where is comments/notes) see the text as typed */
   const sp0 = splitCode(code), text0 = String(code || "");
   const uncOn = checks.some((c) => c.unc), codeU = uncOn ? code.split("\n").map((l) => l.replace(/^([ \t]*)#+[ \t]?/, "$1")).join("\n") : code;
