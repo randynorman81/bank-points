@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embedded Computing Final Study Guide</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#111;background:#f7f7f7;margin:0;line-height:1.55}
+  main{max-width:860px;margin:0 auto;padding:24px 16px 60px;background:#fff}
+  h1{margin:8px 0 4px;font-size:30px}
+  h2{margin:38px 0 4px;padding:8px 12px;background:#000;color:#fff;border-radius:8px;font-size:21px}
+  h3{margin:26px 0 6px;font-size:18px;border-bottom:2px solid #111;padding-bottom:3px}
+  ul{margin:6px 0;padding-left:22px}
+  li{margin:3px 0}
+  table{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}
+  th,td{border:1px solid #bbb;padding:5px 8px;text-align:left;vertical-align:top}
+  th{background:#eee}
+  code,pre{font-family:Consolas,Menlo,monospace;background:#f1f1f1;border-radius:4px}
+  code{padding:1px 4px;font-size:.93em}
+  pre{padding:10px 12px;overflow-x:auto;font-size:14px;white-space:pre-wrap}
+  .top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+  button{font:inherit;padding:6px 14px;border:1px solid #111;background:#fff;border-radius:6px;cursor:pointer}
+  @page{size:letter;margin:0.6in}
+  @media print{
+    section{break-inside:avoid}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{background:#fff;font-size:11pt;line-height:1.35}
+    main{max-width:none;margin:0;padding:0}
+    .top{display:none}
+    h1{font-size:20pt;margin:0 0 2pt}
+    h2{font-size:14pt;color:#000;background:#eee;border:1.5pt solid #000;margin:14pt 0 0;padding:4pt 8pt}
+    h2.newpage{break-before:page;margin-top:0}
+    h3{font-size:12pt;margin:10pt 0 4pt}
+    h2,h3{break-after:avoid}
+    table{font-size:10pt;margin:4pt 0;break-inside:avoid}
+    th,td{padding:2.5pt 6pt}
+    ul,p{margin:4pt 0}
+    li{margin:1pt 0;break-inside:avoid}
+    p,li{orphans:3;widows:3}
+    pre{font-size:9.5pt;padding:6pt 8pt;margin:4pt 0;break-inside:avoid;border:0.5pt solid #bbb}
+  }
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a href="../index.html">&larr; Home</a><button onclick="window.print()">Print</button></div>
+<h1>Embedded Computing Final Study Guide</h1>
+<p>Covers <strong>Unit 1: What Is an Embedded System?</strong>, <strong>Unit 2: Arduino Foundations</strong> and <strong>Unit 3: Outputs: Light, Sound, and Motion</strong>.</p>
+
+<h2>Unit 1: What Is an Embedded System?</h2>
+<section>
+<h3>1.1 Embedded systems</h3>
+<ul>
+<li>An <strong>embedded system</strong> is a computer built into a larger device to do <strong>one dedicated job</strong>, such as the control board in a microwave.</li>
+<li>The key question is not size or power. It is whether the job was fixed at design time, or whether a user can install any new software later.</li>
+<li>A <strong>microcontroller</strong> has the CPU, memory and input/output on one chip. A <strong>microprocessor</strong> is the CPU and needs separate memory and other chips around it.</li>
+<li>Embedded systems give up flexibility to get reliability, low cost, low power and predictable <strong>real-time</strong> behavior.</li>
+<li>Examples: microwave, washing machine, thermostat (home); pacemaker, insulin pump (medical); engine control, anti-lock brakes (cars); factory sensors (industry).</li>
+</ul>
+</section>
+<section>
+<h3>1.2 Forensic auditing and the Therac-25</h3>
+<ul>
+<li>A <strong>forensic audit</strong> answers two separate questions: what went wrong technically, and who is responsible.</li>
+<li>The <strong>Therac-25</strong> was a radiation therapy machine. From 1985 to 1987, at least six incidents gave massive overdoses (up to about 100 times too much), causing burns and deaths.</li>
+<li>It had a low-power electron beam and a high-power X-ray beam that was only safe with a beam spreader moved into place.</li>
+<li>If a fast operator corrected a setup mistake within about 8 seconds, the unspread high-power beam could fire.</li>
+</ul>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Safety-critical system</td><td>A failure can directly injure or kill</td></tr>
+<tr><td>Real-time system</td><td>Timing matters as much as the action; a correct answer too late is a failure</td></tr>
+<tr><td>Race condition</td><td>A bug where the result depends on which of two things happens first</td></tr>
+<tr><td>Hardware interlock</td><td>A physical safeguard that makes the danger impossible whatever the software does. Older Therac machines had one; the Therac-25 removed it</td></tr>
+<tr><td>Redundancy</td><td>More than one independent safety check for the same danger</td></tr>
+<tr><td>Single point of failure</td><td>One part that, if it fails, takes everything down with nothing to catch it</td></tr>
+<tr><td>Fail-safe</td><td>When something goes wrong, the system goes to a safe state. The Therac-25 was not fail-safe</td></tr>
+<tr><td>Firmware</td><td>Low-level software running directly on the hardware</td></tr>
+</table>
+</section>
+<section>
+<h3>1.3 Arduino, Raspberry Pi, IoT and careers</h3>
+<table>
+<tr><th></th><th>Arduino Uno</th><th>Raspberry Pi</th></tr>
+<tr><td>What it is</td><td>Microcontroller board</td><td>Single-board computer</td></tr>
+<tr><td>Operating system</td><td>None</td><td>Full OS, usually Linux</td></tr>
+<tr><td>Programs at once</td><td>One, forever</td><td>Many (multitasking)</td></tr>
+<tr><td>Start-up</td><td>Instant</td><td>Boots like a small laptop</td></tr>
+<tr><td>Best for</td><td>One dedicated task</td><td>Real computing, display, networking</td></tr>
+</table>
+<ul>
+<li><strong>Arduino</strong> also means the whole ecosystem: board designs, the free Arduino IDE and the community. The Uno is one board; its chip is the ATmega328P. The Raspberry Pi Pico is a microcontroller board, unlike the other Pis.</li>
+<li><strong>IoT (Internet of Things):</strong> embedded devices connected to a network to send or receive data, such as smart thermostats, fitness trackers and doorbells. Not every embedded system is IoT, and connecting one adds a way to be hacked.</li>
+<li><strong>Firmware developer:</strong> writes the low-level code for a specific chip. <strong>Embedded systems engineer:</strong> chooses the chip and makes the hardware and software work as one product.</li>
+</ul>
+</section>
+<section>
+<h3>1.4 GPS ankle monitors and the law</h3>
+<ul>
+<li><strong>GPS:</strong> satellites broadcast their position and time; a receiver needs at least <strong>four</strong> to calculate its location (trilateration). No internet is needed just to find the location.</li>
+<li><strong>GPS drift:</strong> the device briefly reports a wrong location. Buildings, weather and bugs can cause it.</li>
+<li><strong>Data transmission:</strong> getting the reading to a person, usually over a cell network. It can be delayed.</li>
+<li><strong>Alerts:</strong> zone violation (outside the boundary), tamper (strap cut or removed) and low battery.</li>
+<li><strong>Monitoring system:</strong> software that flags alerts all day plus human operators who check them against a written protocol before escalating.</li>
+<li>In the case, three parties failed: the <strong>manufacturer</strong> shipped a known drift bug, the <strong>monitoring company</strong> skipped its second confirmation ping, and the <strong>county agency</strong> skipped a verification phone call.</li>
+<li>Device data can be court evidence (the Dabate case used fitness tracker data).</li>
+</ul>
+<table>
+<tr><th></th><th>Civil liability</th><th>Criminal liability</th></tr>
+<tr><td>Who brings it</td><td>The harmed person (lawsuit)</td><td>The government (prosecution)</td></tr>
+<tr><td>Result</td><td>Pay damages</td><td>Fines or jail</td></tr>
+<tr><td>Proof needed</td><td>More likely than not</td><td>Beyond a reasonable doubt</td></tr>
+</table>
+</section>
+<section>
+<h3>1.5 Smart city design</h3>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Data granularity</td><td>How detailed the data is. A water meter reading every 15 minutes reveals when you are home</td></tr>
+<tr><td>Centralized system</td><td>One central point holds the data or control: easy to manage, but one failure affects everything</td></tr>
+<tr><td>Attack surface</td><td>Every place an attacker could try to get in; more connections mean more of it</td></tr>
+<tr><td>Edge computing</td><td>Processing data on the device where it is collected</td></tr>
+<tr><td>Air-gapped</td><td>Not connected to any outside network; you must be there to change it</td></tr>
+<tr><td>SCADA</td><td>Supervisory Control and Data Acquisition: runs water plants and power grids</td></tr>
+<tr><td>Security by design</td><td>Security built in from the first decision, not patched on later (for example, tested, staggered updates)</td></tr>
+</table>
+</section>
+<section>
+<h3>1.6 Raspberry Pi and AI</h3>
+<ul>
+<li>The same Pi can be a <strong>single-board computer</strong> (full desktop, install anything) or an <strong>embedded system</strong> (boots straight into one job). The setup decides, not the chip.</li>
+<li><strong>Artificial intelligence</strong> is the broad field of computers doing things that need human-like judgment. <strong>Machine learning</strong> learns patterns from many examples instead of hand-written rules.</li>
+<li><strong>Embedded AI:</strong> a trained model shrunk to run on a tiny, single-purpose chip, such as a pacemaker, hearing aid or learning thermostat.</li>
+</ul>
+<table>
+<tr><th></th><th>Edge AI</th><th>Cloud AI</th></tr>
+<tr><td>Where it thinks</td><td>On the device</td><td>On a remote server</td></tr>
+<tr><td>Speed and privacy</td><td>Faster, more private</td><td>Slower, data is sent away</td></tr>
+<tr><td>Power</td><td>Limited by chip and battery</td><td>Very powerful</td></tr>
+<tr><td>Works offline</td><td>Yes</td><td>No</td></tr>
+<tr><td>Example</td><td>Face unlock, car object detection, wake word</td><td>Answering open questions, recommendations, spam filtering</td></tr>
+</table>
+</section>
+
+<h2 class="newpage">Unit 2: Arduino Foundations</h2>
+<section>
+<h3>2.1 Analog, digital and the board</h3>
+<ul>
+<li><strong>Analog</strong> is a smooth, continuous signal (mercury thermometer, vinyl record). <strong>Digital</strong> is stored as steps and numbers (CD, streaming).</li>
+<li><code>digitalRead(pin)</code> gives <code>HIGH</code> (about 5V) or <code>LOW</code> (0V). <code>analogRead(pin)</code> gives <strong>0 to 1023</strong>, on pins <strong>A0 to A5</strong>.</li>
+<li>Digital pins are 0 to 13. The IDE is the software you write in; the Uno is the hardware that runs it.</li>
+</ul>
+</section>
+<section>
+<h3>2.2 Circuits and the breadboard</h3>
+<ul>
+<li>In one row, holes <strong>a to e</strong> are connected, and holes <strong>f to j</strong> are connected. The center divider separates the two sides.</li>
+<li>The side <strong>power rails</strong> (+ and &minus;) run the length of the board so many parts can share 5V and GND.</li>
+<li>An LED works one way: <strong>anode</strong> (+, long leg) toward 5V, <strong>cathode</strong> (&minus;, short leg) toward GND. Backwards, it stays dark.</li>
+<li>Every LED needs its own <strong>resistor</strong> (220 &Omega; is Red, Red, Brown, Gold) to limit current.</li>
+<li>Both legs of an LED in the same row: no current goes through it.</li>
+<li><strong>Parallel:</strong> each LED has its own path, so removing one leaves the others on.</li>
+<li><strong>Short circuit:</strong> current gets an easier path around the part. <strong>No resistor:</strong> too much current, and the LED burns out (about 20 mA is its limit).</li>
+</ul>
+</section>
+<section>
+<h3>2.3 Blink: the parts of a sketch</h3>
+<pre>int ledPin = 8;               // names the pin
+
+void setup() {
+  pinMode(ledPin, OUTPUT);    // runs ONCE
+}
+
+void loop() {                 // runs FOREVER
+  digitalWrite(ledPin, HIGH); // 5V: on
+  delay(1000);                // wait 1 second
+  digitalWrite(ledPin, LOW);  // 0V: off
+  delay(1000);
+}</pre>
+<ul>
+<li><code>delay()</code> counts in <strong>milliseconds</strong>: 1000 is 1 second, 250 is a quarter second.</li>
+<li>Leaving out the second delay makes the LED look always on.</li>
+<li><code>pinMode()</code> inside <code>loop()</code> still works but repeats for no reason.</li>
+</ul>
+</section>
+<section>
+<h3>2.4 Variables and data types</h3>
+<table>
+<tr><th>Type</th><th>Holds</th><th>Size</th></tr>
+<tr><td><code>boolean</code> / <code>bool</code></td><td><code>true</code> or <code>false</code></td><td>1 byte</td></tr>
+<tr><td><code>byte</code></td><td>0 to 255, then wraps to 0</td><td>1 byte</td></tr>
+<tr><td><code>char</code></td><td>One character in single quotes, <code>'A'</code></td><td>1 byte</td></tr>
+<tr><td><code>int</code></td><td>Whole numbers, -32,768 to 32,767</td><td>2 bytes</td></tr>
+<tr><td><code>long</code></td><td>Whole numbers to about 2.1 billion</td><td>4 bytes</td></tr>
+<tr><td><code>float</code></td><td>Decimals</td><td>4 bytes</td></tr>
+</table>
+<ul>
+<li>A <strong>global variable</strong> is declared above <code>setup()</code>. A counter declared inside <code>loop()</code> resets every pass.</li>
+<li><code>ledState = !ledState;</code> flips true and false. <code>count = count + 1;</code> adds one.</li>
+<li><code>Serial.begin(9600);</code> goes in <code>setup()</code>. <code>Serial.print()</code> stays on the line; <code>Serial.println()</code> then starts a new line.</li>
+<li>Memory is small, so use the smallest type that does the job.</li>
+</ul>
+</section>
+<section>
+<h3>2.5 PWM</h3>
+<ul>
+<li><strong>PWM (Pulse Width Modulation)</strong> switches a pin on and off very fast. The <strong>duty cycle</strong> is the percent of time it is on, which sets how bright it looks.</li>
+<li>Only the <code>~</code> pins can do it: <strong>3, 5, 6, 9, 10, 11</strong>.</li>
+<li><code>analogWrite(pin, value)</code> takes <strong>0 to 255</strong>: 0 off, 128 about half, 255 full.</li>
+</ul>
+</section>
+<section>
+<h3>2.6 Timing and sequences</h3>
+<ul>
+<li>A <strong>sequence</strong> is <code>digitalWrite()</code> and <code>delay()</code> in a planned order, like a traffic light: green (longest), yellow (shortest), red.</li>
+<li>Several LEDs can share one GND, but each needs its own pin and resistor.</li>
+<li>Timing variables such as <code>delay(greenTime)</code> are easy to read and change in one place.</li>
+<li><code>delay()</code> is <strong>blocking</strong>: nothing else happens while it waits.</li>
+<li>Delete <code>digitalWrite(yellowPin, LOW);</code> and yellow never turns off.</li>
+</ul>
+</section>
+<section>
+<h3>2.7 Buttons, pull-ups and Ohm's law</h3>
+<ul>
+<li>A HIGH pin <strong>sources</strong> (pushes out) current. A LOW pin that current flows into <strong>sinks</strong> it.</li>
+<li>A <strong>floating pin</strong> is connected to nothing solid, so it flickers randomly between HIGH and LOW.</li>
+<li><code>pinMode(buttonPin, INPUT_PULLUP);</code> turns on the built-in pull-up: <strong>not pressed = HIGH, pressed = LOW</strong>.</li>
+<li><code>digitalWrite(ledPin, !digitalRead(buttonPin));</code> lights the LED while the button is held.</li>
+<li>A 4-leg button is two pairs; pressing joins them. Straddle the center gap: one side to the pin, the other to GND.</li>
+<li><strong>Ohm's law: V = I &times; R</strong>, so R = V &divide; I and I = V &divide; R. A pin's absolute limit is about 40 mA.</li>
+</ul>
+</section>
+<section>
+<h3>2.8 Interpreted and compiled</h3>
+<table>
+<tr><th></th><th>Python (interpreted)</th><th>Arduino C++ (compiled)</th></tr>
+<tr><td>Translated</td><td>Line by line while running</td><td>All at once before running</td></tr>
+<tr><td>Declare types</td><td>No</td><td>Yes</td></tr>
+<tr><td>Speed and length</td><td>Slower, shorter code</td><td>Faster, longer code</td></tr>
+<tr><td>Memory cleanup</td><td>Automatic</td><td>Mostly the programmer's job</td></tr>
+<tr><td>Common uses</td><td>Data, AI, web, automation</td><td>Games, embedded devices, operating systems</td></tr>
+</table>
+<ul>
+<li><strong>Upload</strong> does two things: <strong>compile</strong> (translate and catch mistakes such as a missing semicolon), then <strong>upload</strong> the machine code over USB.</li>
+<li>Arduino is compiled because it has little memory and no operating system.</li>
+</ul>
+</section>
+
+<h2 class="newpage">Unit 3: Outputs: Light, Sound, and Motion</h2>
+<section>
+<h3>3.1 RGB LEDs and functions</h3>
+<ul>
+<li>An <strong>RGB LED</strong> is red, green and blue in one bulb. The longest leg (<strong>common cathode</strong>) goes to GND. Each color has its own resistor and PWM pin (9, 10, 11).</li>
+<li>Light mixing is <strong>additive</strong> (all three make white). Paint is <strong>subtractive</strong> (more paint gets darker).</li>
+<li>Yellow = 255, 255, 0. Cyan = 0, 255, 255. Magenta = 255, 0, 255. White = 255, 255, 255.</li>
+<li><code>const</code> means the value never changes.</li>
+</ul>
+<pre>void setColor(int r, int g, int b) {   // between setup() and loop()
+  analogWrite(RED, r);
+  analogWrite(GREEN, g);
+  analogWrite(BLUE, b);
+}
+
+for (int i = 0; i &lt;= 255; i++) {       // runs 256 times
+  setColor(i, 255 - i, 0);             // green fades to red
+  delay(10);
+}</pre>
+</section>
+<section>
+<h3>3.2 Buzzer, tones and arrays</h3>
+<ul>
+<li>Sound is vibration. <strong>Frequency</strong> is measured in hertz (times per second): higher means a higher note. A is 440 Hz.</li>
+<li><code>tone(pin, frequency)</code> starts a sound; <code>noTone(pin)</code> stops it. <code>tone(pin, frequency, ms)</code> stops by itself.</li>
+<li><code>tone()</code> does not wait. Without <code>delay()</code>, notes are replaced before you hear them.</li>
+<li>An <strong>array</strong> is a list under one name, counted from <strong>0</strong>. Eight items are positions 0 to 7.</li>
+<li>A song uses two arrays of the same length: notes and beats.</li>
+</ul>
+<pre>int scale[] = {262, 294, 330, 349, 392, 440, 494, 523};
+for (int i = 0; i &lt; 8; i++) {
+  tone(8, scale[i]);
+  delay(400);
+}
+noTone(8);</pre>
+</section>
+<section>
+<h3>3.3 Servo motors</h3>
+<ul>
+<li>A <strong>servo</strong> turns to an exact angle from <strong>0 to 180 degrees</strong> and holds it. A regular motor only spins.</li>
+<li>Three wires: power (5V), ground, and signal.</li>
+<li>A <strong>library</strong> is ready-made code you bring in with <code>#include</code>.</li>
+<li>A <strong>smooth sweep</strong> uses a for loop that moves one degree and waits about 15 ms. <code>x++</code> counts up, <code>x--</code> counts down.</li>
+<li>A <code>bool</code> remembers locked or unlocked. A <code>delay(400)</code> after a press stops one press from flipping it many times.</li>
+</ul>
+<pre>#include &lt;Servo.h&gt;
+Servo myServo;
+void setup() { myServo.attach(9); }
+void loop()  { myServo.write(90); }</pre>
+</section>
+<section>
+<h3>3.4 DC motors and transistors</h3>
+<ul>
+<li>A <strong>DC motor</strong> needs far more current than a pin can safely give (about 20 mA), so the pin never powers it directly.</li>
+<li>A <strong>transistor</strong> is an electronic switch: a small signal controls a large current.</li>
+</ul>
+<table>
+<tr><th>Leg</th><th>Connects to</th></tr>
+<tr><td>Base</td><td>The Arduino pin, through a 1 k&Omega; resistor</td></tr>
+<tr><td>Collector</td><td>One side of the motor (the other side goes to 5V)</td></tr>
+<tr><td>Emitter</td><td>GND</td></tr>
+</table>
+<ul>
+<li>A <strong>diode</strong> lets current flow one way. The <strong>flyback diode</strong> sits across the motor, stripe toward 5V, and catches the backward burst when the motor switches off.</li>
+<li><code>analogWrite()</code> sets speed. At a low value like 30, a real motor may not start because of friction.</li>
+<li><code>speed += 5</code> means <code>speed = speed + 5</code>; use it in a loop to ramp up.</li>
+</ul>
+</section>
+<section>
+<h3>3.5 7-segment display and I2C</h3>
+<ul>
+<li><strong>I2C</strong> lets chips talk over two wires: data (<strong>SDA, A4</strong>) and clock (<strong>SCL, A5</strong>). Each device has an <strong>address</strong>; this display's is <code>0x70</code> (112, written in hexadecimal).</li>
+<li>The display needs only 4 wires (+, &minus;, D, C) instead of 11 because a chip on its back does the work.</li>
+<li><code>matrix.print(count);</code> only puts the number in memory. <code>matrix.writeDisplay();</code> shows it.</li>
+</ul>
+<pre>#include &lt;Wire.h&gt;
+#include "Adafruit_LEDBackpack.h"
+Adafruit_7segment matrix = Adafruit_7segment();
+// in setup():  matrix.begin(0x70);  pinMode(2, INPUT_PULLUP);
+
+if (digitalRead(2) == LOW) {     // pressed
+  count++;
+  if (count &gt; 9999) count = 0;   // wrap around
+  delay(150);
+}</pre>
+</section>
+<section>
+<h3>3.6 Inputs drive outputs</h3>
+<ul>
+<li>A <strong>potentiometer</strong> is a dial: outer legs to 5V and GND, middle leg (<strong>wiper</strong>) to A0.</li>
+<li><code>analogRead(A0)</code> gives 0 to 1023 (512 is about 2.5V).</li>
+<li><code>map(value, fromLow, fromHigh, toLow, toHigh)</code> rescales a number: <code>map(512, 0, 1023, 0, 180)</code> is about 90.</li>
+<li><strong>Input &rarr; process &rarr; output:</strong> read something, decide what it means, act. A smoke alarm reads smoke, compares it to a danger level, then beeps.</li>
+<li>One reading can be mapped twice to drive two outputs.</li>
+</ul>
+</section>
+<section>
+<h3>3.7 Functions and arrays</h3>
+<ul>
+<li>A <strong>function</strong> is written once and used many times. A <strong>parameter</strong> goes in; a <strong>return value</strong> comes out.</li>
+<li><code>void</code> returns nothing. <code>int</code> in front returns a whole number.</li>
+<li>With 5 items, the indexes are 0 to 4, so loop while <code>i &lt; NUM_LEDS</code>. Using <code>&lt;=</code> goes one past the end.</li>
+<li>Functions can call other functions: <code>scan()</code> calls <code>showLed()</code>, which calls <code>allOff()</code>.</li>
+</ul>
+<pre>const int ledPins[] = {2, 3, 4, 5, 6};
+int speedFromDial(int reading) {
+  return map(reading, 0, 1023, 20, 300);
+}</pre>
+</section>
+<section>
+<h3>3.8 Test and debug</h3>
+<ol>
+<li>Say what <strong>should</strong> happen.</li>
+<li>Say what <strong>actually</strong> happens, exactly.</li>
+<li>Check the circuit: legs, LED direction, resistors, GND, pin numbers.</li>
+<li>Check the code: <code>pinMode</code>, HIGH or LOW, delays; add <code>Serial.println</code>.</li>
+<li>Change <strong>one thing at a time</strong> and test again.</li>
+</ol>
+<ul>
+<li>A <strong>bug report</strong> has the symptom, the cause and the fix.</li>
+<li>A mistake in <code>setup()</code> breaks a part for the whole program; a mistake in <code>loop()</code> repeats every pass.</li>
+</ul>
+</section>
+<section>
+<h3>Check yourself (answers below)</h3>
+<pre>1.  A button uses INPUT_PULLUP. What does digitalRead give while it is pressed?
+
+2.  A byte holds 255 and you add 1. What does it hold?
+
+3.  Which pins can use analogWrite on the Uno?
+
+4.  What color is setColor(255, 0, 255)?
+
+5.  int n[] = {10, 20, 30};   What is n[1]?
+
+6.  What is map(1023, 0, 1023, 0, 180)?
+
+7.  An LED needs 10 mA and the resistor has 3 V across it. What resistance?</pre>
+<p><strong>Answers:</strong> 1) LOW  2) 0  3) 3, 5, 6, 9, 10, 11  4) Magenta  5) 20  6) 180  7) 300 &Omega;</p>
+</section>
+</main>
+</body>
+</html>
