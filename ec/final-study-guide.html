@@ -250,65 +250,6 @@ void setup() { myServo.attach(9); }
 void loop()  { myServo.write(90); }</pre>
 </section>
 <section>
-<h3>3.4 DC motors and transistors</h3>
-<ul>
-<li>A <strong>DC motor</strong> needs far more current than a pin can safely give (about 20 mA), so the pin never powers it directly.</li>
-<li>A <strong>transistor</strong> is an electronic switch: a small signal controls a large current.</li>
-</ul>
-<table>
-<tr><th>Leg</th><th>Connects to</th></tr>
-<tr><td>Base</td><td>The Arduino pin, through a 1 k&Omega; resistor</td></tr>
-<tr><td>Collector</td><td>One side of the motor (the other side goes to 5V)</td></tr>
-<tr><td>Emitter</td><td>GND</td></tr>
-</table>
-<ul>
-<li>A <strong>diode</strong> lets current flow one way. The <strong>flyback diode</strong> sits across the motor, stripe toward 5V, and catches the backward burst when the motor switches off.</li>
-<li><code>analogWrite()</code> sets speed. At a low value like 30, a real motor may not start because of friction.</li>
-<li><code>speed += 5</code> means <code>speed = speed + 5</code>; use it in a loop to ramp up.</li>
-</ul>
-</section>
-<section>
-<h3>3.5 7-segment display and I2C</h3>
-<ul>
-<li><strong>I2C</strong> lets chips talk over two wires: data (<strong>SDA, A4</strong>) and clock (<strong>SCL, A5</strong>). Each device has an <strong>address</strong>; this display's is <code>0x70</code> (112, written in hexadecimal).</li>
-<li>The display needs only 4 wires (+, &minus;, D, C) instead of 11 because a chip on its back does the work.</li>
-<li><code>matrix.print(count);</code> only puts the number in memory. <code>matrix.writeDisplay();</code> shows it.</li>
-</ul>
-<pre>#include &lt;Wire.h&gt;
-#include "Adafruit_LEDBackpack.h"
-Adafruit_7segment matrix = Adafruit_7segment();
-// in setup():  matrix.begin(0x70);  pinMode(2, INPUT_PULLUP);
-
-if (digitalRead(2) == LOW) {     // pressed
-  count++;
-  if (count &gt; 9999) count = 0;   // wrap around
-  delay(150);
-}</pre>
-</section>
-<section>
-<h3>3.6 Inputs drive outputs</h3>
-<ul>
-<li>A <strong>potentiometer</strong> is a dial: outer legs to 5V and GND, middle leg (<strong>wiper</strong>) to A0.</li>
-<li><code>analogRead(A0)</code> gives 0 to 1023 (512 is about 2.5V).</li>
-<li><code>map(value, fromLow, fromHigh, toLow, toHigh)</code> rescales a number: <code>map(512, 0, 1023, 0, 180)</code> is about 90.</li>
-<li><strong>Input &rarr; process &rarr; output:</strong> read something, decide what it means, act. A smoke alarm reads smoke, compares it to a danger level, then beeps.</li>
-<li>One reading can be mapped twice to drive two outputs.</li>
-</ul>
-</section>
-<section>
-<h3>3.7 Functions and arrays</h3>
-<ul>
-<li>A <strong>function</strong> is written once and used many times. A <strong>parameter</strong> goes in; a <strong>return value</strong> comes out.</li>
-<li><code>void</code> returns nothing. <code>int</code> in front returns a whole number.</li>
-<li>With 5 items, the indexes are 0 to 4, so loop while <code>i &lt; NUM_LEDS</code>. Using <code>&lt;=</code> goes one past the end.</li>
-<li>Functions can call other functions: <code>scan()</code> calls <code>showLed()</code>, which calls <code>allOff()</code>.</li>
-</ul>
-<pre>const int ledPins[] = {2, 3, 4, 5, 6};
-int speedFromDial(int reading) {
-  return map(reading, 0, 1023, 20, 300);
-}</pre>
-</section>
-<section>
 <h3>3.8 Test and debug</h3>
 <ol>
 <li>Say what <strong>should</strong> happen.</li>
@@ -334,10 +275,8 @@ int speedFromDial(int reading) {
 
 5.  int n[] = {10, 20, 30};   What is n[1]?
 
-6.  What is map(1023, 0, 1023, 0, 180)?
-
-7.  An LED needs 10 mA and the resistor has 3 V across it. What resistance?</pre>
-<p><strong>Answers:</strong> 1) LOW  2) 0  3) 3, 5, 6, 9, 10, 11  4) Magenta  5) 20  6) 180  7) 300 &Omega;</p>
+6.  An LED needs 10 mA and the resistor has 3 V across it. What resistance?</pre>
+<p><strong>Answers:</strong> 1) LOW  2) 0  3) 3, 5, 6, 9, 10, 11  4) Magenta  5) 20  6) 300 &Omega;</p>
 </section>
 </main>
 </body>
