@@ -2452,11 +2452,17 @@ function loadAssignments() {
     if (TEACHER) window.PY_ASSIGN = window.PY_ASSIGN || {}; else window.PY_ASSIGN = {};
     arcFix(j.assignments || {}); Object.keys(j.assignments || {}).forEach(function (k) { window.PY_ASSIGN[k] = j.assignments[k]; });
     addExample(); window.PY_LOCKED = TEACHER ? [] : (j.locked || []);
+    var shown = slot;   /* the assignment whose code is in the box right now */
     if (URLSLOT && window.PY_ASSIGN[URLSLOT]) { slot = URLSLOT; URLSLOT = null; try { history.replaceState(null, "", location.pathname + location.search.replace(/([?&])a=(?:a|pg|pb|pc)\d+&?/, "$1").replace(/[?&]$/, "")); } catch (e) {} rememberSlot(slot); }
     var want = wantedSlot();
     /* the first list can arrive before sign-in finishes, and a teacher's list has more in it than a student's: only fall back to the sandbox when the remembered one is not in THIS list, and never forget it */
     if (want === "free" || want === "example" || window.PY_ASSIGN[want]) slot = want;
     else if (slot !== "free" && slot !== "example" && !window.PY_ASSIGN[slot]) slot = "free";
+    /* a link (?a=) or the list itself moved us to another assignment: swap the code box too, or the old code gets saved as the new one */
+    if (slot !== shown) {
+      var next = slot; slot = shown; if (slot !== "example") lsSet(codeKey(), ta.value); slot = next;
+      clearTimeout(saveT); var v = savedCode(); ta.value = v !== null ? v : starter(); gutter(); lastCloud = ""; $("cloud").className = "cloud"; showTeacher(null); lpBtn(); quizSetup();
+    }
     ASSIGN_READY = true; buildSlots(); renderAssignment(); if (typeof afterSlotChange === "function") afterSlotChange();
   }).catch(function () { ASSIGN_READY = true; renderAssignment(); });
 }
