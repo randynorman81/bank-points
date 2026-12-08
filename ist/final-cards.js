@@ -13,7 +13,11 @@ var LESSONS = [
  ["secattack","Ransomware","Locks files until money is paid","A stranger padlocks your locker and sells you the key"],
  ["secattack","DDoS attack","Floods a site with fake traffic","Hundreds of fake customers jam a store door so real ones can't get in"],
  ["secattack","Equifax breach (2017)","Data on about 147 million people was exposed","A credit company lets strangers read millions of private files"],
- ["secattack","Deepfake","A faked video or photo that attacks integrity","A video shows your principal saying words they never said"]
+ ["secattack","Deepfake","A faked video or photo that attacks integrity","A video shows your principal saying words they never said"],
+ ["pillar","Integrity tools","Version history and verified accounts","Checking a document's history to see who changed a sentence"],
+ ["pillar","The question integrity asks","\"Is it accurate?\"","Double-checking that your report card shows the grades you really earned"],
+ ["pillar","The question confidentiality asks","\"Is it secret?\"","Wondering who else can read the note you passed"],
+ ["pillar","The question availability asks","\"Is it there when I need it?\"","Hoping the school website loads the night your work is due"]
 ]],
 ["1.2","OSINT and public records",[
  ["osint","OSINT","Gathering information from public sources without hacking","Learning someone's team and school just by reading their public posts"],
@@ -34,7 +38,8 @@ var LESSONS = [
  ["records","Social media scraping","Bots that copy bios, friends lists and tagged posts","A program photocopies everyone's profile page overnight"],
  ["records","Bought data","Information purchased from apps and brokers","A free game sells your details to a company you never heard of"],
  ["records","Problems with profiles","They can be wrong, mix up people with similar names and be hard to remove","Another person with your name has a ticket, and it shows on your profile"],
- ["records","Defense against OSINT","Know what can be found about you and choose what you share","Searching your own name before a college does"]
+ ["records","Defense against OSINT","Know what can be found about you and choose what you share","Searching your own name before a college does"],
+ ["records","People-search site examples","FastPeopleSearch, Spokeo and Whitepages","Websites that offer to \"find anyone\" by name"]
 ]],
 ["1.3","Police and the 4th Amendment",[
  ["police","Police CAN lie about evidence","Claiming your DNA or fingerprints were found when they weren't","\"We have your prints on the door,\" but there are none"],
@@ -66,7 +71,8 @@ var LESSONS = [
  ["pwdefense","Multi-factor authentication","A second proof it is you, beyond the password","A bank asks for your card and also your PIN"],
  ["pwdefense","Passphrase","A long set of unrelated words","purple-canoe-waffle-ladder"],
  ["pwdefense","Password manager","Makes and stores a different random password for every site","A locked key cabinet with a separate key for every door"],
- ["pwdefense","Never reuse passwords","One leak should not open your other accounts","Not using one key for your house, car and locker"]
+ ["pwdefense","Never reuse passwords","One leak should not open your other accounts","Not using one key for your house, car and locker"],
+ ["pwattack","Raising entropy","Make it longer and use more kinds of characters","Adding more dials to a combination lock"]
 ]],
 ["1.6","Online tracking",[
  ["layers","Hardware layer","Sensors built into the phone","The eyes and ears of the device"],
@@ -92,7 +98,7 @@ var LESSONS = [
  ["copyright","Owner's rights","Copy, share, display, perform and remix","Only the band decides who may play their song at a show"],
  ["copyright","Fair use factors","Why you use it, what kind of work, how much, and whether it hurts sales","The four questions asked before using a clip in your video"],
  ["copyright","Transformative use","Adding new meaning or purpose instead of just copying","Turning a movie clip into a critical review"],
- ["copyright","Public domain","No one owns the copyright, such as very old work or NASA photos","A park that belongs to everyone"],
+ ["copyright","Public domain","No one owns the copyright, such as very old work or U.S. government work like NASA photos","A park that belongs to everyone"],
  ["license","CC BY","Use it if you credit the creator","\"Take it, just say it's from me\""],
  ["license","CC BY-SA","Credit, and share your remix under the same license","\"Pass it on the same way you got it\""],
  ["license","CC BY-NC","Credit, and make no money from it","\"Use my art for your project, but don't sell shirts with it\""],
@@ -100,7 +106,8 @@ var LESSONS = [
  ["copyright","Royalty-free","No payment each time, but not always free","Buying a ticket once for unlimited rides"],
  ["copyright","Plagiarism","Presenting work as your own; fixed by citing","Turning in a friend's essay with your name on it"],
  ["copyright","Copyright infringement","A legal violation that can happen even if you give credit","Uploading a whole movie and typing \"credit to the studio\""],
- ["copyright","Consequences of misuse","Takedowns, muted videos, strikes, school discipline and lawsuits","Your video suddenly has no sound"]
+ ["copyright","Consequences of misuse","DMCA takedowns, muted videos, strikes, school discipline and lawsuits","Your video suddenly has no sound"],
+ ["copyright","Getting a copyright","No form or symbol is needed","You owe no paperwork for the song you hummed into your phone and recorded"]
 ]],
 ["1.8","Hacking ethics",[
  ["homicide","First-degree murder","Killing that was planned","Crimes are sorted by intent: this one was thought out ahead"],
@@ -129,7 +136,11 @@ var LESSONS = [
  ["factor","Something you have","A phone or security key","Your house key in your pocket"],
  ["factor","Something you are","A fingerprint or face","Your friend recognizing you at the door"],
  ["factor","Surprise 2FA request","It means someone has your password","The doorbell rings because a stranger already got through your gate"],
- ["websec","OWASP","Publishes the Top 10 web security mistakes","A most-common-mistakes list for website builders"]
+ ["websec","OWASP","Publishes the Top 10 web security mistakes","A most-common-mistakes list for website builders"],
+ ["websec","TLS","What HTTPS uses to encrypt the connection","The lock mechanism inside the sealed envelope"],
+ ["websec","What CAPTCHA stands for","Completely Automated Public Turing test to tell Computers and Humans Apart","The long name behind the \"I'm not a robot\" box"],
+ ["factor","Two-factor authentication (2FA)","Uses two factors to prove it is you","Needing both your ticket and your ID to get in"],
+ ["websec","What OWASP stands for","Open Web Application Security Project","The group name behind the Top 10 list"]
 ]],
 ["3.1","The HTML skeleton",[
  ["lang","HTML","HyperText Markup Language: gives a page its structure","The frame and walls of a house"],
@@ -145,7 +156,8 @@ var LESSONS = [
  ["skeleton","<h2> to <h6>","Smaller headings; do not skip levels","Chapter and section titles under the main title"],
  ["skeleton","<p>","A paragraph","A block of text in an essay"],
  ["lang","Nesting","Putting tags inside other tags","Boxes packed inside bigger boxes"],
- ["lang","Whitespace insensitive","Extra spaces and Enter keys don't show on the page","Pressing the spacebar ten times and still seeing one gap"]
+ ["lang","Whitespace insensitive","Extra spaces and Enter keys don't show on the page","Pressing the spacebar ten times and still seeing one gap"],
+ ["lang","Container tag","A tag that holds other tags","A lunchbox that holds the smaller containers"]
 ]],
 ["3.2","The style attribute and colors",[
  ["style","Attribute","Extra instructions, written in the opening tag","The note stuck to a package telling how to handle it"],
@@ -171,7 +183,8 @@ var LESSONS = [
  ["edit","<em>","Italic, emphasized text","Leaning on one word when you say it"],
  ["edit","<br>","A line break with no closing tag","Pressing Enter in a text message"],
  ["edit","<hr>","A horizontal line with no closing tag","Drawing a divider across your notebook page"],
- ["edit","<span>","Styles just part of a line, without starting a new one","Using a highlighter on a few words"]
+ ["edit","<span>","Styles just part of a line; does nothing without a style","Using a highlighter on a few words"],
+ ["edit","Inline element","Does not start a new line, like span","Coloring one word in a sentence without moving it"]
 ]],
 ["3.5","Google Fonts",[
  ["family","Serif","Letters with little feet; formal","The type in a printed novel"],
@@ -181,7 +194,8 @@ var LESSONS = [
  ["fontuse","Google Fonts <link>","Loads a font and goes in the head","Downloading a song before you can play it"],
  ["fontuse","font-family","Uses a font, with the name in single quotes","Pressing play on the song you downloaded"],
  ["fontuse","How many fonts","Use 2 to 4 on a page","An outfit with a few colors, not twelve"],
- ["fontuse","Heading and paragraph fonts","A bold display font for headings, an easy one for paragraphs","A flashy store sign with a plain, readable menu"]
+ ["fontuse","Heading and paragraph fonts","A bold display font for headings, an easy one for paragraphs","A flashy store sign with a plain, readable menu"],
+ ["fontuse","Where to get a Google Font","fonts.google.com, then copy the link code into the head","Picking a book at the library and taking its checkout slip home"]
 ]],
 ["3.6","Borders",[
  ["border","border","Written as thickness, style, color","A picture frame: how wide, what design, what color"],
@@ -204,18 +218,20 @@ var LESSONS = [
  ["filetype",".png","Sharp and can be see-through; logos and screenshots","A clear sticker of a team logo"],
  ["filetype",".webp","Not the best here; convert it to PNG","A video format your old player can't handle well"],
  ["filetype",".gif","Short animations with only 256 colors","A looping reaction clip"],
- ["img","Favicon","Tiny tab picture added with a link tag in the head","A team's mini logo on a jersey sleeve"]
+ ["img","Favicon","Tiny tab picture added with a link tag in the head","A team's mini logo on a jersey sleeve"],
+ ["img","Good favicon design","Simple, bold shapes","A road sign you can read even when it looks tiny"]
 ]],
 ["3.8","Emojis and symbols",[
  ["emoji","Emojis are text","Characters, so no img, src or alt is needed","Typing a heart is like typing a letter"],
  ["emoji","Where to paste an emoji","Between the tags, never inside the angle brackets","Writing inside the card, not on the envelope's flap"],
  ["emoji","Sizing an emoji","font-size makes it bigger","Zooming in on one letter"],
  ["emoji","Coloring symbols","color changes symbols but not emojis","You can paint a plain star, but not a sticker"],
- ["emoji","Emojis across devices","They can look different, so use words too","The same smiley looks different on two phones"]
+ ["emoji","Emojis across devices","They can look different, so use words too","The same smiley looks different on two phones"],
+ ["emoji","How much to use emojis","Do not overdo it","Sprinkles on a cupcake, not the whole jar"]
 ]],
 ["3.9","Links",[
  ["link","<a>","The anchor tag; it needs a closing tag","A doorway from one page to another"],
- ["link","href","Holds the link's address","The street address written on an envelope"],
+ ["link","href","Hypertext reference: holds the link's address","The street address written on an envelope"],
  ["link","https://","What a web address to another site starts with","The country code you add to call far away"],
  ["link","Link to your own page","Needs only the file name, like about.html","Telling family \"the kitchen\" instead of your full address"],
  ["link","target=\"_blank\"","Opens in a new tab, for other websites","Opening a second window so you don't lose your place"],
