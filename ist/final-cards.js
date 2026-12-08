@@ -252,10 +252,12 @@ var LESSONS = [
  ["fix","target=\"blank\"","Wrong, because the underscore is missing","A password with one character left off"]
 ]]
 ];
+// Flash cards use only these vocabulary words and their definitions.
+var VOCAB = ["Confidentiality","Integrity","Availability","Ransomware","DDoS attack","Deepfake","OSINT","Wayback Machine","Spear phishing","Doxxing","EXIF data","Police blotter","Sex offender registry","Data aggregators","Public records","Social media scraping","Hope of benefit","Fear of injury","Plain view","Warrant","Metadata","Entropy","Brute-force attack","Dictionary attack","Leetspeak","Keylogger","Multi-factor authentication","Passphrase","Password manager","Hardware layer","Software layer","Market layer","LiDAR","Barometer","TrueDepth camera","Ambient light sensor","Accelerometer","Ad auction","Warrant loophole","Incognito mode","Browser fingerprinting","Copyright","Derivative work","Transformative use","Public domain","CC BY","CC BY-SA","CC BY-NC","CC0","Royalty-free","Plagiarism","Copyright infringement","First-degree murder","Second-degree murder","Voluntary manslaughter","Involuntary manslaughter","Petty theft","Grand theft","Robbery","Burglary","White hat","Grey hat","Black hat","Green access","Amber access","Red access","HTTPS","Plain HTTP","CAPTCHA","OWASP","TLS","Two-factor authentication (2FA)","HTML","CSS","Element","Closing tag","<!DOCTYPE html>","<html>","<head>","<title>","<body>","<h1>","<h2> to <h6>","<p>","Nesting","Whitespace insensitive","Container tag","Attribute","Inline styling","color","background-color","Chaining","font-size","Pixel (px)","text-align","text-transform","Visual hierarchy","<strong>","<em>","<br>","<hr>","<span>","Inline element","Serif","Sans-serif","Monospace","Cursive","Google Fonts <link>","font-family","border","<img>","src","alt","Aspect ratio",".jpg / .jpeg",".png",".webp",".gif","Favicon","<a>","href","https://","target=\"_blank\"","href=\"#\""];
 var CARDS = [], TITLES = {};
 LESSONS.forEach(function (l) {
   TITLES[l[0]] = l[1];
-  l[2].forEach(function (r, i) { CARDS.push({ id: l[0] + "-" + (i + 1), lesson: l[0], unit: l[0].charAt(0), group: r[0], term: r[1], mean: r[2], real: r[3] }); });
+  l[2].forEach(function (r, i) { CARDS.push({ id: l[0] + "-" + (i + 1), lesson: l[0], unit: l[0].charAt(0), group: r[0], term: r[1], mean: r[2], real: r[3], vocab: VOCAB.indexOf(r[1]) > -1 }); });
 });
 (typeof window !== "undefined" ? window : globalThis).IST_FINAL = { cards: CARDS, titles: TITLES, lessons: LESSONS.map(function (l) { return l[0]; }) };
 })();

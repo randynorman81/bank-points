@@ -81,7 +81,7 @@
   <h1>&#127942; IST Final Review Games</h1>
   <div id="app"><p class="sub">Loading&hellip;</p></div>
 </main>
-<script src="final-cards.js?v=3"></script>
+<script src="final-cards.js?v=4"></script>
 <script>
 "use strict";
 const CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com";
@@ -191,7 +191,7 @@ function ordered(list, game) {
   return shuffle(list).sort((a, b) => seenIn(a, game) - seenIn(b, game) || (rec(a).last === 0 ? 0 : 1) - (rec(b).last === 0 ? 0 : 1));
 }
 const pick = (n, game) => ordered(inTopic(), game).slice(0, n);
-const covered = game => { const l = inTopic(); return l.filter(c => seenIn(c, game)).length + " of " + l.length + " facts covered"; };
+const covered = game => { const l = inTopic().filter(c => game !== "flash" || c.vocab); return l.filter(c => seenIn(c, game)).length + " of " + l.length + (game === "flash" ? " vocab words studied" : " facts covered"); };
 // The right card plus 3 others of the same kind.
 function choicesFor(card) {
   let others = shuffle(CARDS.filter(c => c.group === card.group && c.id !== card.id));
@@ -248,7 +248,7 @@ function menu() {
   const bar = el("div", "bar"), fill = el("i"); fill.style.width = (mastered / list.length * 100) + "%"; bar.append(fill);
   const grid = el("div", "menu");
   const game = (icon, name, about, id, fn) => { const b = btn("", undefined, fn); b.append(el("span", "ico", icon), el("strong", "", name), el("span", "", about), el("em", "", covered(id))); grid.append(b); };
-  game("📚", "Flash Cards", "Study and build your own decks.", "flash", decks);
+  game("📚", "Flash Cards", "Vocab and definitions. Build your own decks.", "flash", decks);
   game("🃏", "Memory Match", "Flip cards to pair terms with meanings.", "memory", memory);
   game("⚡", "Speed Match", "Race the clock to connect pairs.", "speed", speed);
   game("🔥", "Quiz Streak", "Multiple choice. Streak bonuses, 3 lives.", "quiz", () => quiz("quiz"));
@@ -261,15 +261,16 @@ const asCard = c => ({ id: c.id, term: c.term, mean: c.mean });
 function decks() {
   stop(); end();
   const box = el("div", "panel");
-  box.append(el("h2", "", "Pick a deck"));
+  box.append(el("h2", "", "Pick a deck"), el("p", "sub", "Vocabulary words and definitions. No bonus points here, just practice that helps."));
   const built = (name, cards) => { const b = btn("", name + " (" + cards.length + ")", () => flash(name, cards.map(asCard))); b.disabled = !cards.length; return b; };
   const r = el("div", "row");
-  r.append(built(topicName(), inTopic()), built("Cards I missed", CARDS.filter(c => rec(c).last === 0)), built("Not studied yet", inTopic().filter(c => !seenIn(c, "flash"))));
+  const words = inTopic().filter(c => c.vocab);
+  r.append(built(topicName(), words), built("Words I missed", CARDS.filter(c => c.vocab && rec(c).last === 0)), built("Not studied yet", words.filter(c => !seenIn(c, "flash"))));
   box.append(r);
   const mine = el("div", "panel"); mine.append(el("h2", "", "My decks"));
   if (!me.decks.length) mine.append(el("p", "sub", "No decks yet. Make one with just the cards you want."));
   me.decks.forEach(d => {
-    const cards = d.cards.map(id => BY[id]).filter(Boolean).map(asCard).concat(d.own.map(p => ({ term: p[0], mean: p[1] })));
+    const cards = d.cards.map(id => BY[id]).filter(c => c && c.vocab).map(asCard).concat(d.own.map(p => ({ term: p[0], mean: p[1] })));
     const row = el("div", "row"), study = btn("on", d.name + " (" + cards.length + ")", () => flash(d.name, cards)); study.disabled = !cards.length;
     row.append(study, btn("", "Edit", () => editDeck(d)), btn("", "Delete", () => { if (confirm('Delete the deck "' + d.name + '"?')) saveDecks(me.decks.filter(x => x !== d)); }));
     mine.append(row);
@@ -286,15 +287,17 @@ async function saveDecks(list) {
   } catch (e) { alert("Your deck did not save. Check your connection and try again."); }
 }
 function editDeck(deck) {
-  const chosen = new Set(deck ? deck.cards : []), own = deck ? deck.own.map(p => p.slice()) : [];
+  const chosen = new Set((deck ? deck.cards : []).filter(id => BY[id] && BY[id].vocab)), own = deck ? deck.own.map(p => p.slice()) : [];
   const name = el("input"); name.value = deck ? deck.name : ""; name.placeholder = "Deck name"; name.maxLength = 40;
   const count = el("div", "msg"), picker = el("div", "pick");
   const tally = () => { count.textContent = (chosen.size + own.length) + " cards in this deck"; };
   IST_FINAL.lessons.forEach(l => {
+    const words = CARDS.filter(c => c.lesson === l && c.vocab);
+    if (!words.length) return;
     const head = el("h4", "", label(l) + " "), boxes = [];
     head.append(btn("", "All / none", () => { const on = boxes.some(b => !b.checked); boxes.forEach(b => { if (b.checked !== on) b.click(); }); }));
     picker.append(head);
-    CARDS.filter(c => c.lesson === l).forEach(c => {
+    words.forEach(c => {
       const lab = el("label"), box = el("input"); box.type = "checkbox"; box.checked = chosen.has(c.id);
       box.onchange = () => { box.checked ? chosen.add(c.id) : chosen.delete(c.id); tally(); };
       boxes.push(box); lab.append(box, el("span", "", c.term + ": " + c.mean)); picker.append(lab);
