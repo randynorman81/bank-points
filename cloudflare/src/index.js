@@ -20,6 +20,7 @@ import qrcodes from "../../netlify/functions/qrcodes.js";
 import hunt from "../../netlify/functions/hunt.js";
 import chat from "../../netlify/functions/chat.js";
 import datappt from "../../netlify/functions/datappt.js";
+import istfinal from "../../netlify/functions/istfinal.js";
 import gdoc from "./gdoc.js";
 import { runAwards } from "./awards.js";
 
@@ -42,6 +43,7 @@ export default {
     if (path === "/api/hunt") return hunt(req);
     if (path === "/api/chat") return chat(req);
     if (path === "/api/datappt") return datappt(req);
+    if (path === "/api/istfinal") return istfinal(req);
     if (path === "/api/gdoc") return gdoc(req);
     if (path === "/api/parsons") return parsons(req);
     if (path === "/api/quizarena") return quizarena(req);

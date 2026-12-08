@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>IST Review Games: Progress</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f6f6f8;color:#111}
+  main{max-width:1150px;margin:0 auto;padding:18px 14px 60px}
+  input,button,select{font:inherit;padding:7px 12px;border:1px solid #888;border-radius:6px;background:#fff}
+  button{cursor:pointer}
+  .on{background:#111;color:#fff;border-color:#111}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+  .stats div{background:#fff;border:1px solid #ddd;border-radius:10px;padding:10px 12px}
+  .stats b{display:block;font-size:24px}
+  .wrap{overflow-x:auto;background:#fff;border:1px solid #ddd;border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:7px 9px;border-bottom:1px solid #eee;text-align:left;white-space:nowrap}
+  th{background:#f0f0f0;cursor:pointer}
+  tr.never td{background:#fff1f1}
+  .link{border:0;background:none;padding:0;color:#0645ad;text-decoration:underline}
+  .detail{background:#fff;border:2px solid #111;border-radius:10px;padding:14px;margin:14px 0}
+  .detail td{white-space:normal}
+</style>
+</head>
+<body>
+<main>
+  <p><a href="../index.html">&larr; Home</a></p>
+  <h1>IST Review Games: Student Progress</h1>
+  <form class="row" id="gate"><input id="pin" type="password" placeholder="Teacher PIN" autocomplete="off"><button class="on">Show progress</button><span id="err"></span></form>
+  <div id="app"></div>
+</main>
+<script src="final-cards.js?v=1"></script>
+<script>
+"use strict";
+const CARDS = IST_FINAL.cards, BY = Object.fromEntries(CARDS.map(c => [c.id, c]));
+const GAMES = { flash: "Flash Cards", memory: "Memory", speed: "Speed", quiz: "Quiz", real: "Real World" };
+const app = document.getElementById("app");
+let data = null, pin = "", period = "", sortBy = "name", sortDir = 1;
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function btn(cls, text, fn) { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b; }
+const mins = s => s < 60 ? s + "s" : s < 3600 ? Math.round(s / 60) + " min" : (s / 3600).toFixed(1) + " hr";
+const when = iso => iso ? new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+const pct = (a, b) => b ? Math.round(a / b * 100) + "%" : "";
+
+function summarize(p) {
+  const cards = Object.entries(p.cards || {}).filter(([id]) => BY[id]);
+  const right = cards.reduce((n, [, c]) => n + c.r, 0), wrong = cards.reduce((n, [, c]) => n + c.w, 0);
+  const sessions = p.sessions || [];
+  const plays = Object.fromEntries(Object.keys(GAMES).map(g => [g, sessions.filter(s => s.game === g).length]));
+  const days = Object.keys(p.days || {});
+  const last = [p.updated, ...(p.signins || [])].filter(Boolean).sort().pop();
+  return { right, wrong, answered: right + wrong, covered: cards.length, mastered: cards.filter(([, c]) => c.last === 1).length, plays, rounds: sessions.length, finished: sessions.filter(s => s.done).length, days: days.length, last, secs: p.secs || 0, signins: p.signinCount || 0, decks: (p.decks || []).length };
+}
+const COLS = [
+  ["name", "Student", r => r.name], ["period", "Class", r => r.period], ["last", "Last active", r => r.s ? when(r.s.last) : "Never signed in", r => r.s ? r.s.last : ""],
+  ["signins", "Sign-ins", r => r.s ? r.s.signins : 0], ["days", "Days", r => r.s ? r.s.days : 0], ["secs", "Active time", r => mins(r.s ? r.s.secs : 0), r => r.s ? r.s.secs : 0],
+  ["rounds", "Rounds", r => r.s ? r.s.rounds : 0], ["answered", "Answers", r => r.s ? r.s.answered : 0], ["acc", "Correct", r => r.s ? pct(r.s.right, r.s.answered) : "", r => r.s && r.s.answered ? r.s.right / r.s.answered : -1],
+  ["covered", "Facts seen", r => r.s ? pct(r.s.covered, CARDS.length) : "0%", r => r.s ? r.s.covered : 0], ["mastered", "Facts right", r => r.s ? pct(r.s.mastered, CARDS.length) : "0%", r => r.s ? r.s.mastered : 0],
+  ...Object.entries(GAMES).map(([g, label]) => [g, label, r => r.s ? r.s.plays[g] : 0]),
+  ["decks", "My decks", r => r.s ? r.s.decks : 0]
+];
+function rows() {
+  const byEmail = Object.fromEntries(data.players.map(p => [p.email, p]));
+  const list = data.roster.filter(s => data.periods.includes(s.period)).map(s => ({ name: s.name, email: s.email, period: s.period, p: byEmail[s.email] }));
+  const onRoster = new Set(list.map(r => r.email));
+  data.players.filter(p => !onRoster.has(p.email) && !p.teacher).forEach(p => list.push({ name: (p.name || p.email) + " (not on roster)", email: p.email, period: p.period || "?", p }));
+  list.forEach(r => { r.s = r.p ? summarize(r.p) : null; });
+  return list.filter(r => !period || r.period === period);
+}
+function draw() {
+  const list = rows(), used = list.filter(r => r.s), col = COLS.find(c => c[0] === sortBy), key = col[3] || col[2];
+  list.sort((a, b) => { const x = key(a), y = key(b); return (typeof x === "number" ? x - y : String(x).localeCompare(String(y))) * sortDir; });
+  const bar = el("div", "row");
+  [""].concat(data.periods).forEach(p => bar.append(btn(period === p ? "on" : "", p ? "Period " + p : "All classes", () => { period = p; draw(); })));
+  bar.append(btn("", "Refresh", load), btn("", "Download spreadsheet", csv));
+  const stats = el("div", "stats");
+  const stat = (n, label) => { const d = el("div"); d.append(el("b", "", String(n)), document.createTextNode(label)); stats.append(d); };
+  stat(used.length + " / " + list.length, "students have used the games");
+  stat(list.length - used.length, "have never signed in");
+  stat(mins(used.reduce((n, r) => n + r.s.secs, 0)), "total active time");
+  const answered = used.reduce((n, r) => n + r.s.answered, 0);
+  stat(answered, "answers given"); stat(pct(used.reduce((n, r) => n + r.s.right, 0), answered) || "-", "correct overall");
+  const table = el("table"), head = el("tr");
+  COLS.forEach(c => { const th = el("th", "", c[1] + (sortBy === c[0] ? (sortDir > 0 ? " ▲" : " ▼") : "")); th.onclick = () => { sortDir = sortBy === c[0] ? -sortDir : 1; sortBy = c[0]; draw(); }; head.append(th); });
+  table.append(head);
+  const detail = el("div");
+  list.forEach(r => {
+    const tr = el("tr", r.s ? "" : "never");
+    COLS.forEach((c, i) => {
+      const td = el("td");
+      if (i === 0 && r.s) td.append(btn("link", r.name, () => { detail.replaceChildren(student(r)); detail.scrollIntoView({ behavior: "smooth" }); })); else td.textContent = c[2](r);
+      tr.append(td);
+    });
+    table.append(tr);
+  });
+  const wrap = el("div", "wrap"); wrap.append(table);
+  app.replaceChildren(bar, stats, wrap, detail, el("h2", "", "Facts this group misses most"), missedTable(used.map(r => r.p), true));
+}
+function missedTable(players, showStudents) {
+  const tally = {};
+  players.forEach(p => Object.entries(p.cards || {}).forEach(([id, c]) => { if (!BY[id]) return; const t = tally[id] || (tally[id] = { r: 0, w: 0, who: 0 }); t.r += c.r; t.w += c.w; if (c.w) t.who++; }));
+  const worst = Object.entries(tally).filter(([, t]) => t.w).sort((a, b) => b[1].w - a[1].w).slice(0, 25);
+  if (!worst.length) return el("p", "", "No missed answers yet.");
+  return simple(["Lesson", "Fact", "Times missed", "Times right"].concat(showStudents ? ["Students who missed it"] : []), worst.map(([id, t]) => [BY[id].lesson, BY[id].term + ": " + BY[id].mean, t.w, t.r].concat(showStudents ? [t.who] : [])));
+}
+function simple(heads, body) {
+  const table = el("table"), tr = el("tr"); heads.forEach(h => tr.append(el("th", "", h))); table.append(tr);
+  body.forEach(cells => { const row = el("tr"); cells.forEach(c => row.append(el("td", "", String(c)))); table.append(row); });
+  const wrap = el("div", "wrap"); wrap.append(table); return wrap;
+}
+function student(r) {
+  const p = r.p, s = r.s, box = el("div", "detail");
+  box.append(el("h2", "", r.name), el("p", "", "First signed in " + when(p.created) + " · " + s.signins + " sign-ins · " + mins(s.secs) + " active · " + s.finished + " of " + s.rounds + " rounds finished"));
+  box.append(el("h3", "", "Day by day"), simple(["Date", "Active time", "Rounds", "Right", "Wrong"], Object.keys(p.days || {}).sort().reverse().map(d => { const v = p.days[d]; return [d, mins(v.secs), v.rounds, v.right, v.wrong]; })));
+  box.append(el("h3", "", "Every round (newest first)"), simple(["When", "Game", "Topic or deck", "Time", "Right", "Wrong", "Score", "Finished"], (p.sessions || []).slice().reverse().map(x => [when(x.at), GAMES[x.game] || x.game, x.topic, mins(x.secs), x.right, x.wrong, x.score === null ? "" : x.score + (x.game === "speed" ? " sec" : x.game === "memory" ? " tries" : x.game === "flash" ? " known" : " pts"), x.done ? "Yes" : "No"])));
+  box.append(el("h3", "", "By lesson"), simple(["Lesson", "Facts seen", "Right last time", "Correct"], IST_FINAL.lessons.map(l => {
+    const cards = CARDS.filter(c => c.lesson === l), recs = cards.map(c => (p.cards || {})[c.id]).filter(Boolean);
+    const right = recs.reduce((n, c) => n + c.r, 0), wrong = recs.reduce((n, c) => n + c.w, 0);
+    return [l + " " + IST_FINAL.titles[l], recs.length + " / " + cards.length, recs.filter(c => c.last === 1).length, pct(right, right + wrong)];
+  })));
+  box.append(el("h3", "", "Misses most"), missedTable([p], false));
+  box.append(el("h3", "", "Their own decks"));
+  if (!(p.decks || []).length) box.append(el("p", "", "None."));
+  else box.append(simple(["Deck", "Study guide cards", "Cards they wrote"], p.decks.map(d => [d.name, d.cards.length, d.own.map(c => c[0] + " → " + c[1]).join(" | ") || "none"])));
+  box.append(el("h3", "", "Sign-in times"), el("p", "", (p.signins || []).slice().reverse().map(when).join(", ")));
+  return box;
+}
+function csv() {
+  const safe = v => { let s = String(v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const lines = [COLS.map(c => safe(c[1])).join(",")].concat(rows().map(r => COLS.map(c => safe(c[2](r))).join(",")));
+  const a = el("a"); a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv" })); a.download = "ist-review-games.csv"; a.click(); URL.revokeObjectURL(a.href);
+}
+async function load() {
+  const err = document.getElementById("err"); err.textContent = "Loading…";
+  try {
+    const res = await (await fetch("/api/istfinal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "adminAll", pin }) })).json();
+    if (!res.ok) { err.textContent = res.error || "Could not load."; return; }
+    data = res; err.textContent = ""; document.getElementById("gate").style.display = "none"; draw();
+  } catch (e) { err.textContent = "Could not reach the server."; }
+}
+document.getElementById("gate").onsubmit = e => { e.preventDefault(); pin = document.getElementById("pin").value; load(); };
+</script>
+</body>
+</html>
