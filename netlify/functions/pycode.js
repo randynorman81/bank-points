@@ -575,8 +575,40 @@ function scoreCode(checks, code, output) {
   r.bonus = { earned: Math.max(0, max - lost), max, missing: b.missing };
   return r;
 }
+/* A block of triple quotes that starts its own line (""" ... """) is a comment too: rewrite it as # lines so every check reads it that way.
+   A string that is part of code (msg = """...) and a block that is never closed are left alone. The number of lines does not change. */
+function quotesToComments(code) {
+  const lines = code.split("\n");
+  const mark = (t) => (!t.trim() ? "" : t.trim().charAt(0) === "#" ? t : "# " + t);   // the same shape Ctrl + / makes
+  let inString = "";   // inside a multi-line string that is part of the code
+  for (let i = 0; i < lines.length; i++) {
+    const open = inString ? null : /^([ \t]*)("""|''')(.*)$/.exec(lines[i]);
+    if (!open) {
+      const tokens = lines[i].match(/\\.|"""|'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#|[^]/g) || [];
+      for (const t of tokens) {
+        if (inString) { if (t === inString) inString = ""; }
+        else if (t === '"""' || t === "'''") inString = t;
+        else if (t === "#") break;
+      }
+      continue;
+    }
+    const q = open[2];
+    let j = i, tail = open[3], end = tail.indexOf(q);
+    while (end < 0 && j + 1 < lines.length) { tail = lines[++j]; end = tail.indexOf(q); }
+    if (end < 0) break;
+    if (!/^[ \t]*(#.*)?$/.test(tail.slice(end + 3))) { i = j; continue; }
+    for (let k = i; k <= j; k++) {
+      let t = lines[k];
+      if (k === i) t = open[1] + t.slice(open[1].length + 3).replace(/^[ \t]+/, "");
+      if (k === j) { const at = t.indexOf(q); t = t.slice(0, at) + t.slice(at + 3); }
+      lines[k] = mark(t.replace(/[ \t]+$/, ""));
+    }
+    i = j;
+  }
+  return lines.join("\n");
+}
 function scoreCore(checks, code, output) {
-  code = tidySpaces(code);
+  code = quotesToComments(tidySpaces(code));
   /* unc: this assignment lets students comment out finished work, so a commented-out line of code still counts. Checks about code are scored on a copy with the comment marks stripped; checks about comments (their pattern has a #, or where is comments/notes) see the text as typed */
   const sp0 = splitCode(code), text0 = String(code || "");
   const uncOn = checks.some((c) => c.unc), codeU = uncOn ? code.split("\n").map((l) => l.replace(/^([ \t]*)#+[ \t]?/, "$1")).join("\n") : code;
