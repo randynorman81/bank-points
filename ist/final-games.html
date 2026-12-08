@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IST Final Review Games</title>
+<style>
+  :root{--bg:#12102b;--card:#1f1b45;--line:#3d3680;--text:#fff;--soft:#b9b4e6;--gold:#ffd23f;--good:#2ecc71;--bad:#ff5c6c;--pink:#ff4fa3;--blue:#38bdf8}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  main{max-width:900px;margin:0 auto;padding:16px 14px 60px}
+  a{color:var(--blue)}
+  button{font:inherit;color:inherit;cursor:pointer;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px}
+  button:hover:not(:disabled){border-color:var(--gold)}
+  button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  button:disabled{cursor:default}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  h1{text-align:center;margin:14px 0 4px;font-size:clamp(26px,6vw,40px);color:var(--gold)}
+  .sub{text-align:center;color:var(--soft);margin:0 0 16px}
+  .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .on{background:var(--gold);color:#12102b;border-color:var(--gold);font-weight:700}
+  .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:20px}
+  .menu button{padding:22px 16px;text-align:center;transition:transform .15s}
+  .menu button:hover{transform:translateY(-4px)}
+  .menu .ico{font-size:52px;display:block}
+  .menu strong{display:block;font-size:21px;margin:6px 0}
+  .menu span{color:var(--soft);display:block}
+  .menu em{display:block;margin-top:8px;color:var(--gold);font-style:normal;font-size:14px}
+  .hud{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+  .hud div{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .flip{min-height:112px;padding:8px;font-size:15px;line-height:1.3;overflow-wrap:anywhere;transition:transform .18s}
+  .flip.down{background:linear-gradient(135deg,#5b3df5,var(--pink));font-size:34px}
+  .flip.up{background:#fff;color:#12102b}
+  .flip.up.term{background:var(--gold);font-weight:700;font-size:17px}
+  .flip.done{background:var(--good);color:#06240f;opacity:.75}
+  .turn{transform:rotateY(90deg)}
+  .cols{display:grid;grid-template-columns:1fr 1.6fr;gap:12px}
+  .cols>div{display:flex;flex-direction:column;gap:10px}
+  .tile{text-align:left;min-height:62px;overflow-wrap:anywhere}
+  .tile.term{font-weight:700;text-align:center}
+  .tile.sel{border-color:var(--gold);background:#4a3f12}
+  .tile.done{background:var(--good);color:#06240f;border-color:var(--good);opacity:.5}
+  .tile.no,.choice.no{background:var(--bad);border-color:var(--bad);animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .q{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:20px;font-size:21px;text-align:center;margin:10px 0}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .choice{min-height:70px;font-size:17px;overflow-wrap:anywhere}
+  .choice.yes{background:var(--good);color:#06240f;border-color:var(--good);font-weight:700}
+  .msg{text-align:center;min-height:28px;font-weight:700;font-size:19px;margin:12px 0}
+  .bar{height:10px;background:var(--card);border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--pink));transition:width .3s}
+  .end{text-align:center;background:var(--card);border:2px solid var(--gold);border-radius:18px;padding:26px 16px;margin-top:16px}
+  .end .big{font-size:56px}
+  .end ul{text-align:left;max-width:620px;margin:12px auto}
+  .confetti{position:fixed;top:-20px;font-size:24px;pointer-events:none;animation:fall 2.4s linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+  @media(max-width:640px){.cards{grid-template-columns:repeat(3,1fr)}.choices{grid-template-columns:1fr}.flip{font-size:13px;min-height:100px}.cols{grid-template-columns:1fr 1.4fr;gap:8px}.tile{font-size:14px;padding:8px}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.confetti{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span><a href="../index.html">&larr; Home</a> &nbsp; <a href="final-study-guide.html">Study guide</a></span><button id="mute" type="button">&#128266; Sound on</button></div>
+  <h1>&#127942; IST Final Review Games</h1>
+  <p class="sub">Practice for the final. Pick a topic, then pick a game.</p>
+  <div id="app"></div>
+</main>
+<script>
+"use strict";
+// [term, meaning]. Unit 1 first, then HTML. Everything comes from the study guide.
+const PAIRS = {
+u1: [
+ ["Confidentiality","Only the right people can see it"],["Integrity","Not changed by someone who shouldn't touch it"],["Availability","Works and can be reached when needed"],
+ ["Ransomware","Locks files until money is paid"],["DDoS","Floods a site with fake traffic"],["OSINT","Gathering information that is already public"],
+ ["Spear phishing","A fake message using real details about you"],["Doxxing","Posting private info to harass someone"],["EXIF data","Hidden data inside a photo file"],
+ ["Police blotter","Public log of arrests and calls for help"],["Sex offender registry","Government safety database anyone can search"],["Data aggregator","For-profit company that builds profiles of people"],
+ ["Warrant","Permission signed by a judge"],["Metadata","Data about data"],["Entropy","How unpredictable a password is"],
+ ["Brute force","Tries every possible combination"],["Dictionary attack","Starts from real words and leaked passwords"],["Keylogger","Secretly records what you type"],
+ ["Accelerometer","Sensor that can know you by your walk"],["LiDAR","Sensor that can map a room in 3D"],["Public domain","No one owns the copyright"],
+ ["Plagiarism","Presenting work as your own"],["CC0","The creator gave up all rights"],["White hat","Hacks with permission"],
+ ["Grey hat","Breaks in without asking but means well"],["Black hat","Breaks in to steal, damage or spy"],["HTTPS","Encrypts your connection to a site"],
+ ["CAPTCHA","Test that slows down bots"],["OWASP","Publishes the Top 10 web security mistakes"]
+],
+u3: [
+ ["<title>","Text on the browser tab"],["<head>","Information that is not shown on the page"],["<body>","Everything you see on the page"],
+ ["<h1>","The biggest heading"],["<p>","Paragraph"],["color","Changes the text color"],
+ ["background-color","Changes the color behind the text"],["font-size","Changes how big text is"],["text-align","Moves text left, center or right"],
+ ["text-transform","Changes uppercase or lowercase"],["<strong>","Bold text"],["<em>","Italic text"],
+ ["<br>","Line break"],["<hr>","Horizontal line"],["<span>","Styles just part of a line"],
+ ["font-family","Chooses the font"],["Serif","Letters with little feet"],["Monospace","Every letter is the same width"],
+ ["border-bottom","A line under an element"],["src","Where the picture is"],["alt","Words that describe a picture"],
+ ["Favicon","Tiny picture on the browser tab"],["<a>","The anchor tag"],["href","Holds a link's address"],
+ ["target=\"_blank\"","Opens in a new tab"],[".png","Sharp, can be see-through"],[".gif","Short animations"]
+]};
+// [question, right answer, wrong, wrong, wrong]
+const QUIZ = {
+u1: [
+ ["Your school's Wi-Fi crashes right before a deadline. What failed?","Availability","Integrity","Confidentiality","Copyright"],
+ ["A stranger reads your private DMs. What failed?","Confidentiality","Availability","Integrity","Fair use"],
+ ["A photo of you has been faked. Which pillar is under attack?","Integrity","Availability","Confidentiality","Entropy"],
+ ["Equifax exposed data on about 147 million people. That was a failure of...","Confidentiality","Availability","Integrity","Bandwidth"],
+ ["Which of these is one of the five OSINT sources?","Social media","A stolen laptop","A keylogger","A guessed password"],
+ ["A scammer emails you using your coach's name and your practice time. This is...","Spear phishing","A DDoS attack","Fair use","Brute force"],
+ ["Who runs the sex offender registry?","State and federal agencies","People-search companies","Social media apps","Local newspapers only"],
+ ["Why can being on a police blotter be unfair?","An arrest is not a conviction, and mistakes can stay online","Only guilty people are listed","It is kept completely secret","It shows your passwords"],
+ ["How do data aggregators make money?","From your data","By stopping hackers","By deleting records","By signing warrants"],
+ ["Police say your friend already blamed you, but that is not true. Is this allowed?","Yes, lying about facts is generally allowed","No, police may never lie","Only with your password","Only on weekends"],
+ ["An officer threatens you to make you talk. This is...","Not allowed","Allowed during traffic stops","Allowed if undercover","Allowed at school"],
+ ["Police knock on your door with no warrant. Do you have to let them in?","No","Yes, always","Yes, if they say please","Only if you are home alone"],
+ ["At a traffic stop, what do you owe the officer?","ID, registration and insurance","Your phone passcode","Your social media logins","A full statement"],
+ ["Which case was solved partly with a gap in cell-tower records?","Bryan Kohberger","Dennis Rader","Equifax","OWASP"],
+ ["Which password defense is a long string of unrelated words?","Passphrase","Leetspeak","Keylogger","Rainbow"],
+ ["P@ssw0rd uses look-alike swaps. What is this called?","Leetspeak","Doxxing","Metadata","Injection"],
+ ["Which sensor can tell 911 what floor you are on?","Barometer","Ambient light","TrueDepth camera","LiDAR"],
+ ["What is the warrant loophole?","Agencies buy location data from brokers","Judges sign warrants too fast","Phones turn off at night","Apps refuse to collect data"],
+ ["You draw an original picture. What must you do to own the copyright?","Nothing, it is automatic","Pay a fee","Mail it to a judge","Add a CC0 label"],
+ ["Which license only asks you to credit the creator?","CC BY","CC BY-NC","CC BY-SA","No license at all"],
+ ["Breaking into a building to commit a crime is called...","Burglary","Robbery","Petty theft","Plagiarism"],
+ ["What is the key question that separates legal hacking from illegal hacking?","Did you have permission?","Did you mean well?","Did you use a laptop?","Did you tell a friend?"],
+ ["You get a 2FA code you never asked for. What does it likely mean?","Someone has your password","Your phone is brand new","The site is offline","Your account was deleted"],
+ ["Your password is \"something you...\"","Know","Have","Are","See"]
+],
+u3: [
+ ["Which language controls how a page LOOKS?","CSS","HTML","OSINT","HTTP"],
+ ["What does a closing tag have that an opening tag does not?","A slash","A semicolon","A colon","Quotation marks"],
+ ["Which tag is nested inside the head?","<title>","<body>","<h1>","<p>"],
+ ["How many h1 headings should a page have?","One","Six","As many as possible","None"],
+ ["Which tag should hold the style attribute?","The opening tag","The closing tag","Both tags","Neither tag"],
+ ["What ends each property and value inside style?","A semicolon","A period","A slash","A hashtag"],
+ ["Which is a correct color name?","darkseagreen","dark sea green","Dark-Sea-Green!","seagreendark px"],
+ ["Which makes text ALL CAPS without retyping it?","text-transform: uppercase;","text-align: uppercase;","font-size: caps;","color: uppercase;"],
+ ["Where does text sit if you do not set text-align?","Left","Center","Right","Bottom"],
+ ["Which tag needs a closing tag?","<em>","<br>","<hr>","<img>"],
+ ["A font name with a space, like Bebas Neue, needs...","Quotes around it","A px after it","A slash before it","All capital letters"],
+ ["What are the three parts of a border, in order?","Thickness, style, color","Color, style, thickness","Style, color, thickness","Width, height, font"],
+ ["Which border style needs at least 3px to look right?","double","solid","dashed","dotted"],
+ ["Which right-click choice should you use to get a picture file?","Save image as","Copy image","Copy image address","Inspect"],
+ ["Which file type should you convert to PNG?",".webp",".jpg",".png",".jpeg"],
+ ["Where does the favicon link go?","In the head","In the body","In a paragraph","After the html tag"],
+ ["Can the color property change an emoji?","No, only symbols change","Yes, every emoji changes","Only with px","Only in the head"],
+ ["A link to a page you made yourself needs only...","The file name","https:// and www","An img tag","target=\"_blank\""],
+ ["Which tab should a link to another website open in?","A new tab","The current tab","No tab","The head"],
+ ["Which tag has no closing tag?","<img>","<a>","<span>","<strong>"],
+ ["Which is nested correctly?","<a href=\"#\"><strong>Go</strong></a>","<a href=\"#\"><strong>Go</a></strong>","<strong><a href=\"#\">Go</strong></a>","<a><strong href=\"#\">Go</a>"]
+]};
+
+const app = document.getElementById("app");
+let topic = "all", timer = null, muted = false, audio = null, run = 0;
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function btn(cls, text, fn) { const b = el("button", cls, text); b.type = "button"; if (fn) b.onclick = fn; return b; }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function pool(src) { return topic === "all" ? src.u1.concat(src.u3) : src[topic]; }
+// A set where no two items share a term or a meaning.
+function pickPairs(n) { const seen = new Set(), out = []; for (const p of shuffle(pool(PAIRS))) { if (seen.has(p[0]) || seen.has(p[1])) continue; seen.add(p[0]); seen.add(p[1]); out.push(p); if (out.length === n) break; } return out; }
+function best(key, value, lowerWins) {
+  const k = "istfinal-" + key + "-" + topic;
+  let old = null; try { old = JSON.parse(localStorage.getItem(k)); } catch (e) {}
+  if (value !== undefined && (old === null || (lowerWins ? value < old : value > old))) { try { localStorage.setItem(k, JSON.stringify(value)); } catch (e) {} return value; }
+  return old;
+}
+function beep(notes) {
+  if (muted) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    notes.forEach((f, i) => { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.09; o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.16); });
+  } catch (e) {}
+}
+const good = () => beep([660, 880]), bad = () => beep([200, 150]), win = () => beep([523, 659, 784, 1047]);
+function confetti() { const bits = ["🎉", "⭐", "✨", "🏆", "💜"]; for (let i = 0; i < 40; i++) { const c = el("div", "confetti", bits[i % bits.length]); c.style.left = Math.random() * 100 + "vw"; c.style.animationDelay = Math.random() * 0.8 + "s"; document.body.appendChild(c); setTimeout(() => c.remove(), 3600); } }
+function stop() { clearInterval(timer); timer = null; run++; }
+function hud(parts) { const h = el("div", "hud"); parts.forEach(p => h.appendChild(p)); return h; }
+function backRow(again) { const r = el("div", "row"); r.append(btn("", "← All games", menu)); if (again) r.append(btn("", "↻ New game", again)); return r; }
+function clock(box) { const start = Date.now(); box.textContent = "⏱ 0s"; timer = setInterval(() => { box.textContent = "⏱ " + Math.floor((Date.now() - start) / 1000) + "s"; }, 250); return () => Math.round((Date.now() - start) / 1000); }
+function finish(icon, title, lines, again, extra) {
+  stop(); win(); confetti();
+  const box = el("div", "end"); box.append(el("div", "big", icon), el("h2", "", title)); lines.forEach(l => box.append(el("p", "", l))); if (extra) box.append(extra);
+  const r = el("div", "row"); r.append(btn("on", "Play again", again), btn("", "All games", menu)); box.append(r);
+  app.replaceChildren(box); box.scrollIntoView({ block: "nearest" });
+}
+
+function menu() {
+  stop();
+  const topics = el("div", "row");
+  [["all", "Everything"], ["u1", "Unit 1: Digital Footprint"], ["u3", "Unit 3: HTML"]].forEach(([id, label]) => topics.append(btn(topic === id ? "on" : "", label, () => { topic = id; menu(); })));
+  const grid = el("div", "menu");
+  const game = (icon, name, about, record, fn) => { const b = btn("", undefined, fn); b.append(el("span", "ico", icon), el("strong", "", name), el("span", "", about), el("em", "", record)); grid.append(b); };
+  const m = best("memory", undefined), s = best("speed", undefined), q = best("quiz", undefined);
+  game("🃏", "Memory Match", "Flip cards to pair each term with its meaning.", m === null ? "No record yet" : "Your best: " + m + " tries", memory);
+  game("⚡", "Speed Match", "Race the clock to connect terms and meanings.", s === null ? "No record yet" : "Your best: " + s + " seconds", speed);
+  game("🔥", "Quiz Streak", "Multiple choice. Build a streak for bonus points. 3 lives.", q === null ? "No record yet" : "Your best: " + q + " points", quiz);
+  app.replaceChildren(topics, grid);
+}
+
+function memory() {
+  stop(); const me = run;
+  const pairs = pickPairs(6);
+  const deck = shuffle(pairs.flatMap((p, i) => [{ id: i, text: p[0], term: true }, { id: i, text: p[1] }]));
+  const tries = el("div"), found = el("div"), time = el("div"), msg = el("div", "msg"), grid = el("div", "cards");
+  let open = [], n = 0, matched = 0, seconds;
+  const show = () => { tries.textContent = "Tries: " + n; found.textContent = "Pairs: " + matched + " / " + pairs.length; };
+  const flip = (b, fn) => { b.classList.add("turn"); setTimeout(() => { fn(); b.classList.remove("turn"); }, 140); };
+  deck.forEach((card, i) => {
+    const b = btn("flip down", "?");
+    b.setAttribute("aria-label", "Hidden card " + (i + 1));
+    b.onclick = () => {
+      if (open.length === 2 || !b.classList.contains("down") || open.some(o => o.b === b)) return;
+      open.push({ b, card });
+      flip(b, () => { b.className = "flip up" + (card.term ? " term" : "") + " turn"; b.textContent = card.text; b.removeAttribute("aria-label"); });
+      if (open.length < 2) return;
+      n++; const [x, y] = open;
+      const hit = x.card.id === y.card.id && x.card.term !== y.card.term;
+      setTimeout(() => {
+        if (me !== run) return;
+        if (hit) { x.b.className = y.b.className = "flip done"; x.b.disabled = y.b.disabled = true; matched++; good(); msg.textContent = "✅ Match!"; }
+        else { [x.b, y.b].forEach(c => flip(c, () => { c.className = "flip down turn"; c.textContent = "?"; c.setAttribute("aria-label", "Hidden card"); })); bad(); msg.textContent = "Not a match. Remember where they are!"; }
+        open = []; show();
+        if (matched === pairs.length) { const t = seconds(); best("memory", n, true); finish("🃏", "You matched them all!", [n + " tries in " + t + " seconds.", n <= 9 ? "Amazing memory!" : "Play again and try to beat it."], memory); }
+      }, hit ? 500 : 1500);
+      show();
+    };
+    grid.append(b);
+  });
+  app.replaceChildren(backRow(memory), hud([tries, found, time]), grid, msg);
+  seconds = clock(time); show();
+}
+
+function speed() {
+  stop(); const me = run;
+  const rounds = 3, size = 5, all = pickPairs(rounds * size);
+  const roundBox = el("div"), time = el("div"), missBox = el("div"), msg = el("div", "msg"), board = el("div", "cols");
+  let round = 0, left = 0, misses = 0, chosen = null, seconds;
+  const show = () => { roundBox.textContent = "Round " + (round + 1) + " / " + rounds; missBox.textContent = "Misses: " + misses + " (+3s each)"; };
+  function deal() {
+    const set = all.slice(round * size, (round + 1) * size); left = set.length; chosen = null;
+    const terms = el("div"), means = el("div");
+    shuffle(set).forEach(p => { const b = btn("tile term", p[0], () => { if (chosen) chosen.b.classList.remove("sel"); chosen = { b, p }; b.classList.add("sel"); msg.textContent = "Now tap its meaning."; }); terms.append(b); });
+    shuffle(set).forEach(p => { const b = btn("tile", p[1], () => {
+      if (!chosen) { msg.textContent = "Tap a term on the left first."; return; }
+      if (chosen.p === p) {
+        good(); [chosen.b, b].forEach(x => { x.className = "tile done"; x.disabled = true; }); chosen = null; msg.textContent = "✅ Nice!";
+        if (--left === 0) {
+          if (++round === rounds) { const t = seconds() + misses * 3; best("speed", t, true); finish("⚡", "Finished!", ["Your time: " + t + " seconds (" + misses + " misses).", misses === 0 ? "Perfect, no misses!" : "Fewer misses means a faster time."], speed); }
+          else { show(); setTimeout(() => { if (me === run) deal(); }, 500); }
+        }
+      } else { misses++; bad(); show(); msg.textContent = "❌ Try again."; b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); setTimeout(() => b.classList.remove("no"), 400); }
+    }); means.append(b); });
+    board.replaceChildren(terms, means); show(); msg.textContent = "Tap a term, then its meaning.";
+  }
+  app.replaceChildren(backRow(speed), hud([roundBox, time, missBox]), board, msg);
+  seconds = clock(time); deal();
+}
+
+function quiz() {
+  stop(); const me = run;
+  const list = shuffle(pool(QUIZ)).slice(0, 15), missed = [];
+  let i = 0, score = 0, streak = 0, lives = 3, right = 0;
+  function ask() {
+    const item = list[i], answer = item[1];
+    const bar = el("div", "bar"), fill = el("i"); fill.style.width = (i / list.length * 100) + "%"; bar.append(fill);
+    const stats = [el("div", "", "Score: " + score), el("div", "", "🔥 Streak: " + streak), el("div", "", "❤️".repeat(lives)), el("div", "", (i + 1) + " / " + list.length)];
+    const msg = el("div", "msg"), box = el("div", "choices"), next = el("div", "row");
+    shuffle(item.slice(1)).forEach(text => {
+      const b = btn("choice", text, () => {
+        [...box.children].forEach(c => { c.disabled = true; if (c.textContent === answer) c.classList.add("yes"); });
+        if (text === answer) {
+          streak++; right++; const gain = 100 + Math.min(streak - 1, 5) * 25; score += gain; good();
+          msg.textContent = "✅ +" + gain + (streak >= 3 ? "  🔥 " + streak + " in a row!" : "");
+          if (streak % 5 === 0) confetti();
+        } else { b.classList.add("no"); streak = 0; lives--; bad(); missed.push(item); msg.textContent = "❌ The right answer is in green."; }
+        stats[0].textContent = "Score: " + score; stats[1].textContent = "🔥 Streak: " + streak; stats[2].textContent = lives ? "❤️".repeat(lives) : "💔";
+        const over = lives === 0 || i === list.length - 1;
+        const go = btn("on", over ? "See results" : "Next question →", () => { if (me !== run) return; if (over) results(); else { i++; ask(); } });
+        next.append(go); go.focus();
+      });
+      box.append(b);
+    });
+    app.replaceChildren(backRow(quiz), hud(stats), bar, el("div", "q", item[0]), box, msg, next);
+  }
+  function results() {
+    best("quiz", score, false);
+    let review = null;
+    if (missed.length) { review = el("div"); review.append(el("h3", "", "Look these up in the study guide:")); const ul = el("ul"); missed.forEach(m => ul.append(el("li", "", m[0] + " → " + m[1]))); review.append(ul); }
+    finish(lives ? "🏆" : "💪", lives ? "You made it!" : "Out of lives!", [score + " points", right + " correct answers"], quiz, review);
+  }
+  ask();
+}
+
+document.getElementById("mute").onclick = e => { muted = !muted; e.target.textContent = muted ? "🔇 Sound off" : "🔊 Sound on"; };
+menu();
+</script>
+</body>
+</html>
