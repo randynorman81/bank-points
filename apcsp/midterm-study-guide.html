@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AP CSP Midterm Study Guide</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#111;background:#f7f7f7;margin:0;line-height:1.55}
+  main{max-width:860px;margin:0 auto;padding:24px 16px 60px;background:#fff}
+  h1{margin:8px 0 4px;font-size:30px}
+  h2{margin:38px 0 4px;padding:8px 12px;background:#000;color:#fff;border-radius:8px;font-size:21px}
+  h3{margin:26px 0 6px;font-size:18px;border-bottom:2px solid #111;padding-bottom:3px}
+  ul{margin:6px 0;padding-left:22px}
+  li{margin:3px 0}
+  table{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}
+  th,td{border:1px solid #bbb;padding:5px 8px;text-align:left;vertical-align:top}
+  th{background:#eee}
+  code,pre{font-family:Consolas,Menlo,monospace;background:#f1f1f1;border-radius:4px}
+  code{padding:1px 4px;font-size:.93em}
+  pre{padding:10px 12px;overflow-x:auto;font-size:14px;white-space:pre-wrap}
+  .top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+  button{font:inherit;padding:6px 14px;border:1px solid #111;background:#fff;border-radius:6px;cursor:pointer}
+  @page{size:letter;margin:0.6in}
+  @media print{
+    section{break-inside:avoid}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{background:#fff;font-size:11pt;line-height:1.35}
+    main{max-width:none;margin:0;padding:0}
+    .top{display:none}
+    h1{font-size:20pt;margin:0 0 2pt}
+    h2{font-size:14pt;color:#000;background:#eee;border:1.5pt solid #000;margin:14pt 0 0;padding:4pt 8pt}
+    h2.newpage{break-before:page;margin-top:0}
+    h3{font-size:12pt;margin:10pt 0 4pt}
+    h2,h3{break-after:avoid}
+    table{font-size:10pt;margin:4pt 0;break-inside:avoid}
+    th,td{padding:2.5pt 6pt}
+    ul,p{margin:4pt 0}
+    li{margin:1pt 0;break-inside:avoid}
+    p,li{orphans:3;widows:3}
+    pre{font-size:9.5pt;padding:6pt 8pt;margin:4pt 0;break-inside:avoid;border:0.5pt solid #bbb}
+  }
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cols pre{margin:0}
+  .label{font-weight:700;margin:10px 0 2px}
+  .ap{border-left:5px solid #000;background:#f4f4f4;padding:6px 12px;margin:8px 0}
+  @media(max-width:600px){.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a href="../index.html">&larr; Home</a><button onclick="window.print()">Print</button></div>
+<h1>AP CSP Midterm Study Guide</h1>
+<p>AP Computer Science Principles. Covers <strong>Unit 1: Introduction to Programming</strong>, <strong>Unit 3: Programming with Python</strong> and <strong>Unit 4: Python Control Structures</strong> through For Loops. Key Events is not included.</p>
+<p>The AP Exam is written in <strong>pseudocode</strong>, not Python, so learn both. The exam gives you a reference sheet, but you still need to know how each statement behaves.</p>
+<h2>Unit 1: Introduction to Programming (Karel)</h2>
+<section>
+<h3>Karel's world and commands</h3>
+<p>Karel lives on a grid of <strong>streets</strong> (rows) and <strong>avenues</strong> (columns). A program runs top to bottom, in order.</p>
+<table>
+<tr><th>Code</th><th>Kind</th><th>What it does</th></tr>
+<tr><td><code>move()</code></td><td>Command</td><td>Forward one corner. Moving into a wall stops the program with an error</td></tr>
+<tr><td><code>turn_left()</code></td><td>Command</td><td>Turns 90° counterclockwise</td></tr>
+<tr><td><code>put_ball()</code> / <code>take_ball()</code></td><td>Commands</td><td>Puts down or picks up one ball on the current corner</td></tr>
+<tr><td><code>turn_right()</code> / <code>turn_around()</code></td><td>Super Karel</td><td>Built in only with Super Karel. Without it, a right turn is <code>turn_left()</code> three times</td></tr>
+<tr><td><code>front_is_clear()</code></td><td>Condition</td><td>True if there is no wall in front</td></tr>
+<tr><td><code>ball_present()</code> / <code>no_ball_present()</code></td><td>Conditions</td><td>True if there is (or is not) a ball on this corner</td></tr>
+</table>
+<div class="ap"><strong>On the AP Exam:</strong> the exam uses a robot with only four instructions: <code>MOVE_FORWARD()</code>, <code>ROTATE_LEFT()</code>, <code>ROTATE_RIGHT()</code> and <code>CAN_MOVE(direction)</code>, where direction is <code>left</code>, <code>right</code>, <code>forward</code> or <code>backward</code>. If the robot tries to move into a wall or off the grid, it stays where it is and the program ends.</div>
+</section>
+<section>
+<h3>The three building blocks and algorithms</h3>
+<table>
+<tr><th>Word</th><th>Meaning</th></tr>
+<tr><td><strong>Sequencing</strong></td><td>Steps run one after another, in the order written</td></tr>
+<tr><td><strong>Selection</strong></td><td>A condition decides which code runs (<code>if</code>, <code>if / else</code>)</td></tr>
+<tr><td><strong>Iteration</strong></td><td>Steps repeat (<code>for</code> loop, <code>while</code> loop)</td></tr>
+<tr><td><strong>Algorithm</strong></td><td>A finite set of step-by-step instructions that completes a task</td></tr>
+</table>
+<ul>
+<li>Every algorithm can be built from sequencing, selection and iteration.</li>
+<li>Algorithms can be written in everyday language, pseudocode, a diagram or a programming language.</li>
+<li>Different algorithms can solve the same problem, and algorithms that look alike can give different results.</li>
+<li>Programmers often build a new algorithm by combining or changing ones that already work.</li>
+</ul>
+</section>
+<section>
+<h3>Functions, decomposition, abstraction and comments</h3>
+<div class="cols"><div><div class="label">AP pseudocode</div><pre>PROCEDURE turnRight()
+{
+   ROTATE_LEFT()
+   ROTATE_LEFT()
+   ROTATE_LEFT()
+}
+
+turnRight()</pre></div><div><div class="label">Python</div><pre>def turn_right():
+    turn_left()
+    turn_left()
+    turn_left()
+
+turn_right()</pre></div></div>
+<ul>
+<li>A <strong>function</strong> (the exam says <strong>procedure</strong>) is a named group of instructions.</li>
+<li><strong>Defining</strong> it describes what it does. <strong>Calling</strong> it runs it. A function that is never called never runs.</li>
+<li>A <strong>parameter</strong> is the input name in the definition; an <strong>argument</strong> is the value you pass in the call.</li>
+<li>Good names describe the action, such as <code>put_three_balls()</code>.</li>
+<li><strong>Top-down design / decomposition:</strong> break a big task into smaller subtasks and write a function for each, so <code>main()</code> reads like an outline.</li>
+<li><strong>Abstraction:</strong> hiding details behind a simple name, so you can use something without knowing how it works (driving a car, calling <code>build_tower()</code>).</li>
+<li><strong>Procedural abstraction</strong> benefits: less repeated code, easier to read, and you can fix or improve the inside in one place without changing the calls.</li>
+<li>A <strong>comment</strong> starts with <code>#</code>. The computer ignores it; it explains the code to people.</li>
+</ul>
+</section>
+<section>
+<h3>Loops and conditionals</h3>
+<div class="cols"><div><div class="label">AP pseudocode</div><pre>REPEAT 4 TIMES
+{
+   MOVE_FORWARD()
+}
+
+REPEAT UNTIL (NOT CAN_MOVE(forward))
+{
+   MOVE_FORWARD()
+}
+
+IF (CAN_MOVE(left))
+{
+   ROTATE_LEFT()
+}
+ELSE
+{
+   MOVE_FORWARD()
+}</pre></div><div><div class="label">Python</div><pre>for i in range(4):
+    move()
+
+
+while front_is_clear():
+    move()
+
+
+if ball_present():
+    take_ball()
+else:
+    put_ball()</pre></div></div>
+<ul>
+<li>Use a <strong>for</strong> loop when you know how many times to repeat. Use a <strong>while</strong> loop when you do not.</li>
+<li><code>while</code> repeats <strong>as long as</strong> the condition is True. <code>REPEAT UNTIL</code> repeats <strong>until</strong> the condition becomes True, so the conditions are opposites.</li>
+<li><code>REPEAT UNTIL</code> checks first: if the condition is already True, the body runs zero times.</li>
+<li><strong>Infinite loop:</strong> nothing inside ever changes the condition, such as <code>while front_is_clear(): put_ball()</code>.</li>
+<li>An <code>if</code> runs its block only when the condition is True. A command like <code>move()</code> is not a condition.</li>
+</ul>
+</section>
+<section>
+<h3>Errors and debugging</h3>
+<table>
+<tr><th>Error</th><th>What happens</th><th>Example</th></tr>
+<tr><td><strong>Syntax error</strong></td><td>Breaks the language rules, so the program will not run</td><td>A missing colon</td></tr>
+<tr><td><strong>Runtime error</strong></td><td>The program stops while running</td><td>Karel moves into a wall; dividing by zero</td></tr>
+<tr><td><strong>Logic error</strong></td><td>Runs with no message but gives the wrong result</td><td>Karel stops one corner short</td></tr>
+<tr><td><strong>Overflow error</strong></td><td>A number is too big (or small) for the computer to store</td><td>A counter passes the largest value it can hold</td></tr>
+</table>
+<ul>
+<li>Ways to find errors: test cases, hand tracing, adding display statements, and visualizations or debuggers.</li>
+<li>Test with typical inputs, <strong>boundary</strong> values (the edges, like 59 and 60 for passing) and unusual inputs.</li>
+<li>Know the expected result <strong>before</strong> you run a test.</li>
+</ul>
+</section>
+<h2 class="newpage">Unit 3: Programming with Python</h2>
+<section>
+<h3>3.1-3.2 Variables and data types</h3>
+<div class="cols"><div><div class="label">AP pseudocode</div><pre>age ← 15
+age ← age + 1
+DISPLAY(age)</pre></div><div><div class="label">Python</div><pre>age = 15
+age = age + 1
+print(age)      # 16</pre></div></div>
+<ul>
+<li>A <strong>variable</strong> is a name that holds a value. <code>=</code> (<code>←</code> on the exam) means: work out the right side, then store it in the name on the left.</li>
+<li>A variable holds one value at a time; a new assignment replaces the old one.</li>
+<li>Names use letters, numbers and <code>_</code>, cannot start with a number, cannot have spaces or be reserved words, and are case sensitive.</li>
+<li>A variable is a form of <strong>data abstraction</strong>: a name that stands for a value.</li>
+</ul>
+<table>
+<tr><th>Type</th><th>Holds</th><th>Example</th></tr>
+<tr><td>String (<code>str</code>)</td><td>Text in quotes, even digits</td><td><code>"15"</code>, <code>'hello'</code></td></tr>
+<tr><td>Integer (<code>int</code>)</td><td>Whole numbers</td><td><code>15</code>, <code>-3</code></td></tr>
+<tr><td>Float (<code>float</code>)</td><td>Decimal numbers</td><td><code>4.8</code></td></tr>
+<tr><td>Boolean (<code>bool</code>)</td><td>Only two values</td><td><code>True</code>, <code>False</code></td></tr>
+</table>
+<div class="ap"><strong>On the AP Exam:</strong> trace assignments one line at a time. After <code>a ← 5</code>, <code>b ← a</code>, <code>a ← 10</code>, the value of <code>b</code> is still 5. To swap two variables you need a third, temporary one.</div>
+</section>
+<section>
+<h3>3.3-3.4 Input and joining text</h3>
+<div class="cols"><div><div class="label">AP pseudocode</div><pre>DISPLAY("Age?")
+age ← INPUT()
+DISPLAY(age + 1)</pre></div><div><div class="label">Python</div><pre>age = int(input("Age? "))
+print(age + 1)</pre></div></div>
+<ul>
+<li><code>input()</code> <strong>always returns a string</strong>. Convert with <code>int()</code> or <code>float()</code> before doing math.</li>
+<li><code>"4" + "5"</code> is <code>"45"</code> (concatenation). <code>4 + 5</code> is <code>9</code>.</li>
+<li>Text plus a number, like <code>"I am " + 15</code>, is a TypeError. Fix it with <code>str(15)</code>.</li>
+<li>Concatenation adds no spaces; type them yourself.</li>
+<li>An f-string converts for you: <code>f"I am {age}"</code>.</li>
+<li><code>int("abc")</code> is a runtime error (ValueError).</li>
+</ul>
+<div class="ap"><strong>On the AP Exam:</strong> <code>DISPLAY(x)</code> shows the value followed by a space, so <code>DISPLAY(1)</code> then <code>DISPLAY(2)</code> shows <code>1 2</code> on one line. Python's <code>print</code> starts a new line each time. <strong>Input</strong> is data sent into a program (typing, clicks, sensors); <strong>output</strong> is what it sends out.</div>
+</section>
+<section>
+<h3>3.5-3.7 Indexing, slicing and finding text</h3>
+<pre>word = "ROBOT"
+#       01234        positions (indexes) start at 0
+len(word)           # 5
+word[0]             # 'R'
+word[4]             # 'T'   (also word[-1])
+word[1:3]           # 'OB'  start included, stop left out
+word[:2]            # 'RO'
+word[2:]            # 'BOT'
+word.find("O")      # 1     first place it appears
+word.find("Z")      # -1    not found</pre>
+<ul>
+<li><code>word[5]</code> is an error because the last index is 4.</li>
+<li>String methods (<code>.upper()</code>, <code>.lower()</code>, <code>.strip()</code>, <code>.find()</code>) are called with a dot and <strong>return a new value</strong>. The original string does not change unless you store the result.</li>
+<li><code>"bo" in "robot"</code> is True. Capital and lowercase letters are different.</li>
+</ul>
+<div class="ap"><strong>On the AP Exam:</strong> positions on the exam start at <strong>1</strong>, not 0. String methods such as <code>find</code> are Python only and are not on the AP reference sheet.</div>
+</section>
+<section>
+<h3>3.8-3.13 Math, order of operations and tracing</h3>
+<table>
+<tr><th>Python</th><th>AP pseudocode</th><th>Example</th><th>Result</th></tr>
+<tr><td><code>+ - *</code></td><td><code>+ - *</code></td><td><code>7 * 2</code></td><td>14</td></tr>
+<tr><td><code>/</code></td><td><code>/</code></td><td><code>7 / 2</code> and <code>10 / 2</code></td><td>3.5 and 5.0 (always a float)</td></tr>
+<tr><td><code>//</code></td><td>(none)</td><td><code>7 // 2</code></td><td>3 (rounds down)</td></tr>
+<tr><td><code>%</code></td><td><code>MOD</code></td><td><code>7 % 2</code> and <code>3 % 8</code></td><td>1 and 3</td></tr>
+<tr><td><code>**</code></td><td>(none)</td><td><code>7 ** 2</code></td><td>49</td></tr>
+</table>
+<ul>
+<li>Order: parentheses, exponents, then <code>* / // %</code> left to right, then <code>+ -</code> left to right.</li>
+<li><code>n % 2 == 0</code> means even. <code>n % 10</code> is the last digit.</li>
+<li>Minutes and seconds: <code>200 // 60</code> is 3 and <code>200 % 60</code> is 20.</li>
+<li><code>score += 10</code> means <code>score = score + 10</code>.</li>
+<li><strong>To trace:</strong> make a column for each variable and one for output, then update them one line at a time.</li>
+</ul>
+<div class="ap"><strong>On the AP Exam:</strong> <code>a MOD b</code> is the remainder. <code>MOD</code> has the same priority as <code>*</code> and <code>/</code>. When the first number is smaller, the answer is that number: <code>3 MOD 8</code> is 3.</div>
+</section>
+<h2 class="newpage">Unit 4: Python Control Structures (through For Loops)</h2>
+<section>
+<h3>4.1 and 4.3 Booleans and comparisons</h3>
+<table>
+<tr><th>Meaning</th><th>AP pseudocode</th><th>Python</th></tr>
+<tr><td>Equal to</td><td><code>=</code></td><td><code>==</code></td></tr>
+<tr><td>Not equal to</td><td><code>≠</code></td><td><code>!=</code></td></tr>
+<tr><td>Greater / less than</td><td><code>&gt;</code>  <code>&lt;</code></td><td><code>&gt;</code>  <code>&lt;</code></td></tr>
+<tr><td>At least / at most</td><td><code>≥</code>  <code>≤</code></td><td><code>&gt;=</code>  <code>&lt;=</code></td></tr>
+</table>
+<ul>
+<li>A <strong>Boolean</strong> is True or False. A comparison produces one: <code>passed = score &gt;= 60</code>.</li>
+<li><strong>Watch out:</strong> <code>=</code> on the exam means <strong>equal to</strong>. In Python, <code>=</code> assigns and <code>==</code> compares.</li>
+<li>Math is done before comparing: <code>3 + 2 &gt; 3 * 2</code> is <code>5 &gt; 6</code>, which is False.</li>
+<li>Strings compare character by character, and capitals come before lowercase: <code>"Zebra" &lt; "apple"</code> is True.</li>
+<li>Python allows <code>0 &lt;= x &lt;= 100</code>; the exam writes <code>(0 ≤ x) AND (x ≤ 100)</code>.</li>
+<li>Comparing a number with a string using <code>&lt;</code> or <code>&gt;</code> is an error.</li>
+</ul>
+</section>
+<section>
+<h3>4.2 Logical operators</h3>
+<table>
+<tr><th>A</th><th>B</th><th>A AND B</th><th>A OR B</th><th>NOT A</th></tr>
+<tr><td>True</td><td>True</td><td>True</td><td>True</td><td>False</td></tr>
+<tr><td>True</td><td>False</td><td>False</td><td>True</td><td>False</td></tr>
+<tr><td>False</td><td>True</td><td>False</td><td>True</td><td>True</td></tr>
+<tr><td>False</td><td>False</td><td>False</td><td>False</td><td>True</td></tr>
+</table>
+<ul>
+<li><code>AND</code>: both must be True. <code>OR</code>: at least one is True (both is fine). <code>NOT</code>: flips the value.</li>
+<li>Order: <code>not</code> first, then <code>and</code>, then <code>or</code>. Use parentheses to be clear.</li>
+<li>Each side needs a full comparison: <code>age &gt;= 13 and age &lt;= 19</code>, not <code>age &gt;= 13 and &lt;= 19</code>.</li>
+<li><code>answer == "y" or "yes"</code> is wrong. Write <code>answer == "y" or answer == "yes"</code>.</li>
+</ul>
+<div class="ap"><strong>On the AP Exam:</strong> know <strong>equivalent expressions</strong>. <code>NOT (x &gt; 5)</code> equals <code>x ≤ 5</code>. <code>NOT (A OR B)</code> equals <code>(NOT A) AND (NOT B)</code>. <code>NOT (A AND B)</code> equals <code>(NOT A) OR (NOT B)</code>. To check two expressions, test every True/False combination.</div>
+</section>
+<section>
+<h3>4.4-4.5 If, elif, else and nested conditionals</h3>
+<div class="cols"><div><div class="label">AP pseudocode</div><pre>IF (grade ≥ 90)
+{
+   DISPLAY("A")
+}
+ELSE
+{
+   IF (grade ≥ 80)
+   {
+      DISPLAY("B")
+   }
+   ELSE
+   {
+      DISPLAY("C")
+   }
+}</pre></div><div><div class="label">Python</div><pre>if grade &gt;= 90:
+    print("A")
+elif grade &gt;= 80:
+    print("B")
+else:
+    print("C")</pre></div></div>
+<ul>
+<li>Conditions are checked top to bottom. Only the <strong>first</strong> True branch runs.</li>
+<li><code>else</code> has no condition and catches everything left over. It is optional.</li>
+<li>Order matters: test the highest or most specific case first.</li>
+<li>Separate <code>if</code> statements are each checked, so more than one can run.</li>
+<li>A <strong>nested conditional</strong> is an <code>if</code> inside an <code>if</code>; the inner one is checked only when the outer one is True.</li>
+<li>Python needs a colon and indentation.</li>
+</ul>
+</section>
+<section>
+<h3>4.7-4.9 For loops</h3>
+<table>
+<tr><th>Code</th><th>Values of i</th><th>Runs</th></tr>
+<tr><td><code>range(5)</code></td><td>0, 1, 2, 3, 4</td><td>5</td></tr>
+<tr><td><code>range(2, 6)</code></td><td>2, 3, 4, 5</td><td>4</td></tr>
+<tr><td><code>range(0, 10, 2)</code></td><td>0, 2, 4, 6, 8</td><td>5</td></tr>
+<tr><td><code>range(5, 0, -1)</code></td><td>5, 4, 3, 2, 1</td><td>5</td></tr>
+<tr><td><code>range(5, 0)</code></td><td>(none)</td><td>0</td></tr>
+</table>
+<div class="cols"><div><div class="label">AP pseudocode</div><pre>total ← 0
+i ← 1
+REPEAT 5 TIMES
+{
+   total ← total + i
+   i ← i + 1
+}
+DISPLAY(total)</pre></div><div><div class="label">Python</div><pre>total = 0
+for i in range(1, 6):
+    total = total + i
+print(total)    # 15</pre></div></div>
+<ul>
+<li>The stop number is <strong>never included</strong>. Being one too many or too few is an <strong>off-by-one error</strong>.</li>
+<li><strong>Accumulator:</strong> create the total <strong>before</strong> the loop, add inside, display after. Creating it inside resets it every time.</li>
+<li><strong>Counter:</strong> start at 0 and add 1 when an <code>if</code> inside the loop is True.</li>
+<li>Nested loops: the inner loop runs completely for each pass of the outer loop (3 × 4 = 12 runs).</li>
+</ul>
+</section>
+<section>
+<h3>4.8 General for loops (for each)</h3>
+<div class="cols"><div><div class="label">AP pseudocode</div><pre>count ← 0
+FOR EACH score IN scores
+{
+   IF (score ≥ 60)
+   {
+      count ← count + 1
+   }
+}
+DISPLAY(count)</pre></div><div><div class="label">Python</div><pre>count = 0
+for score in scores:
+    if score &gt;= 60:
+        count = count + 1
+print(count)</pre></div></div>
+<ul>
+<li><code>for item in list:</code> gives each <strong>value</strong> in turn, not its position.</li>
+<li><code>for letter in "cat":</code> gives <code>c</code>, then <code>a</code>, then <code>t</code>.</li>
+<li>Use <code>range()</code> when you need a count or position; use for each when you only need the values.</li>
+</ul>
+</section>
+<section>
+<h3>Check yourself (answers below)</h3>
+<pre>1.  x = 10
+    y = x
+    x = x + 5
+    print(y)
+
+2.  print(17 // 5, 17 % 5)
+
+3.  print("7" + "2")
+
+4.  s = "COMPUTER"
+    print(s[3], s[0:3])
+
+5.  n = 85
+    if n &gt; 70:
+        print("C")
+    elif n &gt; 80:
+        print("B")
+
+6.  t = 0
+    for i in range(2, 9, 3):
+        t = t + i
+    print(t)
+
+7.  a = True
+    b = False
+    print(not a or b, not (a and b))</pre>
+<p><strong>Answers:</strong> 1) 10  2) 3 2  3) 72  4) P COM  5) C  6) 15  7) False True</p>
+</section>
+</main>
+</body>
+</html>
