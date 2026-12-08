@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embedded Computing Final Review Games</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root{--bg:#12102b;--card:#1f1b45;--line:#3d3680;--text:#fff;--soft:#b9b4e6;--gold:#ffd23f;--good:#2ecc71;--bad:#ff5c6c;--pink:#ff4fa3;--blue:#38bdf8}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  main{max-width:900px;margin:0 auto;padding:16px 14px 60px}
+  a{color:var(--blue)}
+  button,input,select{font:inherit;color:inherit;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;max-width:100%}
+  button{cursor:pointer}
+  button:hover:not(:disabled){border-color:var(--gold)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  button:disabled{cursor:default;opacity:.6}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  h1{text-align:center;margin:14px 0 4px;font-size:clamp(26px,6vw,40px);color:var(--gold)}
+  h2{text-align:center;margin:10px 0}
+  .sub{text-align:center;color:var(--soft);margin:0 0 16px}
+  .row{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .on{background:var(--gold);color:#12102b;border-color:var(--gold);font-weight:700}
+  .menu{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:16px}
+  .menu>button{grid-column:span 2}
+  .menu>button.points{grid-column:span 3}
+  .menu button{padding:20px 14px;text-align:center;transition:transform .15s}
+  .menu button:hover{transform:translateY(-4px)}
+  .menu .ico{font-size:46px;display:block}
+  .menu strong{display:block;font-size:21px;margin:6px 0}
+  .menu span{color:var(--soft);display:block}
+  .menu button.points{border:4px solid var(--good);box-shadow:0 0 18px rgba(46,204,113,.55)}
+  .menu button.points:hover{border-color:var(--good)}
+  .menu b{display:inline-block;background:var(--good);color:#06240f;border-radius:99px;padding:3px 12px;margin-bottom:8px;font-size:14px}
+  .menu small{display:block;margin-top:8px;font-size:14px}
+  .menu em{display:block;margin-top:8px;color:var(--gold);font-style:normal;font-size:14px}
+  .back{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+  .back .home{background:var(--blue);border-color:var(--blue);color:#06121f;font-weight:800}
+  .hud{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+  .hud div{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .flip{min-height:118px;padding:8px;font-size:14px;line-height:1.3;overflow-wrap:anywhere;transition:transform .18s}
+  .flip:disabled{opacity:1}
+  .flip.down{background:linear-gradient(135deg,#5b3df5,var(--pink));font-size:34px}
+  .flip.up{background:#fff;color:#12102b}
+  .flip.up.term{background:var(--gold);font-weight:700;font-size:16px}
+  .flip.done{background:var(--good);color:#06240f;opacity:.75}
+  .turn{transform:rotateY(90deg)}
+  .cols{display:grid;grid-template-columns:1fr 1.6fr;gap:12px}
+  .cols>div{display:flex;flex-direction:column;gap:10px}
+  .tile{text-align:left;min-height:62px;overflow-wrap:anywhere}
+  .tile.term{font-weight:700;text-align:center}
+  .tile.sel{border-color:var(--gold);background:#4a3f12}
+  .tile.done{background:var(--good);color:#06240f;border-color:var(--good);opacity:.5}
+  .tile.no,.choice.no{background:var(--bad);border-color:var(--bad);opacity:1;animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .q{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:20px;font-size:21px;text-align:center;margin:10px 0}
+  .q small{display:block;color:var(--soft);font-size:14px;margin-bottom:8px}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .choice{min-height:70px;font-size:17px;overflow-wrap:anywhere}
+  .choice.yes{background:var(--good);color:#06240f;border-color:var(--good);font-weight:700;opacity:1}
+  .msg{text-align:center;min-height:28px;font-weight:700;font-size:18px;margin:12px 0}
+  .bar{height:10px;background:var(--card);border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--pink));transition:width .3s}
+  .end{text-align:center;background:var(--card);border:2px solid var(--gold);border-radius:18px;padding:24px 16px;margin-top:16px}
+  .end .big{font-size:56px}
+  .end ul{text-align:left;max-width:620px;margin:12px auto}
+  .big-card{display:block;width:100%;min-height:240px;font-size:24px;line-height:1.4;padding:24px;background:#fff;color:#12102b;border-radius:20px;transition:transform .16s;overflow-wrap:anywhere}
+  .big-card.back{background:var(--gold)}
+  .big-card small{display:block;font-size:13px;opacity:.65;margin-bottom:10px}
+  .panel{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+  .pick{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px}
+  .pick label{display:flex;gap:8px;padding:4px 2px;align-items:flex-start}
+  .pick h4{margin:10px 0 2px;color:var(--gold)}
+  .pick h4 button{padding:2px 10px;font-size:13px}
+  .goals{border-color:var(--gold)}
+  .goal{margin:10px 0}
+  .goal span{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+  .confetti{position:fixed;top:-20px;font-size:24px;pointer-events:none;animation:fall 2.4s linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+  @media(max-width:640px){.menu>button,.menu>button.points{grid-column:1/-1}.cards{grid-template-columns:repeat(3,1fr)}.choices{grid-template-columns:1fr}.flip{font-size:12px;min-height:106px;padding:5px}.tile{font-size:14px;padding:8px}.cols{grid-template-columns:1fr 1.4fr;gap:8px}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.confetti{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span><a href="../index.html">&larr; Home</a> &nbsp; <a href="final-study-guide.html">Study guide</a></span><span class="row"><span id="who" class="row"></span><button id="mute" type="button">&#128266; Sound on</button></span></div>
+  <h1>&#127942; Embedded Computing Final Review Games</h1>
+  <div id="app"><p class="sub">Loading&hellip;</p></div>
+</main>
+<script src="final-cards.js?v=1"></script>
+<script>
+"use strict";
+const CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com";
+const CARDS = EC_FINAL.cards, TITLES = EC_FINAL.titles, BY = Object.fromEntries(CARDS.map(c => [c.id, c]));
+const app = document.getElementById("app");
+let me = null, auth = null, topic = "all", timer = null, muted = false, audio = null, run = 0;
+
+/* ---------- small helpers ---------- */
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function btn(cls, text, fn) { const b = el("button", cls, text); b.type = "button"; if (fn) b.onclick = fn; return b; }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const saved = { get() { try { return JSON.parse(localStorage.getItem("ecfinal-auth")); } catch (e) { return null; } }, set(v) { try { v ? localStorage.setItem("ecfinal-auth", JSON.stringify(v)) : localStorage.removeItem("ecfinal-auth"); } catch (e) {} } };
+function beep(notes) {
+  if (muted) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    notes.forEach((f, i) => { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.09; o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.16); });
+  } catch (e) {}
+}
+const good = () => beep([660, 880]), bad = () => beep([200, 150]), win = () => beep([523, 659, 784, 1047]);
+function confetti() { const bits = ["🎉", "⭐", "✨", "🏆", "💜"]; for (let i = 0; i < 40; i++) { const c = el("div", "confetti", bits[i % bits.length]); c.style.left = Math.random() * 100 + "vw"; c.style.animationDelay = Math.random() * 0.8 + "s"; document.body.appendChild(c); setTimeout(() => c.remove(), 3600); } }
+
+/* ---------- server and tracking ---------- */
+async function api(body) {
+  const res = await fetch("/api/ecfinal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return res.json();
+}
+const call = (action, extra) => api(Object.assign({ action }, auth, extra));
+// One "session" per round played. Answers and active seconds are sent in batches.
+let session = null, queue = Promise.resolve(), lastTouch = Date.now();
+["pointerdown", "keydown"].forEach(t => document.addEventListener(t, () => { lastTouch = Date.now(); }, true));
+function begin(game, label) { end(); session = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), game, topic: label, score: null, done: false, secs: 0, events: [], batch: 0, dirty: true }; }
+function answer(card, ok) {
+  if (!card || !BY[card.id]) return;   // the student's own cards are not graded facts
+  const rec = me.cards[card.id] || (me.cards[card.id] = { r: 0, w: 0, g: {} });
+  rec[ok ? "r" : "w"]++; rec.last = ok ? 1 : 0;
+  if (session) { rec.g[session.game] = (rec.g[session.game] || 0) + 1; session.events.push([card.id, ok ? 1 : 0]); session.dirty = true; }
+}
+function flush(closing) {
+  const s = session;
+  if (!s || !auth || !s.dirty) return;
+  const body = Object.assign({ action: "log", batch: ++s.batch, secs: s.secs, events: s.events.splice(0, 200), session: { id: s.id, game: s.game, topic: s.topic, score: s.score, done: s.done } }, auth);
+  s.secs = 0; s.dirty = false;
+  if (closing && navigator.sendBeacon && navigator.sendBeacon("/api/ecfinal", JSON.stringify(body))) return;
+  queue = queue.then(async () => {
+    for (let i = 0; i < 3; i++) {
+      try { const r = await api(body); if (r.needLogin) signOut(r.error); if (r.bonus && me) gotBonus(r.bonus); if (!r.error || r.needLogin) return; } catch (e) {}
+      await new Promise(done => setTimeout(done, 2000));
+    }
+  });
+}
+function end() { flush(); session = null; }
+setInterval(() => {   // count active seconds only: page in front and touched in the last 90 seconds
+  if (!session || session.done || document.hidden || Date.now() - lastTouch > 90000) return;
+  session.secs++; session.dirty = true;
+  if (session.secs >= 20) flush();
+}, 1000);
+document.addEventListener("visibilitychange", () => { if (document.hidden) flush(true); });
+window.addEventListener("pagehide", () => flush(true));
+
+/* ---------- sign in ---------- */
+function signOut(message) { session = null; auth = null; me = null; saved.set(null); stop(); signIn(message); }
+function signIn(message) {
+  document.getElementById("who").replaceChildren();
+  const box = el("div", "end");
+  box.append(el("div", "big", "🔐"), el("h2", "", "Sign in to play"), el("p", "", "Use your school Google account."));
+  const g = el("div", "row"); box.append(g);
+  box.append(el("p", "sub", "Mr. Norman can see your study activity here: when you sign in, what you play, how long, your answers and your decks."));
+  const err = el("div", "msg", message || ""); box.append(err);
+  app.replaceChildren(box);
+  let waited = 0;
+  (function draw() {
+    if (!window.google || !google.accounts) { if (++waited < 60) return setTimeout(draw, 200); err.textContent = "Google sign-in did not load. Check your connection and refresh."; return; }
+    google.accounts.id.initialize({ client_id: CLIENT_ID, hd: "socialcircleschools.org", callback: async r => {
+      err.textContent = "Signing you in…";
+      try {
+        const res = await api({ action: "login", credential: r.credential });
+        if (!res.ok) { err.textContent = res.error || "Could not sign in."; return; }
+        auth = { email: res.email, key: res.key }; saved.set(auth); enter(res);
+      } catch (e) { err.textContent = "Could not reach the server. Try again."; }
+    } });
+    google.accounts.id.renderButton(g, { theme: "filled_blue", size: "large", text: "signin_with" });
+  })();
+}
+function enter(state) {
+  me = state;
+  document.getElementById("who").replaceChildren(el("span", "", me.name || me.email), btn("", "Sign out", () => { flush(true); signOut(); }));
+  if (!me.period) return pickPeriod();
+  menu();
+}
+function pickPeriod() {
+  const box = el("div", "end"); box.append(el("h2", "", "Which class are you in?"));
+  const r = el("div", "row");
+  me.periods.forEach(p => r.append(btn("", "Period " + p, async () => { const res = await call("setPeriod", { period: p }); if (res.ok) enter(Object.assign(me, res)); else signOut(res.error); })));
+  box.append(r, btn("", "I'm not in this class", menu)); app.replaceChildren(box);
+}
+
+/* ---------- picking cards ---------- */
+const label = l => l + " " + TITLES[l];
+const TOPICS = [["all", "Everything"], ["1", "Unit 1: What Is an Embedded System?"], ["2", "Unit 2: Arduino Foundations"], ["3", "Unit 3: Light, Sound, and Motion"]].concat(EC_FINAL.lessons.map(l => [l, label(l)]));
+const topicName = () => (TOPICS.find(t => t[0] === topic) || TOPICS[0])[1];
+const inTopic = () => CARDS.filter(c => topic === "all" || c.unit === topic || c.lesson === topic);
+const rec = c => me.cards[c.id] || {};
+const seenIn = (c, game) => (rec(c).g || {})[game] || 0;
+// Cards this game has shown least come first, then ones last missed, so every card gets its turn.
+function ordered(list, game) {
+  return shuffle(list).sort((a, b) => seenIn(a, game) - seenIn(b, game) || (rec(a).last === 0 ? 0 : 1) - (rec(b).last === 0 ? 0 : 1));
+}
+const pick = (n, game) => ordered(inTopic(), game).slice(0, n);
+const covered = game => { const l = inTopic().filter(c => game !== "flash" || c.vocab); return l.filter(c => seenIn(c, game)).length + " of " + l.length + (game === "flash" ? " vocab words studied" : " facts covered"); };
+// The right card plus 3 others of the same kind.
+function choicesFor(card) {
+  let others = shuffle(CARDS.filter(c => c.group === card.group && c.id !== card.id));
+  if (others.length < 3) others = others.concat(shuffle(CARDS.filter(c => c.unit === card.unit && c.group !== card.group)));
+  return shuffle([card].concat(others.slice(0, 3)));
+}
+
+/* ---------- final exam bonuses ---------- */
+const matched = game => CARDS.filter(c => seenIn(c, game)).length;
+const BONUS = { memory: "Memory Match", speed: "Speed Match" };
+function gotBonus(bonus) {
+  const fresh = Object.keys(bonus).filter(k => BONUS[k] && !(me.bonus || {})[k]);
+  me.bonus = bonus;
+  if (fresh.length) { win(); confetti(); alert("You earned 3 points on your final for " + fresh.map(k => BONUS[k]).join(" and ") + "! It is saved for Mr. Norman."); }
+}
+const progress = game => game === "quiz" ? "🔥 In a row: " + me.streak + " (best " + me.best + ")" : "🏅 Study guide matched: " + matched(game) + " / " + CARDS.length;
+function goals() {
+  const box = el("div", "panel goals");
+  box.append(el("h2", "", "🎓 Earn up to 6 points on your final"), el("p", "sub", "You must be signed in. Your progress is saved."));
+  const goal = (key, how, have, need) => {
+    const done = (me.bonus || {})[key], row = el("div", "goal"), top = el("span"), bar = el("div", "bar"), fill = el("i");
+    top.append(el("b", "", (done ? "✅ " : "") + "+3 " + BONUS[key] + ": " + how), el("b", "", done ? "Earned!" : have + " / " + need));
+    fill.style.width = (done ? 100 : Math.min(100, have / need * 100)) + "%"; bar.append(fill); row.append(top, bar);
+    box.append(row);
+  };
+  goal("memory", "match the whole study guide", matched("memory"), CARDS.length);
+  goal("speed", "match the whole study guide", matched("speed"), CARDS.length);
+  return box;
+}
+
+/* ---------- shared screens ---------- */
+function stop() { clearInterval(timer); timer = null; run++; }
+function hud(parts) { const h = el("div", "hud"); parts.forEach(p => h.appendChild(p)); return h; }
+function backRow(again) { const r = el("div", "row back"); r.append(btn("home", "← Back to game list", menu)); if (again) r.append(btn("", "↻ New round", again)); return r; }
+function clock(box) { const start = Date.now(); box.textContent = "⏱ 0s"; timer = setInterval(() => { box.textContent = "⏱ " + Math.floor((Date.now() - start) / 1000) + "s"; }, 250); return () => Math.round((Date.now() - start) / 1000); }
+function finish(icon, title, lines, again, score, missed) {
+  stop(); win(); confetti();
+  if (session) { session.score = score; session.done = true; session.dirty = true; flush(); }
+  const box = el("div", "end"); box.append(el("div", "big", icon), el("h2", "", title)); lines.forEach(l => box.append(el("p", "", l)));
+  if (missed && missed.length) { box.append(el("h3", "", "Review these:")); const ul = el("ul"); missed.forEach(c => ul.append(el("li", "", c.term + " → " + c.mean))); box.append(ul); }
+  const r = el("div", "row"); r.append(btn("on", "Keep going", again), btn("", "← Back to game list", menu)); box.append(r);
+  app.replaceChildren(box);
+}
+
+function menu() {
+  stop(); end();
+  const sel = el("select"); sel.setAttribute("aria-label", "Topic");
+  TOPICS.forEach(t => { const o = el("option", "", t[1]); o.value = t[0]; o.selected = t[0] === topic; sel.append(o); });
+  sel.onchange = () => { topic = sel.value; menu(); };
+  const row = el("div", "row"); row.append(el("span", "", "Topic:"), sel);
+  const list = inTopic(), mastered = list.filter(c => rec(c).last === 1).length;
+  const bar = el("div", "bar"), fill = el("i"); fill.style.width = (mastered / list.length * 100) + "%"; bar.append(fill);
+  const grid = el("div", "menu");
+  const game = (icon, name, about, id, fn) => { const b = btn("", undefined, fn); b.append(el("span", "ico", icon), el("strong", "", name), el("span", "", about), el("em", "", covered(id))); grid.append(b);
+    const how = { memory: "Match all " + CARDS.length + " study guide facts", speed: "Match all " + CARDS.length + " study guide facts" }[id];
+    if (!how) return;
+    const done = (me.bonus || {})[id];
+    b.classList.add("points"); b.prepend(el("b", "", done ? "✅ +3 points earned" : "⭐ +3 final points"));
+    b.append(el("small", "", how)); };
+  game("📚", "Flash Cards", "Vocab and definitions. Build your own decks.", "flash", decks);
+  game("🔥", "Quiz Streak", "Multiple choice. Streak bonuses, 3 lives.", "quiz", () => quiz("quiz"));
+  game("🌎", "Real World", "Match everyday examples and analogies to ideas.", "real", () => quiz("real"));
+  game("🃏", "Memory Match", "Flip cards to pair terms with meanings.", "memory", memory);
+  game("⚡", "Speed Match", "Race the clock to connect pairs.", "speed", speed);
+  app.replaceChildren(row, el("p", "sub", "You got " + mastered + " of " + list.length + " facts right on your last try."), bar, goals(), grid);
+}
+
+/* ---------- flash cards ---------- */
+const asCard = c => ({ id: c.id, term: c.term, mean: c.mean });
+function decks() {
+  stop(); end();
+  const box = el("div", "panel");
+  box.append(el("h2", "", "Pick a deck"), el("p", "sub", "Vocabulary words and definitions. No bonus points here, just practice that helps."));
+  const built = (name, cards) => { const b = btn("", name + " (" + cards.length + ")", () => flash(name, cards.map(asCard))); b.disabled = !cards.length; return b; };
+  const r = el("div", "row");
+  const words = inTopic().filter(c => c.vocab);
+  r.append(built(topicName(), words), built("Words I missed", CARDS.filter(c => c.vocab && rec(c).last === 0)), built("Not studied yet", words.filter(c => !seenIn(c, "flash"))));
+  box.append(r);
+  const mine = el("div", "panel"); mine.append(el("h2", "", "My decks"));
+  if (!me.decks.length) mine.append(el("p", "sub", "No decks yet. Make one with just the cards you want."));
+  me.decks.forEach(d => {
+    const cards = d.cards.map(id => BY[id]).filter(c => c && c.vocab).map(asCard).concat(d.own.map(p => ({ term: p[0], mean: p[1] })));
+    const row = el("div", "row"), study = btn("on", d.name + " (" + cards.length + ")", () => flash(d.name, cards)); study.disabled = !cards.length;
+    row.append(study, btn("", "Edit", () => editDeck(d)), btn("", "Delete", () => { if (confirm('Delete the deck "' + d.name + '"?')) saveDecks(me.decks.filter(x => x !== d)); }));
+    mine.append(row);
+  });
+  const add = el("div", "row"); add.append(btn("", "＋ New deck", () => editDeck(null))); mine.append(add);
+  app.replaceChildren(backRow(), box, mine);
+}
+async function saveDecks(list) {
+  try {
+    const r = await call("saveDecks", { decks: list });
+    if (r.needLogin) return signOut(r.error);
+    if (!r.ok) throw new Error(r.error);
+    me.decks = r.decks; decks();
+  } catch (e) { alert("Your deck did not save. Check your connection and try again."); }
+}
+function editDeck(deck) {
+  const chosen = new Set((deck ? deck.cards : []).filter(id => BY[id] && BY[id].vocab)), own = deck ? deck.own.map(p => p.slice()) : [];
+  const name = el("input"); name.value = deck ? deck.name : ""; name.placeholder = "Deck name"; name.maxLength = 40;
+  const count = el("div", "msg"), picker = el("div", "pick");
+  const tally = () => { count.textContent = (chosen.size + own.length) + " cards in this deck"; };
+  EC_FINAL.lessons.forEach(l => {
+    const words = CARDS.filter(c => c.lesson === l && c.vocab);
+    if (!words.length) return;
+    const head = el("h4", "", label(l) + " "), boxes = [];
+    head.append(btn("", "All / none", () => { const on = boxes.some(b => !b.checked); boxes.forEach(b => { if (b.checked !== on) b.click(); }); }));
+    picker.append(head);
+    words.forEach(c => {
+      const lab = el("label"), box = el("input"); box.type = "checkbox"; box.checked = chosen.has(c.id);
+      box.onchange = () => { box.checked ? chosen.add(c.id) : chosen.delete(c.id); tally(); };
+      boxes.push(box); lab.append(box, el("span", "", c.term + ": " + c.mean)); picker.append(lab);
+    });
+  });
+  const front = el("input"), back = el("input"), ownList = el("div");
+  front.placeholder = "Front of your card"; front.maxLength = 120; back.placeholder = "Back of your card"; back.maxLength = 240;
+  const drawOwn = () => { ownList.replaceChildren(...own.map((p, i) => { const r = el("div", "row"); r.append(el("span", "", p[0] + " → " + p[1]), btn("", "Remove", () => { own.splice(i, 1); drawOwn(); tally(); })); return r; })); };
+  const adder = el("div", "row");
+  adder.append(front, back, btn("", "Add my card", () => { if (!front.value.trim() || !back.value.trim() || own.length >= 60) return; own.push([front.value.trim(), back.value.trim()]); front.value = back.value = ""; drawOwn(); tally(); front.focus(); }));
+  const save = btn("on", "Save deck", () => {
+    if (!chosen.size && !own.length) { count.textContent = "Add at least one card first."; return; }
+    if (!deck && me.decks.length >= 20) { count.textContent = "You have 20 decks. Delete one first."; return; }
+    const next = { id: deck ? deck.id : Date.now().toString(36), name: name.value.trim() || "My deck", cards: [...chosen], own };
+    saveDecks(deck ? me.decks.map(d => d === deck ? next : d) : me.decks.concat(next));
+  });
+  const panel = el("div", "panel"), top = el("div", "row"); top.append(name, save, btn("", "Cancel", decks));
+  panel.append(el("h2", "", deck ? "Edit deck" : "New deck"), top, count, picker, el("h4", "", "Write your own cards"), adder, ownList);
+  app.replaceChildren(backRow(), panel); drawOwn(); tally();
+}
+function flash(name, cards) {
+  stop(); begin("flash", name); const mine = run;
+  let pile = shuffle(cards), i = 0, flipped = false, reverse = false, got = 0;
+  const again = [];
+  function show() {
+    const c = pile[i];
+    const face = btn("big-card" + (flipped ? " back" : ""), undefined, () => { face.classList.add("turn"); face.disabled = true; setTimeout(() => { if (mine !== run) return; flipped = !flipped; show(); }, 140); });
+    face.append(el("small", "", flipped ? "ANSWER" : "TAP TO FLIP"), document.createTextNode(flipped !== reverse ? c.mean : c.term));
+    const rate = el("div", "row");
+    const mark = ok => { answer(c, ok); if (ok) { got++; good(); } else { again.push(c); bad(); } flipped = false; if (++i < pile.length) show(); else done(); };
+    if (flipped) rate.append(btn("", "🔁 Still learning", () => mark(false)), btn("on", "✅ Got it", () => mark(true)));
+    const opts = el("div", "row"); opts.append(btn("", reverse ? "Showing meaning first" : "Showing term first", () => { reverse = !reverse; flipped = false; show(); }), btn("", "Shuffle", () => { pile = pile.slice(0, i).concat(shuffle(pile.slice(i))); flipped = false; show(); }));
+    app.replaceChildren(backRow(), hud([el("div", "", name), el("div", "", (i + 1) + " / " + pile.length), el("div", "", "✅ " + got)]), face, rate, opts);
+    face.focus();
+  }
+  function done() { finish("📚", "Deck complete!", ["You knew " + got + " of " + pile.length + "."], again.length ? () => flash("Still learning", again) : decks, got, again); }
+  show();
+}
+
+/* ---------- memory ---------- */
+function memory() {
+  stop(); begin("memory", topicName()); const mine = run;
+  const pairs = pick(6, "memory");
+  const deck = shuffle(pairs.flatMap(c => [{ c, text: c.term, term: true }, { c, text: c.mean }]));
+  const tries = el("div"), found = el("div"), time = el("div"), msg = el("div", "msg"), grid = el("div", "cards"), total = el("div");
+  let open = [], n = 0, matched = 0, seconds;
+  const missed = new Set(), seen = new Set();
+  const show = () => { total.textContent = progress("memory"); tries.textContent = "Tries: " + n; found.textContent = "Pairs: " + matched + " / " + pairs.length; };
+  const flip = (b, fn) => { b.classList.add("turn"); setTimeout(() => { fn(); b.classList.remove("turn"); }, 140); };
+  const side = (card, term) => card.c.id + (term ? "t" : "m");
+  deck.forEach((card, i) => {
+    const b = btn("flip down", "?");
+    b.setAttribute("aria-label", "Hidden card " + (i + 1));
+    b.onclick = () => {
+      if (open.length === 2 || !b.classList.contains("down") || open.some(o => o.b === b)) return;
+      open.push({ b, card });
+      flip(b, () => { b.className = "flip up" + (card.term ? " term" : "") + " turn"; b.textContent = card.text; b.removeAttribute("aria-label"); });
+      if (open.length < 2) return;
+      n++; const [x, y] = open, hit = x.card.c === y.card.c && x.card.term !== y.card.term;
+      // A wrong flip only counts against a fact if the partner of the first card had already been shown.
+      if (!hit && seen.has(side(x.card, !x.card.term))) missed.add(x.card.c);
+      seen.add(side(x.card, x.card.term)); seen.add(side(y.card, y.card.term));
+      setTimeout(() => {
+        if (mine !== run) return;
+        if (hit) { x.b.className = y.b.className = "flip done"; x.b.disabled = y.b.disabled = true; matched++; answer(x.card.c, !missed.has(x.card.c)); good(); msg.textContent = "✅ " + x.card.c.term + ": " + x.card.c.mean; }
+        else { [x.b, y.b].forEach(c => flip(c, () => { c.className = "flip down turn"; c.textContent = "?"; c.setAttribute("aria-label", "Hidden card"); })); bad(); msg.textContent = "Not a match. Remember where they are!"; }
+        open = []; show();
+        if (matched === pairs.length) { const t = seconds(); finish("🃏", "You matched them all!", [n + " tries in " + t + " seconds.", progress("memory")], memory, n, [...missed]); }
+      }, hit ? 500 : 1500);
+      show();
+    };
+    grid.append(b);
+  });
+  app.replaceChildren(backRow(memory), hud([total]), hud([tries, found, time]), grid, msg);
+  seconds = clock(time); show();
+}
+
+/* ---------- speed match ---------- */
+function speed() {
+  stop(); begin("speed", topicName()); const mine = run;
+  const size = 5, all = pick(15, "speed"), rounds = Math.ceil(all.length / size);
+  const roundBox = el("div"), time = el("div"), missBox = el("div"), msg = el("div", "msg"), board = el("div", "cols"), total = el("div");
+  let round = 0, left = 0, misses = 0, chosen = null, seconds;
+  const missed = new Set();
+  const show = () => { total.textContent = progress("speed"); roundBox.textContent = "Round " + (Math.min(round, rounds - 1) + 1) + " / " + rounds; missBox.textContent = "Misses: " + misses + " (+3s each)"; };
+  function deal() {
+    const set = all.slice(round * size, (round + 1) * size); left = set.length; chosen = null;
+    const terms = el("div"), means = el("div");
+    shuffle(set).forEach(c => { const b = btn("tile term", c.term, () => { if (chosen) chosen.b.classList.remove("sel"); chosen = { b, c }; b.classList.add("sel"); msg.textContent = "Now tap its meaning."; }); terms.append(b); });
+    shuffle(set).forEach(c => { const b = btn("tile", c.mean, () => {
+      if (!chosen) { msg.textContent = "Tap a term on the left first."; return; }
+      if (chosen.c === c) {
+        good(); answer(c, !missed.has(c)); show(); [chosen.b, b].forEach(x => { x.className = "tile done"; x.disabled = true; }); chosen = null; msg.textContent = "✅ Nice!";
+        if (--left === 0) {
+          if (++round === rounds) { const t = seconds() + misses * 3; finish("⚡", "Finished!", ["Your time: " + t + " seconds (" + misses + " misses).", progress("speed")], speed, t, [...missed]); }
+          else { show(); setTimeout(() => { if (mine === run) deal(); }, 500); }
+        }
+      } else { misses++; missed.add(chosen.c); bad(); show(); msg.textContent = "❌ Try again."; b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); setTimeout(() => b.classList.remove("no"), 400); }
+    }); means.append(b); });
+    board.replaceChildren(terms, means); show(); msg.textContent = "Tap a term, then its meaning.";
+  }
+  app.replaceChildren(backRow(speed), hud([total]), hud([roundBox, time, missBox]), board, msg);
+  seconds = clock(time); deal();
+}
+
+/* ---------- quiz streak and real world ---------- */
+// On "Everything" the server picks and grades each question, so the in-a-row count is reliable data.
+function quiz(kind) {
+  stop(); begin(kind, topicName()); const mine = run;
+  const ranked = kind === "quiz" && topic === "all";
+  const list = ranked ? Array(15).fill(null) : pick(15, kind), missed = [];
+  let i = 0, score = 0, streak = 0, lives = 3, right = 0;
+  function offline() {
+    const box = el("div", "end"); box.append(el("p", "", "Could not reach the server. Your streak is safe."), btn("on", "Try again", () => { if (mine === run) ask(); }), btn("", "← Back to game list", menu));
+    app.replaceChildren(backRow(), box);
+  }
+  async function ask() {
+    let card = list[i], options, byMeaning = false;
+    if (ranked) {
+      let r;
+      try { r = await call("quizNext"); } catch (e) { r = {}; }
+      if (mine !== run) return;
+      if (r.needLogin) return signOut(r.error);
+      if (!r.q) return offline();
+      card = BY[r.q.id]; byMeaning = r.q.by; options = r.q.ids.map(id => BY[id]);
+      if (!card || options.some(o => !o)) return offline();
+    } else {
+      // quiz alternates "which term" and "what does it mean"; real world gives an example to name
+      byMeaning = kind === "quiz" && i % 2 === 1; options = choicesFor(card);
+    }
+    const prompt = kind === "real" ? card.real : byMeaning ? card.term : card.mean;
+    const lead = kind === "real" ? "Which idea is this example or analogy about?" : byMeaning ? "What does this mean or do?" : "Which one is being described?";
+    const face = c => byMeaning ? c.mean : c.term;
+    const bar = el("div", "bar"), fill = el("i"); fill.style.width = (i / list.length * 100) + "%"; bar.append(fill);
+    const inRow = () => ranked ? progress("quiz") : "🔥 Streak: " + streak;
+    const stats = [el("div", "", "Score: " + score), el("div", "", inRow()), el("div", "", "❤️".repeat(lives)), el("div", "", (i + 1) + " / " + list.length)];
+    const msg = el("div", "msg"), box = el("div", "choices"), next = el("div", "row"), q = el("div", "q");
+    q.append(el("small", "", lead), document.createTextNode(prompt));
+    options.forEach(opt => {
+      const b = btn("choice", face(opt), async () => {
+        [...box.children].forEach(c => { c.disabled = true; });
+        let ok = opt === card;
+        if (ranked) {
+          msg.textContent = "Checking…";
+          let r;
+          try { r = await call("quizAnswer", { qid: card.id, pick: opt.id }); } catch (e) { r = {}; }
+          if (mine !== run) return;
+          if (r.needLogin) return signOut(r.error);
+          if (r.stale) return ask();
+          if (!r.ok) return offline();
+          ok = r.right; me.streak = r.streak; me.best = r.best;
+        }
+        [...box.children].forEach((c, n) => { if (options[n] === card) c.classList.add("yes"); });
+        answer(card, ok);
+        if (ok) {
+          streak++; right++; const gain = 100 + Math.min(streak - 1, 5) * 25; score += gain; good();
+          msg.textContent = "✅ +" + gain + (kind === "real" ? "  " + card.term + ": " + card.mean : streak >= 3 ? "  🔥 " + streak + " in a row!" : "");
+          if (streak % 5 === 0) confetti();
+        } else { b.classList.add("no"); streak = 0; lives--; bad(); missed.push(card); msg.textContent = "❌ " + card.term + ": " + card.mean; }
+        stats[0].textContent = "Score: " + score; stats[1].textContent = inRow(); stats[2].textContent = lives ? "❤️".repeat(lives) : "💔";
+        if (session) { session.score = score; session.dirty = true; }
+        const over = lives === 0 || i === list.length - 1;
+        const go = btn("on", over ? "See results" : "Next →", () => { if (mine !== run) return; if (over) finish(lives ? "🏆" : "💪", lives ? "You made it!" : "Out of lives!", [score + " points", right + " correct", ranked ? progress("quiz") + " (keeps going next round)" : covered(kind)], () => quiz(kind), score, missed); else { i++; ask(); } });
+        next.append(go); go.focus();
+      });
+      box.append(b);
+    });
+    app.replaceChildren(backRow(() => quiz(kind)), hud(stats), bar, q, box, msg, next);
+  }
+  ask();
+}
+
+document.getElementById("mute").onclick = e => { muted = !muted; e.target.textContent = muted ? "🔇 Sound off" : "🔊 Sound on"; };
+(async function start() {
+  auth = saved.get();
+  if (!auth) return signIn();
+  try { const r = await call("me"); if (r.ok) return enter(r); } catch (e) {}
+  auth = null; saved.set(null); signIn();
+})();
+</script>
+</body>
+</html>

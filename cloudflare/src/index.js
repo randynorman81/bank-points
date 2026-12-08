@@ -22,6 +22,7 @@ import chat from "../../netlify/functions/chat.js";
 import datappt from "../../netlify/functions/datappt.js";
 import istfinal from "../../netlify/functions/istfinal.js";
 import apcspmid from "../../netlify/functions/apcspmid.js";
+import ecfinal from "../../netlify/functions/ecfinal.js";
 import gdoc from "./gdoc.js";
 import { runAwards } from "./awards.js";
 
@@ -46,6 +47,7 @@ export default {
     if (path === "/api/datappt") return datappt(req);
     if (path === "/api/istfinal") return istfinal(req);
     if (path === "/api/apcspmid") return apcspmid(req);
+    if (path === "/api/ecfinal") return ecfinal(req);
     if (path === "/api/gdoc") return gdoc(req);
     if (path === "/api/parsons") return parsons(req);
     if (path === "/api/quizarena") return quizarena(req);
