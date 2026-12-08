@@ -14,10 +14,9 @@ const TEACHER_EMAILS = ["randy.norman@socialcircleschools.org"];
 const PERIODS = ["3A", "3B", "4A"];
 const GAMES = ["flash", "memory", "speed", "quiz", "real"];
 const KEY_HOURS = 12;
-const STREAK_GOAL = 50;   // quiz answers in a row for the bonus
 const cards = () => globalThis.IST_FINAL.cards;
 const cardById = (id) => cards().find((c) => c.id === id);
-const newQuiz = () => ({ streak: 0, best: 0, used: [], secs: [], away: 0, pending: null });
+const newQuiz = () => ({ streak: 0, best: 0, used: [], pending: null });
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const store = () => getStore({ name: "ist-final", consistency: "strong" });
 const enc = (s) => encodeURIComponent(s);
@@ -59,7 +58,7 @@ async function update(email, fn) {
   }
   throw new Error("Busy, please try again");
 }
-const publicState = (doc) => ({ ok: true, email: doc.email, name: doc.name, period: doc.period, periods: PERIODS, cards: doc.cards, decks: doc.decks, bonus: doc.bonus || {}, streak: (doc.quiz || {}).streak || 0, best: (doc.quiz || {}).best || 0, goal: STREAK_GOAL });
+const publicState = (doc) => ({ ok: true, email: doc.email, name: doc.name, period: doc.period, periods: PERIODS, cards: doc.cards, decks: doc.decks, bonus: doc.bonus || {}, streak: (doc.quiz || {}).streak || 0, best: (doc.quiz || {}).best || 0 });
 
 async function login(body) {
   const user = await verifyGoogleToken(body.credential);
@@ -128,7 +127,7 @@ const log = (body) => withKey(body, (d) => {
   return { reply: (doc) => ({ ok: true, bonus: doc.bonus }) };
 });
 
-// The 50-in-a-row streak is run by the server: it picks each question, keeps it until it is answered
+// The in-a-row quiz streak (data only, no points) is run by the server: it picks each question, keeps it until it is answered
 // (so a hard one cannot be skipped by leaving) and grades the answer itself.
 const quizNext = (body) => withKey(body, (d) => {
   const q = d.quiz || (d.quiz = newQuiz());
@@ -146,16 +145,13 @@ const quizAnswer = (body) => withKey(body, (d) => {
   const q = d.quiz, p = q && q.pending;
   if (!p || p.id !== body.qid) return { stop: true, reply: () => ({ ok: true, stale: true }) };
   const right = body.pick === p.id;
-  d.bonus = d.bonus || {};
   q.pending = null;
   if (right) {
-    q.streak++; q.used.push(p.id); q.secs.push(Math.round((Date.now() - p.at) / 100) / 10);
-    if (body.away) q.away++;
+    q.streak++; q.used.push(p.id);
     q.best = Math.max(q.best, q.streak);
-    if (q.streak >= STREAK_GOAL && !d.bonus.quiz) { d.bonus.quiz = now(); d.quizProof = { secs: q.secs.slice(-STREAK_GOAL), away: q.away }; }
     if (q.used.length >= cards().length) q.used = [];
-  } else Object.assign(q, { streak: 0, used: [], secs: [], away: 0 });
-  return { reply: (doc) => ({ ok: true, right, streak: doc.quiz.streak, best: doc.quiz.best, bonus: doc.bonus }) };
+  } else Object.assign(q, { streak: 0, used: [] });
+  return { reply: (doc) => ({ ok: true, right, streak: doc.quiz.streak, best: doc.quiz.best }) };
 });
 
 const saveDecks = (body) => withKey(body, (d) => {

@@ -22,7 +22,9 @@
   .sub{text-align:center;color:var(--soft);margin:0 0 16px}
   .row{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0}
   .on{background:var(--gold);color:#12102b;border-color:var(--gold);font-weight:700}
-  .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:16px}
+  .menu{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:16px}
+  .menu>button{grid-column:span 2}
+  .menu>button.points{grid-column:span 3}
   .menu button{padding:20px 14px;text-align:center;transition:transform .15s}
   .menu button:hover{transform:translateY(-4px)}
   .menu .ico{font-size:46px;display:block}
@@ -75,7 +77,7 @@
   .goal span{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}
   .confetti{position:fixed;top:-20px;font-size:24px;pointer-events:none;animation:fall 2.4s linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
-  @media(max-width:640px){.cards{grid-template-columns:repeat(3,1fr)}.choices{grid-template-columns:1fr}.flip{font-size:12px;min-height:106px;padding:5px}.tile{font-size:14px;padding:8px}.cols{grid-template-columns:1fr 1.4fr;gap:8px}}
+  @media(max-width:640px){.menu>button,.menu>button.points{grid-column:1/-1}.cards{grid-template-columns:repeat(3,1fr)}.choices{grid-template-columns:1fr}.flip{font-size:12px;min-height:106px;padding:5px}.tile{font-size:14px;padding:8px}.cols{grid-template-columns:1fr 1.4fr;gap:8px}}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.confetti{display:none}}
 </style>
 </head>
@@ -205,26 +207,24 @@ function choicesFor(card) {
 
 /* ---------- final exam bonuses ---------- */
 const matched = game => CARDS.filter(c => seenIn(c, game)).length;
-const BONUS = { memory: "Memory Match", speed: "Speed Match", quiz: "Quiz Streak" };
+const BONUS = { memory: "Memory Match", speed: "Speed Match" };
 function gotBonus(bonus) {
-  const fresh = Object.keys(bonus).filter(k => !(me.bonus || {})[k]);
+  const fresh = Object.keys(bonus).filter(k => BONUS[k] && !(me.bonus || {})[k]);
   me.bonus = bonus;
   if (fresh.length) { win(); confetti(); alert("You earned 3 points on your final exam for " + fresh.map(k => BONUS[k]).join(" and ") + "! It is saved for Mr. Norman."); }
 }
-const progress = game => game === "quiz" ? "🔥 In a row: " + me.streak + " / " + me.goal : "🏅 Study guide matched: " + matched(game) + " / " + CARDS.length;
+const progress = game => game === "quiz" ? "🔥 In a row: " + me.streak + " (best " + me.best + ")" : "🏅 Study guide matched: " + matched(game) + " / " + CARDS.length;
 function goals() {
   const box = el("div", "panel goals");
-  box.append(el("h2", "", "🎓 Earn up to 9 points on your final exam"), el("p", "sub", "You must be signed in. Your progress is saved."));
-  const goal = (key, how, have, need, note) => {
+  box.append(el("h2", "", "🎓 Earn up to 6 points on your final exam"), el("p", "sub", "You must be signed in. Your progress is saved."));
+  const goal = (key, how, have, need) => {
     const done = (me.bonus || {})[key], row = el("div", "goal"), top = el("span"), bar = el("div", "bar"), fill = el("i");
     top.append(el("b", "", (done ? "✅ " : "") + "+3 " + BONUS[key] + ": " + how), el("b", "", done ? "Earned!" : have + " / " + need));
     fill.style.width = (done ? 100 : Math.min(100, have / need * 100)) + "%"; bar.append(fill); row.append(top, bar);
-    if (note) row.append(el("small", "", note));
     box.append(row);
   };
   goal("memory", "match the whole study guide", matched("memory"), CARDS.length);
   goal("speed", "match the whole study guide", matched("speed"), CARDS.length);
-  goal("quiz", me.goal + " right in a row", me.streak, me.goal, "Pick the topic \"Everything\". One wrong answer starts the count over. Your best so far: " + me.best + ".");
   return box;
 }
 
@@ -252,16 +252,16 @@ function menu() {
   const bar = el("div", "bar"), fill = el("i"); fill.style.width = (mastered / list.length * 100) + "%"; bar.append(fill);
   const grid = el("div", "menu");
   const game = (icon, name, about, id, fn) => { const b = btn("", undefined, fn); b.append(el("span", "ico", icon), el("strong", "", name), el("span", "", about), el("em", "", covered(id))); grid.append(b);
-    const how = { memory: "Match all " + CARDS.length + " study guide facts", speed: "Match all " + CARDS.length + " study guide facts", quiz: "Get " + me.goal + " right in a row (topic: Everything)" }[id];
+    const how = { memory: "Match all " + CARDS.length + " study guide facts", speed: "Match all " + CARDS.length + " study guide facts" }[id];
     if (!how) return;
     const done = (me.bonus || {})[id];
     b.classList.add("points"); b.prepend(el("b", "", done ? "✅ +3 points earned" : "⭐ +3 final exam points"));
     b.append(el("small", "", how)); };
   game("📚", "Flash Cards", "Vocab and definitions. Build your own decks.", "flash", decks);
-  game("🃏", "Memory Match", "Flip cards to pair terms with meanings.", "memory", memory);
-  game("⚡", "Speed Match", "Race the clock to connect pairs.", "speed", speed);
   game("🔥", "Quiz Streak", "Multiple choice. Streak bonuses, 3 lives.", "quiz", () => quiz("quiz"));
   game("🌎", "Real World", "Match everyday examples and analogies to ideas.", "real", () => quiz("real"));
+  game("🃏", "Memory Match", "Flip cards to pair terms with meanings.", "memory", memory);
+  game("⚡", "Speed Match", "Race the clock to connect pairs.", "speed", speed);
   app.replaceChildren(row, el("p", "sub", "You got " + mastered + " of " + list.length + " facts right on your last try."), bar, goals(), grid);
 }
 
@@ -413,9 +413,7 @@ function speed() {
 }
 
 /* ---------- quiz streak and real world ---------- */
-let away = false;
-document.addEventListener("visibilitychange", () => { if (document.hidden) away = true; });
-// Quiz Streak on "Everything" is the bonus run: the server picks and grades each question.
+// On "Everything" the server picks and grades each question, so the in-a-row count is reliable data.
 function quiz(kind) {
   stop(); begin(kind, topicName()); const mine = run;
   const ranked = kind === "quiz" && topic === "all";
@@ -439,7 +437,6 @@ function quiz(kind) {
       // quiz alternates "which term" and "what does it mean"; real world gives an example to name
       byMeaning = kind === "quiz" && i % 2 === 1; options = choicesFor(card);
     }
-    away = false;
     const prompt = kind === "real" ? card.real : byMeaning ? card.term : card.mean;
     const lead = kind === "real" ? "Which idea is this example or analogy about?" : byMeaning ? "What does this mean or do?" : "Which one is being described?";
     const face = c => byMeaning ? c.mean : c.term;
@@ -455,12 +452,12 @@ function quiz(kind) {
         if (ranked) {
           msg.textContent = "Checking…";
           let r;
-          try { r = await call("quizAnswer", { qid: card.id, pick: opt.id, away }); } catch (e) { r = {}; }
+          try { r = await call("quizAnswer", { qid: card.id, pick: opt.id }); } catch (e) { r = {}; }
           if (mine !== run) return;
           if (r.needLogin) return signOut(r.error);
           if (r.stale) return ask();
           if (!r.ok) return offline();
-          ok = r.right; me.streak = r.streak; me.best = r.best; gotBonus(r.bonus);
+          ok = r.right; me.streak = r.streak; me.best = r.best;
         }
         [...box.children].forEach((c, n) => { if (options[n] === card) c.classList.add("yes"); });
         answer(card, ok);
@@ -477,8 +474,7 @@ function quiz(kind) {
       });
       box.append(b);
     });
-    const note = kind === "quiz" && !ranked ? el("p", "sub", "Practice only. Pick the topic \"Everything\" to count toward the bonus.") : "";
-    app.replaceChildren(backRow(() => quiz(kind)), hud(stats), note, bar, q, box, msg, next);
+    app.replaceChildren(backRow(() => quiz(kind)), hud(stats), bar, q, box, msg, next);
   }
   ask();
 }

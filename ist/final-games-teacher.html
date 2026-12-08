@@ -59,12 +59,7 @@ function summarize(p) {
     const secs = sessions.filter(s => s.game === g).reduce((n, s) => n + s.secs, 0);
     if (bonus[g] && secs / CARDS.length < 2) check.push(GAMES[g] + " matched unusually fast");
   }
-  if (p.quizProof) {
-    const t = p.quizProof.secs.slice().sort((a, b) => a - b), mid = t[Math.floor(t.length / 2)];
-    if (mid < 2.5) check.push("quiz answers unusually fast");
-    if (p.quizProof.away >= 5) check.push("left the page during " + p.quizProof.away + " quiz questions");
-  }
-  return { memoryHit: hit("memory"), speedHit: hit("speed"), best: q.best || 0, streak: q.streak || 0, bonus, points: Object.keys(bonus).length * 3, check: check.join("; "), right, wrong, answered: right + wrong, covered: cards.length, mastered: cards.filter(([, c]) => c.last === 1).length, plays, rounds: sessions.length, finished: sessions.filter(s => s.done).length, days: days.length, last, secs: p.secs || 0, signins: p.signinCount || 0, decks: (p.decks || []).length };
+  return { memoryHit: hit("memory"), speedHit: hit("speed"), best: q.best || 0, streak: q.streak || 0, bonus, points: ["memory", "speed"].filter(g => bonus[g]).length * 3, check: check.join("; "), right, wrong, answered: right + wrong, covered: cards.length, mastered: cards.filter(([, c]) => c.last === 1).length, plays, rounds: sessions.length, finished: sessions.filter(s => s.done).length, days: days.length, last, secs: p.secs || 0, signins: p.signinCount || 0, decks: (p.decks || []).length };
 }
 const COLS = [
   ["name", "Student", r => r.name], ["period", "Class", r => r.period], ["last", "Last active", r => r.s ? when(r.s.last) : "Never signed in", r => r.s ? r.s.last : ""],
@@ -132,8 +127,8 @@ function simple(heads, body) {
 function student(r) {
   const p = r.p, s = r.s, box = el("div", "detail");
   box.append(el("h2", "", r.name), el("p", "", "First signed in " + when(p.created) + " · " + s.signins + " sign-ins · " + mins(s.secs) + " active · " + s.finished + " of " + s.rounds + " rounds finished"));
-  box.append(el("h3", "", "Final exam bonus: " + s.points + " points"), simple(["Challenge", "Progress", "Earned on"], [["Memory Match", s.memoryHit + " / " + CARDS.length, when(s.bonus.memory)], ["Speed Match", s.speedHit + " / " + CARDS.length, when(s.bonus.speed)], ["50 quiz answers in a row", "best " + s.best + ", now " + s.streak, when(s.bonus.quiz)]]));
-  if (p.quizProof) box.append(el("p", "", "Seconds for each of the 50 answers: " + p.quizProof.secs.join(", ") + ". Left the page during " + p.quizProof.away + " of them."));
+  box.append(el("h3", "", "Final exam bonus: " + s.points + " points"), simple(["Challenge", "Progress", "Earned on"], [["Memory Match", s.memoryHit + " / " + CARDS.length, when(s.bonus.memory)], ["Speed Match", s.speedHit + " / " + CARDS.length, when(s.bonus.speed)]]));
+  box.append(el("p", "", "Quiz answers in a row (no points): best " + s.best + ", now " + s.streak + "."));
   if (s.check) box.append(el("p", "", "Double-check: " + s.check));
   box.append(el("h3", "", "Day by day"), simple(["Date", "Active time", "Rounds", "Right", "Wrong"], Object.keys(p.days || {}).sort().reverse().map(d => { const v = p.days[d]; return [d, mins(v.secs), v.rounds, v.right, v.wrong]; })));
   box.append(el("h3", "", "Every round (newest first)"), simple(["When", "Game", "Topic or deck", "Time", "Right", "Wrong", "Score", "Finished"], (p.sessions || []).slice().reverse().map(x => [when(x.at), GAMES[x.game] || x.game, x.topic, mins(x.secs), x.right, x.wrong, x.score === null ? "" : x.score + (x.game === "speed" ? " sec" : x.game === "memory" ? " tries" : x.game === "flash" ? " known" : " pts"), x.done ? "Yes" : "No"])));
