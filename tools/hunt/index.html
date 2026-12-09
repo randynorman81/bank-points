@@ -248,7 +248,16 @@ renderHeader();
       api({ action: "found", token: chipToken }).then(j => {
         history.replaceState(null, "", location.pathname);
         if (j && j.course) focusCourse = j.course;
-        refresh().then(() => { if (j && j.error) { const m = document.createElement("div"); m.className = "status bad"; m.textContent = j.error; $("courses").prepend(m); } });
+        refresh().then(() => {
+          if (j && j.error) { const m = document.createElement("div"); m.className = "status bad"; m.textContent = j.error; $("courses").before(m); return; }
+          const t = j && j.course && info.tracks[j.course]; if (!t) return;
+          const box = document.createElement("section"); box.className = "panel"; box.id = "foundBox"; box.style.cssText = "text-align:center;border-color:#c9a227;background:#fff8e1";
+          if (t.myPlace) box.innerHTML = "<h2>You already won " + esc(t.name) + " today!</h2><p class=\"sub\">Come back tomorrow.</p>";
+          else if (t.runsLeft <= 0) box.innerHTML = "<h2>You found the " + esc(t.name) + " chip</h2><p class=\"sub\">But you are out of tries for today. Come back tomorrow.</p>";
+          else box.innerHTML = "<div class=\"coin win-coin\" style=\"margin:0 auto 8px\">&#9733;</div><h2 style=\"justify-content:center\">You found the " + esc(t.name) + " chip!</h2><p class=\"sub\">Next: 3 questions, one at a time, 15 seconds each. Once you press Start the clock runs, so get ready first.</p><button type=\"button\" class=\"btn btn-primary\" id=\"foundGo\"" + (t.wait > 0 ? " disabled" : "") + ">Start the questions</button>" + (t.wait > 0 ? "<p class=\"sub\">Wait " + t.wait + " seconds first.</p>" : "");
+          $("howBox").before(box); box.scrollIntoView({ block: "start" });
+          const go = $("foundGo"); if (go) go.onclick = () => { box.remove(); start(j.course); };
+        });
       });
     } else refresh();
   }
