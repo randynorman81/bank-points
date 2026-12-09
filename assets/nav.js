@@ -284,97 +284,52 @@ function teacherToolsDropdownMarkup() {
   `;
 }
 
+// The same top bar as the home and course pages: logo, search, Ask Mr. Norman, section pills and the Daily Hunt.
+// Styles live in assets/site-header.css (every rule is scoped under .ch-top so no page's own styles change).
 function renderHeader(opts) {
   opts = opts || {};
   const root = document.getElementById("site-header-root");
   if (!root) return;
 
-  const logoMarkup = `<img src="${LOGO_SRC}" alt="${escapeHtmlNav(SCHOOL_NAME)} logo" class="school-logo" onerror="this.outerHTML=window.__placeholderLogo();">`;
-
-  const toolsDropdown = toolsDropdownMarkup();
-  const announcementsDropdown = announcementsDropdownMarkup();
-
+  if (!document.getElementById("ch-css")) {
+    const l = document.createElement("link"); l.id = "ch-css"; l.rel = "stylesheet"; l.href = NAV_ROOT + "assets/site-header.css?v=1"; document.head.appendChild(l);
+    if (!/Plus\+Jakarta/.test(document.head.innerHTML)) { const f = document.createElement("link"); f.rel = "stylesheet"; f.href = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"; document.head.appendChild(f); }
+  }
+  const path = location.pathname.replace(/\/index\.html$/, "/");
+  const sect = /^\/ist(\/|$)/.test(path) ? "ist" : /^\/apcsp(\/|$)/.test(path) ? "apcsp" : /^\/ec(\/|$)/.test(path) ? "ec" : /^\/games(\/|$)/.test(path) ? "games"
+    : /^\/class-tools(\/|$)/.test(path) || /^\/tools\//.test(path) ? "tools" : /^\/news(\/|$)/.test(path) ? "news" : /^\/teachers(\/|$)/.test(path) ? "teachers" : path === "/" ? "home" : "";
+  const P = [["home", "Home", "index.html", "\u{1F3E0}"], ["ist", "IST", "ist/index.html", "\u{1F310}"], ["apcsp", "AP CSP", "apcsp/index.html", "\u{1F40D}"], ["ec", "Embedded", "ec/index.html", "\u{1F50C}"],
+    ["games", "Games", "games/index.html", "\u{1F3AE}"], ["tools", "Tools", "class-tools/index.html", "\u{1F9F0}"], ["news", "News", "news/index.html", "\u{1F4F0}"], ["teachers", "Teachers", "teachers/index.html", "\u{1F6E1}\uFE0F"]];
   root.innerHTML = `
-    <header class="site-header">
-      <div class="header-inner">
-        <a href="${NAV_ROOT}index.html" class="brand">
-          ${logoMarkup}
-          <span class="brand-text">
-            <p class="brand-eyebrow">${escapeHtmlNav(SCHOOL_NAME)}</p>
-            <h1 class="brand-title">Computer Science</h1>
-          </span>
-        </a>
-        <nav class="main-nav">
-          ${toolsDropdown}
-          ${gamesDropdownMarkup()}
-          ${teacherToolsDropdownMarkup()}
-          ${announcementsDropdown}
-          <div class="nav-item${opts.current === "presentations" ? " current" : ""}">
-            <a class="nav-link" href="${NAV_ROOT}presentations/index.html">Presentations</a>
-          </div>
-        </nav>
+    <div class="ch-top">
+      <div class="ch-in ch-bar">
+        <a class="ch-logo" href="${NAV_ROOT}index.html"><img src="${LOGO_SRC}" alt="${escapeHtmlNav(SCHOOL_NAME)} logo"><span>Social Circle<small>Computer Science</small></span></a>
+        <div class="ch-search search-box"><input id="site-search-input" placeholder="Search lessons, games, tools..." aria-label="Search the site" autocomplete="off"><span aria-hidden="true">&#128269;</span><div class="ch-res" id="site-search-results" hidden></div></div>
+        <a class="ch-ask" href="${NAV_ROOT}tools/ask/index.html">&#128172; Ask Mr. Norman</a>
       </div>
-    </header>
-  `;
-
+      <nav class="ch-in ch-pills">
+        ${P.map(p => `<a class="ch-p${p[0] === sect ? " on" : ""}" href="${NAV_ROOT}${p[2]}"><i>${p[3]}</i>${p[1]}</a>`).join("")}
+        <a class="ch-hunt" href="${NAV_ROOT}tools/hunt/index.html" title="Find the golden chip, answer 3 timed questions, win 10 bank points"><i>&#11088;</i>Daily Hunt</a>
+      </nav>
+    </div>`;
   setupSiteSearch(root);
-
-  root.querySelectorAll(".nav-item[data-course]").forEach(item => {
-    const btn = item.querySelector("button.nav-link");
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const isOpen = item.classList.contains("open");
-      root.querySelectorAll(".nav-item.open").forEach(o => { o.classList.remove("open"); o.querySelector("button.nav-link")?.setAttribute("aria-expanded", "false"); });
-      if (!isOpen) {
-        item.classList.add("open");
-        btn.setAttribute("aria-expanded", "true");
-      }
-    });
-  });
-
-  document.addEventListener("click", () => {
-    root.querySelectorAll(".nav-item.open").forEach(o => { o.classList.remove("open"); o.querySelector("button.nav-link")?.setAttribute("aria-expanded", "false"); });
-  });
-
-  renderLessonBanner();
+  renderLessonBanner(sect);
 }
 
-// "What lesson are we on" per class -- one current value per course, set
-// from lesson-admin.html. Shown as a banner right under the header on
-// EVERY page (not just the homepage), so a student can see today's lesson
-// for their class no matter what page of the site they're already on.
-// Called automatically at the end of renderHeader() -- no per-page HTML
-// changes needed; it creates its own container if the page doesn't have
-// one already.
-async function renderLessonBanner() {
-  let bannerRoot = document.getElementById("lesson-banner-root");
-  if (!bannerRoot) {
-    bannerRoot = document.createElement("div");
-    bannerRoot.id = "lesson-banner-root";
-    const headerRoot = document.getElementById("site-header-root");
-    if (headerRoot && headerRoot.parentNode) {
-      headerRoot.parentNode.insertBefore(bannerRoot, headerRoot.nextSibling);
-    } else {
-      document.body.insertBefore(bannerRoot, document.body.firstChild);
-    }
-  }
+// "What lesson are we on" for the class: shown just under the top bar, only on that class's own pages (IST pages show the IST lesson, and so on).
+// The teacher sets it from lesson-admin.html.
+async function renderLessonBanner(sect) {
+  const holder = document.querySelector("#site-header-root .ch-top");
+  const course = COURSES.find(c => c.id === sect);
+  if (!holder || !course) return;
   try {
     const res = await fetch("/api/announcements?action=currentLessons");
     const data = await res.json();
-    const lessons = data.lessons || {};
-    const items = COURSES
-      .map(c => ({ course: c, text: lessons[c.id] }))
-      .filter(x => x.text);
-    if (items.length === 0) { bannerRoot.innerHTML = ""; return; }
-    bannerRoot.innerHTML = `
-      <div class="lesson-banner">
-        <span class="site-banner-label">Current Lesson</span>
-        ${items.map(x => `<span class="lesson-banner-item"><b>${escapeHtmlNav(x.course.shortName)}:</b> ${escapeHtmlNav(x.text)}</span>`).join("")}
-      </div>
-    `;
-  } catch (err) {
-    bannerRoot.innerHTML = "";
-  }
+    const text = (data.lessons || {})[course.id];
+    if (!text) return;
+    const old = holder.querySelector(".ch-now"); if (old) old.remove();
+    holder.insertAdjacentHTML("beforeend", `<div class="ch-in ch-now"><span><b>Now in ${escapeHtmlNav(course.shortName)}:</b> ${escapeHtmlNav(text)}</span></div>`);
+  } catch (err) { /* no banner */ }
 }
 
 // Wires the header's search box to SEARCH_INDEX: filters as you type (by
@@ -399,14 +354,14 @@ function setupSiteSearch(root) {
 
   input.addEventListener("input", () => {
     const q = input.value.trim().toLowerCase();
-    if (!q) { results.classList.remove("open"); return; }
+    if (!q) { results.hidden = true; return; }
     const matches = SEARCH_INDEX.filter(e => e.title.toLowerCase().includes(q));
     render(matches);
-    results.classList.add("open");
+    results.hidden = false;
   });
 
   input.addEventListener("focus", () => {
-    if (input.value.trim()) results.classList.add("open");
+    if (input.value.trim()) results.hidden = false;
   });
 
   input.addEventListener("keydown", (e) => {
@@ -414,13 +369,13 @@ function setupSiteSearch(root) {
       const first = results.querySelector("a");
       if (first) { location.href = first.getAttribute("href"); }
     } else if (e.key === "Escape") {
-      results.classList.remove("open");
+      results.hidden = true;
       input.blur();
     }
   });
 
   document.addEventListener("click", (e) => {
-    if (!e.target.closest(".search-box")) results.classList.remove("open");
+    if (!e.target.closest(".search-box")) results.hidden = true;
   });
 }
 
