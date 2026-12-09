@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Social Circle High School | Computer Science</title>
+<link rel="icon" href="../assets/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--red:#9b1c2c;--ink:#16202e;--soft:#56616f;--line:#d9dee5}
+*{box-sizing:border-box}html{scroll-behavior:auto;scroll-padding-top:150px}
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:#eef1f4;line-height:1.5}
+a{color:inherit;text-decoration:none}button,input{font:inherit}button{cursor:pointer}h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.in{max-width:1240px;margin:auto;padding:0 24px}
+.top{position:sticky;top:0;z-index:20;background:#fffffff2;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:20px;padding-top:14px;padding-bottom:6px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;line-height:1.15}.logo img{height:44px}.logo small{display:block;color:var(--red);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.search{position:relative;flex:1;min-width:240px;max-width:560px;margin:auto}
+.search input{width:100%;border:1px solid #ddd;border-radius:99px;padding:13px 54px 13px 22px;box-shadow:0 3px 14px #00000012}
+.search span{position:absolute;right:6px;top:6px;width:38px;height:38px;border-radius:50%;background:var(--red);display:grid;place-items:center;color:#fff}
+.res{position:absolute;top:58px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px #0003;max-height:420px;overflow:auto;padding:8px;z-index:30}
+.res a{display:flex;justify-content:space-between;gap:14px;padding:10px 14px;border-radius:10px;font-size:14px}.res a:hover,.res a.sel{background:#f5f5f7}.res small{color:var(--soft);white-space:nowrap}
+.ask{border:1px solid var(--line);border-radius:99px;padding:10px 18px;font-weight:700;font-size:14px}.ask:hover{background:#f5f5f7}
+.pills{display:flex;gap:34px;overflow-x:auto;scrollbar-width:none}
+.pills a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 2px 11px;color:var(--soft);border-bottom:3px solid transparent;font-size:12px;font-weight:700;white-space:nowrap}
+.pills i{font-style:normal;font-size:23px}.pills a:hover{color:var(--ink)}.pills a.on{color:var(--ink);border-color:var(--ink)}
+.now{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.now:empty{display:none}
+.now span{background:#fff1f2;border:1px solid #fecdd3;border-radius:99px;padding:8px 16px;font-size:14px}.now b{color:var(--red)}
+.hunt{display:flex;align-items:center;gap:18px;margin-top:22px;padding:20px 26px;border-radius:22px;background:linear-gradient(110deg,#0f1722,#1d2b40 60%,#6e1a26);color:#fff;flex-wrap:wrap}
+.hunt i{font-style:normal;font-size:40px}.hunt div{flex:1;min-width:220px}.hunt h3{font-size:19px}.hunt p{opacity:.85;font-size:14px}.btn{background:#fff;color:var(--ink);border-radius:12px;padding:11px 20px;font-weight:800;font-size:14px}
+section{padding-top:48px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}.head h2{font-size:27px;letter-spacing:-.02em}.head p{color:var(--soft);font-size:15px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.course{display:flex;flex-direction:column}
+.shot{position:relative;display:block;aspect-ratio:4/3;border-radius:22px;overflow:hidden;background:#111}.shot img{width:100%;height:100%;object-fit:cover;transition:transform .4s}.shot:hover img{transform:scale(1.06)}
+.tag{position:absolute;left:14px;top:14px;background:#fff;border-radius:99px;padding:5px 14px;font-weight:800;font-size:13px}
+.course h3{font-size:19px;margin-top:14px}.course>p{color:var(--soft);font-size:14.5px;flex:1}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:1px solid #ddd;border-radius:99px;padding:8px 15px;font-size:13.5px;font-weight:600;background:#fff}.chip:hover{border-color:var(--ink)}.chip.solid{background:var(--ink);border-color:var(--ink);color:#fff}.chip.hot{background:var(--red);border-color:var(--red);color:#fff}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:26px 20px}
+.unit .ph{position:relative;display:block;aspect-ratio:1/1;border-radius:18px;overflow:hidden;color:#fff;padding:16px;background:linear-gradient(150deg,var(--a),var(--b));transition:transform .2s,box-shadow .2s}
+.unit .ph:hover{transform:translateY(-4px);box-shadow:0 14px 30px #0002}
+.ph em{position:absolute;right:-6px;bottom:-26px;font:800 118px/1 'Plus Jakarta Sans';font-style:normal;opacity:.22}
+.ph .tag{color:var(--ink)}.ph strong{position:absolute;left:16px;right:16px;bottom:16px;font-size:19px;line-height:1.25;z-index:1;text-shadow:0 1px 8px #0006}
+.unit .more{display:block;background:none;border:0;padding:9px 0 0;font-size:13.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:22px 20px}
+.card .ph{display:grid;place-items:center;aspect-ratio:16/9;border-radius:18px;font-size:58px;background:linear-gradient(140deg,var(--a),var(--b));transition:transform .2s}.card:hover .ph{transform:translateY(-4px)}
+.card b{display:block;margin-top:10px}.card p{color:var(--soft);font-size:13.5px}
+.teach{background:#f7f7f8;border-radius:26px;padding:28px;margin-top:56px}.teach .cards{gap:12px}
+.row{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}.row:hover{border-color:var(--ink)}.row p{color:var(--soft);font-size:13px}.teach h3{margin:22px 0 10px;font-size:15px}
+dialog{border:0;border-radius:24px;padding:0;width:min(720px,94vw);max-height:86vh;box-shadow:0 30px 80px #0006}dialog::backdrop{background:#0008}
+.dh{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;gap:12px;padding:20px 24px;border-bottom:1px solid var(--line)}.dh button{border:0;background:#f1f1f3;border-radius:50%;width:38px;height:38px;flex:none}
+.db{padding:8px 24px 26px}.les{padding:14px 0;border-bottom:1px solid var(--line)}.les>a{font-weight:700;display:block}.les>a:hover{text-decoration:underline}.les .acts{margin-top:8px}.les .chip{font-size:12.5px;padding:5px 12px}
+footer{margin-top:64px;border-top:1px solid var(--line);background:#fafafa;padding:28px 0;color:var(--soft);font-size:14px}footer .in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}footer a{text-decoration:underline}
+[hidden]{display:none!important}
+@media(max-width:640px){.in{padding:0 16px}.ask{display:none}.units{grid-template-columns:repeat(2,1fr);gap:20px 12px}.ph strong{font-size:15px}.pills{gap:24px}}
+/* dark navy header */
+.top{background:#131c29;backdrop-filter:none;border-bottom:3px solid var(--red);color:#fff}
+.top .logo small{color:#e08b95}.top .logo img{background:#fff;border-radius:50%;padding:3px}
+.top .search input{border-color:#131c29;color:var(--ink)}.top .res{color:var(--ink)}
+.top .ask{border-color:#3a475a}.top .ask:hover{background:#223047}
+.top .pills a{color:#9fabbc}.top .pills a:hover,.top .pills a.on{color:#fff}.top .pills a.on{border-color:#fff}
+.chip:hover{border-color:var(--ink)}.teach{background:#e2e7ee}footer{background:#131c29;border-color:#131c29;color:#9fabbc}.now span{background:#fff}
+</style></head><body>
+<div class="top">
+ <div class="in bar">
+  <a class="logo" href="#"><img src="../assets/logo.png" alt=""><span>Social Circle<small>Computer Science</small></span></a>
+  <div class="search"><input id="q" placeholder="Search lessons, games, tools..." aria-label="Search the site" autocomplete="off"><span aria-hidden="true">&#128269;</span><div class="res" id="res" hidden></div></div>
+  <a class="ask" href="../tools/ask/index.html">&#128172; Ask Mr. Norman</a>
+ </div>
+ <nav class="in pills" id="pills"></nav>
+</div>
+<main class="in">
+ <div class="now" id="now"></div>
+ <a class="hunt" href="../tools/hunt/index.html"><i>&#11088;</i><div><h3>Daily Hunt</h3><p id="hunttext">A golden chip is hiding on this site. The first 3 students to find it and answer win 100 bank points.</p></div><span class="btn">Play today's hunt</span></a>
+ <section id="courses"><div class="head"><div><h2>Pick your class</h2><p>Course page, exam study guide and review games.</p></div></div><div class="big" id="big"></div></section>
+ <div id="units"></div>
+ <section id="games"><div class="head"><div><h2>Games</h2><p>Practice that doesn't feel like practice.</p></div></div><div class="cards" id="gm"></div></section>
+ <section id="tools"><div class="head"><div><h2>Class tools</h2><p>Points, extra credit, late work and help.</p></div></div><div class="cards" id="tl"></div></section>
+ <section id="more"><div class="head"><div><h2>Announcements and presentations</h2></div></div><div class="quick" id="mr"></div></section>
+ <div class="teach" id="teachers"><div class="head"><div><h2>For teachers</h2><p>Grading, converters and class progress.</p></div></div><div id="tt"></div></div>
+</main>
+<footer><div class="in"><span>Social Circle High School &middot; Computer Science</span><span>Go Redskins</span></div></footer>
+<dialog id="dlg"></dialog>
+<script src="../assets/nav.js"></script>
+<script src="../assets/course-links.js"></script>
+<script>
+var R=NAV_ROOT, $=function(i){return document.getElementById(i)}, E=escapeHtmlNav;
+function url(u){return /^(https?:|\.\.\/)/.test(u)?u:R+u}
+function m(a,f){return a.map(f).join('')}
+var META={ist:{col:['#16304f','#3d6a96'],img:'ist/hero.png',d:'Digital citizenship, computing basics, and your first steps into programming and web design.',ex:[['Final Study Guide','ist/final-study-guide.html'],['Final Review Games','ist/final-games.html']]},
+ apcsp:{col:['#5c1620','#9b3340'],img:'apcsp/hero.png',d:"Programming with Karel and Python, data, and the Create Performance Task.",ex:[['Midterm Study Guide','apcsp/midterm-study-guide.html'],['Midterm Review Games','apcsp/midterm-games.html']]},
+ ec:{col:['#173b2e','#3b7259'],img:'ec/hero.png',d:'What embedded systems are, real-world tech failures, and the hardware around us.',ex:[['Final Study Guide','ec/final-study-guide.html'],['Final Review Games','ec/final-games.html']]}};
+$('pills').innerHTML=m([['courses','\u{1F3E0}','Home'],['u-ist','\u{1F310}','IST'],['u-apcsp','\u{1F40D}','AP CSP'],['u-ec','\u{1F50C}','Embedded'],['games','\u{1F3AE}','Games'],['tools','\u{1F9F0}','Tools'],['more','\u{1F4E3}','News'],['teachers','\u{1F34E}','Teachers']],function(p){return '<a href="#'+p[0]+'"><i>'+p[1]+'</i>'+p[2]+'</a>'});
+$('big').innerHTML=m(COURSES,function(c){var x=META[c.id];return '<div class="course"><a class="shot" href="'+url(c.home)+'"><img src="'+url(x.img)+'" alt=""><span class="tag">'+E(c.shortName)+'</span></a><h3>'+E(c.name)+'</h3><p>'+x.d+'</p><div class="acts"><a class="chip solid" href="'+url(c.home)+'">Open course</a>'+m(x.ex,function(e,i){return '<a class="chip'+(i?' hot':'')+'" href="'+url(e[1])+'">'+e[0]+'</a>'})+'</div></div>'});
+function links(cid,n){var d=(window.COURSE_LINKS||{})[cid];return d?d.units.filter(function(u){return u.u===n})[0]:null}
+$('units').innerHTML=m(COURSES,function(c){var x=META[c.id],d=(window.COURSE_LINKS||{})[c.id]||{quick:[]};
+ var real=c.units.filter(function(u){return !u.comingSoon&&(!u.label||/^Unit/.test(u.label))});
+ return '<section id="u-'+c.id+'"><div class="head"><div><h2>'+E(c.name)+'</h2><p>'+real.length+' units</p></div><a class="chip solid" href="'+url(c.home)+'">Course home &rarr;</a></div><div class="quick">'+m(d.quick,function(l){return '<a class="chip" href="'+url(l.u)+'">'+E(l.t)+'</a>'})+'</div><div class="units">'+m(real,function(u,i){
+  var label=u.label||('Unit '+u.n),num=(label.match(/\d+/)||[i+1])[0],href=u.migrated?url(u.path):u.googleSite,info=links(c.id,u.path),has=info&&((info.ls||[]).length||(info.p||[]).length||(info.g||[]).length);
+  var shade=i%3; var a=x.col[0],b=shade==0?x.col[1]:shade==1?'#16202e':x.col[0];if(shade==2){a=x.col[1];b=x.col[0]}
+  return '<div class="unit"><a class="ph" style="--a:'+a+';--b:'+b+'" href="'+href+'"'+(u.migrated?'':' target="_blank" rel="noopener"')+'><span class="tag">'+E(label)+'</span><em>'+num+'</em><strong>'+E(u.title)+'</strong></a>'+(has?'<button class="more" data-c="'+c.id+'" data-u="'+u.path+'">Lessons, games and tests</button>':'<a class="more" href="'+href+'">Open unit</a>')+'</div>'})+'</div></section>'});
+var ICON={bank:'\u{1F4B0}',arcade:'\u{1F579}','submit-ec':'\u{1F4E4}',latework:'⏰','tag-storm':'⚡','stereo-madness':'\u{1F475}','lava-dash':'\u{1F30B}','py-dash':'\u{1F3C3}','py-sprint':'\u{1F3C1}','py-storm':'\u{1F40D}','quiz-arena':'\u{1F451}','ask-norman':'\u{1F4AC}','daily-hunt':'⭐',trivia:'\u{1F9E0}'};
+var PAL=[['#3d6a96','#16304f'],['#5b6675','#232b36'],['#9b3340','#4a111a'],['#3b7259','#143024'],['#a9772f','#553a12'],['#2f7479','#123539']];
+function card(t,i){return '<a class="card" href="'+url(t.url)+'"><div class="ph" style="--a:'+PAL[i%6][0]+';--b:'+PAL[i%6][1]+'">'+(ICON[t.id]||'\u{1F4E6}')+'</div><b>'+E(t.name)+'</b><p>'+E(t.description||'Network missions for AP CSP.')+'</p></a>'}
+var games=TOOLS.filter(function(t){return t.game&&t.url}).concat(EXTRA_GAMES);
+var CATS={'tag-storm':'html','stereo-madness':'html','py-dash':'python','py-sprint':'python','py-storm':'python','quiz-arena':'quiz',trivia:'quiz','daily-hunt':'quiz',arcade:'arcade','lava-dash':'arcade'};
+games=games.map(function(g){return {id:g.id,name:g.name,url:g.url,description:g.description,cat:CATS[g.id]||(/packet-quest/.test(g.url)?'net':'other')}}).concat([
+ {id:'quiz-arena',name:'HTML Lesson Quiz Games',url:R+'ist/unit-6/game.html',description:'Quiz games for every IST HTML lesson.',cat:'html'},
+ {id:'daily-hunt',name:'IST Final Review Games',url:R+'ist/final-games.html',description:'Review for the IST final exam.',cat:'review'},
+ {id:'daily-hunt',name:'AP CSP Midterm Review Games',url:R+'apcsp/midterm-games.html',description:'Review for the AP CSP midterm.',cat:'review'},
+ {id:'daily-hunt',name:'Embedded Computing Final Review Games',url:R+'ec/final-games.html',description:'Review for the Embedded Computing final.',cat:'review'}]);
+var SUBS=[['all','All games'],['html','HTML & CSS'],['python','Python'],['net','Networking'],['review','Exam review'],['quiz','Quiz & trivia'],['arcade','Just for fun']];
+if(games.some(function(g){return g.cat==='other'}))SUBS.push(['other','Other']);
+var sub=document.createElement('div');sub.className='quick';$('gm').before(sub);
+function showGames(k){var list=games.filter(function(g){return k==='all'||g.cat===k});$('gm').innerHTML=m(list,card);
+ sub.innerHTML=m(SUBS,function(x){var n=games.filter(function(g){return x[0]==='all'||g.cat===x[0]}).length;return '<button class="chip'+(x[0]===k?' solid':'')+'" aria-pressed="'+(x[0]===k)+'" data-k="'+x[0]+'">'+x[1]+' ('+n+')</button>'})}
+sub.onclick=function(e){var b=e.target.closest('button');if(b){history.replaceState(null,'','#'+b.dataset.k);showGames(b.dataset.k)}};
+var start=location.hash.slice(1);showGames(SUBS.some(function(x){return x[0]===start})?start:'all');
+$('tl').innerHTML=m(TOOLS.filter(function(t){return !t.game&&t.url}),function(t,i){return card(t,i+2)});
+var PRES=[['Presentations','presentations/index.html'],['Raspberry Pi in the CS Classroom','presentations/raspberry-pi-retropie.html'],['Claude Code in the Classroom','presentations/claude-code-classroom.html']];
+$('mr').innerHTML=m(COURSES,function(c){return '<a class="chip solid" href="'+url('announcements.html?course='+c.id)+'">'+E(c.shortName)+' announcements</a>'})+m(PRES,function(p){return '<a class="chip" href="'+url(p[1])+'">'+p[0]+'</a>'});
+var groups={};TEACHER_TOOLS.forEach(function(t){var g=t.inGames?'Game progress and hosting':(t.group||'General');(groups[g]=groups[g]||[]).push(t)});
+$('tt').innerHTML=m(Object.keys(groups),function(g){return '<h3>'+E(g)+'</h3><div class="cards">'+m(groups[g],function(t){return '<a class="row" href="'+url(t.url)+'"><b>'+E(t.name)+'</b><p>'+E(t.description)+'</p></a>'})+'</div>'});
+/* unit pop-up */
+var dlg=$('dlg');
+document.addEventListener('click',function(e){var b=e.target.closest('button[data-u]');if(!b)return;var u=links(b.dataset.c,b.dataset.u);
+ var row=function(t,href,g){return '<div class="les"><a href="'+url(href)+'">'+E(t)+'</a>'+(g&&g.length?'<div class="acts">'+m(g,function(x){return '<a class="chip" href="'+url(x.u)+'">'+E(x.t)+'</a>'})+'</div>':'')+'</div>'};
+ dlg.innerHTML='<div class="dh"><div><h2>'+E(u.t)+'</h2><a class="chip solid" style="display:inline-block;margin-top:8px" href="'+url(u.u)+'">Open unit page</a></div><button aria-label="Close">&#10005;</button></div><div class="db">'+m((u.ls||[]).filter(function(l){return l.n!=='Test'}),function(l){return row(l.n+'  '+l.t,l.u,l.g)})+m((u.g||[]).concat(u.p||[]),function(x){return row(x.t.replace(/^Review(?=Unit)/,'').replace(/^\d+\.\d+(?=Unit)/,''),x.u)})+'</div>';
+ dlg.showModal();dlg.querySelector('.dh button').onclick=function(){dlg.close()}});
+dlg.onclick=function(e){if(e.target===dlg)dlg.close()};
+/* search: units, tools, teacher tools and every lesson */
+var IDX=SEARCH_INDEX.slice();Object.keys(window.COURSE_LINKS||{}).forEach(function(k){var n=k=='ec'?'Embedded':k=='ist'?'IST':'AP CSP',d=window.COURSE_LINKS[k];d.quick.forEach(function(l){IDX.push({title:l.t,url:url(l.u),category:n})});d.units.forEach(function(u){(u.ls||[]).forEach(function(l){IDX.push({title:l.n+' '+l.t,url:url(l.u),category:n+' lesson'})})})});
+var q=$('q'),res=$('res');
+q.oninput=function(){var v=q.value.trim().toLowerCase();if(!v){res.hidden=true;return}var hit=IDX.filter(function(x){return (x.title+' '+x.category).toLowerCase().indexOf(v)>-1}).slice(0,12);res.innerHTML=m(hit,function(x,i){return '<a'+(i?'':' class="sel"')+' href="'+x.url+'"><span>'+E(x.title)+'</span><small>'+E(x.category)+'</small></a>'})||'<a>Nothing found. Try another word.</a>';res.hidden=false};
+q.onkeydown=function(e){if(e.key=='Enter'){var a=res.querySelector('a[href]');if(a&&!res.hidden)location.href=a.href}if(e.key=='Escape'){res.hidden=true}};
+document.addEventListener('click',function(e){if(!e.target.closest('.search'))res.hidden=true});
+/* highlight the section you are in */
+var pl=[].slice.call($('pills').children);function spy(){var cur=pl[0];pl.forEach(function(a){var s=$(a.getAttribute('href').slice(1));if(s&&s.getBoundingClientRect().top<200)cur=a});pl.forEach(function(a){a.classList.toggle('on',a===cur)})}addEventListener('scroll',spy,{passive:true});spy();
+/* live pieces (these work once the page is on the website) */
+if(location.protocol!=='file:'){
+ fetch('/api/announcements?action=currentLessons').then(function(r){return r.json()}).then(function(d){$('now').innerHTML=m(COURSES.filter(function(c){return (d.lessons||{})[c.id]}),function(c){return '<span><b>Now in '+E(c.shortName)+':</b> '+E(d.lessons[c.id])+'</span>'})}).catch(function(){});
+ fetch('/api/hunt',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"action":"info"}'}).then(function(r){return r.json()}).then(function(j){if(j.ok)$('hunttext').textContent=j.left>0?j.left+' of '+j.prizes+' prizes left today. Win '+j.points+' bank points.':'All prizes are taken today. Come back tomorrow!'}).catch(function(){});
+}
+</script></body></html>
