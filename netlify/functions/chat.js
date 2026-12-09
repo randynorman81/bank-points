@@ -107,6 +107,7 @@ export default async (req) => {
     if (/^t[A-Z]/.test(a || "")) {
       if (!isTeacher(user)) return ok({ error: "Teacher only." });
       if (a === "tInbox") return ok(await inbox());
+      if (a === "tUnread") return ok({ ok: true, unread: (await inbox()).unread });
       if (a === "tOpen") return ok(await openThread(body.email));
       if (a === "tReply") return ok(await reply(body));
       if (a === "tDelete") return ok(await remove(body));

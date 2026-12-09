@@ -67,3 +67,33 @@
     if (document.readyState === "complete") go(); else window.addEventListener("load", go);
   }
 })();
+
+/* Teacher only: a red number on every "Ask Mr. Norman" button when students have sent questions. It works when the teacher opened the
+   Ask page with the PIN and chose to remember it on this computer. Students never have this saved, so they see nothing. */
+(function () {
+  "use strict";
+  try { if (window.top !== window.self) return; } catch (e) { return; }
+  var pin = ""; try { pin = localStorage.getItem("schsAskPin") || ""; } catch (e) {}
+  if (!pin || location.protocol === "file:") return;
+  var count = 0;
+  function paint() {
+    var links = document.querySelectorAll("a[href*=\"tools/ask\"]");
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i], b = a.querySelector(".ask-badge");
+      if (!count) { if (b) b.remove(); continue; }
+      if (!b) { b = document.createElement("span"); b.className = "ask-badge"; b.setAttribute("aria-label", "unread questions"); b.style.cssText = "display:inline-block;min-width:1.4em;padding:1px 6px;margin-left:8px;border-radius:99px;background:#e11d48;color:#fff;font:800 .8em/1.5 Arial,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff,0 0 10px rgba(225,29,72,.7);animation:askpop 1.2s ease-in-out infinite alternate;vertical-align:middle"; a.appendChild(b); }
+      if (b.textContent !== String(count)) b.textContent = count;
+    }
+    var base = document.title.replace(/^[(][0-9]+[)] +/, ""); var nt = count ? "(" + count + ") " + base : base; if (document.title !== nt) document.title = nt;
+  }
+  var st = document.createElement("style"); st.textContent = "@keyframes askpop{from{transform:scale(1)}to{transform:scale(1.2)}}"; document.head.appendChild(st);
+  function check() {
+    fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "tUnread", pin: pin }) })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        if (j && j.badPin) { try { localStorage.removeItem("schsAskPin"); } catch (e) {} count = 0; paint(); return; }
+        if (j && j.ok) { count = j.unread || 0; paint(); }
+      }).catch(function () {});
+  }
+  function go() { check(); setTimeout(paint, 1500); setInterval(check, 60000); try { new MutationObserver(function () { if (count) paint(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {} }
+  if (document.readyState === "complete") go(); else window.addEventListener("load", go);
+})();

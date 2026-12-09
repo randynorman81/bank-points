@@ -67,7 +67,7 @@
       <h2>Ask Mr. Norman</h2>
       <p>Sign in with your school Google account to send a private message. Only you and Mr. Norman can see it.</p>
       <div id="gbtn"></div>
-      <details style="font-size:13px;color:#555"><summary style="cursor:pointer">Teacher? Use your PIN</summary><div style="margin-top:8px;display:flex;gap:6px;justify-content:center"><input type="password" id="pin" inputmode="numeric" autocomplete="off" placeholder="PIN" style="width:110px;padding:8px;border:1px solid #bbb;border-radius:8px"><button type="button" id="pinGo" style="padding:8px 14px;border:0;border-radius:8px;background:#007aff;color:#fff;font-weight:700;cursor:pointer">Open</button></div></details>
+      <details style="font-size:13px;color:#555"><summary style="cursor:pointer">Teacher? Use your PIN</summary><div style="margin-top:8px;display:flex;gap:6px;justify-content:center"><input type="password" id="pin" inputmode="numeric" autocomplete="off" placeholder="PIN" style="width:110px;padding:8px;border:1px solid #bbb;border-radius:8px"><label style="align-self:center;font-size:12px;white-space:nowrap"><input type="checkbox" id="pinKeep" checked> Remember here</label><button type="button" id="pinGo" style="padding:8px 14px;border:0;border-radius:8px;background:#007aff;color:#fff;font-weight:700;cursor:pointer">Open</button></div></details>
       <p style="font-size:12px;color:#888">Questions about class or assignments only. Never share a password.</p>
     </div>
     <div class="th" id="th" hidden></div>
@@ -82,9 +82,9 @@
   const $ = id => document.getElementById(id);
   const CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com";
   let cred = "", pin = "", teacher = false, current = "", me = null, polling = 0;
-  try { cred = sessionStorage.getItem("ask_cred") || ""; pin = sessionStorage.getItem("ask_pin") || ""; } catch (e) {}
+  try { cred = sessionStorage.getItem("ask_cred") || ""; pin = sessionStorage.getItem("ask_pin") || localStorage.getItem("schsAskPin") || ""; } catch (e) {}
   const api = body => fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ credential: cred }, pin ? { pin } : {}, body)) }).then(r => r.json()).then(j => {
-    if (j && j.badPin) { pin = ""; try { sessionStorage.removeItem("ask_pin"); } catch (e) {} showLogin("That PIN is not right."); return j; }
+    if (j && j.badPin) { pin = ""; try { sessionStorage.removeItem("ask_pin"); localStorage.removeItem("schsAskPin"); } catch (e) {} showLogin("That PIN is not right."); return j; }
     if (j && j.needLogin) { cred = ""; try { sessionStorage.removeItem("ask_cred"); } catch (e) {} showLogin("Please sign in again."); }
     return j;
   });
@@ -156,7 +156,7 @@
 
   /* sign in */
   function afterLogin() {
-    try { if (cred) sessionStorage.setItem("ask_cred", cred); if (pin) sessionStorage.setItem("ask_pin", pin); } catch (e) {}
+    try { if (cred) sessionStorage.setItem("ask_cred", cred); if (pin) { sessionStorage.setItem("ask_pin", pin); } } catch (e) {}
     api({ action: "me" }).then(j => {
       if (!j || !j.ok) { showLogin((j && j.error) || "Could not sign in."); return; }
       me = j; teacher = j.teacher; enterChat(); $("whoName").textContent = j.name;
@@ -164,9 +164,9 @@
       else drawThread(j.thread, false), j.thread.unreadS && api({ action: "read" });
     });
   }
-  $("pinGo").onclick = () => { pin = $("pin").value.trim(); if (pin) afterLogin(); };
+  $("pinGo").onclick = () => { pin = $("pin").value.trim(); if (pin) { try { if ($("pinKeep").checked) localStorage.setItem("schsAskPin", pin); } catch (e) {} afterLogin(); } };
   $("pin").addEventListener("keydown", e => { if (e.key === "Enter") $("pinGo").click(); });
-  $("signOut").onclick = () => { cred = ""; pin = ""; try { sessionStorage.removeItem("ask_pin"); } catch (e) {}; teacher = false; current = ""; try { sessionStorage.removeItem("ask_cred"); } catch (e) {} try { google.accounts.id.disableAutoSelect(); } catch (e) {} $("title").textContent = "Mr. Norman"; $("subtitle").textContent = "Ask a question about class"; showLogin(""); };
+  $("signOut").onclick = () => { cred = ""; pin = ""; try { sessionStorage.removeItem("ask_pin"); localStorage.removeItem("schsAskPin"); } catch (e) {}; teacher = false; current = ""; try { sessionStorage.removeItem("ask_cred"); } catch (e) {} try { google.accounts.id.disableAutoSelect(); } catch (e) {} $("title").textContent = "Mr. Norman"; $("subtitle").textContent = "Ask a question about class"; showLogin(""); };
   let tries = 0; const wait = setInterval(() => {
     if (window.google && google.accounts && google.accounts.id) {
       clearInterval(wait);

@@ -72,7 +72,7 @@ export default {
         /* smooth page changes on every page: the old page stays up until the new one is fully built (the new home, course, Games, Tools, News and Teachers pages carry this themselves) */
         const own = /^\/(?:(?:ist|apcsp|ec|games|class-tools|news|teachers)\/?(?:index\.html)?|index\.html)?$/.test(path);
         try {
-          const rw = new HTMLRewriter().on("body", { element(el) { el.append('<script src="/assets/hunt.js?v=4" defer></script>' + (own ? "" : '<span id="pageready"></span>'), { html: true }); } });
+          const rw = new HTMLRewriter().on("body", { element(el) { el.append('<script src="/assets/hunt.js?v=5" defer></script>' + (own ? "" : '<span id="pageready"></span>'), { html: true }); } });
           if (!own) rw.on("head", { element(el) { el.append('<style>@view-transition{navigation:auto}::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation:none!important}</style><link rel="expect" href="#pageready" blocking="render">', { html: true }); } });
           return rw.transform(out);
         } catch (e) { return out; }
