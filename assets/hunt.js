@@ -17,25 +17,25 @@
   function norm(p) { var s = String(p || "").split("?")[0].split("#")[0]; try { s = decodeURIComponent(s); } catch (e) {} s = s.replace(/\/index\.html$/, "/").replace(/\.html$/, ""); if (s.length > 1) s = s.replace(/\/$/, ""); return s.toLowerCase(); }
 
   function showBanner(info) {
-    if (!banner || !info || !info.hunt) return;
-    var left = info.left;
+    if (!banner || !info || !info.tracks) return;
+    var left = 0, names = { ist: "IST", apcsp: "AP CSP", ec: "EC" };
+    Object.keys(info.tracks).forEach(function (c) { left += info.tracks[c].left; });
     banner.hidden = false;
-    banner.innerHTML = "<a href=\"/tools/hunt/\"><span class=\"hb-coin\">&#9733;</span> <b>Daily Hunt:</b> " + (left > 0 ? left + " of " + info.prizes + " prizes left today &middot; win " + info.points + " bank points" : "all " + info.prizes + " prizes are taken today. Come back tomorrow!") + " <span class=\"hb-go\">Play &rarr;</span></a>";
+    banner.innerHTML = "<a href=\"/tools/hunt/\"><span class=\"hb-coin\">&#9733;</span> <b>Daily Hunt:</b> " + (left > 0 ? info.prizes + " prizes in each class today (IST, AP CSP, EC) &middot; " + info.points + " bank points each" : "all prizes are taken today. Come back tomorrow!") + " <span class=\"hb-go\">Play &rarr;</span></a>";
   }
 
   var cache = null;
-  try { cache = JSON.parse(get(G, "schsHunt") || "null"); } catch (e) {}
+  try { cache = JSON.parse(get(G, "schsHunt2") || "null"); } catch (e) {}
   function withInfo(cb) {
     if (cache && cache.date === today && Date.now() - (cache.ts || 0) < 300000) return cb(cache);
-    post({ action: "info" }).then(function (j) { if (j && j.ok) { cache = { ts: Date.now(), date: j.date, target: j.target, salt: j.salt, left: j.left, prizes: j.prizes, points: j.points, hunt: { title: j.hunt.title } }; set(G, "schsHunt", JSON.stringify(cache)); cb(cache); } }).catch(function () {});
+    post({ action: "info" }).then(function (j) { if (j && j.ok) { cache = { ts: Date.now(), date: j.date, prizes: j.prizes, points: j.points, tracks: {} }; Object.keys(j.tracks).forEach(function (c) { var t = j.tracks[c]; cache.tracks[c] = { target: t.target, salt: t.salt, left: t.left }; }); set(G, "schsHunt2", JSON.stringify(cache)); cb(cache); } }).catch(function () {});
   }
   withInfo(function (info) {
     showBanner(info);
     if (location.pathname.indexOf("/tools/hunt") === 0) return;
     /* the server sends a one-way fingerprint of the chip's page; only that page asks for the real chip */
-    if (info.target && String(hash(info.date + "|" + info.salt + "|" + norm(location.pathname))) === info.target) {
-      post({ action: "chip", path: location.pathname }).then(function (j) { if (j && j.here) placeChip(j); }).catch(function () {});
-    }
+    var here = Object.keys(info.tracks || {}).some(function (c) { var t = info.tracks[c]; return t.target && String(hash(info.date + "|" + t.salt + "|" + norm(location.pathname))) === t.target; });
+    if (here) post({ action: "chip", path: location.pathname }).then(function (j) { if (j && j.here) placeChip(j); }).catch(function () {});
   });
 
   function placeChip(j) {

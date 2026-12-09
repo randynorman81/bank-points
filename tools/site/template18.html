@@ -72,7 +72,7 @@ footer{margin-top:64px;border-top:1px solid var(--line);background:#fafafa;paddi
 </div>
 <main class="in">
  <div class="now" id="now"></div>
- <a class="hunt" href="../tools/hunt/index.html"><i>&#11088;</i><div><h3>Daily Hunt</h3><p id="hunttext">A golden chip is hiding on this site. The first 3 students to find it and answer win 100 bank points.</p></div><span class="btn">Play today's hunt</span></a>
+ <a class="hunt" href="../tools/hunt/index.html"><i>&#11088;</i><div><h3>Daily Hunt</h3><p id="hunttext">A golden chip hides in the notes for each class. The first 3 students per class to find it and answer 3 timed questions win 10 bank points each.</p></div><span class="btn">Play today's hunt</span></a>
  <section id="courses"><div class="head"><div><h2>Pick your class</h2><p>Course page, exam study guide and review games.</p></div></div><div class="big" id="big"></div></section>
  <div id="units"></div>
  <section id="games"><div class="head"><div><h2>Games</h2><p>Practice that doesn't feel like practice.</p></div></div><div class="cards" id="gm"></div></section>
@@ -178,6 +178,6 @@ var pl=[].slice.call($('pills').children);function spy(){var cur=pl[0];pl.forEac
 /* live pieces (these work once the page is on the website) */
 if(location.protocol!=='file:'){
  fetch('/api/announcements?action=currentLessons').then(function(r){return r.json()}).then(function(d){$('now').innerHTML=m(COURSES.filter(function(c){return (d.lessons||{})[c.id]}),function(c){return '<span><b>Now in '+E(c.shortName)+':</b> '+E(d.lessons[c.id])+'</span>'})}).catch(function(){});
- fetch('/api/hunt',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"action":"info"}'}).then(function(r){return r.json()}).then(function(j){if(j.ok)$('hunttext').textContent=j.left>0?j.left+' of '+j.prizes+' prizes left today. Win '+j.points+' bank points.':'All prizes are taken today. Come back tomorrow!'}).catch(function(){});
+ fetch('/api/hunt',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"action":"info"}'}).then(function(r){return r.json()}).then(function(j){if(j.ok){var L=0;Object.keys(j.tracks).forEach(function(c){L+=j.tracks[c].left});$('hunttext').textContent=L>0?'Each class has '+j.prizes+' prizes today. Find your class\x27s chip in the notes, then answer 3 timed questions. '+j.points+' bank points each.':'All prizes are taken today. Come back tomorrow!'}}).catch(function(){});
 }
 </script><span id="pageready"></span></body></html>

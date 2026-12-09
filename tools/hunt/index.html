@@ -52,6 +52,18 @@
   .trow { display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--gray-300); padding: 6px 0; font-size: 0.86rem; }
   .trow span { flex: 1; min-width: 0; }
   button.btn { font: inherit; cursor: pointer; }
+  .cgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .cgrid .panel { margin: 0; }
+  .cgrid h2 { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .phead { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 6px; }
+  .ptime { font-weight: 800; font-size: 1.4rem; min-width: 3ch; text-align: right; }
+  .tbar { height: 10px; background: var(--gray-300); border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+  .tbar i { display: block; height: 100%; width: 100%; background: var(--red); transition: width 1s linear; }
+  .qtext { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; }
+  .choices { display: grid; gap: 8px; margin-top: 10px; }
+  .choice { text-align: left; padding: 12px 14px; border: 2px solid var(--gray-500); background: var(--white); border-radius: var(--radius); font: inherit; cursor: pointer; font-size: 1rem; }
+  .choice:hover { border-color: var(--black); background: var(--gray-100); }
+  #play, #play * { -webkit-user-select: none; user-select: none; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -61,7 +73,7 @@
   <div class="breadcrumb"><a href="../../index.html">CS Home</a><span class="sep">/</span>Class Tools<span class="sep">/</span>Daily Hunt</div>
   <div class="wrapx">
     <div class="title-row"><img src="../../assets/logo.png" alt="Social Circle High School logo"><h1>Daily Hunt</h1></div>
-    <p class="lead">Every day a golden chip hides on one page of this website. The first 3 students to find it and answer the questions win <b>100 bank points</b> each.</p>
+    <p class="lead">Every day, each class has its own golden chip hiding on one page of our notes. The first <b>3 students in each class</b> to find it and answer 3 questions win <b>10 bank points</b> each. The questions cover <b>everything we have learned so far this year</b>.</p>
 
     <section class="panel" id="loginBox">
       <h2>Sign in to play</h2>
@@ -73,57 +85,41 @@
       <div class="status bad" id="notRoster" hidden>You are not on the class list yet, so points cannot be added for you. Tell Mr. Norman.</div>
     </section>
 
-    <section class="panel">
-      <h2>Today's prizes <span class="badge" id="dateTag"></span></h2>
-      <div class="coins" id="coins"></div>
+    <section class="panel" id="howBox">
+      <h2>How it works <span class="badge" id="dateTag"></span></h2>
       <div class="steps">
-        <div class="step"><b>1. Learn it</b>Read the mission briefing below. It teaches what you need.</div>
-        <div class="step"><b>2. Find the chip</b>Follow the clue to the lesson page. The golden chip is hidden in the text.</div>
-        <div class="step"><b>3. Prove it</b>Click the chip, then answer 3 questions. All 3 right wins.</div>
+        <div class="step"><b>1. Find the chip</b>Read your class clue below, then search our notes for the golden chip. It is hidden in the text of one page.</div>
+        <div class="step"><b>2. Click it</b>The chip brings you back here and unlocks your questions.</div>
+        <div class="step"><b>3. Prove it</b>Press Start. You get <b>3 questions, one at a time, 15 seconds each</b>. All 3 right wins. A wrong answer, a late answer, or leaving this page ends your try.</div>
       </div>
+      <p class="sub" style="margin:10px 0 0">You get 3 tries per class per day, with a short wait after a miss. Study the notes first. There is no time to look anything up.</p>
     </section>
 
-    <section class="panel" id="mission">
-      <h2 id="mTitle">Today's mission</h2>
-      <p class="sub" id="mMeta"></p>
-      <div class="cards" id="brief"></div>
-      <h2 style="margin-top:16px">Your clue</h2>
-      <div class="clue" id="clue"></div>
+    <div id="courses"></div>
+
+    <section class="panel" id="play" hidden>
+      <div class="phead"><b id="pCourse"></b><span id="pCount"></span><span id="pTime" class="ptime"></span></div>
+      <div class="tbar"><i id="pBar"></i></div>
+      <div class="qtext" id="pQ"></div>
+      <pre class="code" id="pCode" hidden></pre>
+      <div class="choices" id="pChoices"></div>
+      <div class="status" id="pMsg" hidden></div>
     </section>
 
-    <section class="panel" id="foundBox">
-      <h2>Found it?</h2>
-      <p class="sub" id="foundMsg">Find the golden chip on the page in your clue. When you click it, the questions open up here.</p>
-    </section>
-
-    <section class="panel" id="quiz" hidden>
-      <h2>The questions</h2>
-      <p class="sub">Answer all 3 correctly. A wrong try locks you out for a short time, so use the lesson page.</p>
-      <div id="qs"></div>
-      <div class="row"><button type="button" class="btn btn-primary" id="check">Check my answers</button></div>
-      <div class="status" id="result" hidden></div>
-    </section>
-
-    <section class="panel" id="winBox" hidden>
-      <div class="win"><div class="coin win-coin">&#9733;</div><p class="big" id="winText"></p><p class="sub" id="winSub"></p></div>
-    </section>
-
-    <section class="panel">
-      <h2>Today's winners</h2>
-      <ol class="winners" id="winners"></ol>
-      <p class="sub" id="noWinners" style="margin:0">Nobody yet. Could it be you?</p>
+    <section class="panel" id="result" hidden>
+      <div class="win"><div class="coin win-coin" id="rCoin">&#9733;</div><p class="big" id="rText"></p><p class="sub" id="rSub"></p>
+      <div class="row" style="justify-content:center"><button type="button" class="btn btn-primary" id="rAgain" hidden>Try again</button><button type="button" class="btn btn-ghost" id="rBack">Back to the hunt</button></div></div>
     </section>
 
     <section class="panel" id="teacher" hidden>
       <h2>Teacher controls</h2>
-      <p class="sub">Only you see this. Prizes are added to the bank automatically as ordinary earned points.</p>
-      <div class="row"><label>Hunts come from <select id="tFocus" class="mini" style="width:auto"><option value="all">All courses</option><option value="ist">IST only</option><option value="apcsp">AP CSP only</option><option value="ec">Embedded Computing only</option></select></label></div>
+      <p class="sub">Only you see this. Prizes are added to the bank automatically as ordinary earned points (10 each). Each try asks 3 questions drawn from everything taught so far.</p>
       <div id="tToday"></div>
       <h2 style="margin-top:14px;font-size:1rem">Choose a hunt for a day</h2>
       <div class="row"><select id="tPick" class="mini" style="flex:1"></select><input type="date" id="tDate" class="mini" style="width:auto"><button type="button" class="btn btn-ghost btn-sm" id="tPinBtn">Use this hunt that day</button></div>
       <div class="status" id="tMsg" hidden></div>
-      <h2 style="margin-top:14px;font-size:1rem">Add your own hunt</h2>
-      <p class="sub">Write a hunt about what you are teaching this week. Format (one item per line, the first answer is the right one):</p>
+      <h2 style="margin-top:14px;font-size:1rem">Add your own hunt or questions</h2>
+      <p class="sub">A hunt names the notes page where the chip hides. Questions are optional; the ones you add join that class's question pool (one item per line, the first Q's answer line is the right one):</p>
       <textarea class="tarea" id="tCustom" spellcheck="false"></textarea>
       <div class="row"><button type="button" class="btn btn-primary btn-sm" id="tSave">Save my hunt</button><button type="button" class="btn btn-ghost btn-sm" id="tFill">Fill in an example</button></div>
       <div id="tCustomList"></div>
@@ -140,74 +136,108 @@ renderHeader();
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com";
-  let cred = "", info = null, tState = null, timer = 0;
+  const COURSES = ["ist", "apcsp", "ec"];
+  let cred = "", info = null, tState = null, waitTimer = 0, qTimer = 0, running = null, focusCourse = "";
   try { cred = sessionStorage.getItem("hunt_cred") || ""; } catch (e) {}
   const api = body => fetch("/api/hunt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ credential: cred }, body)) }).then(r => r.json()).then(j => {
     if (j && j.needLogin && cred) { cred = ""; try { sessionStorage.removeItem("hunt_cred"); } catch (e) {} }
     return j;
   });
   const chipToken = new URLSearchParams(location.search).get("chip");
-
   function say(el, msg, cls) { el.hidden = !msg; el.className = "status " + (cls || ""); el.innerHTML = msg || ""; }
-  function drawCoins() {
-    $("coins").innerHTML = Array.from({ length: info.prizes }, (_, i) => '<div class="coin' + (i < info.winners.length ? " gone" : "") + '">' + (i + 1) + "</div>").join("") + '<span class="sub" style="margin:0 0 0 6px">' + (info.left > 0 ? info.left + " of " + info.prizes + " left" : "All taken today") + "</span>";
-    $("winners").innerHTML = info.winners.map(w => "<li><b>" + esc(w.name) + "</b> (place " + w.place + ")</li>").join("");
-    $("noWinners").hidden = info.winners.length > 0;
-  }
-  function draw() {
-    const h = info.hunt;
+  const nth = p => p === 1 ? "1st" : p === 2 ? "2nd" : "3rd";
+
+  /* ---------- the three class cards ---------- */
+  function drawCourses() {
+    const s = info.signedIn;
     $("dateTag").textContent = new Date(info.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
-    $("mTitle").textContent = "Today's mission: " + h.title;
-    $("mMeta").textContent = h.unit + (h.lesson ? " · " + h.lesson : "");
-    $("brief").innerHTML = h.brief.map(b => '<div class="card2"><b>' + esc(b.h) + "</b>" + (b.p ? "<p>" + esc(b.p) + "</p>" : "") + (b.code ? '<pre class="code">' + esc(b.code) + "</pre>" : "") + "</div>").join("");
-    $("clue").textContent = h.clue;
-    drawCoins();
+    $("courses").innerHTML = '<div class="cgrid">' + COURSES.map(c => {
+      const t = info.tracks[c];
+      const coins = Array.from({ length: info.prizes }, (_, i) => '<div class="coin' + (i < t.winners.length ? " gone" : "") + '">' + (i + 1) + "</div>").join("");
+      let state = "";
+      if (!s) state = '<p class="sub" style="margin:8px 0 0">Sign in first, then find the chip.</p>';
+      else if (t.myPlace) state = '<div class="status ok">You won ' + nth(t.myPlace) + ' place here. +' + info.points + ' points!</div>';
+      else if (t.found) state = '<div class="status ok"><b>You found the chip!</b> ' + (t.runsLeft > 0 ? "Tries left today: " + t.runsLeft + "." : "You are out of tries for today.") + '</div>' +
+        (t.runsLeft > 0 ? '<div class="row"><button type="button" class="btn btn-primary" data-start="' + c + '"' + (t.wait > 0 ? " disabled" : "") + ">Start the " + info.questions + " questions</button><span class=\"sub\" id=\"w-" + c + "\" style=\"margin:0\">" + (t.wait > 0 ? "Wait " + t.wait + "s" : "") + "</span></div>" : "");
+      else state = '<p class="sub" style="margin:8px 0 0">Not found yet. Follow the clue and search the notes.</p>';
+      const left = t.left > 0 ? t.left + " of " + info.prizes + " prizes left" : "All prizes taken";
+      return '<section class="panel" id="c-' + c + '"><h2>' + esc(t.name) + '<span class="badge">' + left + '</span></h2><div class="coins">' + coins + '</div>' +
+        '<p class="sub" style="margin:0 0 6px"><b>' + esc(t.hunt.title) + "</b> &middot; " + esc(t.hunt.unit) + (t.hunt.lesson ? " &middot; " + esc(t.hunt.lesson) : "") + '</p><div class="clue">' + esc(t.hunt.clue) + "</div>" + state +
+        '<p class="sub" style="margin:8px 0 0"><b>Winners:</b> ' + (t.winners.length ? t.winners.map(w => esc(w.name) + " (" + w.place + ")").join(", ") : "nobody yet") + "</p></section>";
+    }).join("") + "</div>";
+    COURSES.forEach(c => { const w = info.tracks[c].wait; if (w > 0) countdown(c, w); });
+    if (focusCourse && $("c-" + focusCourse)) { $("c-" + focusCourse).scrollIntoView({ block: "center" }); focusCourse = ""; }
+  }
+  $("courses").addEventListener("click", e => { const b = e.target.closest("button[data-start]"); if (b) start(b.dataset.start); });
+  function countdown(course, sec) {
+    clearInterval(waitTimer);
+    const tick = () => { const w = $("w-" + course), b = document.querySelector('button[data-start="' + course + '"]'); if (!w) return; if (sec <= 0) { clearInterval(waitTimer); w.textContent = ""; if (b) b.disabled = false; return; } w.textContent = "Wait " + sec + "s"; if (b) b.disabled = true; };
+    tick(); waitTimer = setInterval(() => { sec--; tick(); }, 1000);
+  }
+
+  /* ---------- playing: 3 questions, one at a time, 15 seconds each ---------- */
+  function showRun(course, q) {
+    running = { course, q, ended: false };
+    $("courses").hidden = true; $("howBox").hidden = true; $("result").hidden = true; $("play").hidden = false;
+    $("pCourse").textContent = info.tracks[course].name;
+    $("pCount").textContent = "Question " + q.n + " of " + q.of;
+    $("pQ").textContent = q.q;
+    $("pCode").hidden = !q.code; $("pCode").textContent = q.code || "";
+    $("pChoices").innerHTML = q.choices.map((c, i) => '<button type="button" class="choice" data-i="' + i + '">' + esc(c) + "</button>").join("");
+    say($("pMsg"), "", "");
+    let left = q.seconds; const bar = $("pBar"), tm = $("pTime");
+    bar.style.transition = "none"; bar.style.width = "100%"; void bar.offsetWidth; bar.style.transition = "width " + left + "s linear"; bar.style.width = "0%";
+    tm.textContent = left; clearInterval(qTimer);
+    qTimer = setInterval(() => { left--; tm.textContent = Math.max(0, left); if (left <= 0) { clearInterval(qTimer); send(null, "time"); } }, 1000);
+  }
+  function send(answer, why) {
+    if (!running || running.ended) return;
+    running.ended = true; clearInterval(qTimer);
+    [...document.querySelectorAll(".choice")].forEach(b => { b.disabled = true; });
+    const course = running.course, text = answer == null ? "" : running.q.choices[answer];
+    api({ action: "reply", course, answer: answer == null ? "" : text }).then(j => {
+      if (!j || j.error) { running = null; showResult(false, "Something went wrong", (j && j.error) || "Could not reach the server.", course); return; }
+      if (j.correct && j.next) { showRun(course, j.next); return; }
+      if (j.correct && j.done && j.place) { running = null; showResult(true, nth(j.place) + " place! +" + j.points + " points", "All 3 right. The points were added to your bank. Come back tomorrow.", course); return; }
+      if (j.correct && j.late) { running = null; showResult(false, "All 3 right, but too late", "All " + info.prizes + " prizes in this class were already taken today. Come back tomorrow and be faster.", course); return; }
+      running = null;
+      const why2 = why === "left" ? "You left the page during a question, so this try ended." : (j.reason === "time" || why === "time") ? "Time ran out on question " + (j.n || "") + "." : "That answer was not right (question " + (j.n || "") + ").";
+      showResult(false, "Not this time", why2 + " Study the notes and try again" + (j.runsLeft > 0 ? " (tries left today: " + j.runsLeft + ")." : ". You are out of tries for today."), course, j.runsLeft > 0);
+    }).catch(() => { running = null; showResult(false, "Something went wrong", "Could not reach the server.", course); });
+  }
+  $("pChoices").addEventListener("click", e => { const b = e.target.closest(".choice"); if (b) send(+b.dataset.i, "pick"); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && running && !running.ended) send(null, "left"); });
+  document.addEventListener("contextmenu", e => { if (e.target.closest("#play")) e.preventDefault(); });
+  document.addEventListener("copy", e => { if (running) e.preventDefault(); });
+  function start(course) {
+    api({ action: "start", course }).then(j => {
+      if (!j) return;
+      if (j.error) { refresh().then(() => { const w = $("c-" + course); if (w) { const m = document.createElement("div"); m.className = "status bad"; m.textContent = j.error; w.appendChild(m); } }); return; }
+      if (j.already) { refresh(); return; }
+      if (j.question) showRun(course, j.question);
+      else if (j.correct === false) { showResult(false, "Not this time", "That try ended (time ran out while the page was closed).", course, true); }
+    }).catch(() => {});
+  }
+  function showResult(good, title, sub, course, again) {
+    clearInterval(qTimer); $("play").hidden = true; $("result").hidden = false;
+    $("rCoin").className = "coin win-coin" + (good ? "" : " gone");
+    $("rText").textContent = title; $("rSub").textContent = sub;
+    const ag = $("rAgain"); ag.hidden = !again; ag.onclick = () => { $("result").hidden = true; back(); };
+  }
+  function back() { $("result").hidden = true; $("play").hidden = true; $("courses").hidden = false; $("howBox").hidden = false; refresh(); }
+  $("rBack").onclick = back;
+
+  /* ---------- page state ---------- */
+  function draw() {
     const s = info.signedIn;
     $("loginBox").hidden = !!s; $("whoBox").hidden = !s;
     if (s) { $("whoName").textContent = s.name; $("notRoster").hidden = s.onRoster || s.teacher; }
     $("teacher").hidden = !(s && s.teacher);
-    $("quiz").hidden = true; $("winBox").hidden = true;
-    if (info.myPlace) { win(info.myPlace); return; }
-    if (info.found) { $("foundMsg").innerHTML = "<b>You found it!</b> The questions are open."; loadQuestions(); }
-    else $("foundMsg").textContent = s ? "Not found yet. Follow the clue and look for the golden chip on that page." : "Sign in first, then find the chip.";
-    if (s && info.wait) countdown(info.wait);
+    drawCourses();
   }
-  function win(place) {
-    const nth = place === 1 ? "1st" : place === 2 ? "2nd" : "3rd";
-    $("quiz").hidden = true; $("winBox").hidden = false;
-    $("winText").textContent = nth + " place! +100 points";
-    $("winSub").textContent = "The points were added to your bank. Come back tomorrow for a new hunt.";
-  }
-  function countdown(sec) {
-    clearInterval(timer);
-    const btn = $("check"), r = $("result");
-    btn.disabled = true;
-    timer = setInterval(() => { sec--; if (sec <= 0) { clearInterval(timer); btn.disabled = false; r.hidden = true; } else say(r, "Re-read the lesson page. You can try again in <b>" + sec + "</b> seconds.", "warn"); }, 1000);
-    say(r, "Re-read the lesson page. You can try again in <b>" + sec + "</b> seconds.", "warn");
-  }
-  function loadQuestions() {
-    api({ action: "questions" }).then(j => {
-      if (!j || j.error) { say($("result"), (j && j.error) || "Could not load the questions.", "bad"); return; }
-      $("quiz").hidden = false;
-      $("qs").innerHTML = j.questions.map((q, i) => '<div class="q"><b>' + (i + 1) + ". " + esc(q.q) + "</b>" + (q.code ? '<pre class="code">' + esc(q.code) + "</pre>" : "") + q.choices.map(c => '<label class="opt"><input type="radio" name="q' + i + '" value="' + esc(c) + '"><span>' + esc(c) + "</span></label>").join("") + "</div>").join("");
-    });
-  }
-  $("check").onclick = () => {
-    const qn = document.querySelectorAll(".q").length, answers = [];
-    for (let i = 0; i < qn; i++) { const r = document.querySelector('input[name="q' + i + '"]:checked'); if (!r) { say($("result"), "Answer every question first.", "warn"); return; } answers.push(r.value); }
-    $("check").disabled = true;
-    api({ action: "answer", answers }).then(j => {
-      $("check").disabled = false;
-      if (!j || j.error) { say($("result"), (j && j.error) || "Something went wrong.", "bad"); if (j && j.wait) countdown(j.wait); return; }
-      if (j.correct && j.place) { win(j.place); refresh(); return; }
-      if (j.correct && j.late) { say($("result"), "Every answer is right! But all 3 prizes were already taken today. Come back tomorrow and be faster.", "warn"); refresh(); return; }
-      say($("result"), j.right + " of " + j.of + " correct. Not all right yet.", "bad"); countdown(j.wait || 45);
-    }).catch(() => { $("check").disabled = false; say($("result"), "Could not reach the server.", "bad"); });
-  };
-
   function refresh() {
     return api({ action: "info" }).then(j => {
-      if (!j || !j.ok) { $("mTitle").textContent = "The hunt could not load. Try again in a minute."; return; }
+      if (!j || !j.ok) { $("dateTag").textContent = "The hunt could not load. Try again in a minute."; return; }
       info = j; draw();
       if (info.signedIn && info.signedIn.teacher) loadTeacher();
     });
@@ -217,7 +247,8 @@ renderHeader();
     if (chipToken) {
       api({ action: "found", token: chipToken }).then(j => {
         history.replaceState(null, "", location.pathname);
-        refresh().then(() => { if (j && j.error) say($("result"), j.error, "bad"); else $("foundMsg").innerHTML = "<b>You found it!</b> The questions are open."; });
+        if (j && j.course) focusCourse = j.course;
+        refresh().then(() => { if (j && j.error) { const m = document.createElement("div"); m.className = "status bad"; m.textContent = j.error; $("courses").prepend(m); } });
       });
     } else refresh();
   }
@@ -229,19 +260,18 @@ renderHeader();
       google.accounts.id.renderButton($("gbtn"), { theme: "filled_blue", size: "large", text: "signin_with", shape: "pill" });
     } else if (++tries > 100) { clearInterval(wait); $("gbtn").textContent = "Google sign-in did not load. Check your connection and reload."; }
   }, 100);
-  if (cred) afterLogin(); else { refresh(); if (chipToken) say($("result"), "", ""); }
-  if (chipToken && !cred) $("foundMsg").innerHTML = "<b>You have the chip!</b> Sign in above to claim it.";
+  if (cred) afterLogin(); else refresh();
+  if (chipToken && !cred) { const m = document.createElement("div"); m.className = "status ok"; m.innerHTML = "<b>You have the chip!</b> Sign in above to claim it."; $("courses").before(m); }
 
   /* ---------------- teacher ---------------- */
-  const SAMPLE = "Title: Tags and attributes\nCourse: ist\nUnit: IST Unit 6\nLesson: HTML Intro\nPage: /ist/unit-6/html-intro-notes.html\nClue: The chip is hiding on the notes page called HTML Intro. Read the lesson and look closely.\nCard: Tags come in pairs | Most tags have an opening tag and a closing tag with a slash. | <p>Hello</p>\nCard: Attributes | Attributes go inside the opening tag and give extra information.\nQ: Which tag closes a paragraph?\nA: </p>\nW: <p/>\nW: <\\p>\nW: </paragraph>\nQ: What is the opening tag of a link?\nCode: <a href=\"page.html\">Go</a>\nA: <a href=\"page.html\">\nW: </a>\nW: Go\nW: <link>\nQ: Where does the visible content of a page go?\nA: Inside <body>\nW: Inside <head>\nW: Inside <title>\nW: After </html>";
+  const SAMPLE = "Title: Tags and attributes\nCourse: ist\nUnit: IST Unit 6\nLesson: HTML Intro\nPage: /ist/unit-6/html-intro-notes.html\nClue: The chip is hiding on the notes page called HTML Intro. Read the lesson and look closely.\nQ: Which tag closes a paragraph?\nA: </p>\nW: <p/>\nW: <\\p>\nW: </paragraph>";
   $("tFill").onclick = () => { $("tCustom").value = SAMPLE; };
   function parseHunt(text) {
-    const h = { brief: [], qs: [] }; let q = null;
+    const h = { qs: [] }; let q = null;
     text.split(/\r?\n/).forEach(line => {
-      const m = line.match(/^\s*(Title|Course|Unit|Lesson|Page|Clue|Card|Q|Code|A|W)\s*:\s*(.*)$/i); if (!m) return;
+      const m = line.match(/^\s*(Title|Course|Unit|Lesson|Page|Clue|Q|Code|A|W)\s*:\s*(.*)$/i); if (!m) return;
       const k = m[1].toLowerCase(), v = m[2].trim();
-      if (k === "card") { const p = v.split("|").map(s => s.trim()); h.brief.push({ h: p[0] || "", p: p[1] || "", code: (p[2] || "").replace(/\\n/g, "\n") }); }
-      else if (k === "q") { q = { q: v, code: "", a: "", w: [] }; h.qs.push(q); }
+      if (k === "q") { q = { q: v, code: "", a: "", w: [] }; h.qs.push(q); }
       else if (q && k === "code") q.code = v.replace(/\\n/g, "\n");
       else if (q && k === "a") q.a = v;
       else if (q && k === "w") q.w.push(v);
@@ -249,22 +279,17 @@ renderHeader();
     });
     return h;
   }
-  function loadTeacher() {
-    api({ action: "tState" }).then(j => { if (!j || j.error) return; tState = j; drawTeacher(); });
-  }
+  function loadTeacher() { api({ action: "tState" }).then(j => { if (!j || j.error) return; tState = j; drawTeacher(); }); }
   function drawTeacher() {
-    const j = tState, t = j.today;
-    $("tFocus").value = j.focus;
-    $("tToday").innerHTML = '<p class="sub" style="margin:8px 0 4px"><b>Today\'s hunt:</b> ' + esc(t.hunt.title) + " (" + esc(t.hunt.unit) + ') &middot; chip hides on <a href="' + esc(t.tokenPage) + '" target="_blank" rel="noopener">' + esc(t.tokenPage) + "</a>" + (t.pinned ? " &middot; chosen by you" : "") + "</p>" +
-      "<details><summary class=\"sub\" style=\"cursor:pointer\">Show today's answers (teacher only)</summary>" + t.hunt.qs.map((q, i) => "<p class=\"sub\" style=\"margin:4px 0\">" + (i + 1) + ". " + esc(q.q) + " <b>&rarr; " + esc(q.a) + "</b></p>").join("") + "</details>" +
-      "<p class=\"sub\" style=\"margin:6px 0 0\"><b>Claimed today:</b> " + (t.claims.length ? t.claims.map(c => esc(c.name) + " (" + c.place + ")").join(", ") : "nobody yet") + "</p>";
-    $("tPick").innerHTML = j.library.map(h => '<option value="' + esc(h.id) + '">' + esc((h.custom ? "[mine] " : "") + h.unit + " – " + h.title) + "</option>").join("");
+    const j = tState;
+    $("tToday").innerHTML = COURSES.map(c => { const t = j.tracks[c]; return '<p class="sub" style="margin:8px 0 4px"><b>' + esc(t.name) + ':</b> ' + esc(t.hunt.title) + " (" + esc(t.hunt.unit) + ') &middot; chip hides on <a href="' + esc(t.tokenPage) + '" target="_blank" rel="noopener">' + esc(t.tokenPage) + "</a>" + (t.pinned ? " (you chose this one)" : "") +
+      ' &middot; question pool: ' + t.handQuestions + " written + " + t.cardQuestions + " from study-guide cards<br>Winners: " + (t.claims.length ? t.claims.map(x => esc(x.name) + " (" + x.place + (x.times.length ? ", answered in " + x.times.map(ms => (ms / 1000).toFixed(1) + "s").join(" / ") : "") + ")").join(", ") : "nobody yet") + "</p>"; }).join("");
+    $("tPick").innerHTML = j.library.map(h => '<option value="' + esc(h.id) + '">' + esc((h.custom ? "[mine] " : "") + h.course.toUpperCase() + " – " + h.unit + " – " + h.title) + "</option>").join("");
     const d = new Date(); d.setDate(d.getDate() + 1); $("tDate").value = $("tDate").value || d.toLocaleDateString("en-CA");
-    $("tCustomList").innerHTML = j.custom.length ? "<p class=\"sub\" style=\"margin:10px 0 2px\"><b>My hunts</b></p>" + j.custom.map(h => '<div class="trow"><span>' + esc(h.title) + " (" + esc(h.page) + ')</span><button type="button" class="btn btn-ghost btn-sm" data-del="' + esc(h.id) + '">Delete</button></div>').join("") : "";
+    $("tCustomList").innerHTML = j.custom.length ? '<p class="sub" style="margin:10px 0 2px"><b>My hunts</b></p>' + j.custom.map(h => '<div class="trow"><span>' + esc(h.title) + " (" + esc(h.page) + ')</span><button type="button" class="btn btn-ghost btn-sm" data-del="' + esc(h.id) + '">Delete</button></div>').join("") : "";
   }
-  $("tFocus").onchange = () => api({ action: "tFocus", focus: $("tFocus").value }).then(j => { if (j && j.ok) { tState = j; drawTeacher(); say($("tMsg"), "Saved. This applies to days that have not started yet.", "ok"); } else say($("tMsg"), (j && j.error) || "Could not save", "bad"); });
-  $("tPinBtn").onclick = () => api({ action: "tPin", id: $("tPick").value, date: $("tDate").value }).then(j => { if (j && j.ok) { tState = j; drawTeacher(); refresh(); say($("tMsg"), "Saved for " + $("tDate").value + ".", "ok"); } else say($("tMsg"), (j && j.error) || "Could not save", "bad"); });
-  $("tSave").onclick = () => { const h = parseHunt($("tCustom").value); api({ action: "tSaveCustom", hunt: h }).then(j => { if (j && j.ok) { tState = j; drawTeacher(); $("tCustom").value = ""; say($("tMsg"), "Hunt saved. Pick it for a day above.", "ok"); } else say($("tMsg"), (j && j.error) || "Could not save", "bad"); }); };
+  $("tPinBtn").onclick = () => api({ action: "tPin", id: $("tPick").value, date: $("tDate").value }).then(j => { if (j && j.ok) { tState = j; drawTeacher(); refresh(); say($("tMsg"), "Saved for " + $("tDate").value + ".", "ok"); } else say($("tMsg"), (j && j.error) || "Could not save.", "bad"); });
+  $("tSave").onclick = () => { const h = parseHunt($("tCustom").value); api({ action: "tSaveCustom", hunt: h }).then(j => { if (j && j.ok) { tState = j; drawTeacher(); $("tCustom").value = ""; say($("tMsg"), "Hunt saved. Pick it for a day above.", "ok"); } else say($("tMsg"), (j && j.error) || "Could not save.", "bad"); }); };
   $("tCustomList").addEventListener("click", e => { const b = e.target.closest("button[data-del]"); if (b && confirm("Delete this hunt?")) api({ action: "tDeleteCustom", id: b.dataset.del }).then(j => { if (j && j.ok) { tState = j; drawTeacher(); } }); });
 })();
 </script>
