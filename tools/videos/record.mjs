@@ -1,7 +1,7 @@
-/* Records the HTML-links walkthrough clips.
+/* Records the walkthrough clips for one video set.
    Each clip is rendered frame by frame from stage.html (so the typing is smooth and the same
    every time), then encoded to H.264 MP4 for the site.
-   usage: node tools/videos/html-links/record.mjs [clip ...]   (no arguments = all six) */
+   usage: node tools/videos/record.mjs <links|text> [clip ...]   (no clips = all of them) */
 import { spawn } from 'node:child_process';
 import http from 'node:http';
 import fs from 'node:fs/promises';
@@ -10,20 +10,33 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(HERE, '../../..');
-const OUT = path.join(ROOT, 'ist/downloads/videos/html-links');
+const ROOT = path.resolve(HERE, '../..');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const FPS = 30;
 const WIDTH = 1440;
 const HEIGHT = 810;
 
-const SLUGS = {
-  '1': '1-your-first-link',
-  '2': '2-same-tab-or-new-tab',
-  '3': '3-link-to-your-own-page',
-  '4': '4-make-anything-a-link',
-  '5': '5-make-a-picture-a-link',
-  '6': '6-link-text-that-works'
+const SETS = {
+  links: {
+    out: 'ist/downloads/videos/html-links',
+    slugs: {
+      '1': '1-your-first-link',
+      '2': '2-same-tab-or-new-tab',
+      '3': '3-link-to-your-own-page',
+      '4': '4-make-anything-a-link',
+      '5': '5-make-a-picture-a-link',
+      '6': '6-link-text-that-works'
+    }
+  },
+  text: {
+    out: 'ist/downloads/videos/html-text',
+    slugs: {
+      '1': '1-make-text-bigger',
+      '2': '2-move-text-across-the-page',
+      '3': '3-change-case-without-retyping',
+      '4': '4-all-three-on-one-poster'
+    }
+  }
 };
 
 const TYPES = {
@@ -43,7 +56,7 @@ const run = (cmd, args) => new Promise((resolve, reject) => {
   p.on('close', (code) => (code === 0 ? resolve() : reject(new Error(cmd + ' failed: ' + err.slice(-800)))));
 });
 
-/* a very small static server, so the stage and its picture load over http like the real site */
+/* a very small static server, so the stage and its pictures load over http like the real site */
 function serve() {
   return new Promise((resolve) => {
     const server = http.createServer(async (req, res) => {
@@ -64,14 +77,19 @@ function serve() {
 }
 
 async function main() {
-  const wanted = process.argv.slice(2).filter((a) => SLUGS[a]);
-  const clips = wanted.length ? wanted : Object.keys(SLUGS);
+  const setKey = process.argv[2];
+  const set = SETS[setKey];
+  if (!set) throw new Error('usage: node tools/videos/record.mjs <' + Object.keys(SETS).join('|') + '> [clip ...]');
+
+  const wanted = process.argv.slice(3).filter((a) => set.slugs[a]);
+  const clips = wanted.length ? wanted : Object.keys(set.slugs);
+  const OUT = path.join(ROOT, set.out);
 
   await fs.mkdir(OUT, { recursive: true });
   const server = await serve();
   const origin = `http://127.0.0.1:${server.address().port}`;
 
-  const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'qa-link-video-profile-'));
+  const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'qa-video-profile-'));
   const chrome = spawn(CHROME, [
     '--headless=new',
     '--remote-debugging-port=0',
@@ -135,7 +153,7 @@ async function main() {
   const summary = [];
   try {
     for (const id of clips) {
-      const url = `${origin}/tools/videos/html-links/stage.html?clip=${id}`;
+      const url = `${origin}/tools/videos/stage.html?set=${setKey}&clip=${id}`;
       await send('Page.navigate', { url }, sessionId);
       await waitFor('window.__ready === true && typeof window.renderAt === "function"');
       await evaluate('document.fonts.ready.then(function () { return true; })');
@@ -144,7 +162,7 @@ async function main() {
       const duration = await evaluate('window.__duration');
       const posterMs = await evaluate('window.__poster');
       const frames = Math.ceil((duration / 1000) * FPS);
-      const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'qa-linkvid-'));
+      const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'qa-vid-'));
       let posterSaved = false;
 
       for (let f = 0; f < frames; f++) {
@@ -160,7 +178,7 @@ async function main() {
         }
       }
 
-      const slug = SLUGS[id];
+      const slug = set.slugs[id];
       const mp4 = path.join(OUT, slug + '.mp4');
       await run('ffmpeg', [
         '-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(tmp, 'f%05d.png'),
@@ -196,7 +214,7 @@ async function main() {
       try { await fs.rm(profile, { recursive: true, force: true }); break; } catch { await sleep(200); }
     }
   }
-  console.log('recorded ' + summary.length + ' clip(s) into ist/downloads/videos/html-links');
+  console.log('recorded ' + summary.length + ' clip(s) into ' + set.out);
 }
 
 main().catch((e) => { console.error(e.message); process.exit(1); });

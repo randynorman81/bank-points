@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>HTML links walkthrough stage</title>
+<title>HTML walkthrough stage</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -40,9 +40,12 @@
   .num { width: 22px; text-align: right; color: #39496B; flex: none; }
   .src { flex: 1; min-width: 0; white-space: pre; }
   .p { color: #5B6A8C; }
+  .q { color: #5B6A8C; }
   .tn { color: #7DD3FC; }
   .an { color: #FBBF24; }
   .s { color: #86EFAC; }
+  .cp { color: #FBBF24; }
+  .cv { color: #86EFAC; }
   .tx { color: #E8ECF3; }
   .caret { display: inline-block; width: 10px; height: 22px; background: #FB923C;
     vertical-align: -4px; border-radius: 1px; }
@@ -75,7 +78,7 @@
 <body>
 <div class="stage">
   <header>
-    <span class="kicker">HTML &middot; LESSON 3.9</span>
+    <span class="kicker" id="kicker">HTML</span>
     <span class="film" id="film"></span>
     <span class="meta"><span class="clipno" id="clipno"></span><span class="count" id="count"></span></span>
   </header>
@@ -96,19 +99,25 @@
   </footer>
   <div class="track"><div class="fill" id="fill"></div></div>
 </div>
-<script src="clips.js"></script>
+<script src="clips-links.js"></script>
+<script src="clips-text.js"></script>
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
+  var setKey = q.get('set') || 'links';
   var id = q.get('clip') || '1';
-  var clip = window.CLIPS[id];
+  var set = window.SETS && window.SETS[setKey];
+  if (!set) { document.body.textContent = 'No video set ' + setKey; return; }
+  var clip = set.clips[id];
   if (!clip) { document.body.textContent = 'No clip ' + id; return; }
   var by = function (i) { return document.getElementById(i); };
   var film = by('film'), count = by('count'), clipno = by('clipno'), codeEl = by('code'),
     capEl = by('cap'), capnumEl = by('capnum'), fill = by('fill'), prev = by('prev'),
-    addr = by('addr'), addrLeft = by('addr-left'), modeEl = by('mode'), view = by('view');
+    addr = by('addr'), addrLeft = by('addr-left'), modeEl = by('mode'), view = by('view'),
+    kicker = by('kicker');
 
-  var total = Object.keys(window.CLIPS).length;
+  var total = Object.keys(set.clips).length;
+  kicker.textContent = set.lesson || 'HTML';
   film.textContent = clip.title;
   clipno.textContent = 'CLIP ' + id + ' / ' + total;
   addr.textContent = clip.file;
@@ -144,6 +153,39 @@
   function esc(s) {
     return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
+
+  /* one CSS chunk: "font-size: 48px" -> property amber, value green, rest plain */
+  function hlCssChunk(chunk) {
+    var m = /^(\s*)([a-zA-Z-]+)(\s*)(:?)(\s*)([\s\S]*)$/.exec(chunk);
+    if (!m || !m[2]) return '<span class="tx">' + esc(chunk) + '</span>';
+    var out = esc(m[1]) + '<span class="cp">' + esc(m[2]) + '</span>' + esc(m[3]);
+    if (m[4]) out += '<span class="p">:</span>' + esc(m[5]) + '<span class="cv">' + esc(m[6]) + '</span>';
+    else out += esc(m[5] + m[6]);
+    return out;
+  }
+  function hlCss(text) {
+    var out = '', i = 0;
+    for (;;) {
+      var semi = text.indexOf(';', i);
+      var chunk = text.slice(i, semi < 0 ? text.length : semi);
+      out += hlCssChunk(chunk);
+      if (semi < 0) break;
+      out += '<span class="p">;</span>';
+      i = semi + 1;
+    }
+    return out;
+  }
+
+  function hlStyleAttr(src, j) {
+    var quote = src[j];
+    var close = src.indexOf(quote, j + 1);
+    var safeClose = close < 0 ? src.length : close;
+    var out = '<span class="q">' + esc(quote) + '</span>';
+    out += hlCss(src.slice(j + 1, safeClose));
+    if (close >= 0) out += '<span class="q">' + esc(quote) + '</span>';
+    return { html: out, next: close < 0 ? src.length : close + 1 };
+  }
+
   function hlLine(src) {
     var out = '', i = 0;
     while (i < src.length) {
@@ -167,15 +209,22 @@
         if (/\s/.test(ch)) { s += esc(ch); j++; continue; }
         var a = /^[a-zA-Z-]+/.exec(src.slice(j));
         if (a) {
+          var isStyle = a[0].toLowerCase() === 'style';
           s += '<span class="an">' + esc(a[0]) + '</span>';
           j += a[0].length;
           if (src[j] === '=') {
             s += '<span class="p">=</span>'; j++;
             var quote = src[j];
             if (quote === '"' || quote === "'") {
-              var close = src.indexOf(quote, j + 1);
-              if (close < 0) { s += '<span class="s">' + esc(src.slice(j)) + '</span>'; j = src.length; }
-              else { s += '<span class="s">' + esc(src.slice(j, close + 1)) + '</span>'; j = close + 1; }
+              if (isStyle) {
+                var css = hlStyleAttr(src, j);
+                s += css.html;
+                j = css.next;
+              } else {
+                var close = src.indexOf(quote, j + 1);
+                if (close < 0) { s += '<span class="s">' + esc(src.slice(j)) + '</span>'; j = src.length; }
+                else { s += '<span class="s">' + esc(src.slice(j, close + 1)) + '</span>'; j = close + 1; }
+              }
             }
           }
           continue;

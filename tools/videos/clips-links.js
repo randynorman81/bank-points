@@ -15,7 +15,10 @@
     '  <h1>Space Links</h1>'
   ];
 
-  window.CLIPS = {
+  window.SETS = window.SETS || {};
+  window.SETS.links = {
+    lesson: "HTML \u00b7 LESSON 3.9",
+    clips: {
     "1": {
       title: "Your first link",
       file: "index.html",
@@ -156,5 +159,7 @@
           lead: 200, hold: 2600 }
       ]
     }
+    }
   };
+  window.CLIPS = window.SETS.links.clips;
 })();
