@@ -111,7 +111,8 @@ function cardQuestion(course, card, kind) {
   if (kind === "mean") return { q: "Which one is being described? " + card.mean, code: "", a: card.term, w: others.map((c) => c.term), group: card.group };
   return { q: "What does \"" + card.term + "\" mean or do?", code: "", a: card.mean, w: others.map((c) => c.mean), group: card.group };
 }
-function drawRun(cfg, course, date) {
+function drawRun(cfg, course, date, seen) {
+  seen = seen || [];
   const hand = handFor(cfg, course, date), cards = cardsFor(course);
   const bold = cards.filter((c) => c.bold), usedGroups = new Set(), usedText = new Set(), out = [];
   let guard = 0;
@@ -125,6 +126,7 @@ function drawRun(cfg, course, date) {
       if (q && usedGroups.has(q.group)) q = null;
     }
     if (!q || usedText.has(q.q + "|" + q.code)) continue;
+    if (guard < 60 && seen.indexOf(q.q + "|" + q.code) > -1) continue;   // never repeat a question this student already saw today (unless the pool is nearly used up)
     usedText.add(q.q + "|" + q.code); if (q.group) usedGroups.add(q.group);
     out.push({ q: q.q, code: q.code || "", a: q.a, choices: shuffle([q.a].concat(q.w)) });
   }
@@ -198,7 +200,7 @@ async function found(body) {
 const shownQuestion = (run) => { const q = run.qs[run.i]; return { n: run.i + 1, of: run.qs.length, seconds: QUESTION_SECONDS, q: q.q, code: q.code, choices: q.choices }; };
 async function failRun(date, course, email, reason, extra) {
   const akey = kA(date, course, email), rec = (await store().get(akey, { type: "json" })) || { fails: 0, runs: 0 };
-  await store().setJSON(akey, { fails: (rec.fails || 0) + 1, runs: (rec.runs || 0) + 1, lastFailAt: nowIso() });
+  await store().setJSON(akey, { fails: (rec.fails || 0) + 1, runs: (rec.runs || 0) + 1, lastFailAt: nowIso(), seen: rec.seen || [] });
   await store().delete(kR(date, course, email));
   return Object.assign({ ok: true, correct: false, reason, wait: LOCKOUT_SECONDS, runsLeft: Math.max(0, MAX_RUNS_PER_DAY - ((rec.runs || 0) + 1)) }, extra || {});
 }
@@ -221,8 +223,9 @@ async function start(body) {
   const rec = (await store().get(kA(date, course, email), { type: "json" })) || { runs: 0 };
   if ((rec.runs || 0) >= MAX_RUNS_PER_DAY) return { error: "You have used all " + MAX_RUNS_PER_DAY + " tries for this class today. Come back tomorrow." };
   const wait = waitLeft(rec); if (wait > 0) return { error: "Take a moment and study the notes. You can try again in " + wait + " seconds.", wait };
-  const qs = drawRun(await readConfig(), course, date);
+  const qs = drawRun(await readConfig(), course, date, rec.seen);
   if (qs.length < QUESTIONS_PER_RUN) return { error: "Not enough questions for this class yet. Tell Mr. Norman." };
+  await store().setJSON(kA(date, course, email), Object.assign({}, rec, { seen: (rec.seen || []).concat(qs.map((x) => x.q + "|" + x.code)) }));
   const fresh = { qs, i: 0, shownAt: nowIso(), times: [] };
   await store().setJSON(kR(date, course, email), fresh);
   return { ok: true, question: shownQuestion(fresh) };
