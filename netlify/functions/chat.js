@@ -95,7 +95,10 @@ export default async (req) => {
     if (req.method === "GET") return ok({ ok: true, service: "chat" });
     if (req.method !== "POST") return ok({ error: "Unsupported method" });
     let body; try { body = await req.json(); } catch (e) { return ok({ error: "Malformed request" }); }
-    const user = await verifyGoogleToken(body.credential);
+    /* the teacher can open the inbox with the admin PIN instead of a Google sign-in */
+    const pinTeacher = body.pin && body.pin === (process.env.ADMIN_PIN || "1234");
+    const user = pinTeacher ? { email: TEACHER_EMAILS[0], name: "Mr. Norman" } : await verifyGoogleToken(body.credential);
+    if (body.pin && !pinTeacher) return ok({ error: "That PIN is not right.", badPin: true });
     if (!user) return ok({ error: "Please sign in with your school Google account.", needLogin: true });
     const a = body.action;
     if (a === "me") return ok(await me(user));
