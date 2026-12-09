@@ -198,11 +198,12 @@ renderHeader();
     api({ action: "reply", course, answer: answer == null ? "" : text }).then(j => {
       if (!j || j.error) { running = null; showResult(false, "Something went wrong", (j && j.error) || "Could not reach the server.", course); return; }
       if (j.correct && j.next) { showRun(course, j.next); return; }
+      if (j.correct && j.done && j.test) { running = null; showResult(true, "Test complete: all 3 right", "Teacher test mode: no prize was taken and no points were added. You can try as many times as you like.", course, true); return; }
       if (j.correct && j.done && j.place) { running = null; showResult(true, nth(j.place) + " place! +" + j.points + " points", "All 3 right. The points were added to your bank. Come back tomorrow.", course); return; }
       if (j.correct && j.late) { running = null; showResult(false, "All 3 right, but too late", "All " + info.prizes + " prizes in this class were already taken today. Come back tomorrow and be faster.", course); return; }
       running = null;
       const why2 = why === "left" ? "You left the page during a question, so this try ended." : (j.reason === "time" || why === "time") ? "Time ran out on question " + (j.n || "") + "." : "That answer was not right (question " + (j.n || "") + ").";
-      showResult(false, "Not this time", why2 + " Study the notes and try again" + (j.runsLeft > 0 ? " (tries left today: " + j.runsLeft + ")." : ". You are out of tries for today."), course, j.runsLeft > 0);
+      showResult(false, "Not this time", why2 + " Study the notes and try again" + (j.runsLeft >= 99 ? " (teacher test mode: unlimited tries)." : j.runsLeft > 0 ? " (tries left today: " + j.runsLeft + ")." : ". You are out of tries for today."), course, j.runsLeft > 0);
     }).catch(() => { running = null; showResult(false, "Something went wrong", "Could not reach the server.", course); });
   }
   $("pChoices").addEventListener("click", e => { const b = e.target.closest(".choice"); if (b) send(+b.dataset.i, "pick"); });

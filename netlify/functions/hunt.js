@@ -167,7 +167,8 @@ async function info(body) {
       const mine = doc.claims.find((c) => c.email === email);
       if (mine) t.myPlace = mine.place;
       const a = await store().get(kA(date, course, email), { type: "json" });
-      t.wait = waitLeft(a); t.runsLeft = Math.max(0, MAX_RUNS_PER_DAY - ((a && a.runs) || 0));
+      t.wait = out.signedIn.teacher ? 0 : waitLeft(a); t.runsLeft = out.signedIn.teacher ? 99 : Math.max(0, MAX_RUNS_PER_DAY - ((a && a.runs) || 0));
+      if (out.signedIn.teacher) delete t.myPlace;
     }
     out.tracks[course] = t;
   }
@@ -198,7 +199,8 @@ async function found(body) {
   return { error: "That chip is not today's. Check the clue and try again." };
 }
 const shownQuestion = (run) => { const q = run.qs[run.i]; return { n: run.i + 1, of: run.qs.length, seconds: QUESTION_SECONDS, q: q.q, code: q.code, choices: q.choices }; };
-async function failRun(date, course, email, reason, extra) {
+async function failRun(date, course, email, reason, extra, teacher) {
+  if (teacher) { await store().delete(kR(date, course, email)); return Object.assign({ ok: true, correct: false, reason, wait: 0, runsLeft: 99 }, extra || {}); }   // the teacher tests without any lockout
   const akey = kA(date, course, email), rec = (await store().get(akey, { type: "json" })) || { fails: 0, runs: 0 };
   await store().setJSON(akey, { fails: (rec.fails || 0) + 1, runs: (rec.runs || 0) + 1, lastFailAt: nowIso(), seen: rec.seen || [] });
   await store().delete(kR(date, course, email));
@@ -207,10 +209,10 @@ async function failRun(date, course, email, reason, extra) {
 async function start(body) {
   const w = await who(body); if (w.error) return w;
   const course = body.course; if (!goodCourse(course)) return { error: "Pick a class." };
-  if (!w.student) return { error: "You are not on the class list yet, so you cannot earn points. Tell Mr. Norman." };
+  if (!w.student && !w.teacher) return { error: "You are not on the class list yet, so you cannot earn points. Tell Mr. Norman." };
   const date = today(), email = w.user.email, doc = await dayDoc(date, course);
   if (!(await store().get(kF(date, course, email), { type: "json" }))) return { error: "Find today's golden chip for this class first.", locked: true };
-  if (doc.claims.find((c) => c.email === email)) return { ok: true, already: true, place: doc.claims.find((c) => c.email === email).place };
+  if (!w.teacher && doc.claims.find((c) => c.email === email)) return { ok: true, already: true, place: doc.claims.find((c) => c.email === email).place };
   const run = await store().get(kR(date, course, email), { type: "json" });
   if (run) {
     const elapsed = Date.now() - Date.parse(run.shownAt);
@@ -218,14 +220,14 @@ async function start(body) {
       const s = shownQuestion(run); s.seconds = Math.max(1, QUESTION_SECONDS - Math.floor(elapsed / 1000));
       return { ok: true, resumed: true, question: s };
     }
-    return failRun(date, course, email, "time");
+    return failRun(date, course, email, "time", null, w.teacher);
   }
   const rec = (await store().get(kA(date, course, email), { type: "json" })) || { runs: 0 };
-  if ((rec.runs || 0) >= MAX_RUNS_PER_DAY) return { error: "You have used all " + MAX_RUNS_PER_DAY + " tries for this class today. Come back tomorrow." };
-  const wait = waitLeft(rec); if (wait > 0) return { error: "Take a moment and study the notes. You can try again in " + wait + " seconds.", wait };
+  if (!w.teacher && (rec.runs || 0) >= MAX_RUNS_PER_DAY) return { error: "You have used all " + MAX_RUNS_PER_DAY + " tries for this class today. Come back tomorrow." };
+  const wait = w.teacher ? 0 : waitLeft(rec); if (wait > 0) return { error: "Take a moment and study the notes. You can try again in " + wait + " seconds.", wait };
   const qs = drawRun(await readConfig(), course, date, rec.seen);
   if (qs.length < QUESTIONS_PER_RUN) return { error: "Not enough questions for this class yet. Tell Mr. Norman." };
-  await store().setJSON(kA(date, course, email), Object.assign({}, rec, { seen: (rec.seen || []).concat(qs.map((x) => x.q + "|" + x.code)) }));
+  if (!w.teacher) await store().setJSON(kA(date, course, email), Object.assign({}, rec, { seen: (rec.seen || []).concat(qs.map((x) => x.q + "|" + x.code)) }));
   const fresh = { qs, i: 0, shownAt: nowIso(), times: [] };
   await store().setJSON(kR(date, course, email), fresh);
   return { ok: true, question: shownQuestion(fresh) };
@@ -234,19 +236,20 @@ async function reply(body) {
   const w = await who(body); if (w.error) return w;
   const course = body.course; if (!goodCourse(course)) return { error: "Pick a class." };
   const date = today(), email = w.user.email;
-  if (!w.student) return { error: "You are not on the class list yet, so you cannot earn points. Tell Mr. Norman." };
+  if (!w.student && !w.teacher) return { error: "You are not on the class list yet, so you cannot earn points. Tell Mr. Norman." };
   const run = await store().get(kR(date, course, email), { type: "json" });
   if (!run) return { error: "No question is showing. Press Start.", stale: true };
   const elapsed = Date.now() - Date.parse(run.shownAt);
-  if (elapsed > (QUESTION_SECONDS + GRACE_SECONDS) * 1000) return failRun(date, course, email, "time", { n: run.i + 1 });
+  if (elapsed > (QUESTION_SECONDS + GRACE_SECONDS) * 1000) return failRun(date, course, email, "time", { n: run.i + 1 }, w.teacher);
   const cur = run.qs[run.i];
-  if (String(body.answer) !== cur.a) return failRun(date, course, email, "wrong", { n: run.i + 1 });
+  if (String(body.answer) !== cur.a) return failRun(date, course, email, "wrong", { n: run.i + 1 }, w.teacher);
   run.times.push(elapsed);
   if (run.i + 1 < run.qs.length) {
     run.i++; run.shownAt = nowIso();
     await store().setJSON(kR(date, course, email), run);
     return { ok: true, correct: true, next: shownQuestion(run) };
   }
+  if (w.teacher) { await store().delete(kR(date, course, email)); return { ok: true, correct: true, done: true, test: true, place: 0 }; }   // teacher test: no prize taken, no points
   /* all 3 right: take a place if one is left (the update runs on a fresh copy, so two students can never take the same place) */
   await store().delete(kR(date, course, email));
   const dkey = "day:" + date + ":" + course, doc = await dayDoc(date, course);
