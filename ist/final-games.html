@@ -57,6 +57,7 @@
   @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
   .q{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:20px;font-size:21px;text-align:center;margin:10px 0}
   .q small{display:block;color:var(--soft);font-size:14px;margin-bottom:8px}
+  .q small.tag{margin:10px 0 0;font-size:13px;font-weight:700}
   .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .choice{min-height:70px;font-size:17px;overflow-wrap:anywhere}
   .choice.yes{background:var(--good);color:#06240f;border-color:var(--good);font-weight:700;opacity:1}
@@ -196,7 +197,7 @@ const rec = c => me.cards[c.id] || {};
 const seenIn = (c, game) => (rec(c).g || {})[game] || 0;
 // Cards this game has shown least come first, then ones last missed, so every card gets its turn.
 function ordered(list, game) {
-  return shuffle(list).sort((a, b) => seenIn(a, game) - seenIn(b, game) || (rec(a).last === 0 ? 0 : 1) - (rec(b).last === 0 ? 0 : 1));
+  return shuffle(list).sort((a, b) => seenIn(a, game) / (a.bold ? 2 : 1) - seenIn(b, game) / (b.bold ? 2 : 1) || (rec(a).last === 0 ? 0 : 1) - (rec(b).last === 0 ? 0 : 1));
 }
 const pick = (n, game) => ordered(inTopic(), game).slice(0, n);
 const covered = game => { const l = inTopic().filter(c => game !== "flash" || c.vocab); return l.filter(c => seenIn(c, game)).length + " of " + l.length + (game === "flash" ? " vocab words studied" : " facts covered"); };
@@ -239,7 +240,7 @@ function finish(icon, title, lines, again, score, missed) {
   stop(); win(); confetti();
   if (session) { session.score = score; session.done = true; session.dirty = true; flush(); }
   const box = el("div", "end"); box.append(el("div", "big", icon), el("h2", "", title)); lines.forEach(l => box.append(el("p", "", l)));
-  if (missed && missed.length) { box.append(el("h3", "", "Review these:")); const ul = el("ul"); missed.forEach(c => ul.append(el("li", "", c.term + " → " + c.mean))); box.append(ul); }
+  if (missed && missed.length) { box.append(el("h3", "", "Review these:")); const ul = el("ul"); missed.slice().sort((a, b) => (b.bold ? 1 : 0) - (a.bold ? 1 : 0)).forEach(c => ul.append(el("li", "", (c.bold ? "⭐ " : "") + c.term + " → " + c.mean + (!c.bold && c.rel && c.rel.length ? " (goes with " + c.rel.join(", ") + ")" : "")))); box.append(ul); }
   const r = el("div", "row"); r.append(btn("on", "Keep going", again), btn("", "← Back to game list", menu)); box.append(r);
   app.replaceChildren(box);
 }
@@ -264,7 +265,7 @@ function menu() {
   game("🌎", "Real World", "Match everyday examples and analogies to ideas.", "real", () => quiz("real"));
   game("🃏", "Memory Match", "Flip cards to pair terms with meanings.", "memory", memory);
   game("⚡", "Speed Match", "Race the clock to connect pairs.", "speed", speed);
-  app.replaceChildren(row, el("p", "sub", "You got " + mastered + " of " + list.length + " facts right on your last try."), bar, goals(), grid);
+  app.replaceChildren(row, el("p", "sub", "⭐ The bold words from the study guide come up the most. The other cards are the facts that explain them."), el("p", "sub", "You got " + mastered + " of " + list.length + " facts right on your last try."), bar, goals(), grid);
 }
 
 /* ---------- flash cards ---------- */
@@ -447,6 +448,8 @@ function quiz(kind) {
     const stats = [el("div", "", "Score: " + score), el("div", "", inRow()), el("div", "", "❤️".repeat(lives)), el("div", "", (i + 1) + " / " + list.length)];
     const msg = el("div", "msg"), box = el("div", "choices"), next = el("div", "row"), q = el("div", "q");
     q.append(el("small", "", lead), document.createTextNode(prompt));
+    if (card.bold) q.append(el("small", "tag", "⭐ Bold word from the study guide"));
+    else if (card.rel && card.rel.length) q.append(el("small", "tag", "Goes with: " + card.rel.join(", ")));
     options.forEach(opt => {
       const b = btn("choice", face(opt), async () => {
         [...box.children].forEach(c => { c.disabled = true; });

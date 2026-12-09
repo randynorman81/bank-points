@@ -133,7 +133,7 @@ const quizNext = (body) => withKey(body, (d) => {
   const q = d.quiz || (d.quiz = newQuiz());
   if (!q.pending || !q.pending.ids.every(cardById)) {
     const seen = (c) => ((d.cards[c.id] || {}).g || {}).quiz || 0;
-    const pool = shuffle(cards().filter((c) => q.used.indexOf(c.id) < 0)).sort((a, b) => seen(a) - seen(b));
+    const pool = shuffle(cards().filter((c) => q.used.indexOf(c.id) < 0)).sort((a, b) => seen(a) / (a.bold ? 2 : 1) - seen(b) / (b.bold ? 2 : 1));
     const card = pool[0] || cards()[0];
     const others = shuffle(cards().filter((c) => c.group === card.group && c.id !== card.id)).slice(0, 3);
     q.pending = { id: card.id, by: Math.random() < 0.5, ids: shuffle([card].concat(others)).map((c) => c.id), at: Date.now() };
