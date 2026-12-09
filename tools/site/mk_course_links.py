@@ -7,7 +7,7 @@ nav = open(os.path.join(ROOT, "assets/nav.js"), encoding="utf-8").read()
 def block(cid):
     s = nav.index('id: "%s"' % cid); e = nav.index("\n  }", s); return nav[s:e]
 QUICK = {
- "ist": [("Class docs", "ist/class-docs.html"), ("Pacing guide", "ist/pacing-guide.html"), ("Next two weeks", "ist/next-two-weeks.html"), ("Previous week", "ist/previous-week.html"), ("Web Editor", "ist/unit-6/editor.html"), ("Quiz games (all lessons)", "ist/unit-6/game.html"), ("Tag Storm", "tools/tag-storm/index.html"), ("Quiz Arena", "tools/quiz-arena/index.html")],
+ "ist": [("Class docs", "ist/class-docs.html"), ("Pacing guide", "ist/pacing-guide.html"), ("Next two weeks", "ist/next-two-weeks.html"), ("Previous week", "ist/previous-week.html"), ("Web Editor", "ist/unit-6/editor.html"), ("Quiz games (all lessons)", "ist/unit-6/game.html"), ("IST Games", "ist/games.html"), ("Quiz Arena", "tools/quiz-arena/index.html")],
  "apcsp": [("Class docs", "apcsp/class-docs.html"), ("Pacing calendar", "apcsp/calendar.html"), ("Next two weeks", "apcsp/next-two-weeks.html"), ("Previous week", "apcsp/previous-week.html"), ("Python Editor", "python/editor.html"), ("Study guides", "apcsp/study-guides.html"), ("Vocabulary", "apcsp/vocab.html"), ("Packet Quest", "apcsp/packet-quest/index.html"), ("Py Storm", "tools/py-storm/index.html"), ("Py Dash", "tools/py-dash/index.html"), ("Py Sprint", "tools/py-sprint/index.html"), ("Quiz Arena", "tools/quiz-arena/index.html")],
  "ec": [("Class docs", "ec/class-docs.html"), ("Pacing guide", "ec/pacing-guide.html"), ("Next two weeks", "ec/next-two-weeks.html"), ("Previous week", "ec/previous-week.html"), ("Arduino / Circuit Editor", "arduino/editor.html")],
 }

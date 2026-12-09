@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IST Games | Intro to Software Technology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" href="../assets/logo.png">
+<style>
+.gg-top{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 8px}
+.gg-top a,.gg-top span{border:1px solid #d9dee5;border-radius:99px;padding:9px 16px;font-weight:700;font-size:14px;background:#fff;color:#16202e;text-decoration:none}
+.gg-top a.hot{background:#9b1c2c;border-color:#9b1c2c;color:#fff}
+.gg-top span{background:#e6e9ee;border-style:dashed;color:#5d6877}
+.gg-unit{background:#fff;border:1px solid #d9dee5;border-radius:18px;padding:18px 22px;margin:18px 0}
+.gg-unit h2{margin:0 0 2px;font-size:1.2rem}
+.gg-unit .gg-sub{color:#56616f;font-size:.9rem;margin:0 0 10px}
+.gg-lesson{display:flex;gap:14px;padding:10px 0;border-top:1px solid #eef1f4;align-items:flex-start;flex-wrap:wrap}
+.gg-lesson .gg-n{min-width:3.2rem;font-weight:800;color:#9b1c2c}
+.gg-lesson .gg-t{min-width:200px;flex:1 1 220px;font-weight:600}
+.gg-lesson .gg-l{display:flex;flex-wrap:wrap;gap:8px;flex:2 1 320px}
+.gg-lesson .gg-l a{border:1px solid #d9dee5;border-radius:99px;padding:5px 13px;font-size:13.5px;background:#f7f8fa;color:#16202e;text-decoration:none}
+.gg-lesson .gg-l a:hover{border-color:#16202e}
+</style>
+</head>
+<body>
+
+<div id="site-header-root"></div>
+
+<main class="wide">
+  <div class="breadcrumb"><a href="../index.html">CS Home</a><span class="sep">/</span><a href="../ist/index.html">Intro to Software Technology</a><span class="sep">/</span>IST Games</div>
+
+  <h1 style="margin-bottom:4px;">IST Games</h1>
+  <p class="hint" style="margin-top:0;">Every game and interactive for this course, in the order we teach the units. Pick the unit we are on, or go back and review an earlier one.</p>
+
+  <div class="gg-top">
+    <a class="hot" href="../ist/final-games.html">1st Semester Review Games</a>
+    <span>2nd Semester Review Games &middot; coming soon</span>
+    <a href="../ist/unit-6/game.html">Quiz games (all lessons)</a>
+    <a href="../tools/quiz-arena/index.html">Quiz Arena</a>
+    <a href="../tools/tag-storm/index.html">Tag Storm</a>
+  </div>
+
+  <div id="gg-root"></div>
+</main>
+
+<footer class="site-footer">
+  Social Circle High School &middot; Computer Science &middot; questions? see Mr. Norman
+</footer>
+
+<script src="../assets/course-links.js"></script>
+<script src="../assets/nav.js"></script>
+<script>
+renderHeader();
+(function () {
+  var data = (window.COURSE_LINKS || {}).ist;
+  var root = document.getElementById("gg-root");
+  if (!data || !root) return;
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function clean(t) { return String(t).replace(/^(Game|Interactive)( [0-9.]+)?:\s*/, function (m, kind) { return kind === "Interactive" ? "Interactive: " : "Game: "; }); }
+  // data.units is already in teaching order (Unit 1 ... Unit 10)
+  root.innerHTML = data.units.map(function (u) {
+    var lessons = (u.ls || []).filter(function (l) { return (l.g || []).length; });
+    var extra = u.g || [];
+    if (!lessons.length && !extra.length) return "";
+    var html = '<section class="gg-unit"><h2>' + esc(u.l) + ': ' + esc(u.t) + '</h2><p class="gg-sub"><a href="../' + esc(u.u) + '">Open the unit page</a></p>';
+    html += lessons.map(function (l) {
+      return '<div class="gg-lesson"><span class="gg-n">' + esc(l.n) + '</span><span class="gg-t">' + esc(l.t) + '</span><span class="gg-l">' +
+        l.g.map(function (g) { return '<a href="../' + esc(g.u) + '">' + esc(clean(g.t)) + '</a>'; }).join("") + '</span></div>';
+    }).join("");
+    if (extra.length) {
+      html += '<div class="gg-lesson"><span class="gg-n">All</span><span class="gg-t">Whole-unit games</span><span class="gg-l">' +
+        extra.map(function (g) { return '<a href="../' + esc(g.u) + '">' + esc(g.t) + '</a>'; }).join("") + '</span></div>';
+    }
+    return html + '</section>';
+  }).join("");
+})();
+</script>
+</body>
+</html>
