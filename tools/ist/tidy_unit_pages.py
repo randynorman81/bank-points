@@ -15,6 +15,14 @@ def tidy(s):
     body = re.sub(r'(<h1>.*?</h1>\s*)<p class="hint">.*?</p>\s*', r'\1', body, count=1, flags=re.S)
     # 2. buttons: quiz games and case files (the case files now sit inside the assignments that use them)
     body = re.sub(r'<a class="pbtn" href="(?:game\.html|caught-by-their-data\.html)">.*?</a>', '', body, flags=re.S)
+    # the big Parsons button at the top (every lesson has its own Parsons row now)
+    body = re.sub(r'<a class="pbtn" href="[^"]*">(?:(?!</a>).)*?<span>Parsons (?:puzzles|Problems)<small>.*?</a>', '', body, flags=re.S)
+    body = re.sub(r'<a class="lprow"[^>]*hub=p[^>]*>(?:(?!</a>).)*?</a>', '', body, flags=re.S)
+    # Meet Karel (Unit 2) sits on the same line as the unit title
+    mk = re.search(r'<a class="pbtn" href="meet-karel\.html">(?:(?!</a>).)*?</a>', body, re.S)
+    if mk and '<div class="uttl">' not in body:
+        btn = mk.group(0).replace('class="pbtn"', 'class="pbtn mk"', 1); body = body.replace(mk.group(0), '', 1)
+        body = re.sub(r'(<h1>[^<]*</h1>)', lambda m: '<div class="uttl">' + m.group(1) + btn + '</div>', body, count=1)
     body = re.sub(r'<div class="pbtns">\s*</div>', '', body)
     # 3. the study guide box: take it out of the page (it goes back at the bottom)
     m = re.search(r'(?:<style id="sg-bottom">.*?</style>)?<div class="sg" id="study-guide">.*?<!--/sg-->', body, re.S) or re.search(r'<div class="sg" id="study-guide">.*?</small></div></div></div>', body, re.S)
@@ -29,6 +37,8 @@ def tidy(s):
         if ln and row: guides.append((ln.group(1), ln.group(2), row.group(0)))
     body = re.sub(r'<div class="lprow sg">.*?</span></div>', '', body, flags=re.S)
     body = re.sub(r'<a class="lprow[^"]*"[^>]*>(?:(?!</a>).)*?<b>(?:Quiz game|Interactive)</b>.*?</a>', '', body, flags=re.S)
+    body = re.sub(r'<a class="resource-link" href="[^"]*(?:calendar|codehs-guide)[^"]*">.*?</a>(?:<br>)?', '', body, flags=re.S)
+    body = re.sub(r'(?:<br>)+(?=\s*(?:</|<h2|$))', '', body)
     # 5. the Interactives list, and the quiz-games link in Review
     body = re.sub(r'<h2>Interactives</h2>.*?(?=<h2>|\Z)', '', body, flags=re.S)
     body = re.sub(r'<a class="resource-link" href="[^"]*game\.html[^"]*">(?:(?!</a>).)*?[Qq]uiz games?(?:(?!</a>).)*?</a>(?:<br>)?', '', body, flags=re.S)
