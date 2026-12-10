@@ -12,7 +12,7 @@ PAGES = [  # key, file, tab title, depth
     ('tools', 'class-tools/index.html', 'Class Tools'),
     ('more', 'news/index.html', 'Announcements'),
     ('teachers', 'teachers/index.html', 'For Teachers')]
-FILES = "{" + ",".join("'%s':R+'%s'" % ('home' if k == 'home' else k, f) for k, f, _ in PAGES) + ",'videos':R+'videos/index.html'}"
+FILES = "{" + ",".join("'%s':R+'%s'" % ('home' if k == 'home' else k, f) for k, f, _ in PAGES) + ",'videos':R+'videos/index.html','studentwork':R+'student-work/index.html'}"
 a = T.index("/* highlight the section you are in */"); b = T.index("/* live pieces")
 NAV = """/* this file shows one page only */
 var PAGE=document.body.dataset.page, FILES=%s;

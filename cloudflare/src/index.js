@@ -27,11 +27,11 @@ import gdoc from "./gdoc.js";
 import { runAwards } from "./awards.js";
 
 /* The site header, built here so it is in the page from the first byte (no script has to fetch scripts and styles before it shows). Same markup as renderHeader() in assets/nav.js. */
-const HDR_PAGES = [["home", "Home", "index.html", "\u{1F3E0}"], ["games", "Games", "games/index.html", "\u{1F3AE}"], ["tools", "Tools", "class-tools/index.html", "\u{1F9F0}"], ["videos", "Videos", "videos/index.html", "\u{1F3AC}"], ["news", "News", "news/index.html", "\u{1F4F0}"], ["teachers", "Teachers", "teachers/index.html", "\u{1F6E1}\uFE0F"]];
+const HDR_PAGES = [["home", "Home", "index.html", "\u{1F3E0}"], ["games", "Games", "games/index.html", "\u{1F3AE}"], ["tools", "Tools", "class-tools/index.html", "\u{1F9F0}"], ["videos", "Videos", "videos/index.html", "\u{1F3AC}"], ["news", "News", "news/index.html", "\u{1F4F0}"], ["studentwork", "Student Work", "student-work/index.html", "\u{1F468}\u200D\u{1F3EB}"], ["teachers", "Teachers", "teachers/index.html", "\u{1F6E1}\uFE0F"]];
 function siteHeader(path) {
   const pth = path.replace(/\/index\.html$/, "/");
   const sect = /^\/ist(\/|$)/.test(pth) ? "ist" : /^\/apcsp(\/|$)/.test(pth) ? "apcsp" : /^\/ec(\/|$)/.test(pth) ? "ec" : /^\/games(\/|$)/.test(pth) ? "games"
-    : /^\/class-tools(\/|$)/.test(pth) || /^\/tools\//.test(pth) ? "tools" : /^\/videos(\/|$)/.test(pth) ? "videos" : /^\/news(\/|$)/.test(pth) ? "news" : /^\/teachers(\/|$)/.test(pth) ? "teachers" : pth === "/" ? "home" : "";
+    : /^\/class-tools(\/|$)/.test(pth) || /^\/tools\//.test(pth) ? "tools" : /^\/videos(\/|$)/.test(pth) ? "videos" : /^\/news(\/|$)/.test(pth) ? "news" : /^\/student-work(\/|$)/.test(pth) ? "studentwork" : /^\/teachers(\/|$)/.test(pth) ? "teachers" : pth === "/" ? "home" : "";
   const pills = HDR_PAGES.map((p) => '<a class="ch-p' + (p[0] === sect ? " on" : "") + '" href="/' + p[2] + '"><i>' + p[3] + "</i>" + p[1] + "</a>").join("");
   return '<div class="ch-top" data-ssr="1"><div class="ch-in ch-bar"><a class="ch-logo" href="/index.html"><img src="/assets/logo.png" alt="Social Circle High School logo" width="34" height="44" style="height:44px;width:auto;max-width:60px"><span>Social Circle<small>Computer Science</small></span></a>'
     + '<div class="ch-search search-box"><input id="site-search-input" placeholder="Search lessons, games, tools..." aria-label="Search the site" autocomplete="off"><span aria-hidden="true">&#128269;</span><div class="ch-res" id="site-search-results" hidden></div></div>'
