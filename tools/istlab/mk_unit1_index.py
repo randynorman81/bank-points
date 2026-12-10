@@ -39,6 +39,7 @@ for cid, title, lesson, notes, ntitle, extras, games, comp in LESSONS:
     c += row("../lab/lab.html?lab=%sw" % cid, "&#128187;", "Walkthrough", "Go through the notes step by step", "auto-scored", ' data-lab="%sw"' % cid, cls=" lab")
     c += row("../lab/lab.html?lab=%sa" % cid, "&#128221;", "Assignment", "Assignment %s: %s" % (cid, comp), "auto-scored", ' data-lab="%sa"' % cid, cls=" lab")
     for g in games: c += row("game.html?l=%d" % g, "&#127918;", "Quiz game", "Game: %s" % GAME[g], "practice")
+    c += row("parsons.html?l=%s" % cid, "&#129513;", "Parsons problems", "10 put-in-order puzzles", "practice")   # Unit 1 Parsons puzzles: tools/ist/gen_u1_parsons.py
     cards += c + "</div>"
 cards += '<div class="lpcard"><div class="lpch"><span class="ln">Test</span><span class="lt">Unit Test</span></div>' + row("unit-1-test.html", "&#128221;", "Unit test", "Covers all of Unit 1", "test", target=True) + "</div>"
 zipn = "IST-Unit-1-Study-Guides.zip"; unit_pdf = "IST-Unit-01-Digital-Footprint-Study-Guide.pdf"
