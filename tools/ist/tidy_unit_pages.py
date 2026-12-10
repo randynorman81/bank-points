@@ -43,6 +43,9 @@ def tidy(s):
         else: return mm.group(0)
         return ''
     body = re.sub(r'<a class="resource-link" href="([^"]+)">(.*?)</a>(?:<br>)?', grab, body, flags=re.S)
+    # a Review link that is already a row in the lesson list (the unit test) is a duplicate
+    rows = set(re.findall(r'<a class="lprow[^"]*"[^>]*href="([^"]+)"', body))
+    body = re.sub(r'<a class="resource-link" href="([^"]+)">.*?</a>(?:<br>)?', lambda mm: '' if mm.group(1) in rows else mm.group(0), body, flags=re.S)
     body = re.sub(r'<h2>Review</h2>\s*(?=<h2>|\Z)', '', body)
     # 7. sentences that mention what is gone
     body = re.sub(r'<p class="hint">Each lesson has its study guide, notes, walkthrough, assignment(?:,| and) (?:interactive and )?quiz game(?: where it has them)?\.(?: The interactives are at the bottom of this page\.)? ', '<p class="hint">', body)
