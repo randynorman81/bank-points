@@ -292,7 +292,7 @@ function renderHeader(opts) {
   if (!root) return;
 
   if (!document.getElementById("ch-css")) {
-    const l = document.createElement("link"); l.id = "ch-css"; l.rel = "stylesheet"; l.href = NAV_ROOT + "assets/site-header.css?v=2"; root.style.visibility = "hidden"; const show = function () { root.style.visibility = ""; }; l.onload = show; l.onerror = show; setTimeout(show, 1500); document.head.appendChild(l);
+    const l = document.createElement("link"); l.id = "ch-css"; l.rel = "stylesheet"; l.href = NAV_ROOT + "assets/site-header.css?v=3"; root.style.visibility = "hidden"; const show = function () { root.style.visibility = ""; }; l.onload = show; l.onerror = show; setTimeout(show, 1500); document.head.appendChild(l);
     if (!/Plus\+Jakarta/.test(document.head.innerHTML)) { const f = document.createElement("link"); f.rel = "stylesheet"; f.href = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"; document.head.appendChild(f); }
   }
   const path = location.pathname.replace(/\/index\.html$/, "/");
@@ -476,3 +476,19 @@ window.TEACHER_TOOLS = TEACHER_TOOLS;
   window.addEventListener("load", openCardsInNewTab);
 })();
 
+/* the search is a magnifying glass in the header: it opens the search box (same behavior as the home page) */
+(function () {
+  if (window.__srchTog) return; window.__srchTog = 1;
+  document.addEventListener("click", function (e) {
+    const s = e.target.closest(".ch-search, .search"), ic = e.target.closest(".ch-search>span, .search>span");
+    document.querySelectorAll(".ch-search.open, .search.open").forEach(function (x) { if (x !== s) x.classList.remove("open"); });
+    if (ic) { s.classList.toggle("open"); if (s.classList.contains("open")) s.querySelector("input").focus(); }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") document.querySelectorAll(".ch-search.open, .search.open").forEach(function (x) { x.classList.remove("open"); });
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".ch-search>span, .search>span")) { e.preventDefault(); e.target.click(); }
+  });
+  function marks() { document.querySelectorAll(".ch-search>span, .search>span").forEach(function (i) { i.setAttribute("role", "button"); i.setAttribute("tabindex", "0"); i.setAttribute("aria-label", "Search"); }); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", marks); else marks();
+  window.addEventListener("load", marks);
+})();

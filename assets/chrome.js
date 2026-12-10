@@ -8,7 +8,7 @@
   if (built) {
     var wire = function () {
       if (typeof renderHeader === "function") { renderHeader(); return; }
-      var s = document.createElement("script"); s.src = "/assets/nav.js?v=4";
+      var s = document.createElement("script"); s.src = "/assets/nav.js?v=5";
       s.onload = function () { if (typeof renderHeader === "function") renderHeader(); };
       document.head.appendChild(s);
     };
