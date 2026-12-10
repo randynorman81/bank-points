@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Live student work | Teacher</title>
+<link rel="icon" href="../assets/logo.png">
+<style>
+:root{--bg:#0B0E14;--panel:#121722;--card:#171D2B;--rule:#26304A;--ink:#E8ECF3;--soft:#93A0B8;--acc:#FB923C;--ok:#34D399;--bad:#F87171}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,select,input{font:inherit;color:inherit}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--rule)}
+.top a{color:var(--soft)}
+.top .spacer{margin-left:auto}
+select,input,button{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:6px 9px}
+button{cursor:pointer}
+button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#64748B;margin-right:6px;vertical-align:middle}
+.dot.on{background:var(--ok);animation:pulse 1.6s infinite}
+.dot.off{background:var(--bad)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.6)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+main{display:grid;grid-template-columns:320px 1fr;height:calc(100% - 58px);min-height:0}
+aside{border-right:1px solid var(--rule);overflow:auto;padding:10px}
+#count{color:var(--soft);font-size:13px;margin:2px 4px 10px}
+.stu{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:10px;padding:9px 10px;margin-bottom:4px}
+.stu:hover{background:var(--card)}
+.stu.sel{background:var(--card);border-color:var(--acc)}
+.stu b{display:block}
+.stu small{color:var(--soft)}
+.st-type{color:var(--ok);font-weight:700}
+.pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;background:#1F2A44;color:#CBD5E1;margin-left:6px;vertical-align:middle}
+.pill.s{background:#14392C;color:#6EE7B7}
+#detail{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 16px}
+.dh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.meta{color:var(--soft)}
+.tabs{margin-left:auto;display:flex;gap:6px}
+#dbody{flex:1;min-height:0;display:flex;flex-direction:column}
+.prev{flex:1;width:100%;min-height:420px;border:1px solid var(--rule);border-radius:10px;background:#fff}
+.code{flex:1;overflow:auto;background:#0E1320;border:1px solid var(--rule);border-radius:10px;padding:8px 0;font:13px/1.5 ui-monospace,Consolas,monospace;min-height:300px}
+.ln{white-space:pre;display:block}
+.ln .n{display:inline-block;width:52px;text-align:right;padding-right:12px;color:#55607A;user-select:none}
+.ln.hot{background:rgba(251,146,60,.25)}
+.empty{color:var(--soft);padding:40px 10px;text-align:center}
+#login{max-width:340px;margin:12vh auto;padding:24px;background:var(--panel);border:1px solid var(--rule);border-radius:14px;display:grid;gap:10px}
+#lerr{color:var(--bad);min-height:1em}
+.note{color:var(--soft);font-size:12px;margin:8px 0 0}
+@media (max-width:760px){main{grid-template-columns:1fr;height:auto}aside{max-height:40vh;border-right:0;border-bottom:1px solid var(--rule)}}
+</style>
+</head>
+<body>
+<div id="login">
+  <b style="font-size:18px">Live student work</b>
+  <div style="color:var(--soft)">Enter the teacher PIN.</div>
+  <input id="pin" type="password" placeholder="PIN" autocomplete="off">
+  <button id="go">Open</button>
+  <div id="lerr"></div>
+</div>
+
+<div id="app" hidden>
+  <div class="top">
+    <b>Live</b>
+    <select id="ed"><option value="web">HTML editor (web lessons)</option><option value="python">Python editor</option></select>
+    <select id="item" style="max-width:360px"></select>
+    <select id="period"><option value="">All periods</option></select>
+    <span><i class="dot" id="dot"></i><span id="stxt">Connecting…</span></span>
+    <span class="spacer"></span>
+    <a href="../ist/unit-6/grade.html">Grading (HTML)</a>
+    <a href="../python/grade.html">Grading (Python)</a>
+  </div>
+  <main>
+    <aside><div id="count"></div><div id="list"></div></aside>
+    <section id="detail"><div class="empty">Pick a student on the left.</div></section>
+  </main>
+</div>
+
+<script src="../ist/unit-6/html-check.js"></script>
+<script>
+"use strict";
+var $ = function (i) { return document.getElementById(i); };
+var H = window.HTMLCheck || { ORDER: [], LESSONS: {} };
+/* the same display numbers the grading page uses (storage ids stay the same) */
+var DISPLAY_LESSON = {
+  "6.1": "3.1", "6.2": "3.2", "6.20": "3.3", "6.21": "3.3 Part 2 (retired)", "6.22": "3.3 Part 3 (retired)", "6.3": "3.4", "6.35": "3.5", "6.4": "3.6", "6.7": "3.7", "6.75": "3.8", "6.6": "3.9", "6.5": "3.10",
+  "7.1": "4.1", "7.2": "4.2", "7.3": "4.3", "7.4": "4.4", "7.5": "4.5", "7.6": "Unit Test",
+  "8.1": "5.1", "8.2": "5.2", "8.3": "5.3", "8.4": "5.4", "8.5": "5.5", "8.6": "5.6", "8.7": "5.7",
+  "9.1": "6.1", "9.2": "6.2", "9.3": "6.3", "9.4": "6.4", "9.5": "6.5", "9.6": "6.6", "9.7": "6.7"
+};
+var pin = sessionStorage.getItem("livepin") || "";
+var view = { ed: "web", item: "", period: "", sel: "", tab: "preview" };
+var rows = [], prev = {}, ASSIGN = {}, timer = 0, gen = 0;
+
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function call(ed, b) {
+  b.pin = pin;
+  return fetch(ed === "python" ? "/api/pycode" : "/api/code", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then(function (r) { return r.json(); });
+}
+function rel(ms) {
+  var s = Math.max(0, (Date.now() - ms) / 1000);
+  if (s < 60) return Math.round(s) + "s ago";
+  if (s < 3600) return Math.round(s / 60) + "m ago";
+  return new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+function num(id) { return Number(String(id).replace(/^\D+/, "")) || 0; }
+function lines(s) { return s ? s.split("\n").length : 0; }
+function isTyping(r) { return r.fromDraft && Date.now() - r.at < 20000; }
+
+/* ---------- login ---------- */
+function enter() {
+  call("web", { action: "adminCounts" }).then(function (j) {
+    if (j.error) { $("lerr").textContent = j.error; sessionStorage.removeItem("livepin"); return; }
+    sessionStorage.setItem("livepin", pin);
+    $("login").hidden = true; $("app").hidden = false;
+    readUrl(); changeView();
+  }).catch(function () { $("lerr").textContent = "Could not reach the server."; });
+}
+$("go").onclick = function () { pin = $("pin").value; enter(); };
+$("pin").onkeydown = function (e) { if (e.key === "Enter") $("go").click(); };
+
+function readUrl() {
+  var q = new URLSearchParams(location.search);
+  if (q.get("ed") === "python") $("ed").value = "python";
+  view.item = q.get("item") || "";
+  view.period = q.get("period") || "";
+}
+
+/* ---------- choosing an editor and an assignment ---------- */
+function changeView() {
+  gen++;
+  var g = gen;
+  view.ed = $("ed").value; view.sel = ""; rows = []; prev = {};
+  $("list").innerHTML = ""; $("count").textContent = "Loading…";
+  $("detail").innerHTML = '<div class="empty">Pick a student on the left.</div>';
+  var ready = view.ed === "python"
+    ? call("python", { action: "adminAssignments" }).then(function (j) { ASSIGN = (j && j.assignments) || {}; })
+    : Promise.resolve();
+  ready.then(function () {
+    if (g !== gen) return;
+    fillItems();
+    view.tab = view.ed === "web" ? "preview" : "code";
+    tick();
+  }).catch(function () { if (g === gen) setStatus(false, "could not load the list"); });
+}
+function fillItems() {
+  var items = [];
+  if (view.ed === "web") {
+    H.ORDER.forEach(function (l) { if (H.LESSONS[l]) items.push([l, (DISPLAY_LESSON[l] || l) + " · " + H.LESSONS[l].name]); });
+  } else {
+    Object.keys(ASSIGN).filter(function (k) { return /^a\d+$/.test(k); }).sort(function (a, b) { return num(a) - num(b); }).forEach(function (k) {
+      var A = ASSIGN[k] || {}, u = A.unit ? String(A.unit).split(":")[0] + " · " : "";
+      items.push([k, u + (A.title || k) + (A.live === false ? " [closed]" : "")]);
+    });
+  }
+  $("item").innerHTML = items.map(function (x) { return '<option value="' + esc(x[0]) + '">' + esc(x[1]) + "</option>"; }).join("");
+  if (!items.length) { view.item = ""; return; }
+  if (!items.some(function (x) { return x[0] === view.item; })) view.item = items[0][0];
+  $("item").value = view.item;
+}
+$("ed").onchange = function () { view.item = ""; view.period = ""; changeView(); };
+$("item").onchange = function () { view.item = this.value; changeView(); };
+$("period").onchange = function () { view.period = this.value; renderList(); };
+
+/* ---------- polling: every 3 seconds while this tab is open ---------- */
+function tick() {
+  clearTimeout(timer);
+  if (document.hidden || !view.item) return;
+  var g = gen, ed = view.ed, item = view.item;
+  var body = ed === "web" ? { action: "adminList", lesson: item } : { action: "adminList", slot: item };
+  call(ed, body).then(function (j) {
+    if (g !== gen) return;
+    if (j.error) throw new Error(j.error);
+    ingest(j.students || [], ed);
+    setStatus(true);
+  }).catch(function (e) {
+    if (g !== gen) return;
+    setStatus(false, e && e.message ? e.message : "no connection");
+  }).then(function () {
+    if (g === gen) timer = setTimeout(tick, 3000);
+  });
+}
+document.addEventListener("visibilitychange", function () { if (!document.hidden && !$("app").hidden) tick(); });
+function setStatus(ok, msg) {
+  $("dot").className = "dot " + (ok ? "on" : "off");
+  $("stxt").textContent = ok ? "Live · checked " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" }) : "Reconnecting… " + (msg || "");
+}
+
+/* ---------- turning the saved records into rows ---------- */
+function rowOf(s, ed) {
+  var d = s.draft, sub = s.submission;
+  if (!d && !sub) return null;
+  var dT = d ? (Date.parse(d.savedAt) || 0) : 0, sT = sub ? (Date.parse(sub.submittedAt) || 0) : 0;
+  var fromDraft = !!d && dT >= sT, src = fromDraft ? d : sub;
+  return {
+    email: s.email,
+    name: s.rosterName || s.name || s.email,
+    period: String(s.period || (sub && sub.period) || (d && d.period) || "").toUpperCase(),
+    code: String(src.code || ""),
+    css: ed === "web" ? String(src.css || "") : "",
+    at: Math.max(dT, sT),
+    fromDraft: fromDraft,
+    submitted: !!sub,
+    submittedAt: sub ? sub.submittedAt : null
+  };
+}
+/* remember what changed since the last check, so the new lines can be highlighted */
+function noteChange(email, code, css) {
+  var p = prev[email];
+  if (!p) { prev[email] = { code: code, css: css, hot: null }; return; }
+  if (p.code === code && p.css === css) return;
+  var hot = p.hot;
+  if (p.code !== code) {
+    var a = p.code.split("\n"), b = code.split("\n"), i = 0, j = 0;
+    while (i < a.length && i < b.length && a[i] === b[i]) i++;
+    while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+    hot = b.length - j > i ? { from: i, to: b.length - j, at: Date.now() } : null;
+  }
+  prev[email] = { code: code, css: css, hot: hot };
+}
+function ingest(students, ed) {
+  var out = [];
+  students.forEach(function (s) {
+    var r = rowOf(s, ed);
+    if (!r) return;
+    out.push(r);
+    noteChange(r.email, r.code, r.css);
+  });
+  rows = out;
+  fillPeriods();
+  renderList();
+  updateDetail(false);
+}
+function fillPeriods() {
+  var set = {}, ps = $("period");
+  rows.forEach(function (r) { if (r.period) set[r.period] = 1; });
+  var list = Object.keys(set).sort(), key = list.join(",");
+  if (ps.getAttribute("data-key") !== key) {
+    ps.innerHTML = '<option value="">All periods</option>' + list.map(function (p) { return "<option>" + esc(p) + "</option>"; }).join("");
+    ps.setAttribute("data-key", key);
+  }
+  if (view.period && list.indexOf(view.period) < 0) view.period = "";
+  ps.value = view.period;
+}
+function visibleRows() {
+  return rows.filter(function (r) { return !view.period || r.period === view.period; }).sort(function (x, y) { return y.at - x.at; });
+}
+function renderList() {
+  var a = visibleRows();
+  var typing = a.filter(isTyping).length;
+  $("count").textContent = a.length + " student" + (a.length === 1 ? "" : "s") + " with work · " + typing + " typing now";
+  if (!a.length) { $("list").innerHTML = '<div class="empty">Nobody has started this yet. Work shows up here a few seconds after a student types.</div>'; return; }
+  $("list").innerHTML = a.map(function (r) {
+    var st = isTyping(r) ? '<span class="st-type">● Typing now</span>' : (r.submitted && !r.fromDraft ? "Submitted " + esc(rel(Date.parse(r.submittedAt) || r.at)) : "Last saved " + esc(rel(r.at)));
+    return '<button class="stu' + (r.email === view.sel ? " sel" : "") + '" data-e="' + esc(r.email) + '"><b>' + esc(r.name) +
+      (r.period ? ' <span class="pill">' + esc(r.period) + "</span>" : "") + (r.submitted ? ' <span class="pill s">submitted</span>' : "") +
+      "</b><small>" + st + " · " + lines(r.code) + " lines</small></button>";
+  }).join("");
+}
+$("list").onclick = function (e) {
+  var b = e.target.closest(".stu"); if (!b) return;
+  view.sel = b.getAttribute("data-e");
+  mount(); renderList(); updateDetail(true);
+};
+
+/* ---------- the student panel ---------- */
+function rowFor(email) { for (var i = 0; i < rows.length; i++) if (rows[i].email === email) return rows[i]; return null; }
+function mount() {
+  var r = rowFor(view.sel);
+  if (!r) { $("detail").innerHTML = '<div class="empty">Pick a student on the left.</div>'; return; }
+  var tabs = view.ed === "web" ? [["preview", "Preview"], ["html", "index.html"], ["css", "style.css"]] : [["code", "Code"]];
+  if (!tabs.some(function (t) { return t[0] === view.tab; })) view.tab = tabs[0][0];
+  $("detail").innerHTML =
+    '<div class="dh"><div><b id="dname" style="font-size:16px"></b><div class="meta" id="dmeta"></div></div><div class="tabs">' +
+    tabs.map(function (t) { return '<button data-t="' + t[0] + '"' + (t[0] === view.tab ? ' class="on"' : "") + ">" + esc(t[1]) + "</button>"; }).join("") +
+    '</div></div><div id="dbody"></div>' +
+    '<p class="note">' + (view.ed === "web" ? "Preview shows the page as it is right now; scripts do not run here. " : "") + "New lines are highlighted for a few seconds.</p>";
+  Array.prototype.forEach.call($("detail").querySelectorAll(".tabs button"), function (b) {
+    b.onclick = function () { view.tab = b.getAttribute("data-t"); mount(); updateDetail(true); };
+  });
+}
+function pagePreview(html, css) {
+  if (!html.trim()) return '<p style="font:16px sans-serif;color:#667">Nothing on the page yet.</p>';
+  var st = css.trim() ? "<style>" + css + "</style>" : "";
+  if (/<\/head>/i.test(html)) return html.replace(/<\/head>/i, function () { return st + "</head>"; });
+  return st + html;
+}
+function codeHtml(text, hot) {
+  return text.split("\n").map(function (ln, i) {
+    var h = hot && i >= hot.from && i < hot.to;
+    return '<div class="ln' + (h ? " hot" : "") + '"><span class="n">' + (i + 1) + "</span>" + esc(ln) + "</div>";
+  }).join("");
+}
+function updateDetail(force) {
+  var r = rowFor(view.sel), body = $("dbody");
+  if (!r || !body) return;
+  $("dname").textContent = r.name;
+  $("dmeta").textContent = (r.period || "no period") + " · " + lines(r.code) + " lines · " +
+    (isTyping(r) ? "typing now" : "last saved " + rel(r.at)) + (r.submitted ? " · submitted " + rel(Date.parse(r.submittedAt) || r.at) : "");
+  var sig = view.tab + "\u0001" + r.code + "\u0001" + r.css;
+  if (!force && body.getAttribute("data-sig") === sig) return;
+  body.setAttribute("data-sig", sig);
+  if (view.tab === "preview") {
+    var fr = body.querySelector("iframe");
+    if (!fr) { body.innerHTML = '<iframe class="prev" sandbox="" title="Live preview"></iframe>'; fr = body.querySelector("iframe"); }
+    fr.srcdoc = pagePreview(r.code, r.css);
+    return;
+  }
+  var hot = prev[r.email] && prev[r.email].hot;
+  if (hot && Date.now() - hot.at > 6000) hot = null;
+  var text = view.tab === "css" ? r.css : r.code;
+  var old = body.querySelector(".code"), st = old ? old.scrollTop : 0;
+  body.innerHTML = '<div class="code">' + codeHtml(text, view.tab === "css" ? null : hot) + "</div>";
+  body.querySelector(".code").scrollTop = st;
+}
+</script>
+</body>
+</html>

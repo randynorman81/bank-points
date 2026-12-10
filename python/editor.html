@@ -626,7 +626,10 @@ function rowsOf(n) { return ROWS[n - 1] || 1; }
 function paint() { var h = $("hl"); h.innerHTML = highlight(ta.value) + "\n"; h.scrollTop = ta.scrollTop; h.scrollLeft = ta.scrollLeft; }
 function loadCode() { var v = savedCode(); ta.value = v !== null ? v : starter(); gutter(); }
 var saveT = 0;
-ta.addEventListener("input", function () { clearMarks(); updateScore(); gutter(); if (typeof updateSaveInd === "function") updateSaveInd(); clearTimeout(saveT); saveT = setTimeout(function () { lsSet(codeKey(), ta.value); flash("Saved"); }, 500); });
+/* cloud copy at most every 3 seconds while typing (the teacher live view reads it), plus the 30-second save */
+var cloudT = 0;
+function cloudSoon() { if (!cloudT) cloudT = setTimeout(function () { cloudT = 0; cloudSave(); }, 3000); }
+ta.addEventListener("input", function () { clearMarks(); updateScore(); gutter(); if (typeof updateSaveInd === "function") updateSaveInd(); cloudSoon(); clearTimeout(saveT); saveT = setTimeout(function () { lsSet(codeKey(), ta.value); flash("Saved"); }, 500); });
 if (window.ResizeObserver) { var lastW = 0; new ResizeObserver(function () { if (ta.clientWidth !== lastW) { lastW = ta.clientWidth; gutter(); } }).observe(ta); }
 ta.addEventListener("scroll", function () { gut.scrollTop = ta.scrollTop; var h = $("hl"); h.scrollTop = ta.scrollTop; h.scrollLeft = ta.scrollLeft; syncMarks(); });
 /* the Enter key inserts the new line in code, so the browser does not scroll for us: keep the cursor line in view, one line at a time */

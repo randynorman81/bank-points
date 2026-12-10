@@ -868,7 +868,8 @@ function onEdit() {
   S.buf[S.file] = ta.value; $("status").textContent = "Typing…";
   clearTimeout(tPrev); tPrev = setTimeout(renderPreview, 450);
   clearTimeout(tChk); tChk = setTimeout(refresh, 250);
-  clearTimeout(tSave); tSave = setTimeout(function () { saveNow(false); }, 900);
+  /* throttled, not a pause-wait: the teacher live view sees the work within about 3 seconds while typing */
+  if (!tSave) tSave = setTimeout(function () { tSave = 0; saveNow(false); cloudSave(); }, 3000);
   clearTimeout(tLay); tLay = setTimeout(layoutGutter, 30);
   cursorInfo();
   if (hlEl) paintHL();
