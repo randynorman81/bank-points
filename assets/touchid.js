@@ -93,6 +93,8 @@
       var host = el.closest("form") ? el.parentElement : el.parentElement;
       host.insertBefore(w, el.nextSibling);
       sync();
+      /* a teacher link opens the page: ask for the fingerprint right away and go in, once per page */
+      if (rec() && !window.__tidAuto && el.offsetParent !== null && !el.value) { window.__tidAuto = 1; setTimeout(function () { if (el.isConnected && el.offsetParent !== null && !el.value) go.onclick(); }, 350); }
     });
   }
   function scan(root) { var l = (root || document).querySelectorAll ? (root || document).querySelectorAll("input[type=password]") : []; for (var i = 0; i < l.length; i++) if (isPin(l[i])) wire(l[i]); }
