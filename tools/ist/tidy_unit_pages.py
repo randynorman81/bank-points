@@ -68,6 +68,15 @@ def tidy(s):
     if not tools and tm and body.find('<div class="lpgrid"') > tm.start() and 'class="lprow"' in tm.group(0):
         tools = tm.group(0); body = body[:tm.start()] + body[tm.end():]
         tools = '<style>.pbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px;margin:6px 0 22px}.pbtns .lprow{margin:0}</style><h2 id="tools">Tools</h2>' + re.sub(r'<style>.*?</style>', '', tools, flags=re.S)
+    # 7c. Unit 3 (HTML): Web Editor and HTML Colors are buttons beside the heading; no questions or videos buttons
+    if '<h1>Unit 3 &mdash; Web Design' in body:
+        tools = ''
+        body = re.sub(r'<style>\.pbtns\{[^<]*</style><div class="pbtns">.*?</div>(?=\s*(?:<h2>Lessons|<style>|<p class="hint">))', '', body, flags=re.S)
+        if '<div class="uttl">' not in body:
+            ico = lambda d: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#9b1c2c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">%s</svg>' % d
+            b1 = '<a class="pbtn mk" href="../unit-6/editor.html">' + ico('<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>') + '<span>Web Editor<small>practice freely</small></span></a>'
+            b2 = '<a class="pbtn mk" href="../unit-6/html-colors.html">' + ico('<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2-.4-1 .2-2 1.4-2H17a4 4 0 0 0 4-4c0-5-4-10-9-10z"/><circle cx="7.5" cy="11" r=".8"/><circle cx="10" cy="7" r=".8"/><circle cx="15" cy="7.5" r=".8"/>') + '<span>HTML Colors<small>140+ colors</small></span></a>'
+            body = re.sub(r'(<h1>[^<]*</h1>)', lambda m: '<div class="uttl">' + m.group(1) + b1 + b2 + '</div>', body, count=1)
     # 8. rebuild the box at the bottom
     if box:
         if extra_btns: box = re.sub(r'</div></div>$', extra_btns + '</div></div>', box)
