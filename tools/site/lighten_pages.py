@@ -5,7 +5,7 @@ MARK = "/* t18-light */"
 LIGHT = open(os.path.join(os.path.dirname(__file__), "lighten_notes.py")).read().split('LIGHT = MARK + """')[1].split('"""')[0]
 LIGHT = MARK + LIGHT
 def fix(css):
-    for old in ["#C4CDD8", "#DCE4EE", "#E6EAF8", "#F6D6D6"]: css = css.replace(old, "var(--tx)")
+    for old in ["#C4CDD8", "#DCE4EE", "#E6EAF8", "#F6D6D6", "#DDE4EE", "#D6DEE8", "#F3D2D2"]: css = css.replace(old, "var(--tx)")
     css = re.sub(r"color:#fff\b", "color:var(--hd)", css)
     css = css.replace("color:#0B0E14", "color:#fff").replace("#3A4658", "#9aa5b4")
     return css

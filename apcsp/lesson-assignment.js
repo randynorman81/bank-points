@@ -6,19 +6,19 @@
   var EDITOR = "../python/editor.html";
   var css = document.createElement("style");
   css.textContent =
-    ".asg{background:linear-gradient(120deg,var(--acc-tint,rgba(96,165,250,.14)),var(--card,#151A24) 65%);border:2px solid var(--acc,#60A5FA);border-radius:10px;padding:20px 24px;margin:26px 0 6px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}" +
+    ".asg{background:#fff;border:1px solid #d9dee5;border-top:4px solid #9b1c2c;border-radius:16px;box-shadow:0 2px 10px #16202e0d;padding:20px 24px;margin:26px 0 6px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}" +
     ".asg .ic{font-size:40px;line-height:1;flex:none}" +
     ".asg .tx{flex:1;min-width:240px}" +
-    ".asg .lb{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc-ink,#BFDBFE)}" +
-    ".asg h3{font-family:'Fraunces',Georgia,serif;font-size:24px;font-weight:600;color:#fff;margin:4px 0 6px}" +
-    ".asg p{margin:0;font-size:15px;color:#C4CDD8}" +
+    ".asg .lb{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9b1c2c}" +
+    ".asg h3{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:24px;font-weight:800;color:#16202e;margin:4px 0 6px}" +
+    ".asg p{margin:0;font-size:15px;color:#2f3a48}" +
     ".asg .steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}" +
-    ".asg .st{font-size:13px;font-weight:700;color:#DDE6F2;background:rgba(0,0,0,.25);border:1px solid var(--rule,#232B38);border-radius:100px;padding:4px 11px}" +
-    ".asg .st b{color:var(--acc,#60A5FA);margin-right:4px}" +
-    ".asg a.go{flex:none;display:inline-block;background:var(--acc,#60A5FA);color:#0B0E14;font-weight:800;font-size:16px;text-decoration:none;border-radius:8px;padding:13px 20px}" +
+    ".asg .st{font-size:13px;font-weight:700;color:#2f3a48;background:#eef1f4;border:1px solid #d9dee5;border-radius:100px;padding:4px 11px}" +
+    ".asg .st b{color:#9b1c2c;margin-right:4px}" +
+    ".asg a.go{flex:none;display:inline-block;background:#9b1c2c;color:#fff;font-weight:800;font-size:16px;text-decoration:none;border-radius:99px;padding:13px 20px}" +
     ".asg a.go:hover{filter:brightness(1.1)}" +
-    ".asg .held{display:block;margin-top:8px;font-size:13.5px;color:#FCD34D;font-weight:700}" +
-    ".asg.none{border-style:dashed;background:var(--card,#151A24)}";
+    ".asg .held{display:block;margin-top:8px;font-size:13.5px;color:#9b1c2c;font-weight:700}" +
+    ".asg.none{border-style:dashed;background:#f3f5f8}";
   document.head.appendChild(css);
 
   var roots = document.querySelectorAll(".assign-root");

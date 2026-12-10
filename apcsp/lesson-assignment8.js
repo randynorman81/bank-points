@@ -4,14 +4,14 @@
   var EDITOR = "../python/editor.html";
   var css = document.createElement("style");
   css.textContent =
-    ".asg8{background:linear-gradient(120deg,var(--acc-tint,rgba(96,165,250,.14)),var(--card,#151A24) 65%);border:2px solid var(--acc,#60A5FA);border-radius:10px;padding:20px 24px;margin:26px 0 6px}" +
-    ".asg8 .lb{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc-ink,#BFDBFE)}" +
-    ".asg8 h3{font-family:'Fraunces',Georgia,serif;font-size:24px;font-weight:600;color:#fff;margin:4px 0 12px}" +
+    ".asg8{background:#fff;border:1px solid #d9dee5;border-top:4px solid #9b1c2c;border-radius:16px;box-shadow:0 2px 10px #16202e0d;padding:20px 24px;margin:26px 0 6px}" +
+    ".asg8 .lb{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9b1c2c}" +
+    ".asg8 h3{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:24px;font-weight:800;color:#16202e;margin:4px 0 12px}" +
     ".asg8 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}" +
-    ".asg8 .card{background:rgba(0,0,0,.25);border:1px solid var(--rule,#232B38);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}" +
-    ".asg8 .card b{color:#fff;font-size:16px}.asg8 .card p{margin:0;font-size:14.5px;color:#C4CDD8}" +
-    ".asg8 .card .n{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--acc,#60A5FA)}" +
-    ".asg8 a.go{display:inline-block;align-self:flex-start;background:var(--acc,#60A5FA);color:#0B0E14;font-weight:800;font-size:15px;text-decoration:none;border-radius:8px;padding:10px 16px}" +
+    ".asg8 .card{background:#f3f5f8;border:1px solid #d9dee5;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}" +
+    ".asg8 .card b{color:#16202e;font-size:16px}.asg8 .card p{margin:0;font-size:14.5px;color:#2f3a48}" +
+    ".asg8 .card .n{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:#9b1c2c}" +
+    ".asg8 a.go{display:inline-block;align-self:flex-start;background:#9b1c2c;color:#fff;font-weight:800;font-size:15px;text-decoration:none;border-radius:99px;padding:10px 16px}" +
     ".asg8 a.go:hover{filter:brightness(1.1)}";
   document.head.appendChild(css);
   var roots = document.querySelectorAll(".assign-root8");
