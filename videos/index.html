@@ -13,6 +13,7 @@
 .vp{max-width:1180px;margin:0 auto;padding:18px 24px 60px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#16202e}
 .vp h1{font-size:34px;letter-spacing:-.02em;font-weight:800;margin:8px 0 6px}
 .vp .lede{color:#56616f;font-size:15.5px;margin:0 0 22px;max-width:720px}
+.courses{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.courses button{font:inherit;font-weight:800;font-size:15px;padding:11px 22px;border-radius:99px;border:1px solid #cfd6df;background:#fff;color:#16202e;cursor:pointer}.courses button:hover{border-color:#16202e}.courses button[aria-pressed="true"]{background:#131c29;border-color:#131c29;color:#fff}.courses small{font-weight:600;opacity:.7;margin-left:6px}
 .pick{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid #d9dee5;border-radius:18px;box-shadow:0 2px 12px #16202e10;padding:16px 20px;margin-bottom:26px}
 .pick label{font-weight:800;font-size:14px}
 .pick select{flex:1;min-width:260px;max-width:560px;font:inherit;font-size:16px;font-weight:600;padding:12px 16px;border:1px solid #cfd6df;border-radius:12px;background:#fff;color:#16202e}
@@ -41,7 +42,8 @@
 <div id="site-header-root"></div>
 <main class="vp">
   <h1>Videos</h1>
-  <p class="lede">Short walkthrough videos, one set for each lesson or concept. Pick one from the list.</p>
+  <p class="lede">Short walkthrough videos, one set for each lesson or concept. Pick your course, then a lesson.</p>
+  <div class="courses" id="courses" role="group" aria-label="Choose a course"></div>
   <div class="pick">
     <label for="setpick">Choose a lesson or concept</label>
     <select id="setpick" aria-label="Choose a lesson or concept"></select>
@@ -55,28 +57,50 @@
 <script>
 renderHeader();
 (function () {
-  var SETS = window.VIDEO_SETS || [], sel = document.getElementById("setpick"), out = document.getElementById("out");
+  var ALL = window.VIDEO_SETS || [], sel = document.getElementById("setpick"), out = document.getElementById("out"), cbar = document.getElementById("courses");
+  var COURSES = [["ist", "IST", "IST"], ["apcsp", "AP CSP", "AP CSP"], ["ec", "Embedded", "Embedded"]];   /* id, button, name used in the video list */
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  /* the list groups lessons by course and unit */
-  var groups = {}, order = [];
-  SETS.forEach(function (s, i) { var g = s.course + " · " + s.unit; if (!groups[g]) { groups[g] = []; order.push(g); } groups[g].push(i); });
-  sel.innerHTML = order.map(function (g) { return '<optgroup label="' + esc(g) + '">' + groups[g].map(function (i) { return '<option value="' + esc(SETS[i].id) + '">' + esc(SETS[i].label) + " (" + SETS[i].videos.length + " videos)</option>"; }).join("") + "</optgroup>"; }).join("");
+  function setsOf(cid) { var n = COURSES.filter(function (c) { return c[0] === cid; })[0][2]; return ALL.filter(function (x) { return x.course === n; }); }
+  var cur = "ist";
+  cbar.innerHTML = COURSES.map(function (c) { return '<button type="button" data-c="' + c[0] + '" aria-pressed="false">' + c[1] + "<small>" + setsOf(c[0]).reduce(function (n, x) { return n + x.videos.length; }, 0) + " videos</small></button>"; }).join("");
+  function fillList(cid) {
+    var sets = setsOf(cid), groups = {}, order = [];
+    sets.forEach(function (s, i) { if (!groups[s.unit]) { groups[s.unit] = []; order.push(s.unit); } groups[s.unit].push(i); });
+    sel.innerHTML = sets.length ? order.map(function (g) { return '<optgroup label="' + esc(g) + '">' + groups[g].map(function (i) { return '<option value="' + esc(sets[i].id) + '">' + esc(sets[i].label) + " (" + sets[i].videos.length + " videos)</option>"; }).join("") + "</optgroup>"; }).join("") : '<option value="">No videos yet</option>';
+    sel.disabled = !sets.length;
+  }
   function show(id, push) {
-    var s = SETS.filter(function (x) { return x.id === id; })[0];
-    if (!s) { out.innerHTML = '<div class="empty">No videos here yet.</div>'; return; }
+    var s = ALL.filter(function (x) { return x.id === id; })[0];
+    if (!s) {
+      var nm = COURSES.filter(function (c) { return c[0] === cur; })[0][1];
+      out.innerHTML = '<div class="empty"><b>' + esc(nm) + ' videos are coming soon.</b><br>Check back as new lessons get their walkthroughs.</div>';
+      document.getElementById("count").textContent = ""; document.title = "Videos | Social Circle High School Computer Science";
+      if (push) { try { history.replaceState(null, "", "?course=" + cur); } catch (e) {} }
+      return;
+    }
     sel.value = id;
     document.getElementById("count").textContent = s.videos.length + " videos";
     document.title = s.label + " videos | Social Circle High School Computer Science";
-    out.innerHTML = '<div class="sethead"><div><h2>' + esc(s.label) + '</h2><p>' + esc(s.course) + " · " + esc(s.unit) + '</p></div><a class="lesson" href="' + esc(s.page) + '">Open the lesson notes</a></div><div class="vgrid">'
+    out.innerHTML = '<div class="sethead"><div><h2>' + esc(s.label) + '</h2><p>' + esc(s.course) + " \u00b7 " + esc(s.unit) + '</p></div><a class="lesson" href="' + esc(s.page) + '">Open the lesson notes</a></div><div class="vgrid">'
       + s.videos.map(function (v, i) {
-        return '<article class="vcard"><video controls preload="none" playsinline poster="' + esc(v.poster) + '" src="' + esc(v.src) + '">Your browser cannot play this video.</video><div class="vb"><span class="vn">Video ' + (i + 1) + " · " + esc(v.secs) + "</span><h3>" + esc(v.title) + "</h3><p>" + esc(v.desc) + '</p><dl class="facts">'
+        return '<article class="vcard"><video controls preload="none" playsinline poster="' + esc(v.poster) + '" src="' + esc(v.src) + '">Your browser cannot play this video.</video><div class="vb"><span class="vn">Video ' + (i + 1) + " \u00b7 " + esc(v.secs) + "</span><h3>" + esc(v.title) + "</h3><p>" + esc(v.desc) + '</p><dl class="facts">'
           + v.facts.map(function (f) { return "<dt>" + esc(f[0]) + "</dt><dd>" + esc(f[1]) + "</dd>"; }).join("") + "</dl></div></article>";
       }).join("") + "</div>";
-    if (push) { try { history.replaceState(null, "", "?set=" + encodeURIComponent(id)); } catch (e) {} }
+    if (push) { try { history.replaceState(null, "", "?course=" + cur + "&set=" + encodeURIComponent(id)); } catch (e) {} }
   }
+  function pickCourse(cid, setId, push) {
+    cur = cid;
+    [].forEach.call(cbar.children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-c") === cid ? "true" : "false"); });
+    fillList(cid);
+    var sets = setsOf(cid);
+    show(sets.some(function (x) { return x.id === setId; }) ? setId : (sets[0] || {}).id, push);
+  }
+  cbar.addEventListener("click", function (e) { var b = e.target.closest("button[data-c]"); if (b) pickCourse(b.getAttribute("data-c"), null, true); });
   sel.addEventListener("change", function () { show(sel.value, true); });
-  var want = new URLSearchParams(location.search).get("set");
-  show(SETS.some(function (s) { return s.id === want; }) ? want : (SETS[0] || {}).id, false);
+  var q = new URLSearchParams(location.search), wantSet = q.get("set"), wantCourse = q.get("course");
+  var hit = ALL.filter(function (x) { return x.id === wantSet; })[0];
+  if (hit) wantCourse = COURSES.filter(function (c) { return c[2] === hit.course; })[0][0];
+  pickCourse(COURSES.some(function (c) { return c[0] === wantCourse; }) ? wantCourse : "ist", wantSet, false);
 })();
 </script>
 </body>
