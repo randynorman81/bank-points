@@ -69,7 +69,7 @@ def tidy(s):
         tools = tm.group(0); body = body[:tm.start()] + body[tm.end():]
         tools = '<style>.pbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px;margin:6px 0 22px}.pbtns .lprow{margin:0}</style><h2 id="tools">Tools</h2>' + re.sub(r'<style>.*?</style>', '', tools, flags=re.S)
     # 7c. Unit 3 (HTML): Web Editor and HTML Colors are buttons beside the heading; no questions or videos buttons
-    if '<h1>Unit 3 &mdash; Web Design' in body:
+    if re.search(r'<h1>Unit [3-6] &mdash; (?:Web Design|Advanced HTML|Intro to CSS|Bootstrap)', body):
         tools = ''
         body = re.sub(r'<style>\.pbtns\{[^<]*</style><div class="pbtns">.*?</div>(?=\s*(?:<h2>Lessons|<style>|<p class="hint">))', '', body, flags=re.S)
         if '<div class="uttl">' not in body:
