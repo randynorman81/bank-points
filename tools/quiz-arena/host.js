@@ -436,9 +436,9 @@
   };
 
   /* ==================== LIVE HOST ==================== */
-  /* short and typeable on a Chromebook: schscomputerscience.com/quiz/ABCD */
+  /* shortest and typeable on a Chromebook: schscomputerscience.com/ABCD */
   function joinUrl(code) {
-    return location.origin + '/quiz/' + code;
+    return location.origin + '/' + code;
   }
 
   function lobbyMarkup(room, d) {
@@ -459,7 +459,7 @@
             '<p class="small muted" style="margin-top:4px">' + esc(m.name + ' · ' + room.questionCount + ' questions') + '</p></div>' +
           '<div style="text-align:right">' +
             '<p class="small muted">Students open <b class="mono">schscomputerscience.com/quiz</b></p>' +
-            '<p class="small muted">or the short link <b class="mono">schscomputerscience.com/quiz/' + esc(room.code) + '</b></p>' +
+            '<p class="small muted">or the short link <b class="mono">schscomputerscience.com/' + esc(room.code) + '</b></p>' +
           '</div>' +
         '</div>' +
       '</div>' +

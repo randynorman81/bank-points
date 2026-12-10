@@ -85,6 +85,11 @@ export default {
     if (quizCode) {
       return new Response(null, { status: 302, headers: { Location: "/tools/quiz-arena/?code=" + quizCode[1].toUpperCase() } });
     }
+    /* Shortest student link: schscomputerscience.com/ABCD. Room codes are upper-case letters and digits, and every real page path is lower-case, so these never collide with a page. */
+    const rootCode = path.match(/^\/([A-Z0-9]{4,8})\/?$/);
+    if (rootCode) {
+      return new Response(null, { status: 302, headers: { Location: "/tools/quiz-arena/?code=" + rootCode[1] } });
+    }
     const res = await env.ASSETS.fetch(req);
     /* pages always revalidate, so students never get a stale page after a change (their versioned scripts then load fresh too) */
     if ((res.headers.get("content-type") || "").indexOf("text/html") > -1) {
