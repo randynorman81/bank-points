@@ -493,7 +493,7 @@
             else if (idx === run.chosen) cls = ' wrong';
             else cls = ' dim';
           }
-          return '<button class="answer' + cls + '" data-act="solo-answer" data-choice="' + idx + '"' + (run.answered ? ' disabled' : '') + '>' +
+          return '<button class="answer c' + idx + cls + '" data-act="solo-answer" data-choice="' + idx + '"' + (run.answered ? ' disabled' : '') + '>' +
             '<span class="key">' + 'ABCDEF'[idx] + '</span><span>' + esc(c) + '</span></button>';
         }).join('') + '</div>' +
         (run.answered

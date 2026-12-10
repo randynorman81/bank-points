@@ -733,3 +733,168 @@ body[data-mode="solo"] {
   .opt { min-height: 62px; font-size: 14px; }
   .stage-card { padding: 18px 16px; }
 }
+
+/* =====================================================================
+   SHOWTIME: game-show look for the live question screens and the home
+   mode tiles. Each mode gets its own lit stage, colours and glow; the
+   answers become chunky 3D tiles with a shape each (triangle, diamond,
+   circle, square), like a TV quiz board.
+   ===================================================================== */
+
+/* --- home: each mode is a bold coloured game tile --- */
+.mode-card { background: linear-gradient(165deg, var(--mc) 0%, var(--mcd) 100%); border-color: var(--mcd); box-shadow: 0 6px 0 var(--mcd), 0 14px 26px rgba(20, 24, 60, 0.18); color: #fff; }
+.mode-card:hover { box-shadow: 0 9px 0 var(--mcd), 0 18px 30px rgba(20, 24, 60, 0.24); border-color: var(--mcd); }
+.mode-card::before { display: none; }
+.mode-card::after {
+  content: ''; position: absolute; right: -26px; bottom: -34px; width: 130px; height: 130px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 70%); pointer-events: none;
+}
+.mode-card h3 { color: #fff; font-size: 19px; }
+.mode-card p { color: rgba(255, 255, 255, 0.9); }
+.mode-card .emoji { background: rgba(255, 255, 255, 0.22); color: #fff; width: 48px; height: 48px; border-radius: 14px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.12); }
+.mode-card .tag { background: rgba(0, 0, 0, 0.28); color: #fff; }
+.mode-card[data-mode-card="gauntlet"] { --mc: #4f5bff; --mcd: #2a2fb8; }
+.mode-card[data-mode-card="crown"]    { --mc: #b8489f; --mcd: #6e1c5f; }
+.mode-card[data-mode-card="goldrush"] { --mc: #f0a020; --mcd: #a8600a; }
+.mode-card[data-mode-card="heist"]    { --mc: #1fb37a; --mcd: #0a6b47; }
+.mode-card[data-mode-card="relay"]    { --mc: #ff6a3d; --mcd: #a8301a; }
+.mode-card[data-mode-card="solo"]     { --mc: #1fbf8f; --mcd: #0a6650; }
+
+/* --- the lit stage, per mode --- */
+body[data-mode="gauntlet"] { --stage-a: #5b68ff; --stage-b: #1d2180; --stage-c: #080a2a; --glow: #8d9bff; --rays: rgba(140, 160, 255, 0.16); }
+body[data-mode="crown"]    { --stage-a: #c25ab4; --stage-b: #4e1450; --stage-c: #1a0719; --glow: #ffd862; --rays: rgba(255, 216, 98, 0.13); }
+body[data-mode="goldrush"] { --stage-a: #e0a52a; --stage-b: #43290a; --stage-c: #0d0903; --glow: #ffd45a; --rays: rgba(255, 220, 110, 0.14); }
+body[data-mode="heist"]    { --stage-a: #2f9e74; --stage-b: #0e2d23; --stage-c: #040f0b; --glow: #62ffa8; --rays: rgba(98, 255, 168, 0.12); }
+body[data-mode="relay"]    { --stage-a: #ff7040; --stage-b: #6e1c0c; --stage-c: #1c0502; --glow: #ffb34d; --rays: rgba(255, 170, 80, 0.14); }
+body[data-mode="solo"]     { --stage-a: #22c596; --stage-b: #0c5a48; --stage-c: #04251d; --glow: #a2ffe0; --rays: rgba(162, 255, 224, 0.13); }
+
+body[data-mode] #q-card,
+body[data-mode] .stage-card {
+  position: relative; isolation: isolate; overflow: hidden;
+  background: radial-gradient(ellipse 120% 85% at 50% -12%, var(--stage-a) 0%, var(--stage-b) 52%, var(--stage-c) 100%);
+  border: 4px solid rgba(255, 255, 255, 0.14);
+  border-radius: 26px;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.35), 0 26px 50px rgba(0, 0, 0, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+/* light rays behind the content */
+body[data-mode] #q-card::before,
+body[data-mode] .stage-card::before {
+  content: ''; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg at 50% -10%, var(--rays) 0deg 7deg, transparent 7deg 18deg);
+  opacity: 0.9;
+}
+/* the coloured banner strip along the top edge */
+body[data-mode] .stage-card::after,
+body[data-mode] #q-card::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; pointer-events: none;
+  background: linear-gradient(90deg, #ff4d6d, #ffd23f, #3ddc84, #3ea8ff, #b06bff);
+}
+
+@keyframes pop-in {
+  0% { transform: scale(0.7); opacity: 0; }
+  70% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.35), 0 0 36px 8px rgba(255, 255, 255, 0.45); }
+  50% { box-shadow: 0 0 0 12px rgba(255, 255, 255, 0.15), 0 0 56px 14px rgba(255, 255, 255, 0.6); }
+}
+
+/* text on the stage */
+body[data-mode] #q-card .q-head,
+body[data-mode] .stage-card .q-head {
+  color: rgba(255, 255, 255, 0.92); text-transform: uppercase; letter-spacing: 0.14em; font-size: 12px; font-weight: 800;
+}
+body[data-mode] #q-card .q-head .mono,
+body[data-mode] .stage-card .q-head .mono {
+  color: #fff; font-size: 15px; letter-spacing: 0.04em;
+  background: rgba(0, 0, 0, 0.3); padding: 4px 12px; border-radius: 99px; border: 2px solid rgba(255, 255, 255, 0.3);
+}
+body[data-mode] #q-card .prompt,
+body[data-mode] .stage-card .prompt-big,
+body[data-mode] .stage-card .prompt {
+  color: #fff; text-align: center; font-weight: 900; letter-spacing: -0.005em;
+  font-size: clamp(24px, 4.2vw, 40px); line-height: 1.16; margin: 12px auto 26px; max-width: 26ch;
+  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.32), 0 0 28px var(--glow);
+}
+body[data-mode] .stage-card .answered-note,
+body[data-mode] #q-card .answered-note { color: rgba(255, 255, 255, 0.85); text-align: center; }
+body[data-mode] .stage-card .help,
+body[data-mode] #q-card .help { color: rgba(255, 255, 255, 0.75); }
+
+/* timer: a glowing bar that turns hot near the end */
+body[data-mode] .timer-track { background: rgba(0, 0, 0, 0.35); height: 14px; border: 2px solid rgba(255, 255, 255, 0.2); margin: 12px 0 22px; }
+body[data-mode] .timer-fill { background: linear-gradient(90deg, #ffe066, #ffb020); box-shadow: 0 0 14px rgba(255, 210, 90, 0.8); }
+body[data-mode] .timer-fill.warn { background: linear-gradient(90deg, #ff8a5c, #ff2d55); box-shadow: 0 0 18px rgba(255, 60, 90, 0.95); }
+
+/* the answer tiles: 3D, glossy, one shape each */
+body[data-mode] .answer-grid,
+body[data-mode] .opts { gap: 14px; }
+body[data-mode] .answer,
+body[data-mode] .opt {
+  color: #fff; font-family: var(--display); font-weight: 900; letter-spacing: 0.01em;
+  border: 0; border-radius: 18px; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.28);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--oc) 68%, #fff) 0%, var(--oc) 46%, color-mix(in srgb, var(--oc) 82%, #000) 100%);
+  box-shadow: 0 9px 0 var(--ocd), 0 16px 24px rgba(0, 0, 0, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  min-height: 92px; font-size: clamp(17px, 2vw, 22px); padding: 16px 18px;
+}
+body[data-mode] .answer:hover:not(:disabled),
+body[data-mode] .opt:hover { transform: translateY(-3px); filter: brightness(1.07); }
+body[data-mode] .answer:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 3px 0 var(--ocd), inset 0 2px 0 rgba(255, 255, 255, 0.3); }
+body[data-mode] .answer .key,
+body[data-mode] .opt .key {
+  width: 46px; height: 46px; border-radius: 14px; font-size: 0;
+  background: rgba(0, 0, 0, 0.2); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+}
+body[data-mode] .answer .key::before,
+body[data-mode] .opt .key::before { font-size: 26px; line-height: 1; color: #fff; }
+.answer.c0 .key::before, .opt.c0 .key::before { content: '▲'; }
+.answer.c1 .key::before, .opt.c1 .key::before { content: '◆'; }
+.answer.c2 .key::before, .opt.c2 .key::before { content: '●'; }
+.answer.c3 .key::before, .opt.c3 .key::before { content: '■'; }
+.answer.c4 .key::before, .opt.c4 .key::before { content: '★'; }
+.answer.c5 .key::before, .opt.c5 .key::before { content: '✚'; }
+
+/* Kahoot-style board colours, so each answer is easy to find by colour and shape */
+body[data-mode] .answer.c0, body[data-mode] .opt.c0 { --oc: #e8394b; --ocd: #8f1624; }
+body[data-mode] .answer.c1, body[data-mode] .opt.c1 { --oc: #2f7ff0; --ocd: #17459a; }
+body[data-mode] .answer.c2, body[data-mode] .opt.c2 { --oc: #f5b20b; --ocd: #9c6b00; }
+body[data-mode] .answer.c3, body[data-mode] .opt.c3 { --oc: #1fa35a; --ocd: #0b6131; }
+body[data-mode] .answer.dim, body[data-mode] .opt.dim { --oc: #545b72; --ocd: #2a2e3d; opacity: 0.45; filter: saturate(0.3); }
+
+/* reveal: the right answer lights up and pops, the rest fade */
+body[data-mode] .answer.correct,
+body[data-mode] .opt.correct,
+body[data-mode] .opt.correct {
+  animation: glow-pulse 1.3s ease-in-out infinite, pop-in 0.45s cubic-bezier(0.2, 1.3, 0.4, 1);
+  outline: 0; transform: scale(1.04); z-index: 2;
+  box-shadow: 0 9px 0 var(--ocd), 0 0 0 6px #fff, 0 0 40px 10px rgba(255, 255, 255, 0.5);
+}
+body[data-mode] .answer.wrong {
+  outline: 0; filter: grayscale(0.35) brightness(0.85);
+  box-shadow: 0 4px 0 var(--ocd), 0 0 0 6px #ff3b4f;
+}
+body[data-mode] .opt .fill { background: rgba(255, 255, 255, 0.85); height: 8px; }
+body[data-mode] .opt .count { color: #fff; background: rgba(0, 0, 0, 0.25); padding: 2px 9px; border-radius: 99px; }
+
+/* the feedback card and host buttons read on a dark stage */
+body[data-mode] .stage-card .btn:not(.primary):not(.hot),
+body[data-mode] #q-card .btn:not(.primary):not(.hot) {
+  background: rgba(255, 255, 255, 0.12); color: #fff; border-color: rgba(255, 255, 255, 0.3); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+}
+body[data-mode] .stage-card .btn.primary,
+body[data-mode] #q-card .btn.primary { background: #ffd23f; color: #2a1a00; border-color: #b68a00; box-shadow: 0 5px 0 #b68a00; }
+body[data-mode] .stage-card .feedback,
+body[data-mode] #q-card .feedback { border-width: 3px; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.3); }
+body[data-mode] .stage-card .pts-pop,
+body[data-mode] #q-card .pts-pop { color: #ffd23f; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 0 16px rgba(255, 210, 63, 0.8); animation: pop-in 0.5s ease-out; display: inline-block; }
+
+/* small screens: keep the tiles big and tappable */
+@media (max-width: 640px) {
+  body[data-mode] .answer, body[data-mode] .opt { min-height: 84px; font-size: 17px; }
+  body[data-mode] #q-card, body[data-mode] .stage-card { border-radius: 20px; padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-mode] .answer.correct, body[data-mode] .opt.correct { animation: none; }
+}
