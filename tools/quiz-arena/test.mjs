@@ -230,6 +230,25 @@ eq(hr.me.banked, bag3 + bonus, "banking pays the bag plus 1.5% per push (2 pushe
 eq(hr.me.pushes, 0, "banking resets the push count");
 await host("roomEnd", { code });
 
+/* ==================== VAULT HEIST: time up auto-banks ==================== */
+console.log("\n== Vault Heist (time up) ==");
+created = await host("roomCreate", { room: { mode: "heist", questionsPerPlayer: 20, durationSec: 300 }, questions: DECK });
+code = created.code;
+const ht = await call({ action: "join", code, name: "Timer" });
+await host("roomStart", { code });
+let htState = await call({ action: "state", code, pid: ht.pid, token: ht.token });
+const htAns = await call({ action: "answer", code, pid: ht.pid, token: ht.token, choice: rightFor(htState.me.question.prompt) });
+const htBag = htAns.me.bag;
+check(htBag > 0 && htAns.me.deciding, "a bag is waiting to be banked when time runs out", htAns.me);
+const htDoc = docOf(code);
+htDoc.room.endsMs = Date.now() - 1000;
+mem.set("r:" + code, JSON.stringify(htDoc));
+htState = await call({ action: "state", code, pid: ht.pid, token: ht.token });
+eq(htState.room.status, "results", "the round ends when the time is up");
+eq(htState.me.bag, 0, "the unbanked bag is gone from the vault");
+eq(htState.me.banked, htBag, "the bag is banked automatically at time up");
+eq(htState.room.results.players[0].score, htBag, "final score includes the auto-banked bag");
+
 /* ==================== BOSS RAID ==================== */
 console.log("\n== Boss Raid (whole-class co-op) ==");
 created = await host("roomCreate", { room: { mode: "relay", hearts: 3, bossHp: 600 }, questions: DECK });

@@ -176,6 +176,18 @@ function selfPacedPick(room, p) {
   return { list: pool, idx: (p.qi || 0) % pool.length };
 }
 
+/* Moves a player's bag into their banked total, including the push bonus. Returns the amount banked. */
+function bankBag(p) {
+  const bonus = Math.round((p.bag || 0) * HEIST_PUSH_STEP * (p.pushes || 0));
+  const amount = (p.bag || 0) + bonus;
+  p.banked = (p.banked || 0) + amount;
+  p.score = p.banked;
+  p.bag = 0;
+  p.pushes = 0;
+  p.deciding = false;
+  return { amount, bonus };
+}
+
 function sortedPlayers(doc) {
   return Object.values(doc.players).sort((a, b) => {
     const sa = doc.room.mode === "heist" ? a.banked + a.bag * 0.001 : a.score;
@@ -464,6 +476,7 @@ function gradeSelfPaced(doc, p, chosen, now) {
 
 function finishResults(doc, won) {
   const room = doc.room;
+  if (room.mode === "heist") Object.values(doc.players).forEach((p) => { if (p.bag > 0 || p.deciding) bankBag(p); });
   const rows = sortedPlayers(doc).map((p, i) => ({
     rank: i + 1,
     name: p.name,
@@ -642,9 +655,22 @@ function playerFrom(body) {
   return { code, pid, token };
 }
 
+/* Vault Heist: when the round time is up, the round ends and every unbanked bag is banked. */
+async function expireHeistRound(code) {
+  const doc = await store().get("r:" + code, { type: "json" });
+  if (!doc || doc.room.mode !== "heist" || doc.room.status !== "live" || !doc.room.endsMs || Date.now() <= doc.room.endsMs) return;
+  await mutate(code, (d) => {
+    if (d.room.status !== "live" || !d.room.endsMs || Date.now() <= d.room.endsMs) return;
+    d.room.status = "results";
+    d.room.phase = "done";
+    d.room.results = finishResults(d);
+  });
+}
+
 async function stateAction(body) {
   const code = cleanCode(body.code);
   if (!CODE_RE.test(code)) return { exists: false, error: "Enter a room code." };
+  await expireHeistRound(code);
   const doc = await store().get("r:" + code, { type: "json" });
   if (!doc) return { exists: false };
   doc.room.questions = doc.room.questions || [];
@@ -693,13 +719,7 @@ async function bankAction(body) {
     if (p.token !== who.token) return { error: "Session mismatch. Rejoin the room." };
     if (doc.room.mode !== "heist") return { error: "This mode has no vault." };
     if (!p.deciding) return { error: "Nothing to bank yet." };
-    const bonus = Math.round((p.bag || 0) * HEIST_PUSH_STEP * (p.pushes || 0));
-    const amount = (p.bag || 0) + bonus;
-    p.banked = (p.banked || 0) + amount;
-    p.pushes = 0;
-    p.score = p.banked;
-    p.bag = 0;
-    p.deciding = false;
+    const { amount, bonus } = bankBag(p);
     p.qStartMs = Date.now();
     p.statusText = "Banked " + amount;
     p.lastAnswer = { qIndex: p.qi - 1, choice: -1, correct: true, pts: amount, tag: "Banked +" + amount + (bonus ? " (push bonus +" + bonus + ")" : "") };
