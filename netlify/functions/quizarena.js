@@ -153,7 +153,7 @@ function publicQuestion(room, list, idx) {
    how long the question is compared with the rest of the deck. */
 const HEIST_PUSH_STEP = 0.015;
 function questionRanks(all) {
-  const words = { easy: 1, medium: 2, hard: 3, "1": 1, "2": 2, "3": 3 };
+  const words = { easy: 1, medium: 2, difficult: 3, hard: 3, "very hard": 4, "1": 1, "2": 2, "3": 3, "4": 4 };
   const lens = all.map((q) => String(q.prompt || "").length + (q.choices || []).join(" ").length);
   const sorted = lens.slice().sort((a, b) => a - b);
   const t1 = sorted[Math.floor(sorted.length / 3)], t2 = sorted[Math.floor((2 * sorted.length) / 3)];
@@ -169,7 +169,7 @@ function questionRanks(all) {
 function selfPacedPick(room, p) {
   const all = room.questions || [];
   if (room.mode !== "heist" || !all.length) return { list: all, idx: (p.qi || 0) % Math.max(1, all.length) };
-  const target = Math.min(3, 1 + Math.floor((p.pushes || 0) / 2));
+  const target = Math.min(4, 1 + Math.floor((p.pushes || 0) / 2));
   const ranks = questionRanks(all);
   let pool = all.filter((_, i) => ranks[i] >= target);
   if (!pool.length) { const top = Math.max(...ranks); pool = all.filter((_, i) => ranks[i] === top); }
@@ -798,6 +798,41 @@ async function deckGet(body) {
   return { ok: true, deck };
 }
 
+/* Question banks: one per lesson (ist-1.1, apcsp-3.2, ...). Questions keep their order and their answer
+   position, so an edit is saved exactly as the teacher left it. */
+const BANK_MAX = 300;
+function bankId(v) { return String(v || "").replace(/[^A-Za-z0-9._-]/g, "").slice(0, 40); }
+function cleanBankQuestions(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const q of list.slice(0, BANK_MAX)) {
+    if (!q) continue;
+    const prompt = text(q.prompt, 600);
+    const choices = (Array.isArray(q.choices) ? q.choices : []).map((c) => text(c, 180)).filter(Boolean).slice(0, MAX_CHOICES);
+    if (!prompt || choices.length < 2) continue;
+    const answer = Math.round(Number(q.answer));
+    if (!(answer >= 0 && answer < choices.length)) continue;
+    out.push({ id: text(q.id, 24) || "b" + Math.random().toString(36).slice(2, 10), prompt, choices, answer,
+      topic: text(q.topic, 40) || "", explain: text(q.explain, 300),
+      difficulty: ["easy", "medium", "difficult", "very hard"].includes(q.difficulty) ? q.difficulty : "medium" });
+  }
+  return out;
+}
+async function bankGet(body) {
+  const id = bankId(body.id);
+  if (!id) return { error: "Pick a lesson." };
+  const bank = await store().get("b:" + id, { type: "json" });
+  return { ok: true, id, questions: bank ? bank.questions : [], concepts: bank ? bank.concepts : [] };
+}
+async function bankSave(body) {
+  const id = bankId(body.id);
+  if (!id) return { error: "Pick a lesson." };
+  const concepts = (Array.isArray(body.concepts) ? body.concepts : []).map((c) => text(c, 120)).filter(Boolean).slice(0, 30);
+  const questions = cleanBankQuestions(body.questions);
+  await store().setJSON("b:" + id, { id, concepts, questions, updated: Date.now() });
+  return { ok: true, id, count: questions.length };
+}
+
 async function deckList() {
   const list = (await store().get("decks", { type: "json" })) || [];
   return { ok: true, decks: list };
@@ -832,6 +867,10 @@ export default async (req) => {
     if (a === "push") return ok(await pushAction(body));
     if (a === "leave") return ok(await leaveAction(body));
     if (a === "deckList") { if (!isAdmin(body)) return ok({ error: "Invalid PIN" }); return ok(await deckList()); }
+    if (a === "bankGet" || a === "bankSave") {
+      if (!isAdmin(body)) return ok({ error: "Invalid PIN" });
+      return ok(a === "bankGet" ? await bankGet(body) : await bankSave(body));
+    }
     if (a === "hostQuestion") { if (!isAdmin(body)) return ok({ error: "Invalid PIN" }); return ok(await hostQuestion(body)); }
 
     if (HOST_ACTIONS[a] || a === "checkPin" || a === "deckSave" || a === "deckGet" || a === "deckDelete") {

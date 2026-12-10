@@ -160,7 +160,7 @@
   /* ==================== SETUP ==================== */
   function deckTabs() {
     var S = QA.S;
-    var tabs = [['starter', 'Starter decks'], ['paste', 'Paste / import'], ['manual', 'Add one'], ['saved', 'Saved decks']];
+    var tabs = [['starter', 'Starter decks'], ['bank', 'Course question banks'], ['paste', 'Paste / import'], ['manual', 'Add one'], ['saved', 'Saved decks']];
     return '<div class="tabs">' + tabs.map(function (t) {
       return '<button class="tab' + (S.tab === t[0] ? ' on' : '') + '" data-act="tab" data-tab="' + t[0] + '">' + t[1] + '</button>';
     }).join('') + '</div>';
@@ -168,6 +168,10 @@
 
   function deckPanel() {
     var S = QA.S;
+    if (S.tab === 'bank') {
+      return '<div class="stack"><p class="small muted">Every course, unit, and lesson has its own bank of questions, sorted from easy to very hard. Pick all of them, or just the ones you want.</p>' +
+        '<div><button class="btn primary" data-act="banks-open">Open course question banks →</button></div></div>';
+    }
     if (S.tab === 'starter') {
       return '<div class="deck-cards">' + window.QA_CONTENT.DECKS.map(function (d, i) {
         return '<button class="deck-card" data-act="pick-starter" data-idx="' + i + '">' +

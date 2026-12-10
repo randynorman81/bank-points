@@ -261,6 +261,21 @@ mem.set("r:" + code, JSON.stringify(grDoc));
 const grState = await call({ action: "state", code, pid: gr.pid, token: gr.token });
 eq(grState.room.status, "results", "gold rush ends when the time is up");
 
+/* ==================== QUESTION BANKS ==================== */
+console.log("\n== Question banks ==");
+const bankIn = [
+  { prompt: "Which is the largest heading?", choices: ["<h6>", "<h1>", "<big>"], answer: 1, difficulty: "very hard", explain: "h1 is the largest." },
+  { prompt: "2 + 2?", choices: ["4", "5"], answer: 0, difficulty: "easy" },
+];
+const bs = await host("bankSave", { id: "ist-1.1", concepts: ["Headings", "Lists"], questions: bankIn });
+check(bs.ok && bs.count === 2, "a lesson bank saves", bs);
+const bg = await host("bankGet", { id: "ist-1.1" });
+check(bg.ok && bg.questions.length === 2, "a lesson bank loads back", bg);
+eq(bg.questions[0].answer, 1, "the correct answer keeps its position (no reshuffle on save)");
+eq(bg.questions[0].difficulty, "very hard", "very hard is kept");
+eq(bg.concepts, ["Headings", "Lists"], "concepts are kept");
+eq((await call({ action: "bankGet", id: "ist-1.1" })).error, "Invalid PIN", "banks need the teacher PIN");
+
 /* ==================== BOSS RAID ==================== */
 console.log("\n== Boss Raid (whole-class co-op) ==");
 created = await host("roomCreate", { room: { mode: "relay", hearts: 3, bossHp: 600 }, questions: DECK });

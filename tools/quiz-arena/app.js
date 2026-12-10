@@ -47,6 +47,7 @@
     var v = S.view;
     if (v === 'home') return QA.renderHome();
     if (v === 'setup') return QA.renderSetup();
+    if (v === 'banks') return QA.renderBanks();
     if (v === 'join') return QA.renderJoin();
     if (v === 'live') { if (S.hostData) return QA.paintHost(); return QA.renderHome(); }
     if (v === 'play') { if (S.playerData) return QA.paintPlayer(); return QA.renderJoin(); }
