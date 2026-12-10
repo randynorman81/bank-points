@@ -4,6 +4,17 @@
 (function () {
   "use strict";
   try { if (window.top !== window.self) return; } catch (e) { return; }
+  var built = document.querySelector(".ch-top[data-ssr]");   /* the server built the header already: just load the script that wires the search and the "Now in" pill */
+  if (built) {
+    var wire = function () {
+      if (typeof renderHeader === "function") { renderHeader(); return; }
+      var s = document.createElement("script"); s.src = "/assets/nav.js?v=4";
+      s.onload = function () { if (typeof renderHeader === "function") renderHeader(); };
+      document.head.appendChild(s);
+    };
+    if (document.readyState === "complete") wire(); else window.addEventListener("load", wire);
+    return;
+  }
   if (document.getElementById("site-header-root") || document.querySelector(".ch-top")) return;
   var p = location.pathname.replace(/\.html$/, "");
   /* only the three course folders (notes, unit hubs, study guides, practice tests) */

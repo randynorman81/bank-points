@@ -26,6 +26,28 @@ import ecfinal from "../../netlify/functions/ecfinal.js";
 import gdoc from "./gdoc.js";
 import { runAwards } from "./awards.js";
 
+/* The site header, built here so it is in the page from the first byte (no script has to fetch scripts and styles before it shows). Same markup as renderHeader() in assets/nav.js. */
+const HDR_PAGES = [["home", "Home", "index.html", "\u{1F3E0}"], ["ist", "IST", "ist/index.html", "\u{1F310}"], ["apcsp", "AP CSP", "apcsp/index.html", "\u{1F40D}"], ["ec", "Embedded", "ec/index.html", "\u{1F50C}"],
+  ["games", "Games", "games/index.html", "\u{1F3AE}"], ["tools", "Tools", "class-tools/index.html", "\u{1F9F0}"], ["news", "News", "news/index.html", "\u{1F4F0}"], ["teachers", "Teachers", "teachers/index.html", "\u{1F6E1}\uFE0F"]];
+function siteHeader(path) {
+  const pth = path.replace(/\/index\.html$/, "/");
+  const sect = /^\/ist(\/|$)/.test(pth) ? "ist" : /^\/apcsp(\/|$)/.test(pth) ? "apcsp" : /^\/ec(\/|$)/.test(pth) ? "ec" : /^\/games(\/|$)/.test(pth) ? "games"
+    : /^\/class-tools(\/|$)/.test(pth) || /^\/tools\//.test(pth) ? "tools" : /^\/news(\/|$)/.test(pth) ? "news" : /^\/teachers(\/|$)/.test(pth) ? "teachers" : pth === "/" ? "home" : "";
+  const pills = HDR_PAGES.map((p) => '<a class="ch-p' + (p[0] === sect ? " on" : "") + '" href="/' + p[2] + '"><i>' + p[3] + "</i>" + p[1] + "</a>").join("");
+  return '<div class="ch-top" data-ssr="1"><div class="ch-in ch-bar"><a class="ch-logo" href="/index.html"><img src="/assets/logo.png" alt="Social Circle High School logo" width="34" height="44" style="height:44px;width:auto;max-width:60px"><span>Social Circle<small>Computer Science</small></span></a>'
+    + '<div class="ch-search search-box"><input id="site-search-input" placeholder="Search lessons, games, tools..." aria-label="Search the site" autocomplete="off"><span aria-hidden="true">&#128269;</span><div class="ch-res" id="site-search-results" hidden></div></div>'
+    + '<a class="ch-ask" href="/tools/ask/index.html">&#128172; Ask Mr. Norman</a></div>'
+    + '<nav class="ch-in ch-pills">' + pills + '<a class="ch-hunt" href="/tools/hunt/index.html" title="Find the golden chip, answer 3 timed questions, win 10 bank points"><i>&#11088;</i>Daily Hunt</a></nav></div>';
+}
+/* pages in the three course folders that were built with their own styles get the header at the top (same rules as assets/chrome.js) */
+function wantsTopHeader(path) {
+  const p = path.replace(/\.html$/, "");
+  if (!/^\/(ist|apcsp|ec)\//.test(p)) return false;
+  if (/(^|[\/-])(editor|game|games|grade|grader|teacher|dashboard|arena|play|quest|lab|report|admin|final-games|midterm-games|packet-quest|simulator)([\/-]|$)/.test(p)) return false;
+  if (/\/(python|arduino|tools|quiz)\//.test(p)) return false;
+  return true;
+}
+
 export default {
   async fetch(req) {
     const path = new URL(req.url).pathname;
@@ -72,8 +94,16 @@ export default {
         /* smooth page changes on every page: the old page stays up until the new one is fully built (the new home, course, Games, Tools, News and Teachers pages carry this themselves) */
         const own = /^\/(?:(?:ist|apcsp|ec|games|class-tools|news|teachers)\/?(?:index\.html)?|index\.html)?$/.test(path);
         try {
-          const rw = new HTMLRewriter().on("body", { element(el) { el.append((own ? "" : '<script src="/assets/chrome.js?v=1" defer></script>') + '<script src="/assets/hunt.js?v=5" defer></script>' + (own ? "" : '<span id="pageready"></span>'), { html: true }); } });
-          if (!own) rw.on("head", { element(el) { el.append('<style>@view-transition{navigation:auto}::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation:none!important}</style><link rel="expect" href="#pageready" blocking="render">', { html: true }); } });
+          const top = !own && (req.headers.get("Sec-Fetch-Dest") || "document") === "document";   /* not for pages shown inside another page */
+          const prepend = top && wantsTopHeader(path);
+          const hdr = siteHeader(path);
+          let placed = false;
+          const rw = new HTMLRewriter().on("body", { element(el) {
+            if (prepend) { el.prepend('<div id="site-header-root">' + hdr + "</div>", { html: true }); placed = true; }
+            el.append('<script src="/assets/chrome.js?v=2" defer></script>' + '<script src="/assets/hunt.js?v=5" defer></script>' + (own ? "" : '<span id="pageready"></span>'), { html: true });
+          } });
+          if (top) rw.on("#site-header-root", { element(el) { if (placed) el.remove(); else el.setInnerContent(hdr, { html: true }); } });   /* a page that already has its own header spot gets it filled in; the one we put at the top replaces it */
+          if (!own) rw.on("head", { element(el) { el.append('<style>@view-transition{navigation:auto}::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation:none!important}</style><link rel="expect" href="#pageready" blocking="render">' + (top ? '<link id="ch-css" rel="stylesheet" href="/assets/site-header.css?v=2"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media=\'all\'">' : ""), { html: true }); } });
           return rw.transform(out);
         } catch (e) { return out; }
       }
