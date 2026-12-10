@@ -14,7 +14,7 @@
     goldrush: { name: 'Gold Rush', icon: 'coins', tag: 'live', tagText: 'Live · speed', pace: 'self',
       blurb: 'Your own pace, your own questions. Wrong answers cost gold and reset your streak.' },
     heist: { name: 'Vault Heist', icon: 'key', tag: 'risk', tagText: 'Live · risk', pace: 'self',
-      blurb: 'Every correct answer fills your bag. Bank it, or push your luck for more.' },
+      blurb: 'Every correct answer fills your bag. Bank it to keep it, or push for a bonus of 1.5% per push. Each push brings harder questions, and a miss loses the bag.' },
     relay: { name: 'Boss Raid', icon: 'flame', tag: 'coop', tagText: 'Live · class co-op', pace: 'self',
       blurb: 'The whole class chips away at one boss. Every correct answer is a hit; misses cost hearts.' },
     solo: { name: 'Solo Run', icon: 'map', tag: 'solo', tagText: 'Individual route', pace: 'solo',

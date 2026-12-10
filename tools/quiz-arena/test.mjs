@@ -203,6 +203,33 @@ await host("roomEnd", { code });
 st = await call({ action: "state", code, pid: h.pid, token: h.token });
 eq(st.room.results.players[0].score, h1.me.bag, "final score counts only banked gold");
 
+/* ==================== VAULT HEIST: push bonus and harder questions ==================== */
+console.log("\n== Vault Heist (push bonus) ==");
+created = await host("roomCreate", { room: { mode: "heist", questionsPerPlayer: 20, durationSec: 300 }, questions: DECK });
+code = created.code;
+const hq = await call({ action: "join", code, name: "Pusher" });
+await host("roomStart", { code });
+const rightFor = (prompt) => docOf(code).room.questions.find((q) => q.prompt === prompt).answer;
+let hs = await call({ action: "state", code, pid: hq.pid, token: hq.token });
+let hPrompt = hs.me.question.prompt;
+let hr = await call({ action: "answer", code, pid: hq.pid, token: hq.token, choice: rightFor(hPrompt) });
+const bag1 = hr.me.bag;
+hr = await call({ action: "push", code, pid: hq.pid, token: hq.token });
+eq(hr.me.pushes, 1, "one push is counted");
+hPrompt = hr.me.question.prompt;
+hr = await call({ action: "answer", code, pid: hq.pid, token: hq.token, choice: rightFor(hPrompt) });
+hr = await call({ action: "push", code, pid: hq.pid, token: hq.token });
+eq(hr.me.pushes, 2, "a second push in a row is counted");
+hPrompt = hr.me.question.prompt;
+hr = await call({ action: "answer", code, pid: hq.pid, token: hq.token, choice: rightFor(hPrompt) });
+const bag3 = hr.me.bag;
+check(bag3 > bag1, "the bag keeps growing across pushed questions", [bag1, bag3]);
+const bonus = Math.round(bag3 * 0.015 * 2);
+hr = await call({ action: "bank", code, pid: hq.pid, token: hq.token });
+eq(hr.me.banked, bag3 + bonus, "banking pays the bag plus 1.5% per push (2 pushes = 3%)");
+eq(hr.me.pushes, 0, "banking resets the push count");
+await host("roomEnd", { code });
+
 /* ==================== BOSS RAID ==================== */
 console.log("\n== Boss Raid (whole-class co-op) ==");
 created = await host("roomCreate", { room: { mode: "relay", hearts: 3, bossHp: 600 }, questions: DECK });

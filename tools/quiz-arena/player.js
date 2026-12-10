@@ -202,10 +202,10 @@
         '<div class="dial">' + QA.icon('gem', 30) + '</div>' +
         '<div class="small muted" style="font-weight:700">The bag is yours… for now</div>' +
         '<div class="bag">' + QA.fmt(me.bag) + '</div>' +
-        '<div class="small muted">Bank it, or take the next question and risk the lot.</div>' +
+        '<div class="small muted">' + (me.pushes ? 'Push bonus so far: +' + Math.round(me.pushes * 15) / 10 + '%. Harder questions now.' : 'Bank it to keep it, or push for a bonus and harder questions.') + '</div>' +
         '<div class="choices">' +
           '<button class="btn primary lg" data-act="bank">' + QA.icon('bank', 18) + 'Bank it</button>' +
-          '<button class="btn hot lg" data-act="push">' + QA.icon('bolt', 18) + 'Push my luck</button>' +
+          '<button class="btn hot lg" data-act="push">' + QA.icon('bolt', 18) + 'Push my luck (+' + (Math.round(((me.pushes || 0) + 1) * 15) / 10) + '%)</button>' +
         '</div></div>' +
         '<div class="card tight" style="margin-top:14px"><div class="panel-title">' + QA.icon('trophy', 16) + 'Leaderboard</div>' + board(players, me.pid) + '</div>';
       shell(top + body);

@@ -147,6 +147,35 @@ function publicQuestion(room, list, idx) {
   return { id: q.id, prompt: q.prompt, choices: q.choices, topic: q.topic, difficulty: q.difficulty };
 }
 
+/* Vault Heist: every push adds 1.5% to the bank payout (per consecutive push), and each push
+   moves the player to a harder pool of questions. Difficulty comes from the question's
+   difficulty field (easy / medium / hard, or 1 / 2 / 3) when a teacher set it, otherwise from
+   how long the question is compared with the rest of the deck. */
+const HEIST_PUSH_STEP = 0.015;
+function questionRanks(all) {
+  const words = { easy: 1, medium: 2, hard: 3, "1": 1, "2": 2, "3": 3 };
+  const lens = all.map((q) => String(q.prompt || "").length + (q.choices || []).join(" ").length);
+  const sorted = lens.slice().sort((a, b) => a - b);
+  const t1 = sorted[Math.floor(sorted.length / 3)], t2 = sorted[Math.floor((2 * sorted.length) / 3)];
+  return all.map((q, i) => {
+    const w = words[String(q.difficulty || "").trim().toLowerCase()];
+    if (w) return w;
+    if (t2 > t1 && lens[i] >= t2) return 3;
+    if (lens[i] > t1) return 2;
+    return 1;
+  });
+}
+/* the question a self-paced player sees next, and the list it came from (grading uses the same pick) */
+function selfPacedPick(room, p) {
+  const all = room.questions || [];
+  if (room.mode !== "heist" || !all.length) return { list: all, idx: (p.qi || 0) % Math.max(1, all.length) };
+  const target = Math.min(3, 1 + Math.floor((p.pushes || 0) / 2));
+  const ranks = questionRanks(all);
+  let pool = all.filter((_, i) => ranks[i] >= target);
+  if (!pool.length) { const top = Math.max(...ranks); pool = all.filter((_, i) => ranks[i] === top); }
+  return { list: pool, idx: (p.qi || 0) % pool.length };
+}
+
 function sortedPlayers(doc) {
   return Object.values(doc.players).sort((a, b) => {
     const sa = doc.room.mode === "heist" ? a.banked + a.bag * 0.001 : a.score;
@@ -174,7 +203,8 @@ function playerView(doc, p) {
       answered = p.answeredQ === room.qIndex;
       question = publicQuestion(room, room.questions, room.qIndex);
     } else if (!p.finishMs && !p.deciding) {
-      question = publicQuestion(room, room.questions, p.qi % Math.max(1, room.questions.length));
+      const pick = selfPacedPick(room, p);
+      question = publicQuestion(room, pick.list, pick.idx);
     }
   }
   if (hostPaced && room.status === "live" && room.phase === "reveal") {
@@ -194,6 +224,7 @@ function playerView(doc, p) {
     bag: p.bag,
     banked: p.banked,
     deciding: !!p.deciding,
+    pushes: p.pushes || 0,
     damage: p.damage,
     qi: p.qi,
     answered,
@@ -320,8 +351,9 @@ function gradeSelfPaced(doc, p, chosen, now) {
   if (room.endsMs && now > room.endsMs + 1500) return { error: "Time is up." };
   if (p.finishMs) return { error: "You already finished." };
   if (p.deciding) return { error: "Bank or push your bag first." };
-  const idx = p.qi % Math.max(1, room.questions.length);
-  const q = room.questions[idx];
+  const pick = selfPacedPick(room, p);
+  const idx = pick.idx;
+  const q = pick.list[idx];
   if (!q) return { error: "No question available." };
 
   const started = p.qStartMs || room.startedMs || now;
@@ -370,6 +402,7 @@ function gradeSelfPaced(doc, p, chosen, now) {
     } else {
       const lost = p.bag || 0;
       p.bag = 0;
+      p.pushes = 0;
       p.streak = 0;
       p.wrong = (p.wrong || 0) + 1;
       p.deciding = false;
@@ -660,14 +693,16 @@ async function bankAction(body) {
     if (p.token !== who.token) return { error: "Session mismatch. Rejoin the room." };
     if (doc.room.mode !== "heist") return { error: "This mode has no vault." };
     if (!p.deciding) return { error: "Nothing to bank yet." };
-    const amount = p.bag || 0;
+    const bonus = Math.round((p.bag || 0) * HEIST_PUSH_STEP * (p.pushes || 0));
+    const amount = (p.bag || 0) + bonus;
     p.banked = (p.banked || 0) + amount;
+    p.pushes = 0;
     p.score = p.banked;
     p.bag = 0;
     p.deciding = false;
     p.qStartMs = Date.now();
     p.statusText = "Banked " + amount;
-    p.lastAnswer = { qIndex: p.qi - 1, choice: -1, correct: true, pts: amount, tag: "Banked +" + amount };
+    p.lastAnswer = { qIndex: p.qi - 1, choice: -1, correct: true, pts: amount, tag: "Banked +" + amount + (bonus ? " (push bonus +" + bonus + ")" : "") };
     pstate = playerView(doc, p);
   });
   if (res.error) return res;
@@ -685,8 +720,9 @@ async function pushAction(body) {
     if (doc.room.mode !== "heist") return { error: "This mode has no vault." };
     if (!p.deciding) return { error: "Nothing to push yet." };
     p.deciding = false;
+    p.pushes = (p.pushes || 0) + 1;
     p.qStartMs = Date.now();
-    p.statusText = "Pushing: " + p.bag + " at risk";
+    p.statusText = "Pushing: " + p.bag + " at risk, +" + Math.round(p.pushes * HEIST_PUSH_STEP * 1000) / 10 + "% bonus";
     pstate = playerView(doc, p);
   });
   if (res.error) return res;
