@@ -297,9 +297,9 @@ function renderHeader(opts) {
   }
   const path = location.pathname.replace(/\/index\.html$/, "/");
   const sect = /^\/ist(\/|$)/.test(path) ? "ist" : /^\/apcsp(\/|$)/.test(path) ? "apcsp" : /^\/ec(\/|$)/.test(path) ? "ec" : /^\/games(\/|$)/.test(path) ? "games"
-    : /^\/class-tools(\/|$)/.test(path) || /^\/tools\//.test(path) ? "tools" : /^\/news(\/|$)/.test(path) ? "news" : /^\/teachers(\/|$)/.test(path) ? "teachers" : path === "/" ? "home" : "";
+    : /^\/class-tools(\/|$)/.test(path) || /^\/tools\//.test(path) ? "tools" : /^\/videos(\/|$)/.test(path) ? "videos" : /^\/news(\/|$)/.test(path) ? "news" : /^\/teachers(\/|$)/.test(path) ? "teachers" : path === "/" ? "home" : "";
   const P = [["home", "Home", "index.html", "\u{1F3E0}"], ["ist", "IST", "ist/index.html", "\u{1F310}"], ["apcsp", "AP CSP", "apcsp/index.html", "\u{1F40D}"], ["ec", "Embedded", "ec/index.html", "\u{1F50C}"],
-    ["games", "Games", "games/index.html", "\u{1F3AE}"], ["tools", "Tools", "class-tools/index.html", "\u{1F9F0}"], ["news", "News", "news/index.html", "\u{1F4F0}"], ["teachers", "Teachers", "teachers/index.html", "\u{1F6E1}\uFE0F"]];
+    ["games", "Games", "games/index.html", "\u{1F3AE}"], ["tools", "Tools", "class-tools/index.html", "\u{1F9F0}"], ["videos", "Videos", "videos/index.html", "\u{1F3AC}"], ["news", "News", "news/index.html", "\u{1F4F0}"], ["teachers", "Teachers", "teachers/index.html", "\u{1F6E1}\uFE0F"]];
   if (root.querySelector(".ch-top[data-ssr]")) { setupSiteSearch(root); renderLessonBanner(sect); return; }   /* the server already built this header: just wire the search and the "Now in" pill */
   root.innerHTML = `
     <div class="ch-top">
