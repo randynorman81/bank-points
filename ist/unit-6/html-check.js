@@ -833,6 +833,20 @@ r("Uses display: inline-block at least 2 times", function (c) { return TESTS["v-
   function openTags(src) { var p = parse(String(src || "")); return { open: p.open, raw: p.openRaw }; }
   // Builds what the preview shows: swaps <link href="style.css"> for the student's CSS file, and adds a tiny
   // starter style (page margins + text that always wraps) BEFORE their own styles so theirs still win.
+  // Bootstrap's own JavaScript (navbar menu button, dropdowns, collapse, modals, carousels) must work in the preview. Student scripts and inline
+  // event handlers never run: only a <script src> that points at the Bootstrap (or its Popper) file on a public CDN is kept.
+  var BS_JS = /^https:\/\/(?:cdn\.jsdelivr\.net\/npm\/(?:bootstrap@[^\/]+\/dist\/js\/|@popperjs\/core@[^\/]+\/dist\/umd\/)|cdnjs\.cloudflare\.com\/ajax\/libs\/(?:twitter-bootstrap|popper\.js)\/|(?:stackpath|maxcdn)\.bootstrapcdn\.com\/bootstrap\/[^\/]+\/js\/|unpkg\.com\/(?:bootstrap@[^\/]+\/dist\/js\/|@popperjs\/core@))[^"'\s>]*\.js(?:\?[^"'\s>]*)?$/i;
+  function safeScripts(html) {
+    html = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, function (all, at, body) {
+      var m = /\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(at), src = m ? (m[1] || m[2] || m[3] || "") : "";
+      return src && !body.trim() && BS_JS.test(src) ? all : "";
+    });
+    html = html.replace(/<script\b(?:(?!<\/script)[\s\S])*$/i, "");   // an unfinished <script> would swallow the rest of the page
+    html = html.replace(/(<[a-zA-Z][^>]*?)\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "$1");
+    html = html.replace(/(\bhref\s*=\s*["']?)\s*javascript:[^"'>\s]*/gi, "$1#");
+    return html;
+  }
+  function needsScripts(html) { return /<script\b[^>]*\bsrc\s*=/i.test(safeScripts(String(html || ""))); }
   var BASE_STYLE = "<style id=\"__base\">html{overflow-wrap:anywhere;word-wrap:break-word}body{margin:0;padding:16px 20px}</style>";
   function previewDoc(html, css) {
     html = String(html || ""); css = String(css || "");
@@ -841,6 +855,7 @@ r("Uses display: inline-block at least 2 times", function (c) { return TESTS["v-
       if (!styleBroken(at)) return all;
       return "<" + tg + at.replace(/(^|[\s"'])style\s*=\s*(?:"data:[^"\n]*"|"[^"<]*"|'[^'<]*'|[^\s"'>]*)/ig, "$1") + ">";
     });
+    html = safeScripts(html);
     if (css.trim()) html = html.replace(/<link\b[^>]*\bhref\s*=\s*["']?style\.css["']?[^>]*>/i, function () { return "<style>" + css.replace(/<\/style/gi, "<\\/style") + "</style>"; });
     if (/<head\b[^>]*>/i.test(html)) return html.replace(/<head\b[^>]*>/i, function (m) { return m + BASE_STYLE; });
     return BASE_STYLE + html;
@@ -856,6 +871,6 @@ r("Uses display: inline-block at least 2 times", function (c) { return TESTS["v-
     return c;
   }
   var CHARS = { emojis: emojisIn, symbols: symbolsIn, has: hasChar, startsWith: function (s) { return STARTCH_RE.test(String(s).trim()); }, distinct: distinctOf, words: realWords };
-  var API = { chars: CHARS, context: context, TESTS: TESTS, REVIEW_MIN: REVIEW_MIN, quality: function (src) { return quality(analyze(String(src || ""))); }, analyze: analyze, check: check, openTags: openTags, previewDoc: previewDoc, VOID: VOID, NAMED: NAMED, LESSONS: LESSONS, ORDER: ORDER, TOTAL_POINTS: TOTAL_POINTS };
+  var API = { needsScripts: needsScripts, chars: CHARS, context: context, TESTS: TESTS, REVIEW_MIN: REVIEW_MIN, quality: function (src) { return quality(analyze(String(src || ""))); }, analyze: analyze, check: check, openTags: openTags, previewDoc: previewDoc, VOID: VOID, NAMED: NAMED, LESSONS: LESSONS, ORDER: ORDER, TOTAL_POINTS: TOTAL_POINTS };
   root.HTMLCheck = API; if (typeof module !== "undefined" && module.exports) module.exports = API;
 })(typeof window !== "undefined" ? window : globalThis);

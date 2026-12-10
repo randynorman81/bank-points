@@ -538,7 +538,7 @@ if (SANDBOX) {
   /* sandbox only: the preview may show pictures added in this page (blob links). Scripts stay blocked: no allow-scripts. */
   $("prev").setAttribute("sandbox", "allow-same-origin allow-popups allow-popups-to-escape-sandbox");
   $("imgNote").innerHTML = "Pictures you add here stay on this page until you close or reload it. Nothing is saved or uploaded. Click <b>Copy URL</b>, then type your own img tag and paste the URL as its src.";
-  var sbn = document.createElement("span"); sbn.className = "status"; sbn.style.fontWeight = "600"; sbn.textContent = "Sandbox: practice here. Nothing is graded or turned in. For an assignment, use the Assignment button on its lesson page.";
+  var sbn = document.createElement("span"); sbn.className = "status"; sbn.style.fontWeight = "600"; sbn.textContent = "Sandbox: practice here. Nothing is graded or turned in.";
   document.querySelector(".top .brand").insertAdjacentElement("afterend", sbn);
 }
 /* The list shows only lessons the student has already started (saved on this computer or in the cloud),
@@ -883,7 +883,33 @@ function setFrame(f, html) {
   try { var u = URL.createObjectURL(new Blob([html], { type: "text/html" })), old = f._u; f.contentWindow.location.replace(u); f._u = u; if (old) setTimeout(function () { URL.revokeObjectURL(old); }, 5000); }
   catch (e) { f.srcdoc = html; }
 }
-function renderPreview() { var h0 = getHtml(); updateTab(h0); setFrame($("prev"), H.previewDoc(h0, getCss())); }
+/* Bootstrap's JavaScript (navbar menu button, dropdowns, modals) runs in the preview. Scripts are allowed only when the page links Bootstrap's own file, in a frame with no access to this page; pictures added in the sandbox are inlined because that frame cannot read this page's blob links. */
+var dataUrls = {};
+function inlineBlobs(doc, done) {
+  var urls = (doc.match(/blob:[^"'\s)<>]+/g) || []).filter(function (u, i, a) { return a.indexOf(u) === i; }), left = urls.length;
+  if (!left) return done(doc);
+  urls.forEach(function (u) {
+    if (dataUrls[u]) { if (!--left) fin(); return; }
+    fetch(u).then(function (r) { return r.blob(); }).then(function (b) { var fr = new FileReader(); fr.onload = function () { dataUrls[u] = fr.result; if (!--left) fin(); }; fr.readAsDataURL(b); }).catch(function () { dataUrls[u] = u; if (!--left) fin(); });
+  });
+  function fin() { done(doc.replace(/blob:[^"'\s)<>]+/g, function (u) { return dataUrls[u] || u; })); }
+}
+var renderSeq = 0;
+/* a frame keeps the sandbox rules it was created with, so when the rules change the preview gets a fresh frame */
+function frameWith(rules) {
+  var f = $("prev"); if (f.getAttribute("sandbox") === rules) return f;
+  var n = f.cloneNode(false); n.setAttribute("sandbox", rules); n.removeAttribute("src"); n.removeAttribute("srcdoc");
+  f.parentNode.replaceChild(n, f); return n;
+}
+function renderPreview() {
+  var h0 = getHtml(), doc = H.previewDoc(h0, getCss()), seq = ++renderSeq; updateTab(h0);
+  if (H.needsScripts && H.needsScripts(h0)) {
+    var f = frameWith("allow-scripts allow-popups allow-popups-to-escape-sandbox");
+    inlineBlobs(doc, function (d) { if (seq === renderSeq) setFrame($("prev"), d); });
+  } else {
+    setFrame(frameWith(SANDBOX ? "allow-same-origin allow-popups allow-popups-to-escape-sandbox" : "allow-popups allow-popups-to-escape-sandbox"), doc);
+  }
+}
 function saveNow(show) {
   S.buf[S.file] = ta.value; saveAct();
   lsSet("u7:code:" + S.lesson, S.buf.html); lsSet("u7:css:" + S.lesson, S.buf.css); if (!SANDBOX) lsSet("u7:lesson", S.lesson);
@@ -1741,7 +1767,7 @@ function openInTab() {
   var doc = H.previewDoc(getHtml(), getCss()), base = '<base href="' + location.origin + '/" target="_top">';   /* a link with no target replaces this tab; target="_blank" still opens another */
   doc = /<head\b[^>]*>/i.test(doc) ? doc.replace(/<head\b[^>]*>/i, function (m) { return m + base; }) : base + doc;
   var tm = new RegExp("<title[^>]*>([^]*?)</title>", "i").exec(getHtml()), title = tm ? tm[1].replace(/<[^>]*>/g, "").trim() : "";
-  var wrap = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(title || "(no title yet)") + '</title>' + (pageIcon(getHtml()) ? '<link rel="icon" href="' + esc(pageIcon(getHtml())) + '">' : '') + '<style>html,body{margin:0;height:100%;background:#fff}iframe{border:0;width:100%;height:100%;display:block}</style></head><body><iframe sandbox="allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" srcdoc="' + doc.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '"></iframe></body></html>';
+  var wrap = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(title || "(no title yet)") + '</title>' + (pageIcon(getHtml()) ? '<link rel="icon" href="' + esc(pageIcon(getHtml())) + '">' : '') + '<style>html,body{margin:0;height:100%;background:#fff}iframe{border:0;width:100%;height:100%;display:block}</style></head><body><iframe sandbox="allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation' + (H.needsScripts && H.needsScripts(getHtml()) ? ' allow-scripts' : '') + '" srcdoc="' + doc.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '"></iframe></body></html>';
   var url = URL.createObjectURL(new Blob([wrap], { type: "text/html" })), w = window.open(url, "_blank");
   if (!w) toast("Your browser blocked the new tab. Allow pop-ups for this site and try again.");
   setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
