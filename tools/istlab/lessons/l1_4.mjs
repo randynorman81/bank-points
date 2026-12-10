@@ -345,6 +345,12 @@ export default {
       "ph": "One word",
       "why": "Metadata is data about data."
      }
+    ],
+    "links": [
+     {
+      "label": "Open the 8 case files",
+      "href": "../unit-1/caught-by-their-data.html"
+     }
     ]
    },
    {
@@ -384,6 +390,12 @@ export default {
        "Missing data cannot be used as evidence"
       ],
       "why": "A gap in the records can be just as telling as a record."
+     }
+    ],
+    "links": [
+     {
+      "label": "Open the 8 case files",
+      "href": "../unit-1/caught-by-their-data.html"
      }
     ]
    },
@@ -434,6 +446,12 @@ export default {
       ],
       "need": 3,
       "why": "A strong answer gives one helpful use and one harmful use of the same data."
+     }
+    ],
+    "links": [
+     {
+      "label": "Open the 8 case files",
+      "href": "../unit-1/caught-by-their-data.html"
      }
     ]
    }

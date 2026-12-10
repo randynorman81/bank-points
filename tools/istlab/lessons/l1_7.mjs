@@ -359,6 +359,12 @@ export default {
       ],
       "why": "Using the whole track is the opposite of a short clip."
      }
+    ],
+    "links": [
+     {
+      "label": "Open the 1.7 case file",
+      "href": "../unit-1/copyright-case-file.html"
+     }
     ]
    },
    {
@@ -398,6 +404,12 @@ export default {
        "Credit the site and ignore the terms"
       ],
       "why": "Royalty-free usually means you pay once instead of every time."
+     }
+    ],
+    "links": [
+     {
+      "label": "Open the 1.7 case file",
+      "href": "../unit-1/copyright-case-file.html"
      }
     ]
    },
@@ -439,6 +451,12 @@ export default {
       ],
       "need": 3,
       "why": "A strong answer weighs two factors and offers a safer path such as permission or CC-licensed material."
+     }
+    ],
+    "links": [
+     {
+      "label": "Open the 1.7 case file",
+      "href": "../unit-1/copyright-case-file.html"
      }
     ]
    }
