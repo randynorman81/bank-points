@@ -9,7 +9,7 @@ def css(p, pill, now, hunt):
     return (
     "%(t)s{display:flex;align-items:center;flex-wrap:wrap;column-gap:26px;padding:0 clamp(16px,3vw,56px)}"
     "%(t)s .%(p)sin{display:contents}"
-    "%(t)s .%(p)slogo{order:0;font-size:17px;margin:0 6px 0 0}%(t)s .%(p)slogo img{height:40px}"
+    "%(t)s .%(p)slogo{order:0;font-size:20px;margin:0 6px 0 0}%(t)s .%(p)slogo img{height:44px}"
     "%(t)s %(pill)s{order:1;padding:8px 2px 9px}"
     "%(t)s .%(p)ssearch{order:2;flex:none;min-width:0;max-width:none;margin:0 auto 0 -6px;position:relative}"
     "%(t)s .%(p)ssearch input{display:none}"
