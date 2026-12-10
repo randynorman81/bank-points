@@ -292,7 +292,7 @@ function renderHeader(opts) {
   if (!root) return;
 
   if (!document.getElementById("ch-css")) {
-    const l = document.createElement("link"); l.id = "ch-css"; l.rel = "stylesheet"; l.href = NAV_ROOT + "assets/site-header.css?v=4"; root.style.visibility = "hidden"; const show = function () { root.style.visibility = ""; }; l.onload = show; l.onerror = show; setTimeout(show, 1500); document.head.appendChild(l);
+    const l = document.createElement("link"); l.id = "ch-css"; l.rel = "stylesheet"; l.href = NAV_ROOT + "assets/site-header.css?v=5"; root.style.visibility = "hidden"; const show = function () { root.style.visibility = ""; }; l.onload = show; l.onerror = show; setTimeout(show, 1500); document.head.appendChild(l);
     if (!/Plus\+Jakarta/.test(document.head.innerHTML)) { const f = document.createElement("link"); f.rel = "stylesheet"; f.href = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"; document.head.appendChild(f); }
   }
   const path = location.pathname.replace(/\/index\.html$/, "/");
@@ -303,7 +303,7 @@ function renderHeader(opts) {
   root.innerHTML = `
     <div class="ch-top">
       <div class="ch-in ch-bar">
-        <a class="ch-logo" href="${NAV_ROOT}index.html"><img src="${LOGO_SRC}" alt="${escapeHtmlNav(SCHOOL_NAME)} logo" width="34" height="44" style="height:44px;width:auto;max-width:60px"><span>Social Circle<small>Computer Science</small></span></a>
+        <a class="ch-logo" href="${NAV_ROOT}index.html"><img src="${LOGO_SRC}" alt="${escapeHtmlNav(SCHOOL_NAME)} logo" width="23" height="30" style="height:30px;width:auto;max-width:60px"><span>Social Circle<small>Computer Science</small></span></a>
         <div class="ch-search search-box"><input id="site-search-input" placeholder="Search lessons, games, tools..." aria-label="Search the site" autocomplete="off"><span aria-hidden="true">&#128269;</span><div class="ch-res" id="site-search-results" hidden></div></div>
         <a class="ch-ask" href="${NAV_ROOT}tools/ask/index.html">&#128172; Ask Mr. Norman</a>
       </div>
