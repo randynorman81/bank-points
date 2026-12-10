@@ -100,7 +100,7 @@ export default {
           let placed = false;
           const rw = new HTMLRewriter().on("body", { element(el) {
             if (prepend) { el.prepend('<div id="site-header-root">' + hdr + "</div>", { html: true }); placed = true; }
-            el.append('<script src="/assets/chrome.js?v=2" defer></script>' + '<script src="/assets/hunt.js?v=5" defer></script>' + (own ? "" : '<span id="pageready"></span>'), { html: true });
+            el.append((own ? "" : '<script src="/assets/chrome.js?v=2" defer></script>') + '<script src="/assets/hunt.js?v=5" defer></script>' + (own ? "" : '<span id="pageready"></span>'), { html: true });
           } });
           if (top) rw.on("#site-header-root", { element(el) { if (placed) el.remove(); else el.setInnerContent(hdr, { html: true }); } });   /* a page that already has its own header spot gets it filled in; the one we put at the top replaces it */
           if (!own) rw.on("head", { element(el) { el.append('<style>@view-transition{navigation:auto}::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation:none!important}</style><link rel="expect" href="#pageready" blocking="render">' + (top ? '<link id="ch-css" rel="stylesheet" href="/assets/site-header.css?v=2"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media=\'all\'">' : ""), { html: true }); } });
