@@ -16,7 +16,7 @@
     var root = document.createElement("div"); root.id = "site-header-root";
     document.body.insertBefore(root, document.body.firstChild);
     if (typeof renderHeader === "function") { renderHeader(); return; }
-    var s = document.createElement("script"); s.src = "/assets/nav.js?v=2";
+    var s = document.createElement("script"); s.src = "/assets/nav.js?v=3";
     s.onload = function () { if (typeof renderHeader === "function") renderHeader(); };
     document.head.appendChild(s);
   }
