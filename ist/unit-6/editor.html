@@ -541,11 +541,20 @@ if (SANDBOX) {
   $("imgNote").innerHTML = "Pictures you add here stay on this page until you close or reload it. Nothing is saved or uploaded. Click <b>Copy URL</b>, then type your own img tag and paste the URL as its src.";
   var sbn = document.createElement("span"); sbn.className = "status"; sbn.style.fontWeight = "600"; sbn.textContent = "Sandbox: practice here. Nothing is graded or turned in.";
   document.querySelector(".top .brand").insertAdjacentElement("afterend", sbn);
-  /* Colors and Images sit in the middle of the page, right above the "Your website" heading, and move with that column when it is resized */
+  /* Colors and Images stay on the top row, centered over the vertical line between the code and the website, and follow it when it is dragged */
   var sbt = document.createElement("div"); sbt.id = "sbTools";
-  sbt.style.cssText = "display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--rule)";
+  sbt.style.cssText = "display:flex;align-items:center;gap:8px;z-index:5";
   sbt.appendChild($("linkColors")); sbt.appendChild($("btnChecks"));
-  $("panePrev").insertBefore(sbt, $("panePrev").firstChild);
+  var topBar = document.querySelector(".top"); topBar.style.position = "relative"; topBar.appendChild(sbt);
+  var placeTools = function () {
+    var sp = $("split");
+    if (!sp || sp.offsetParent === null) { sbt.style.position = "static"; sbt.style.transform = ""; return; }
+    var r = sp.getBoundingClientRect(), t = topBar.getBoundingClientRect();
+    sbt.style.position = "absolute"; sbt.style.top = "50%"; sbt.style.left = (r.left + r.width / 2 - t.left) + "px"; sbt.style.transform = "translate(-50%,-50%)";
+  };
+  ["resize", "pointermove", "pointerup", "dblclick", "keyup"].forEach(function (ev) { window.addEventListener(ev, placeTools); });
+  try { new ResizeObserver(placeTools).observe($("paneCode")); } catch (e) {}
+  placeTools(); setTimeout(placeTools, 300); setInterval(placeTools, 500);
 }
 /* The list shows only lessons the student has already started (saved on this computer or in the cloud),
    plus the one they are on. A new lesson is started from its lesson page's Assignment button. */
