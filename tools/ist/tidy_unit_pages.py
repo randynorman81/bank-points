@@ -60,6 +60,14 @@ def tidy(s):
     # 7. sentences that mention what is gone
     body = re.sub(r'<p class="hint">Each lesson has its study guide, notes, walkthrough, assignment(?:,| and) (?:interactive and )?quiz game(?: where it has them)?\.(?: The interactives are at the bottom of this page\.)? ', '<p class="hint">', body)
     body = re.sub(r'<p>Each lesson has its study guide, notes and assignment\. (.*?) Each lesson has its interactive\.</p>', r'<p>Each lesson has its notes and assignment. \1</p>', body)
+    # 7b. the tool buttons (web editor, colors, ...) sit at the bottom under the study guide, so the top matches Unit 1
+    tools = ''
+    em = re.search(r'<style>\.pbtns\{[^<]*</style><h2 id="tools">Tools</h2><div class="pbtns">.*?</div>', body, re.S)
+    if em: tools = em.group(0); body = body[:em.start()] + body[em.end():]
+    tm = re.search(r'(?:<style>\.pbtns\{[^<]*</style>)*<div class="pbtns">.*?</div>(?=\s*(?:<h2>Lessons|<style>|<p class="hint">))', body, re.S)
+    if not tools and tm and body.find('<div class="lpgrid"') > tm.start() and 'class="lprow"' in tm.group(0):
+        tools = tm.group(0); body = body[:tm.start()] + body[tm.end():]
+        tools = '<style>.pbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px;margin:6px 0 22px}.pbtns .lprow{margin:0}</style><h2 id="tools">Tools</h2>' + re.sub(r'<style>.*?</style>', '', tools, flags=re.S)
     # 8. rebuild the box at the bottom
     if box:
         if extra_btns: box = re.sub(r'</div></div>$', extra_btns + '</div></div>', box)
@@ -70,7 +78,7 @@ def tidy(s):
             lst = '<div class="sglist"><h3>Study guide for each lesson</h3><div class="lpgrid"><div class="lpcard">%s</div></div></div>' % rows
         box = box[:-len('</div>')] + lst + '</div><!--/sg-->'
         if 'id="sg-bottom"' not in box: box = STYLE + box
-        body = body.rstrip() + '\n' + box + '\n    '
+        body = body.rstrip() + '\n' + box + (('\n' + tools) if tools else '') + '\n    '
     return head + body + tail
 
 if __name__ == '__main__':
