@@ -249,6 +249,18 @@ eq(htState.me.bag, 0, "the unbanked bag is gone from the vault");
 eq(htState.me.banked, htBag, "the bag is banked automatically at time up");
 eq(htState.room.results.players[0].score, htBag, "final score includes the auto-banked bag");
 
+/* ==================== GOLD RUSH: time up ends the round ==================== */
+console.log("\n== Gold Rush (time up) ==");
+created = await host("roomCreate", { room: { mode: "goldrush", questionsPerPlayer: 12, durationSec: 300 }, questions: DECK });
+code = created.code;
+const gr = await call({ action: "join", code, name: "Rusher" });
+await host("roomStart", { code });
+const grDoc = docOf(code);
+grDoc.room.endsMs = Date.now() - 1000;
+mem.set("r:" + code, JSON.stringify(grDoc));
+const grState = await call({ action: "state", code, pid: gr.pid, token: gr.token });
+eq(grState.room.status, "results", "gold rush ends when the time is up");
+
 /* ==================== BOSS RAID ==================== */
 console.log("\n== Boss Raid (whole-class co-op) ==");
 created = await host("roomCreate", { room: { mode: "relay", hearts: 3, bossHp: 600 }, questions: DECK });

@@ -655,22 +655,24 @@ function playerFrom(body) {
   return { code, pid, token };
 }
 
-/* Vault Heist: when the round time is up, the round ends and every unbanked bag is banked. */
-async function expireHeistRound(code) {
+/* Self-paced modes end on their own when the round time is up. Vault Heist banks any unbanked bags
+   (finishResults does that); Boss Raid is a loss unless the boss already fell. */
+const TIMED_SELF_PACED = { goldrush: 1, heist: 1, relay: 1 };
+async function expireTimedRound(code) {
   const doc = await store().get("r:" + code, { type: "json" });
-  if (!doc || doc.room.mode !== "heist" || doc.room.status !== "live" || !doc.room.endsMs || Date.now() <= doc.room.endsMs) return;
+  if (!doc || !TIMED_SELF_PACED[doc.room.mode] || doc.room.status !== "live" || !doc.room.endsMs || Date.now() <= doc.room.endsMs) return;
   await mutate(code, (d) => {
     if (d.room.status !== "live" || !d.room.endsMs || Date.now() <= d.room.endsMs) return;
     d.room.status = "results";
     d.room.phase = "done";
-    d.room.results = finishResults(d);
+    d.room.results = finishResults(d, d.room.mode === "relay" ? d.room.boss.hp <= 0 : false);
   });
 }
 
 async function stateAction(body) {
   const code = cleanCode(body.code);
   if (!CODE_RE.test(code)) return { exists: false, error: "Enter a room code." };
-  await expireHeistRound(code);
+  await expireTimedRound(code);
   const doc = await store().get("r:" + code, { type: "json" });
   if (!doc) return { exists: false };
   doc.room.questions = doc.room.questions || [];

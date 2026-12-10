@@ -578,8 +578,8 @@
       }).slice(0, 6);
       return '<div class="row between wrap"><div class="panel-title" style="margin:0">' + QA.icon('key', 18) + 'The vault floor</div>' +
         '<span class="chip">' + QA.icon('clock', 14) + '<span id="match-clock" class="mono">—</span></span></div>' +
-        '<div class="vault-hero" style="margin-top:16px">' +
-          '<div class="dial">' + QA.icon('gem', 38) + '</div>' +
+        '<div class="vault-hero vault-hero-wide" style="margin-top:16px">' +
+          QA.vaultScene(vault[0] || {}, room, { mini: true }) +
           '<div><div class="vault-figures">' +
             '<div class="metric"><div class="k">Banked</div><div class="v">' + QA.fmt(bankedTotal) + '</div></div>' +
             '<div class="metric"><div class="k">At risk right now</div><div class="v">' + QA.fmt(atRisk) + '</div></div>' +

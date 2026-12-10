@@ -195,11 +195,11 @@
 
     var body = QA.modeBand(room.mode, true);
     if (room.mode === 'relay') body += bossBar(room);
+    if (room.mode === 'heist') body += QA.vaultScene(me, room, { track: true });
     body += flashCard();
 
     if (me.deciding) {
       body += '<div class="decision vault-decision">' +
-        '<div class="dial">' + QA.icon('gem', 30) + '</div>' +
         '<div class="small muted" style="font-weight:700">The bag is yours… for now</div>' +
         '<div class="bag">' + QA.fmt(me.bag) + '</div>' +
         '<div class="small muted">' + (me.pushes ? 'Push bonus so far: +' + Math.round(me.pushes * 15) / 10 + '%. Harder questions now.' : 'Bank it to keep it, or push for a bonus and harder questions.') + '</div>' +

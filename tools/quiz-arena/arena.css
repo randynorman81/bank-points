@@ -898,3 +898,153 @@ body[data-mode] #q-card .pts-pop { color: #ffd23f; text-shadow: 0 2px 0 rgba(0, 
 @media (prefers-reduced-motion: reduce) {
   body[data-mode] .answer.correct, body[data-mode] .opt.correct { animation: none; }
 }
+
+/* =====================================================================
+   THE VAULT (Vault Heist): an animated safe. The door swings open as
+   the player moves through the questions; events play once.
+   ===================================================================== */
+.vault-scene {
+  position: relative; isolation: isolate; overflow: hidden;
+  height: 250px; margin: 0 0 16px; border-radius: 22px;
+  background: radial-gradient(ellipse 80% 90% at 70% 40%, #2b3a33 0%, #101a16 60%, #070d0b 100%);
+  border: 3px solid #2d3e36; box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6), 0 6px 0 #05100c;
+  color: #e9fff3;
+}
+.vault-scene.mini { height: 210px; margin: 0; }
+.vault-room, .vault-bag { position: absolute; bottom: 18px; }
+.vault-room { left: 16px; right: 44%; top: 14px; }
+.vault-bag { left: 40%; width: 118px; bottom: 16px; }
+
+/* coin piles: each coin is a gold disc stacked with a little offset */
+.vault-pile { position: relative; height: 92px; width: 84px; }
+.vault-bag .vault-pile { width: 70px; height: 110px; }
+.vault-pile .coin {
+  position: absolute; left: 50%; width: 46px; height: 12px; margin-left: -23px; border-radius: 50%;
+  background: linear-gradient(90deg, #8a6200, #ffd45a 45%, #ffeaa0 55%, #b98209);
+  box-shadow: 0 3px 0 #7a5300, inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+  bottom: calc(var(--i) * 7px);
+}
+.vault-pile.banked .coin { background: linear-gradient(90deg, #7a5300, #f5c542 45%, #fff1b0 55%, #a57300); }
+.vault-pile.bag .coin:nth-child(odd) { left: calc(50% - 6px); }
+.vault-pile.bag .coin:nth-child(even) { left: calc(50% + 4px); }
+
+.vault-balance { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+.vault-balance .k { font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #8fd3ad; }
+.vault-balance .v { font-family: var(--mono); font-size: 22px; font-weight: 800; color: #ffd45a; text-shadow: 0 0 14px rgba(255, 210, 90, 0.5); }
+.vault-bag .vault-balance .v { color: #fff; font-size: 18px; }
+.vault-bag .vault-balance { position: absolute; bottom: -2px; left: 0; right: 0; }
+.vault-bag .vault-balance .k { color: #9ab3a8; }
+.vault-room .vault-balance { position: absolute; top: 0; left: 0; }
+
+/* the door: a steel slab hinged on its left edge, opening as the game goes on */
+.vault-door {
+  position: absolute; top: 14px; right: 16px; bottom: 14px; width: 40%;
+  perspective: 900px;
+}
+.vault-plate {
+  position: absolute; inset: 0; border-radius: 16px; transform-origin: left center;
+  transform: rotateY(calc(var(--open) * -70deg));
+  background: linear-gradient(135deg, #7d8c86 0%, #4a5a54 35%, #2a3632 70%, #3d4c46 100%);
+  border: 4px solid #1a2420;
+  box-shadow: inset 0 0 0 4px #5f6e68, inset 0 0 26px rgba(0, 0, 0, 0.5), 10px 0 30px rgba(0, 0, 0, 0.5);
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  overflow: hidden;
+}
+.vault-dial {
+  position: absolute; left: 50%; top: 44%; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #b8c6c0, #5b6a64 60%, #37433e);
+  box-shadow: 0 0 0 6px #232e2a, 0 6px 14px rgba(0, 0, 0, 0.5);
+  transform: rotate(var(--dial));
+  transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.vault-dial i { position: absolute; left: 50%; top: 50%; width: 8px; height: 40px; margin: -20px 0 0 -4px; border-radius: 4px; background: #222c28; }
+.vault-dial i:nth-child(1) { transform: rotate(0deg); }
+.vault-dial i:nth-child(2) { transform: rotate(90deg); }
+.vault-dial i:nth-child(3) { transform: rotate(45deg); }
+.vault-dial i:nth-child(4) { transform: rotate(-45deg); }
+.vault-dial b { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: #ffd45a; box-shadow: 0 0 10px rgba(255, 210, 90, 0.7); }
+.vault-bolt {
+  position: absolute; width: 14px; height: 14px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e0e8e4, #66756f 70%); box-shadow: 0 2px 0 #151e1b;
+}
+.vault-bolt.b1 { left: 14px; top: 14px; } .vault-bolt.b2 { right: 14px; top: 14px; }
+.vault-bolt.b3 { left: 14px; bottom: 14px; } .vault-bolt.b4 { right: 14px; bottom: 14px; }
+.vault-lights { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 12px; }
+.vault-lights .lamp { width: 13px; height: 13px; border-radius: 50%; background: #22302a; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.4); }
+.vault-lights .lamp.l0 { --lc: #3ddc84; }
+.vault-lights .lamp.l1 { --lc: #ffb020; }
+.vault-lights .lamp.l2 { --lc: #ff3b4f; }
+.vault-lights .lamp.on { background: var(--lc); box-shadow: 0 0 12px var(--lc), inset 0 -2px 0 rgba(0, 0, 0, 0.2); }
+.vault-brand { position: absolute; top: 12px; left: 0; right: 0; text-align: center; font-family: var(--mono); font-size: 10px; letter-spacing: 0.3em; color: #aab9b2; opacity: 0.7; }
+
+.vault-track { position: absolute; left: 16px; right: 16px; bottom: 8px; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.vault-track i { display: block; height: 100%; background: linear-gradient(90deg, #3ddc84, #ffd45a); transition: width 0.8s ease; }
+.vault-caption { position: absolute; left: 16px; top: 10px; color: #8fb3a2 !important; font-size: 11.5px !important; }
+.vault-scene.mini .vault-track { bottom: 6px; }
+
+.vault-stamp {
+  position: absolute; left: 36%; top: 38%; z-index: 4; pointer-events: none; opacity: 0;
+  font-family: var(--display); font-weight: 900; font-size: 26px; letter-spacing: 0.04em;
+  padding: 4px 14px; border: 4px solid currentColor; border-radius: 10px; background: rgba(0, 0, 0, 0.3);
+  transform: rotate(-8deg);
+}
+
+/* --- events: each plays once when the state changes --- */
+.ev-gain .vault-dial { animation: dial-turn 0.75s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.ev-gain .vault-bag .coin { animation: coin-drop 0.5s ease-out both; }
+.ev-gain .vault-stamp { color: #ffd45a; animation: stamp-pop 1.3s ease-out; }
+.ev-push .vault-plate { animation: door-shudder 0.7s ease-in-out; }
+.ev-push .vault-lights .lamp.on { animation: lamp-blink 0.35s 4; }
+.ev-push .vault-stamp { color: #ffb020; animation: stamp-pop 1.3s ease-out; }
+.ev-bank .vault-pile.banked .coin { animation: coin-shine 0.9s ease-out; }
+.ev-bank .vault-bag .coin { animation: coin-sweep 0.9s ease-in both; }
+.ev-bank .vault-bolt { animation: bolt-clunk 0.5s ease-out; }
+.ev-bank .vault-stamp { color: #3ddc84; animation: stamp-pop 1.4s ease-out; }
+.ev-lost { animation: vault-alarm 0.9s ease-out; }
+.ev-lost .vault-bag .coin { animation: coin-scatter 0.9s ease-in both; }
+.ev-lost .vault-lights .lamp.on { animation: lamp-blink 0.25s 6; }
+.ev-lost .vault-stamp { color: #ff3b4f; animation: stamp-pop 1.4s ease-out; }
+
+@keyframes dial-turn { from { transform: rotate(calc(var(--dial) - 150deg)); } to { transform: rotate(var(--dial)); } }
+@keyframes coin-drop { from { transform: translateY(-46px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes coin-sweep { 0% { transform: none; opacity: 1; } 100% { transform: translate(120px, -90px) scale(0.6); opacity: 0; } }
+@keyframes coin-shine { 0%, 100% { filter: none; } 40% { filter: brightness(1.8) drop-shadow(0 0 6px #fff3a0); } }
+@keyframes coin-scatter { 0% { transform: none; opacity: 1; } 100% { transform: translate(calc(var(--i) * 7px - 30px), 120px) rotate(260deg); opacity: 0; } }
+@keyframes door-shudder {
+  0%, 100% { transform: rotateY(calc(var(--open) * -70deg)); }
+  20% { transform: rotateY(calc(var(--open) * -70deg - 7deg)); }
+  40% { transform: rotateY(calc(var(--open) * -70deg + 4deg)); }
+  60% { transform: rotateY(calc(var(--open) * -70deg - 4deg)); }
+  80% { transform: rotateY(calc(var(--open) * -70deg + 2deg)); }
+}
+@keyframes lamp-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
+@keyframes bolt-clunk { 0% { transform: scale(1.5); } 60% { transform: scale(0.85); } 100% { transform: none; } }
+@keyframes vault-alarm {
+  0%, 100% { box-shadow: none; }
+  20%, 60% { box-shadow: inset 0 0 0 4px #ff3b4f, 0 0 40px rgba(255, 59, 79, 0.6); }
+  40%, 80% { box-shadow: inset 0 0 0 4px rgba(255, 59, 79, 0.1); }
+}
+@keyframes stamp-pop {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-8deg) scale(2.2); }
+  18% { opacity: 1; transform: translate(-50%, -50%) rotate(-8deg) scale(1); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(-8deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vault-scene * , .vault-scene { animation: none !important; transition: none !important; }
+}
+@media (max-width: 640px) {
+  .vault-scene { height: 220px; }
+  .vault-room { right: 46%; }
+  .vault-bag { left: 46%; width: 96px; }
+  .vault-door { width: 42%; }
+  .vault-pile { width: 66px; height: 74px; }
+  .vault-pile .coin { width: 36px; margin-left: -18px; }
+}
+.vault-hero-wide { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+@media (max-width: 640px) { .vault-hero-wide { grid-template-columns: 1fr; } }
+/* bag: coins on top, amount underneath (not on the coins) */
+.vault-bag { display: flex; flex-direction: column; align-items: center; }
+.vault-bag .vault-pile { height: 84px; width: 70px; }
+.vault-bag .vault-balance { position: static; align-items: center; margin-top: 2px; }
+.vault-bag .vault-balance .v { font-size: 17px; }
