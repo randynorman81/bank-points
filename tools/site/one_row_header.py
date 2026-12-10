@@ -32,3 +32,26 @@ for p in PAGES:
     open(f, 'w', encoding='utf-8').write(s); print('patched', p)
 f = os.path.join(ROOT, 'assets', 'site-header.css'); s = open(f).read()
 if '/*hdr1*/' not in s: open(f, 'w').write(s.rstrip() + '\n' + BLOCK_CH); print('patched site-header.css')
+
+# ---- red menu bar: white icon tiles, white text (hdr2) ----
+def css2(p, pill, pillon, hunt):
+    t = '.%stop' % p
+    return ("%(t)s{background:#9b1c2c;border-bottom:3px solid #6e1320;color:#fff;padding-top:10px;padding-bottom:10px}"
+    "%(t)s .%(p)slogo{color:#fff}%(t)s .%(p)slogo small{color:#ffd9de}"
+    "%(t)s .%(p)slogo img{background:#fff;border-radius:50%%;padding:4px;box-sizing:content-box}"
+    "%(t)s %(pill)s{color:#fff;border-bottom:3px solid transparent;gap:3px}"
+    "%(t)s %(pill)s i{background:#fff;border-radius:10px;width:40px;height:30px;display:grid;place-items:center;font-size:19px;line-height:1;box-shadow:0 1px 3px #0003}"
+    "%(t)s %(pill)s:hover{color:#fff}%(t)s %(pill)s:hover i{transform:translateY(-1px)}"
+    "%(t)s %(pillon)s{color:#fff;border-color:#fff}"
+    "%(t)s .%(p)ssearch>span{background:#fff;color:#9b1c2c}"
+    "%(t)s .%(p)sask{background:transparent;border-color:#fff;color:#fff}%(t)s .%(p)sask:hover{background:#ffffff26}"
+    "%(t)s %(hunt)s{box-shadow:0 0 0 1px #fff}" % dict(t=t, p=p, pill=pill, pillon=pillon, hunt=hunt))
+B2_T = '<style id="hdr2">/*hdr2*/' + css2('', '.pills a:not(.hunt)', '.pills a.on', '.pills a.hunt') + '</style>'
+B2_CH = '/*hdr2*/' + css2('ch-', '.ch-pills a.ch-p', '.ch-pills a.ch-p.on', '.ch-pills a.ch-hunt') + '\n'
+for p in PAGES:
+    f = os.path.join(ROOT, p); s = open(f, encoding='utf-8').read()
+    if 'id="hdr2"' in s: continue
+    i = s.find('<style id="hdr1">'); j = s.find('</style>', i) + len('</style>')
+    s = s[:j] + B2_T + s[j:]; open(f, 'w', encoding='utf-8').write(s); print('hdr2', p)
+f = os.path.join(ROOT, 'assets', 'site-header.css'); s = open(f).read()
+if '/*hdr2*/' not in s: open(f, 'w').write(s.rstrip() + '\n' + B2_CH); print('hdr2 site-header.css')
