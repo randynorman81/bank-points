@@ -68,6 +68,9 @@ def tidy(s):
     if not tools and tm and body.find('<div class="lpgrid"') > tm.start() and 'class="lprow"' in tm.group(0):
         tools = tm.group(0); body = body[:tm.start()] + body[tm.end():]
         tools = '<style>.pbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px;margin:6px 0 22px}.pbtns .lprow{margin:0}</style><h2 id="tools">Tools</h2>' + re.sub(r'<style>.*?</style>', '', tools, flags=re.S)
+    # 7d. Units 4 and 5 have no Unit Test card
+    if re.search(r'<h1>Unit [45] &mdash;', body):
+        body = re.sub(r'<div class="lpcard"><div class="lpch"><span class="ln">Test</span><span class="lt">Unit Test</span></div>.*?</a></div>', '', body, flags=re.S)
     # 7c. Unit 3 (HTML): Web Editor and HTML Colors are buttons beside the heading; no questions or videos buttons
     if re.search(r'<h1>Unit [3-6] &mdash; (?:Web Design|Advanced HTML|Intro to CSS|Bootstrap)', body):
         tools = ''
