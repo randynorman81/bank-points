@@ -172,6 +172,9 @@
   .theme-dark .art-drop { border-color: #4a4a53; color: #c8c8cf; }
   .theme-dark .art-drop:hover { background: #2a2a30; border-color: #3a6fd0; color: #fff; }
   .theme-dark .emu-window.dropping .main::after { background: #18181bcc; color: #cfe0ff; }
+  .acct-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 4px 0; }
+  .acct-who, .acct-msg { font-size: 12.5px; color: #56616f; }
+  .theme-dark .acct-who, .theme-dark .acct-msg { color: #a3a3ab; }
 </style>
 </head>
 <body>
@@ -243,6 +246,19 @@
                 </select></label>
               </div>
               <div class="pad-hint" id="padHint">Press a button on a controller to connect it. Most USB and Bluetooth controllers work. Arcade sticks may need a different layout.</div>
+              <div class="artbox acct">
+                <div class="sc-title">Student account</div>
+                <div class="acct-row">
+                  <div id="gbtn"></div>
+                  <span class="acct-who" id="acctWho">Sign in to save your progress and pick it up on any computer.</span>
+                  <button class="tb" type="button" id="acctOut" style="display:none">Sign out</button>
+                </div>
+                <div class="acct-row">
+                  <button class="tb" type="button" id="cloudSave" disabled>Save to my account</button>
+                  <button class="tb" type="button" id="cloudLoad" disabled>Load from my account</button>
+                  <span class="acct-msg" id="cloudMsg"></span>
+                </div>
+              </div>
               <div class="artbox">
                 <div class="sc-title">Box art</div>
                 <div class="art-row">
@@ -272,6 +288,7 @@
   Social Circle High School &middot; Computer Science &middot; questions? see Mr. Norman
 </footer>
 
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="vendor/jsnes.min.js"></script>
 <script src="../assets/nav.js"></script>
 <script>
@@ -494,6 +511,7 @@
         ringR = ringW = 0;
         prevBits = { 1: 0, 2: 0 };
         refreshArtBox();
+        updateCloudButtons();
         nes = new jsnes.NES({
           sampleRate: rate,
           onFrame: function (buffer) {
@@ -723,6 +741,64 @@
     $("clr-" + a).onclick = function () { binds[a] = null; saveBinds(); renderBinds(); $("padHint").textContent = ACTIONS[a] + " shortcut cleared."; };
   });
   renderBinds();
+  /* ---- student account: the same school Google sign-in as the Daily Hunt, and cloud saves on the server ---- */
+  var GOOGLE_CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com";
+  var cred = "";
+  try { cred = sessionStorage.getItem("play_cred") || ""; } catch (e) {}
+  function tokenPayload(c) { try { return JSON.parse(atob(c.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { return null; } }
+  function credValid(c) { var p = c ? tokenPayload(c) : null; return !!(p && p.exp * 1000 > Date.now() + 60000); }
+  if (!credValid(cred)) cred = "";
+  function cloudMsg(s) { $("cloudMsg").textContent = s; }
+  function signOutLocal() { cred = ""; try { sessionStorage.removeItem("play_cred"); } catch (e) {} }
+  function updateCloudButtons() { var on = !!(cred && nes && current); $("cloudSave").disabled = !on; $("cloudLoad").disabled = !on; }
+  function acctRefresh() {
+    var signed = !!cred, p = signed ? tokenPayload(cred) : null;
+    $("acctOut").style.display = signed ? "" : "none";
+    $("gbtn").style.display = signed ? "none" : "";
+    $("acctWho").textContent = signed ? "Signed in as " + ((p && (p.name || p.email)) || "your school account") + "." : "Sign in to save your progress and pick it up on any computer.";
+    updateCloudButtons();
+  }
+  function cloudCall(body) {
+    return fetch("/api/playsave", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ credential: cred }, body)) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || "Could not reach the server."); return j; }); });
+  }
+  function needSignIn() { signOutLocal(); acctRefresh(); cloudMsg("Your sign-in has ended. Sign in again to continue."); }
+  function initGoogle() {
+    var tries = 0, t = setInterval(function () {
+      if (window.google && google.accounts && google.accounts.id) {
+        clearInterval(t);
+        google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, hd: "socialcircleschools.org", callback: function (r) { cred = r.credential; try { sessionStorage.setItem("play_cred", cred); } catch (e) {} acctRefresh(); cloudMsg("Signed in."); } });
+        google.accounts.id.renderButton($("gbtn"), { theme: "outline", size: "medium", text: "signin_with", shape: "pill" });
+      } else if (++tries > 100) { clearInterval(t); cloudMsg("Google sign-in did not load. Check your connection and reload."); }
+    }, 100);
+  }
+  $("acctOut").onclick = function () {
+    signOutLocal();
+    try { if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); } catch (e) {}
+    acctRefresh(); cloudMsg("Signed out.");
+  };
+  $("cloudSave").onclick = function () {
+    if (!current || !nes) return;
+    if (!credValid(cred)) return needSignIn();
+    cloudMsg("Saving...");
+    cloudCall({ action: "put", game: current.id, data: JSON.stringify(nes.toJSON()) })
+      .then(function (j) { cloudMsg("Saved to your account at " + new Date(j.savedAt).toLocaleTimeString() + "."); })
+      .catch(function (e) { cloudMsg(e.message); if (/sign in/i.test(e.message)) needSignIn(); });
+  };
+  $("cloudLoad").onclick = function () {
+    if (!current || !nes) return;
+    if (!credValid(cred)) return needSignIn();
+    cloudMsg("Loading...");
+    cloudCall({ action: "get", game: current.id })
+      .then(function (j) {
+        if (!j.data) { cloudMsg("Nothing is saved to your account for this game yet."); return; }
+        nes.fromJSON(JSON.parse(j.data));
+        cloudMsg("Loaded your saved game.");
+        setStatus("Loaded your account save for " + current.title + ".");
+      })
+      .catch(function (e) { cloudMsg(e.message); if (/sign in/i.test(e.message)) needSignIn(); });
+  };
+
   /* theme: Site (default) or Dark, remembered in this browser */
   function applyTheme(t) {
     win.classList.toggle("theme-dark", t === "dark");
@@ -737,6 +813,8 @@
   applyTheme(savedTheme || "site");
   $("artClear").onclick = function () { if (current) clearCover(current); };
   setInterval(pollShortcuts, 30); /* a timer, not requestAnimationFrame, so it keeps running when the pane is hidden or the game is paused */
+  acctRefresh();
+  initGoogle();
   refreshDevices();
   loadLibrary();
   showView("library");

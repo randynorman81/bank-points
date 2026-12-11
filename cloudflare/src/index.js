@@ -23,6 +23,7 @@ import datappt from "../../netlify/functions/datappt.js";
 import istfinal from "../../netlify/functions/istfinal.js";
 import apcspmid from "../../netlify/functions/apcspmid.js";
 import ecfinal from "../../netlify/functions/ecfinal.js";
+import playsave from "../../netlify/functions/playsave.js";
 import gdoc from "./gdoc.js";
 import { runAwards } from "./awards.js";
 
@@ -72,6 +73,7 @@ export default {
     if (path === "/api/gdoc") return gdoc(req);
     if (path === "/api/parsons") return parsons(req);
     if (path === "/api/quizarena") return quizarena(req);
+    if (path === "/api/playsave") return playsave(req);
     if (path.startsWith("/api/")) return data(req);
     if (path === "/sat") return env.ASSETS.fetch(new Request(new URL("/sat-english/", req.url), req));
     /* Quiz Arena short link for students: /quiz and /quiz/CODE.
