@@ -69,25 +69,30 @@ def pdf_pages(path):
     except Exception:
         return len(re.findall(rb'/Type\s*/Page[^s]', open(path, 'rb').read()))
 
-def unit1_box():
+def unit_box(U, body):
+    """the study guide box for unit U: ZIP, whole-unit PDF (download and open in the browser), a PDF for every lesson, the web version when there is one"""
     DL = os.path.join(ROOT, 'apcsp', 'downloads')
-    up = [f for f in glob.glob(os.path.join(DL, 'units', 'AP-CSP-Unit-01-*.pdf'))][0]
-    un = os.path.basename(up); zn = 'AP-CSP-Study-Guides-All-Units.zip'
+    ups = glob.glob(os.path.join(DL, 'units', 'AP-CSP-Unit-%02d-*.pdf' % U))
+    if not ups: return ''
+    up = ups[0]; un = os.path.basename(up); zn = 'AP-CSP-Study-Guides-All-Units.zip'
     mb = lambda f: '%.1f MB' % (os.path.getsize(f) / 1e6)
+    titles = {m.group(1): m.group(2) for m in re.finditer(r'<span class="ln">(\d+\.\d+[a-z]?)</span><span class="lt">([^<]*)</span>', body)}
     rows = ''
-    for f in sorted(glob.glob(os.path.join(DL, 'lessons', 'AP-CSP-Lesson-01-*.pdf'))):
-        n = os.path.basename(f); m = re.match(r'AP-CSP-Lesson-01-(\d+)(b?)-(.*)\.pdf', n)
-        title = lesson_titles().get('%d%s' % (int(m.group(1)), m.group(2)), m.group(3).replace('-', ' '))
+    for f in sorted(glob.glob(os.path.join(DL, 'lessons', 'AP-CSP-Lesson-%02d-*.pdf' % U))):
+        n = os.path.basename(f); m = re.match(r'AP-CSP-Lesson-\d+-(\d+)(b?)-(.*)\.pdf', n)
+        lid = '%d.%d%s' % (U, int(m.group(1)), m.group(2))
+        title = titles.get(lid) or esc(m.group(3).replace('-', ' '))
         href = '../downloads/lessons/' + n
-        rows += ('<div class="lprow sg"><span class="ic">&#128196;</span><span class="tx"><b>1.%d%s %s</b><span>%d-page PDF</span></span><span class="st">'
-                 '<a href="%s" target="_blank" rel="noopener">Open</a> &nbsp;|&nbsp; <a href="%s" download>Download</a></span></div>') % (int(m.group(1)), m.group(2), esc(title), pdf_pages(f), href, href)
-    rows += '<a class="lprow" href="unit-1-study-guide.html"><span class="ic">&#128214;</span><span class="tx"><b>Unit 1 Study Guide, the web version</b><span>read on the website</span></span><span class="st">read</span></a>'
+        rows += ('<div class="lprow sg"><span class="ic">&#128196;</span><span class="tx"><b>%s %s</b><span>%d-page PDF</span></span><span class="st">'
+                 '<a href="%s" target="_blank" rel="noopener">Open</a> &nbsp;|&nbsp; <a href="%s" download>Download</a></span></div>') % (lid, title, pdf_pages(f), href, href)
+    if os.path.exists(os.path.join(ROOT, 'apcsp', 'unit-%d' % U, 'unit-%d-study-guide.html' % U)):
+        rows += '<a class="lprow" href="unit-%d-study-guide.html"><span class="ic">&#128214;</span><span class="tx"><b>Unit %d Study Guide, the web version</b><span>read on the website</span></span><span class="st">read</span></a>' % (U, U)
     return ('<style id="sg-bottom">.sg .sglist{margin-top:18px}.sg .sglist h3{margin:0 0 8px;font-size:16px}.sg .lpgrid{margin-top:6px}</style>'
-            '<div class="sg" id="study-guide"><h2>Unit 1 Study Guide</h2><p>Printable PDFs for this unit: the whole guide, or one lesson at a time. Every lesson has the key ideas in plain words, worked examples, tracing practice, common mistakes, and practice questions with answers.</p>'
+            '<div class="sg" id="study-guide"><h2>Unit %d Study Guide</h2><p>Printable PDFs for this unit: the whole guide, or one lesson at a time. Every lesson has the key ideas in plain words, worked examples, tracing practice, common mistakes, and practice questions with answers.</p>'
             '<div class="btns3"><div class="b1"><a class="big alt" href="../downloads/%s" download>&#128230; All units (ZIP)</a><small>every unit, 19 PDFs</small></div>'
-            '<div class="b1"><a class="big" href="../downloads/units/%s" download>&#128196; Download Whole Unit 1 (PDF)</a><small>%d pages, %s</small></div>'
-            '<div class="b1"><a class="big open" href="../downloads/units/%s" target="_blank" rel="noopener">&#128065; Open Unit 1 in browser</a><small>opens in a new tab</small></div></div>'
-            '<div class="sglist"><h3>Study guide for each lesson</h3><div class="lpgrid"><div class="lpcard">%s</div></div></div></div><!--/sg-->') % (zn, un, pdf_pages(up), mb(up), un, rows)
+            '<div class="b1"><a class="big" href="../downloads/units/%s" download>&#128196; Download Whole Unit %d (PDF)</a><small>%d pages, %s</small></div>'
+            '<div class="b1"><a class="big open" href="../downloads/units/%s" target="_blank" rel="noopener">&#128065; Open Unit %d in browser</a><small>opens in a new tab</small></div></div>'
+            '<div class="sglist"><h3>Study guide for each lesson</h3><div class="lpgrid"><div class="lpcard">%s</div></div></div></div><!--/sg-->') % (U, zn, un, U, pdf_pages(up), mb(up), un, U, rows)
 
 _LT = {}
 def lesson_titles():
@@ -150,10 +155,10 @@ def build(path):
     if 'no sidebar' not in s and 'lesson-sidebar{display:none}' not in s:
         body = body.rstrip() + '\n<style>/* no sidebar, content uses the whole page width */.lesson-layout{grid-template-columns:1fr;max-width:none}.lesson-sidebar{display:none}</style>\n    '
     if U == 1 and 'lpgrid' in body: body = unit1_rows(body)
-    # Unit 1: the study guide box has the same pieces as IST's: ZIP, whole-unit PDF (download and open in the browser), and a PDF for every lesson
-    if U == 1:
+    # every unit that has study guide PDFs gets the same box as IST's (units 3-5 get theirs from tools/guides/linkgen.py)
+    if U not in (3, 4, 5) and glob.glob(os.path.join(ROOT, 'apcsp', 'downloads', 'units', 'AP-CSP-Unit-%02d-*.pdf' % U)):
         body = re.sub(r'(?:<style id="sg-bottom">.*?</style>)?<div class="sg" id="study-guide">.*?<!--/sg-->\s*', '', body, flags=re.S)
-        body = body.rstrip() + '\n' + unit1_box() + '\n    '
+        body = body.rstrip() + '\n' + unit_box(U, body) + '\n    '
     # no intro text or editor link between the heading and Lessons (same as IST)
     body = re.sub(r'(</h1>|</div>)(\s*(?:<p\b[^>]*>.*?</p>|<a class="resource-link"[^>]*>.*?</a>)\s*)+(?=\s*<h2>Lessons)', r'\1\n      ', body, flags=re.S)
     # the Python Editor button beside the heading
