@@ -141,6 +141,7 @@ def build(path):
         body = re.sub(r'<!-- practice-buttons:start -->.*?<!-- practice-buttons:end -->\s*', '', body, flags=re.S)
         body = re.sub(r'(<h2>Lessons</h2>\s*)<p>.*?</p>', r'\1' + HINT, body, count=1, flags=re.S)
         if 'Parsons problems</b>' not in body and U in (3, 4, 5): body = add_practice_rows(body, U)
+    if U == 2: body = body.replace('<div class="lpgrid">', '<div class="lpgrid eq">', 1)   # Unit 2: card titles and white rows line up across the cards
     # the page styles (no sidebar, study guide box, lesson cards): same blocks the IST pages carry
     if '.lpgrid{display:grid' not in s:
         ref = open(os.path.join(ROOT, 'apcsp', 'unit-3', 'index.html'), encoding='utf-8').read()
