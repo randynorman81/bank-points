@@ -61,6 +61,7 @@ const COURSES = [
       // built on this site; 3-21 are taught directly in CodeHS (see
       // apcsp-lives-on-codehs), so they link out to CodeHS itself with a
       // "CodeHS" badge instead of "Google Sites".
+      { n: 0, label: "Pretest", title: "Computer Science Principles Pretest", migrated: true, path: "apcsp/pretest.html", badge: "PRETEST" },
       { n: 1, title: "Introduction to Programming", migrated: true, path: "apcsp/unit-1/index.html" },
       { n: 2, title: "Practice PT: Pair-Programming Paint!", migrated: true, path: "apcsp/unit-2/index.html" },
       { n: 3, title: "Programming with Python", migrated: true, path: "apcsp/unit-3/index.html", badge: "PYTHON COMPILER" },
@@ -76,7 +77,6 @@ const COURSES = [
       { n: 13, title: "Create Performance Task", migrated: true, path: "apcsp/unit-17/index.html", badge: "NOTES" },
       { n: 14, title: "AP Exam Review", migrated: true, path: "apcsp/unit-18/index.html", badge: "NOTES" },
       { n: 15, title: "Final", migrated: true, path: "apcsp/unit-18/index.html", badge: "NOTES" },
-      { n: 16, title: "Computer Science Principles Pretest", migrated: false, googleSite: "https://codehs.com", badge: "CodeHS" },
       { label: "Calendar", title: "Pacing Calendar", migrated: true, path: "apcsp/calendar.html" },
       { label: "Vocab", title: "Vocabulary", migrated: true, path: "apcsp/vocab.html" },
       { label: "Study Guides", title: "Study Guides & Books", migrated: true, path: "apcsp/study-guides.html" }

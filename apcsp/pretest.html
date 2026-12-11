@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer Science Principles Pretest | AP CSP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../assets/logo.png">
+<style>
+:root{
+  --bg:#0B0E14; --panel:#10141C; --card:#151A24; --ink:#EAEFF6; --ink-soft:#8B9AAE; --rule:#232B38;
+  --acc:#FB923C; --acc-tint:rgba(251,146,60,.14); --acc-ink:#FDC79B;
+  --bad:#F87171; --bad-tint:rgba(248,113,113,.13); --bad-ink:#FCA5A5;
+  --lst:#34D399; --lst-tint:rgba(52,211,153,.13); --lst-ink:#6EE7B7;
+  --cir:#22D3EE; --rec:#818CF8;
+  --wrap:1080px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif; font-size:16.5px; line-height:1.62; -webkit-font-smoothing:antialiased;}
+h1,h2,h3,h4{font-family:"Fraunces",Georgia,serif; line-height:1.14; margin:0; text-wrap:balance}
+h3.sub{font-size:20px;font-weight:600;color:var(--hd);margin:30px 0 12px}
+p{margin:0 0 1em} p:last-child{margin-bottom:0}
+strong,b{font-weight:700}
+a{color:var(--acc-ink)}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 26px}
+
+.pillnav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 26px;background:var(--panel);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:5}
+.pillnav a{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;text-decoration:none;color:var(--ink-soft);background:var(--card);border:1px solid var(--rule);border-radius:100px;padding:7px 14px;letter-spacing:.02em}
+.pillnav a:hover{color:var(--ink);border-color:#9aa5b4}
+.pillnav a.current{background:var(--acc);color:#2B1706;border-color:var(--acc)}
+
+.hero{padding:58px 0 42px;border-bottom:1px solid var(--rule);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 14% 20%, var(--acc-tint), transparent 42%);}
+.hero .wrap{position:relative}
+.brief-no{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--ink-soft);letter-spacing:.08em;margin-bottom:16px;text-transform:uppercase}
+.hero h1{font-size:clamp(32px,6vw,52px);font-weight:600;max-width:22ch;color:var(--hd)}
+.hero .deck{color:var(--ink-soft);font-size:clamp(16px,2vw,18.5px);line-height:1.6;max-width:68ch;margin-top:18px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.chip{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;color:var(--ink-soft);background:var(--card);border:1px solid var(--rule);border-radius:100px;padding:6px 14px}
+.chip b{color:var(--acc-ink)}
+.cta{display:inline-block;margin-top:24px;font-family:"JetBrains Mono",monospace;font-size:13.5px;font-weight:700;color:#2B1706;background:var(--acc);text-decoration:none;border-radius:100px;padding:11px 22px}
+
+.part{padding:54px 0 8px;scroll-margin-top:60px}
+.part-head{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:26px}
+.part-tag{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--acc-ink);letter-spacing:.05em;text-transform:uppercase;flex:none}
+.part-head h2{font-size:clamp(22px,3.6vw,30px);font-weight:600;color:var(--hd)}
+.part-head .les{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--ink-soft);white-space:nowrap}
+.lede{font-size:17.5px;line-height:1.6;max-width:70ch;margin-bottom:26px;color:var(--tx)}
+
+.code{background:#05070B;border:1px solid var(--rule);border-radius:6px;padding:16px 20px;margin:6px 0 22px;font-family:"JetBrains Mono",monospace;font-size:14.5px;line-height:1.75;overflow-x:auto;white-space:pre;color:#D8E1EC}
+.code .cm{color:var(--ink-soft)}
+.code .no{color:var(--bad-ink)}
+.code .ok{color:var(--lst-ink)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:8px 0 18px}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:5px;padding:24px;border-top:3px solid var(--acc)}
+.box h3{font-size:18px;font-weight:600;margin-bottom:12px;color:var(--hd);font-family:"Fraunces",serif}
+.box p,.box li{font-size:15px;line-height:1.55;color:var(--tx)}
+.box ul{margin:0;padding-left:18px}
+.box.green{border-top-color:var(--lst)} .box.red{border-top-color:var(--bad)}
+
+.example{background:var(--acc-tint);border-left:4px solid var(--acc);border-radius:0 5px 5px 0;padding:14px 18px;margin:16px 0;font-size:14.5px;color:#F0DAC4}
+.example b{color:var(--hd)}
+.warn{background:var(--bad-tint);border-left:4px solid var(--bad);border-radius:0 5px 5px 0;padding:14px 18px;margin:16px 0;font-size:14.5px;color:var(--tx)}
+.warn b{color:var(--hd)}
+.good{background:var(--lst-tint);border-left:4px solid var(--lst);border-radius:0 5px 5px 0;padding:14px 18px;margin:16px 0;font-size:14.5px;color:#D3F5E6}
+.good b{color:var(--hd)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:8px}
+.cardx{background:var(--card);border:1px solid var(--rule);border-radius:5px;padding:18px 20px 20px;border-top:3px solid var(--acc)}
+.cardx .num{font-family:"JetBrains Mono",monospace;font-size:11.5px;font-weight:600;color:var(--acc-ink);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}
+.cardx h4{font-size:15.5px;font-weight:600;color:var(--hd);margin-bottom:10px;font-family:"Fraunces",serif}
+.cardx p{font-size:13.5px;color:var(--ink-soft);margin:0}
+
+.tblwrap{background:var(--card);border:1px solid var(--rule);border-radius:5px;overflow:hidden;margin-bottom:18px}
+.tblscroll{overflow-x:auto}
+table.cmp{width:100%;border-collapse:collapse;font-size:14.5px}
+table.cmp th,table.cmp td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--rule);vertical-align:top}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp th{font-family:"JetBrains Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);font-weight:600}
+table.cmp td b{color:var(--hd)}
+table.cmp td.y{color:var(--lst-ink)} table.cmp td.n{color:var(--bad-ink)}
+
+code{font-family:"JetBrains Mono",monospace;background:rgba(255,255,255,.08);padding:1px 6px;border-radius:3px;font-size:.9em}
+
+.hint-panel{background:rgba(255,255,255,.03);border:1px dashed var(--rule);border-radius:5px;padding:16px 20px;font-size:14.5px;color:var(--ink-soft);margin:18px 0}
+.hint-panel b{color:var(--ink)}
+
+.callout{background:var(--panel);border:1px solid var(--rule);color:var(--hd);padding:28px 30px;border-radius:5px;margin:10px 0 30px;font-size:19px;line-height:1.5;font-family:"Fraunces",serif;font-weight:500}
+.callout span{color:var(--ink-soft);font-weight:400;font-family:"Manrope",sans-serif;font-size:16px;display:block;margin-top:10px}
+
+.checklist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 20px}
+.checklist li{font-size:14.5px;color:var(--tx);padding:8px 0 8px 26px;position:relative;border-bottom:1px solid var(--rule)}
+.checklist li::before{content:"\2610";position:absolute;left:0;color:var(--acc-ink);font-size:15px}
+
+/* trace table */
+table.trace{border-collapse:collapse;font-family:"JetBrains Mono",monospace;font-size:14px;margin:4px 0 20px;background:var(--card);border:1px solid var(--rule)}
+table.trace th,table.trace td{padding:8px 16px;border:1px solid var(--rule);text-align:left}
+table.trace th{color:var(--ink-soft);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+table.trace td.chg{color:var(--acc-ink);font-weight:700}
+
+/* math lab */
+.lab{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:20px 22px;margin:10px 0 22px}
+.lab .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-family:"JetBrains Mono",monospace}
+.lab input{width:90px;background:#05070B;color:var(--hd);border:1px solid #9aa5b4;border-radius:4px;padding:8px 10px;font:inherit;font-size:16px}
+.lab .out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+.lab .cell{background:#05070B;border:1px solid var(--rule);border-radius:5px;padding:12px 14px;font-family:"JetBrains Mono",monospace}
+.lab .cell .op{font-size:12px;color:var(--ink-soft)}
+.lab .cell .v{font-size:22px;color:var(--hd);font-weight:700;margin-top:4px}
+.lab .cell .t{font-size:11px;color:var(--acc-ink);margin-top:2px}
+.lab .explain{margin-top:14px;font-size:14.5px;color:var(--tx)}
+
+/* canvas figure */
+.fig{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px;margin:10px 0 22px}
+.fig svg{width:100%;height:auto;display:block}
+.fig .cap{font-size:13.5px;color:var(--ink-soft);margin-top:10px}
+
+/* ===== practice test ===== */
+.testbar{position:sticky;top:52px;z-index:4;background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.score{font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--hd);font-weight:700;margin-right:auto}
+.score span{color:var(--ink-soft);font-weight:500}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.fbtn,.tbtn{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;color:var(--ink-soft);background:var(--card);border:1px solid var(--rule);border-radius:100px;padding:6px 12px;cursor:pointer}
+.fbtn:hover,.tbtn:hover{color:var(--hd);border-color:#9aa5b4}
+.fbtn.on{background:var(--acc);color:#2B1706;border-color:var(--acc)}
+.tbtn.danger{color:var(--bad-ink)}
+.q{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:22px 24px;margin-bottom:14px}
+.q.right{border-color:rgba(52,211,153,.5)} .q.wrong{border-color:rgba(248,113,113,.5)}
+.q .qh{display:flex;gap:10px;align-items:baseline;margin-bottom:10px;flex-wrap:wrap}
+.q .qn{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--acc-ink);font-weight:700}
+.q .qt{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;border:1px solid var(--rule);border-radius:100px;padding:2px 9px}
+.q .stem{font-size:15.5px;color:#EAEFF6;margin-bottom:10px}
+.q .code{margin:8px 0 14px;font-size:14px}
+.q .sel2{font-weight:700;color:var(--acc-ink)}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#0E121A;border:1px solid var(--rule);border-radius:5px;padding:11px 14px;color:#D8E1EC;font:inherit;font-size:15px;cursor:pointer}
+.opt:hover:not([disabled]){border-color:#9aa5b4;background:#121824}
+.opt .l{font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--ink-soft);flex:none;width:22px}
+.opt.picked{border-color:var(--acc)}
+.opt.ok{border-color:var(--lst);background:var(--lst-tint)} .opt.ok .l{color:var(--lst-ink)}
+.opt.bad{border-color:var(--bad);background:var(--bad-tint)} .opt.bad .l{color:var(--bad-ink)}
+.opt[disabled]{cursor:default}
+.opt code{white-space:pre-wrap}
+.check{margin-top:10px;font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:700;background:var(--acc);color:#2B1706;border:0;border-radius:100px;padding:8px 16px;cursor:pointer}
+.check[disabled]{opacity:.4;cursor:default}
+.why{display:none;margin-top:14px;border-top:1px solid var(--rule);padding-top:12px;font-size:14.5px;color:var(--tx)}
+.why b.v{color:var(--lst-ink)} .why b.x{color:var(--bad-ink)}
+.q.done .why{display:block}
+.done-msg{display:none;background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:22px 24px;margin:10px 0 20px}
+.done-msg h3{font-size:22px;color:var(--hd);margin-bottom:8px}
+
+.final{background:var(--panel);border-top:1px solid var(--rule);margin-top:56px;padding:52px 0 60px}
+.final h2{font-size:clamp(22px,3.2vw,30px);font-weight:600;max-width:30ch;line-height:1.25;color:var(--hd)}
+.final p{margin-top:16px;color:var(--ink-soft);font-size:16px;line-height:1.6;max-width:64ch}
+.final .back{display:inline-block;margin-top:20px;margin-right:8px;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:600;color:var(--acc-ink);text-decoration:none;border:1px solid var(--acc);border-radius:100px;padding:9px 18px}
+.final .back:hover{background:var(--acc-tint)}
+.final .sig{margin-top:26px;font-family:"JetBrains Mono",monospace;font-size:12px;color:#5D6B7A;border-top:1px solid var(--rule);padding-top:14px}
+
+@media (max-width:820px){
+  .wrap{padding:0 16px}
+  .pillnav{padding:10px 16px;position:static}
+  .testbar{top:0}
+  .two,.cards{grid-template-columns:1fr}
+  table.cmp{font-size:13.5px}
+  table.cmp th,table.cmp td{padding:9px 11px}
+  .checklist{grid-template-columns:1fr}
+  .part-head{flex-wrap:wrap} .part-head .les{margin-left:0}
+  .code{font-size:13px;padding:14px}
+  .q{padding:18px 16px}
+}
+
+/* t18-light */
+:root{--bg:#eef1f4;--panel:#fff;--card:#fff;--ink:#16202e;--ink-soft:#56616f;--rule:#d9dee5;--hd:#16202e;--tx:#2f3a48;
+ --acc:#9b1c2c;--acc-tint:rgba(155,28,44,.07);--acc-ink:#9b1c2c;
+ --bad:#b91c1c;--bad-tint:rgba(185,28,28,.07);--good:#15803d;--good-tint:rgba(21,128,61,.08);
+ --ard:#00747b;--ard-tint:rgba(0,116,123,.08);--ard-ink:#00747b;--red:#b91c1c;--red-tint:rgba(185,28,28,.07);--red-ink:#b91c1c;
+ --hi:#b7791f;--hi-tint:rgba(183,121,31,.1);--hi-ink:#8a5a00;--lo:#2563eb;--lo-tint:rgba(37,99,235,.08);--lo-ink:#1d4ed8;--ok:#15803d}
+body{font-family:'Plus Jakarta Sans',"Manrope",system-ui,sans-serif;background:#eef1f4;color:var(--ink)}
+h1,h2,h3,h4{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
+.pillnav{background:#fff;border-bottom:1px solid var(--rule)}
+.pillnav a,.tabs button,.btnrow button,.stepnav button{background:#fff}
+.box,.cardx,.tblwrap,.tabpanel,.guesscard,.stepper,.callout{border-radius:16px;box-shadow:0 2px 10px #16202e0d}
+a{color:#9b1c2c}
+code{background:#16202e12;color:#16202e}
+.code,.codeblock,pre{background:#16202e;color:#e6ebf2}
+.code code,pre code{background:none;color:inherit}
+.hero{background:#fff;border-bottom:1px solid var(--rule)}
+.hero::before{background:radial-gradient(circle at 12% 15%,rgba(155,28,44,.08),transparent 45%)}
+.pillnav a.current{background:#9b1c2c;color:#fff;border-color:#9b1c2c}
+.btn.on,.tabs button.active,.stepnav button.active,.btnrow button.on{background:#9b1c2c;color:#fff;border-color:#9b1c2c}
+.stdchip{color:#9b1c2c;background:rgba(155,28,44,.07);border-color:rgba(155,28,44,.35)}
+.story,.lede{color:var(--tx)}.vb h4{color:#16202e}.vb p{color:var(--tx)}.vn{color:#9b1c2c}
+.asgw,.asg8,.asg{background:#fff!important;border:1px solid var(--rule)!important;border-top:4px solid #9b1c2c!important;border-radius:16px!important;box-shadow:0 2px 10px #16202e0d}
+.asgw .card,.asg8 .card{background:#f3f5f8!important}.asgw a.go,.asg8 a.go{border-radius:99px;background:#9b1c2c;color:#fff}
+.hint-panel{background:#f3f5f8}
+.final{background:#131c29}.final h2,.final p,.final .sig{color:#fff}.final p{color:#cbd5e1}.final .back{color:#fff;border-color:#e08b95}
+</style>
+</head>
+<body>
+
+<nav class="pillnav">
+  <a href="index.html">&larr; AP CSP</a>
+  <a href="#test" class="current">Pretest</a>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brief-no">AP CSP &nbsp;/&nbsp; START OF THE YEAR &nbsp;/&nbsp; PRETEST</div>
+    <h1>Computer Science Principles Pretest</h1>
+    <p class="deck">One hundred questions in the style of the AP exam, twenty for each of the five Big Ideas. You are not expected to know most of this yet. Take it before Unit 1, answer honestly, and read each explanation. Your score by Big Idea shows where to focus, and you can take it again at the end of the year to see how far you have come.</p>
+    <div class="meta">
+      <span class="chip">All <b>five Big Ideas</b></span>
+      <span class="chip"><b id="heroCount">0</b> AP-style questions</span>
+      <span class="chip">Every answer <b>explained</b></span>
+    </div>
+    <a class="cta" href="#test">Start the pretest &darr;</a>
+  </div>
+</header>
+
+<section class="part" id="test">
+  <div class="wrap">
+    <div class="part-head"><div class="part-tag">Q</div><h2>Pretest (AP Style)</h2></div>
+    <p class="lede">Questions are worded the way the AP exam words them. Trace any code on paper before you choose. You get one try per question, and the explanation shows after you answer. "Select two" questions need exactly two choices before you can check. Use the buttons to look at one Big Idea at a time.</p>
+
+    <div class="testbar">
+      <div class="score" id="score">0 / 0 <span>correct &middot; 0 left</span></div>
+      <div class="filters" id="filters"></div>
+      <button class="tbtn" id="missedBtn" type="button">Show missed only</button>
+      <button class="tbtn danger" id="resetBtn" type="button">Reset</button>
+    </div>
+    <div class="done-msg" id="doneMsg"></div>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+
+<script>
+var LAB={"Creative": "Creative Development", "Data": "Data", "Algorithms": "Algorithms and Programming", "Systems": "Systems and Networks", "Impact": "Impact of Computing"};
+var Q = [
+{
+"t": "Creative",
+"s": "Which of the following is the best reason for a programming team to include people with different backgrounds and perspectives?",
+"o": [
+"It guarantees that the finished program will contain no errors.",
+"The team is more likely to notice problems and ideas that a single viewpoint would miss.",
+"It removes the need to test the program before releasing it.",
+"It makes the program run faster on every device."
+],
+"a": [
+1
+],
+"e": "Different backgrounds help a team find needs, mistakes, and biases that one person might not see. Collaboration cannot guarantee a program is error free, it does not replace testing, and it has no effect on how fast code runs."
+},
+{
+"t": "Data",
+"s": "Which of the following best describes a bit?",
+"o": [
+"A group of eight binary digits",
+"A single binary digit that is either 0 or 1",
+"A single letter or symbol of text",
+"A color value from 0 to 255"
+],
+"a": [
+1
+],
+"e": "A bit is one binary digit, either 0 or 1. A group of eight bits is a byte, so the first choice describes a byte, not a bit."
+},
+{
+"t": "Algorithms",
+"s": "What is displayed after the code segment is run?",
+"c": "x = 5\nx = x + 3\ny = x * 2\nprint(y)",
+"o": [
+"10",
+"16",
+"11",
+"21"
+],
+"a": [
+1
+],
+"e": "x becomes 5, then 8, so y = 8 * 2 = 16. Statements run in order, top to bottom. 10 uses the original x = 5 and 21 adds instead of multiplying."
+},
+{
+"t": "Systems",
+"s": "Which of the following best describes the relationship between the Internet and the World Wide Web?",
+"o": [
+"They are two names for exactly the same thing.",
+"The Web is a collection of pages and files that are shared using the Internet.",
+"The Internet is a collection of web pages that run on the Web.",
+"The Web is the physical wiring and the Internet is the software."
+],
+"a": [
+1
+],
+"e": "The Internet is the global network of connected computing devices. The World Wide Web is one service that runs on top of it: linked pages and files. They are not the same thing, so A is wrong, and C reverses the relationship."
+},
+{
+"t": "Impact",
+"s": "A school district gives every student a laptop, but many students have no reliable internet connection at home. Which of the following best describes this problem?",
+"o": [
+"The digital divide",
+"Data bias",
+"Phishing",
+"Open-source licensing"
+],
+"a": [
+0
+],
+"e": "The digital divide is the gap between people who have access to computers and the Internet and people who do not. Data bias is about unfair results from data, phishing is a scam, and open-source licensing is about sharing code."
+},
+{
+"t": "Creative",
+"s": "Which of the following best describes the <em>purpose</em> of a program?",
+"o": [
+"The problem the program is meant to solve or the creative expression it provides",
+"The number of lines of code in the program",
+"The programming language used to write the program",
+"The name of the person who wrote the program"
+],
+"a": [
+0
+],
+"e": "A program's purpose is why it exists: the problem it solves or the creative expression it offers. Line count, language, and author are details about how or by whom it was built, not why."
+},
+{
+"t": "Data",
+"s": "What is the decimal value of the binary number <code>1010</code>?",
+"o": [
+"5",
+"8",
+"10",
+"12"
+],
+"a": [
+2
+],
+"e": "The place values from the right are 1, 2, 4, 8. The bits 1010 mean 8 + 0 + 2 + 0 = 10. A pick of 8 or 12 comes from adding the wrong place values."
+},
+{
+"t": "Algorithms",
+"s": "The following code segment adds numbers using a loop. What is displayed?",
+"c": "total = 0\nfor i in range(4):\n    total = total + i\nprint(total)",
+"o": [
+"4",
+"10",
+"6",
+"3"
+],
+"a": [
+2
+],
+"e": "range(4) gives 0, 1, 2, 3. total grows 0, 1, 3, 6. The 4 is never added because range(4) stops before 4, so 10 is wrong."
+},
+{
+"t": "Systems",
+"s": "What is the main purpose of an IP address?",
+"o": [
+"It stores the files that a website displays.",
+"It encrypts messages so no one else can read them.",
+"It identifies a device on a network so data can be sent to it.",
+"It measures how fast a connection is."
+],
+"a": [
+2
+],
+"e": "An IP address is a number that identifies a device on a network, like a mailing address. It does not store files, encrypt data (that is what HTTPS does), or measure speed (that is bandwidth)."
+},
+{
+"t": "Impact",
+"s": "A museum asks the public to help describe thousands of old photographs by typing in tags through a website. Which term best describes this approach?",
+"o": [
+"Encryption",
+"Crowdsourcing",
+"Malware distribution",
+"Lossy compression"
+],
+"a": [
+1
+],
+"e": "Crowdsourcing collects input or work from a large number of people, usually online. Encryption protects data, malware is harmful software, and lossy compression reduces file size."
+},
+{
+"t": "Creative",
+"s": "A student runs the following code and the computer reports an error before any of the code runs. Which type of error is it?",
+"c": "print(\"Hello\"",
+"o": [
+"Logic error",
+"Runtime error",
+"Syntax error",
+"Overflow error"
+],
+"a": [
+2
+],
+"e": "The closing parenthesis is missing, which breaks the rules of the language. That is a syntax error, and it is caught before the program runs. A logic error gives wrong results without any message, a runtime error happens while running, and overflow involves numbers that are too large."
+},
+{
+"t": "Data",
+"s": "What is the binary representation of the decimal number 13?",
+"o": [
+"1011",
+"1101",
+"1110",
+"1001"
+],
+"a": [
+1
+],
+"e": "13 = 8 + 4 + 1, so the bits for 8, 4 and 1 are on: 1101. The other choices equal 11, 14 and 9."
+},
+{
+"t": "Algorithms",
+"s": "A program assigns a letter grade from a score. What is displayed as a result of running the code segment?",
+"c": "score = 72\nif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")\nelif score >= 70:\n    print(\"C\")\nelse:\n    print(\"F\")",
+"o": [
+"A",
+"B",
+"F",
+"C"
+],
+"a": [
+3
+],
+"e": "72 >= 90 is false, 72 >= 80 is false, 72 >= 70 is true, so C is displayed and the remaining branches are skipped. F is only displayed when every condition fails."
+},
+{
+"t": "Systems",
+"s": "A user types <code>www.example.com</code> into a web browser. Which system translates this name into an IP address?",
+"o": [
+"DNS",
+"HTTPS",
+"A packet",
+"A router"
+],
+"a": [
+0
+],
+"e": "The Domain Name System (DNS) looks up a domain name and returns the matching IP address. HTTPS secures traffic, packets carry pieces of data, and routers forward packets, but none of them translate names."
+},
+{
+"t": "Impact",
+"s": "A user receives an email that looks like it is from their bank. It says their account is locked and asks them to click a link and enter their password. Which of the following is the best description of this email?",
+"o": [
+"A normal security update from the bank",
+"A copyright violation",
+"A phishing attempt",
+"A cookie that tracks the user"
+],
+"a": [
+2
+],
+"e": "Phishing tries to trick users into giving away sensitive information, often with a fake link and urgent wording. Real banks do not ask you to enter your password from an emailed link. The email is not a cookie or a copyright issue."
+},
+{
+"t": "Creative",
+"s": "A programmer wants a function that returns the average of two numbers. The code below is run with the inputs 4 and 8, and the program runs but prints 8.0 instead of the expected 6. Which type of error is this?",
+"c": "def average(a, b):\n    return a + b / 2\n\nprint(average(4, 8))",
+"o": [
+"Syntax error",
+"Runtime error",
+"Overflow error",
+"Logic error"
+],
+"a": [
+3
+],
+"e": "The code follows the language rules and runs without crashing, but division happens before addition, so the result is wrong. A program that runs but produces incorrect results has a logic error. The fix is <code>(a + b) / 2</code>."
+},
+{
+"t": "Data",
+"s": "A student wants to give each of 40 different items its own unique binary code, with every code using the same number of bits. What is the minimum number of bits needed?",
+"o": [
+"4",
+"5",
+"6",
+"8"
+],
+"a": [
+2
+],
+"e": "n bits give 2<sup>n</sup> patterns. 5 bits give only 32 patterns, which is not enough for 40. 6 bits give 64, which is enough. 8 bits would work but is not the minimum."
+},
+{
+"t": "Algorithms",
+"s": "Which of the following best describes an algorithm?",
+"o": [
+"A finite set of clear, step-by-step instructions that accomplishes a task",
+"A programming language used to write code",
+"Any program that runs without producing an error",
+"A device that stores data for a computer"
+],
+"a": [
+0
+],
+"e": "An algorithm is a sequence of well-defined steps that solves a problem or completes a task. It can be written in any language or in plain words. A language is only a tool for expressing one."
+},
+{
+"t": "Systems",
+"s": "Which of the following is true about how a large message is sent across the Internet?",
+"o": [
+"The whole message is always sent as one single block.",
+"Every piece of the message must follow the same path.",
+"The message is sent only when every router on the Internet is free.",
+"The message is split into packets that may take different routes and arrive in a different order."
+],
+"a": [
+3
+],
+"e": "Data is broken into packets. Each packet can take its own route, and packets may arrive out of order, so they are put back together at the destination. A and B describe how the Internet does not work."
+},
+{
+"t": "Impact",
+"s": "Which of the following best explains why multi-factor authentication makes an account more secure?",
+"o": [
+"It makes the password shorter so it is easier to remember",
+"It encrypts the password so that no one can read it",
+"It deletes the account after three failed attempts",
+"It requires proof of identity in more than one form, so a stolen password alone is not enough"
+],
+"a": [
+3
+],
+"e": "Multi-factor authentication requires two or more kinds of proof, such as a password plus a code sent to a phone. A thief who only has the password cannot get in. It does not shorten passwords or delete accounts."
+},
+{
+"t": "Creative",
+"s": "The following program starts running and then stops with an error message when it reaches the second line. Which type of error is this?",
+"c": "nums = [4, 8, 15]\nprint(nums[5])",
+"o": [
+"Syntax error",
+"Runtime error",
+"Logic error",
+"Overflow error"
+],
+"a": [
+1
+],
+"e": "The list has only three items, so asking for item 5 fails while the program is running. That is a runtime error. A syntax error would stop the program before it started, and a logic error would not crash the program at all."
+},
+{
+"t": "Data",
+"s": "A program stores a whole number using a fixed number of bits. Which of the following best describes an overflow error?",
+"o": [
+"A calculation produces a value too large to be stored in the available bits",
+"A number with decimals is stored as a slightly different value",
+"Some detail is permanently lost when a file is compressed",
+"A sound is recorded with too few samples per second"
+],
+"a": [
+0
+],
+"e": "Overflow happens when a result needs more bits than are available. The second choice describes a round-off error, the third describes lossy compression, and the fourth describes a low sampling rate."
+},
+{
+"t": "Algorithms",
+"s": "A program joins two characters taken from a string. What is displayed when the code segment is run?",
+"c": "word = \"python\"\nprint(word[1] + word[4])",
+"o": [
+"\"ph\"",
+"\"yo\"",
+"\"tn\"",
+"\"oy\""
+],
+"a": [
+1
+],
+"e": "Indexing starts at 0: word[1] is \"y\" and word[4] is \"o\", so the joined string is \"yo\". \"ph\" results from counting from 1 instead of 0."
+},
+{
+"t": "Systems",
+"s": "What does a router do on a network?",
+"o": [
+"It translates domain names into IP addresses.",
+"It receives packets and forwards them toward their destination.",
+"It displays web pages to the user.",
+"It creates a permanent copy of every packet."
+],
+"a": [
+1
+],
+"e": "Routers pass packets from one connection to the next until they reach the destination. Translating names is the job of DNS, and displaying pages is done by a browser."
+},
+{
+"t": "Impact",
+"s": "A company trains a program to pick job applicants using ten years of its own past hiring records. In those years, the company mostly hired men. Which of the following is the most likely result?",
+"o": [
+"The program will ignore the gender of applicants because computers cannot be biased",
+"The program may favor male applicants because it learned from biased historical data",
+"The program will hire everyone who applies",
+"The program will become more accurate every year without any changes"
+],
+"a": [
+1
+],
+"e": "Programs learn patterns from their data, so biased data can produce biased results. The idea that computers are automatically neutral is wrong. People can be biased, and the program can copy and repeat that bias."
+},
+{
+"t": "Creative",
+"s": "A program stores a counter in a variable that can only hold whole numbers up to 255. The counter is 255, and the program adds 1 to it. Which of the following best describes what has happened?",
+"o": [
+"An overflow error, because the result is too large for the number of bits available",
+"A syntax error, because the program used an invalid symbol",
+"A runtime error, because the program never started",
+"A logic error, because 255 plus 1 is not equal to 256"
+],
+"a": [
+0
+],
+"e": "Computers store numbers using a fixed number of bits, so a value beyond the largest one that fits causes an overflow error. The math itself is correct (255 + 1 is 256) and the code is written correctly, so the other choices do not describe the problem."
+},
+{
+"t": "Data",
+"s": "Which of the following is an example of a round-off error?",
+"o": [
+"A counter reaches its largest value and wraps back to 0",
+"A photo is saved with fewer colors to make the file smaller",
+"A number too large to store is displayed as a negative number",
+"Adding 0.1 and 0.2 in a program gives 0.30000000000000004"
+],
+"a": [
+3
+],
+"e": "Computers store many decimal values with a limited number of bits, so they are only approximated. That small difference is a round-off error. The first and third choices are overflow, and the second is lossy compression."
+},
+{
+"t": "Algorithms",
+"s": "A program changes one element of a list and then adds two elements. What is displayed?",
+"c": "nums = [10, 20, 30, 40]\nnums[0] = 5\nprint(nums[0] + nums[3])",
+"o": [
+"50",
+"25",
+"45",
+"60"
+],
+"a": [
+2
+],
+"e": "nums[0] is changed from 10 to 5, so the list is [5, 20, 30, 40]. nums[0] + nums[3] = 5 + 40 = 45. 50 uses the old value 10."
+},
+{
+"t": "Systems",
+"s": "A student sends a password to a website. Which protocol helps keep the password private while it travels across the Internet?",
+"o": [
+"HTTP",
+"DNS",
+"HTTPS",
+"IP"
+],
+"a": [
+2
+],
+"e": "HTTPS is HTTP with encryption, so others who see the packets cannot easily read the contents. Plain HTTP sends data without encryption. DNS and IP do not encrypt data."
+},
+{
+"t": "Impact",
+"s": "A website saves a small file on a visitor's computer so it can recognize the visitor on later visits and track which pages they view. What is this file called?",
+"o": [
+"A certificate",
+"A firewall",
+"A virus",
+"A cookie"
+],
+"a": [
+3
+],
+"e": "A cookie is a small file stored by the browser that lets sites remember a visitor and sometimes track activity. A certificate verifies a site's identity, a firewall blocks network traffic, and a virus is malware."
+},
+{
+"t": "Creative",
+"s": "Which of the following best describes the purpose of comments in a program?",
+"o": [
+"They make the program run faster.",
+"They tell the computer which lines to run first.",
+"They explain the code to people who read it and are ignored when the program runs.",
+"They automatically fix errors in the code."
+],
+"a": [
+2
+],
+"e": "Comments are documentation for human readers, such as the programmer or a teammate. The computer skips them, so they do not change speed, order, or correctness of the program."
+},
+{
+"t": "Data",
+"s": "Which of the following is an example of analog data?",
+"o": [
+"The loudness of a sound wave traveling through the air",
+"A text message stored on a phone",
+"The list of 0s and 1s in a program file",
+"The RGB values of one pixel in a photo"
+],
+"a": [
+0
+],
+"e": "Analog data changes smoothly and continuously, like the loudness of a sound wave. The other choices are already stored as separate digital values."
+},
+{
+"t": "Algorithms",
+"s": "A program checks two conditions with a logical operator. What is displayed as a result of running the code segment?",
+"c": "age = 16\nhas_permit = True\nprint(age >= 16 and not has_permit)",
+"o": [
+"False",
+"True",
+"16",
+"An error message is displayed"
+],
+"a": [
+0
+],
+"e": "age >= 16 is True. not has_permit is not True = False. True and False is False. An and expression is True only when both sides are True."
+},
+{
+"t": "Systems",
+"s": "Which of the following best describes the <em>bandwidth</em> of a network connection?",
+"o": [
+"The maximum amount of data that can be sent in a fixed amount of time",
+"The time it takes one packet to reach its destination",
+"The number of devices connected to the network",
+"The number of routers between two devices"
+],
+"a": [
+0
+],
+"e": "Bandwidth is the capacity of a connection, usually measured in bits per second. The time for a packet to arrive is latency, which is a different idea."
+},
+{
+"t": "Impact",
+"s": "Which of the following is an example of personally identifiable information (PII)?",
+"o": [
+"A person's Social Security number",
+"The current temperature in a city",
+"The name of a popular video game",
+"The number of students in a school"
+],
+"a": [
+0
+],
+"e": "PII is information that can be used to identify a specific person, such as a Social Security number, home address, or fingerprint. The other choices are general facts that do not point to one individual."
+},
+{
+"t": "Creative",
+"s": "Which of the following best describes iterative development?",
+"o": [
+"Writing all of the code at once and releasing it without changes",
+"Copying a program that already exists and renaming it",
+"Having one person work alone from start to finish",
+"Repeatedly designing, testing, and improving a program based on results and feedback"
+],
+"a": [
+3
+],
+"e": "Iterative development means going through cycles of trying, testing, getting feedback, and refining. Writing everything once, copying, or working alone do not involve repeating and improving based on feedback."
+},
+{
+"t": "Data",
+"s": "A digital recording of a song is made by sampling a sound wave. What is the effect of increasing the sampling rate?",
+"o": [
+"The file becomes smaller and sounds the same",
+"The recording becomes analog data",
+"The recording uses fewer bits for each second of sound",
+"The recording is a closer match to the original sound, but the file is larger"
+],
+"a": [
+3
+],
+"e": "More samples per second capture the wave more closely, but more samples need more bits to store. So quality goes up and file size goes up."
+},
+{
+"t": "Algorithms",
+"s": "A while loop repeatedly multiplies a variable. What value is displayed when the code segment is run?",
+"c": "n = 1\nwhile n < 20:\n    n = n * 3\nprint(n)",
+"o": [
+"9",
+"20",
+"81",
+"27"
+],
+"a": [
+3
+],
+"e": "n takes the values 1, 3, 9, 27. After 9 the test 9 &lt; 20 is still true, so n becomes 27. Then 27 &lt; 20 is false and the loop stops. 27 is displayed."
+},
+{
+"t": "Systems",
+"s": "A file is 240 megabits in size. It is sent over a connection with a bandwidth of 8 megabits per second. Assuming the connection is used at full speed the whole time, about how long will the transfer take?",
+"o": [
+"3 seconds",
+"8 seconds",
+"248 seconds",
+"30 seconds"
+],
+"a": [
+3
+],
+"e": "Transfer time = size / bandwidth = 240 / 8 = 30 seconds. Multiplying (240 x 8) or adding the numbers are common mistakes, and dividing the other way gives a time that is far too small."
+},
+{
+"t": "Impact",
+"s": "Alice uses public key encryption. Bob wants to send Alice a message that only she can read. Which of the following should Bob do?",
+"o": [
+"Encrypt the message with Bob's private key",
+"Encrypt the message with Alice's private key",
+"Encrypt the message with Alice's public key",
+"Send the message without encryption because the public key is already public"
+],
+"a": [
+2
+],
+"e": "In public key encryption, anyone can encrypt with the public key, but only the owner of the matching private key can decrypt. Bob uses Alice's public key. Private keys must stay secret and are never shared, so Bob cannot use Alice's."
+},
+{
+"t": "Creative",
+"s": "A programmer builds a large app by writing one small feature, testing it until it works, and only then moving on to the next feature. Which of the following best describes this approach?",
+"o": [
+"Incremental development",
+"Overflow testing",
+"Syntax checking",
+"Random development"
+],
+"a": [
+0
+],
+"e": "Building and testing a program one small piece at a time is incremental development. It makes errors easier to find because only the newest piece is likely to contain them. The other terms do not describe this approach."
+},
+{
+"t": "Data",
+"s": "Which of the following statements about how computers represent text is true?",
+"o": [
+"Each letter is stored as a small picture of that letter",
+"Text is stored using decimal digits, not bits",
+"Each character is assigned a number, and that number is stored as bits using a standard such as Unicode",
+"Only uppercase letters can be stored"
+],
+"a": [
+2
+],
+"e": "Computers store everything as bits. A standard like ASCII or Unicode assigns a number to each character, and the number is stored in binary. Lowercase letters, symbols and emoji all have codes too."
+},
+{
+"t": "Algorithms",
+"s": "A procedure named f is defined and then called twice. What is displayed as a result of running the code segment?",
+"c": "def f(a, b):\n    return a * b + 1\n\nprint(f(2, 3) + f(1, 4))",
+"o": [
+"10",
+"11",
+"12",
+"13"
+],
+"a": [
+2
+],
+"e": "f(2, 3) = 2 * 3 + 1 = 7 and f(1, 4) = 1 * 4 + 1 = 5. 7 + 5 = 12. 10 forgets the + 1 in both calls."
+},
+{
+"t": "Systems",
+"s": "A network is designed with several different routes between any two devices. Which of the following is the main benefit of this design?",
+"o": [
+"The network keeps working if one connection or device fails.",
+"Every message arrives faster than on any other network.",
+"No device ever needs an IP address.",
+"Messages can no longer be read by other people."
+],
+"a": [
+0
+],
+"e": "Having redundant (extra) paths gives fault tolerance: packets can be rerouted around a failure. Redundancy does not guarantee speed, remove the need for addresses, or provide privacy."
+},
+{
+"t": "Impact",
+"s": "Which of the following describes symmetric encryption?",
+"o": [
+"Two different keys are used, one to encrypt and one to decrypt",
+"The same key is used to both encrypt and decrypt the data",
+"No key is needed because the data is simply compressed",
+"The key is always made public so anyone can read the data"
+],
+"a": [
+1
+],
+"e": "In symmetric encryption, one shared secret key does both jobs, so the sender and receiver must both have it. Using two different keys describes public key (asymmetric) encryption."
+},
+{
+"t": "Creative",
+"s": "A team writes down exactly what its program must do and how it should behave before it starts coding. Which of the following best describes this written description?",
+"o": [
+"The program's comments",
+"The program's specifications (requirements)",
+"The program's output",
+"The program's bugs"
+],
+"a": [
+1
+],
+"e": "Specifications, or requirements, describe what a program must do and how it should behave, so everyone on the team knows the goal. Comments explain code that has been written, and output and bugs come from the running program."
+},
+{
+"t": "Data",
+"s": "On a web page, a color is written as <code>#0000FF</code>. The six digits are hexadecimal values for red, green, and blue, in that order. Which color is this?",
+"o": [
+"Red",
+"Green",
+"White",
+"Blue"
+],
+"a": [
+3
+],
+"e": "The pairs are 00 (red), 00 (green) and FF (blue). FF is the maximum value, so only blue is fully on. Red would be #FF0000, green #00FF00, and white #FFFFFF."
+},
+{
+"t": "Algorithms",
+"s": "A loop counts the values in a list that meet a condition. What is displayed after the code segment is run?",
+"c": "count = 0\nfor n in [3, 8, 12, 5, 20, 9, 4, 7]:\n    if n > 6 and n % 2 == 0:\n        count = count + 1\nprint(count)",
+"o": [
+"2",
+"3",
+"4",
+"5"
+],
+"a": [
+1
+],
+"e": "Only numbers that are both greater than 6 and even count: 8, 12 and 20, so count is 3. 5 counts every number over 6 (8, 12, 20, 9, 7). 4 counts every even number (8, 12, 20, 4). The and requires both tests."
+},
+{
+"t": "Systems",
+"s": "A network has devices A, B, C and D. The connections are listed below. A path may not use the same device twice. How many different paths are there from A to D?",
+"c": "A - B\nA - C\nB - C\nB - D\nC - D",
+"o": [
+"2",
+"3",
+"4",
+"5"
+],
+"a": [
+2
+],
+"e": "The paths are A-B-D, A-B-C-D, A-C-D and A-C-B-D, which makes 4. Choosing 2 or 3 means some routes through the B-C link were missed."
+},
+{
+"t": "Impact",
+"s": "Which of the following passwords would be the hardest for an attacker to guess?",
+"o": [
+"password123",
+"MyDog2010",
+"qwerty",
+"tr4in-Blue-moon-Lamp-92"
+],
+"a": [
+3
+],
+"e": "Long passwords that mix unrelated words, numbers, and symbols are hardest to guess or crack. Common passwords and simple words with a few numbers are among the first things attackers try."
+},
+{
+"t": "Creative",
+"s": "Why is it a good idea to test a program with many different inputs instead of just one?",
+"o": [
+"Because more tests make the program longer",
+"Because the program is guaranteed to give the same result each time",
+"Because some errors only appear for certain inputs",
+"Because the first test always finds every error"
+],
+"a": [
+2
+],
+"e": "A program might work for one input and fail for another, so different inputs, including unusual ones, can reveal errors. One test cannot prove the program works for every case."
+},
+{
+"t": "Data",
+"s": "A pixel's color is stored as three values (red, green, blue), each from 0 to 255. Which color does (255, 255, 0) produce?",
+"o": [
+"Yellow",
+"Cyan",
+"Magenta",
+"Black"
+],
+"a": [
+0
+],
+"e": "Full red and full green with no blue make yellow. Cyan is (0, 255, 255), magenta is (255, 0, 255), and black is (0, 0, 0)."
+},
+{
+"t": "Algorithms",
+"s": "A program builds a new list inside a loop. What is displayed when the code segment is run?",
+"c": "result = []\nfor i in range(1, 6):\n    if i % 2 == 1:\n        result.append(i * i)\nprint(result)",
+"o": [
+"[1, 9, 25]",
+"[1, 4, 9, 16, 25]",
+"[1, 3, 5]",
+"[1, 9, 25, 49]"
+],
+"a": [
+0
+],
+"e": "range(1, 6) gives 1 to 5. Only the odd i values 1, 3, 5 pass the if, and each is squared before being appended: [1, 9, 25]. [1, 3, 5] forgets the squaring."
+},
+{
+"t": "Systems",
+"s": "A program has three tasks that take 40 seconds, 60 seconds and 20 seconds. They are independent of each other. Running them one after another takes 120 seconds. If each task runs at the same time on its own processor, how many seconds <em>less</em> does the parallel version take than the sequential version?",
+"o": [
+"20",
+"60",
+"100",
+"120"
+],
+"a": [
+1
+],
+"e": "The parallel time equals the longest task, 60 seconds. The sequential time is the sum, 120 seconds. The difference is 120 - 60 = 60 seconds. The answer 120 is the sequential time and 60 is the parallel time, so be careful which one the question asks for."
+},
+{
+"t": "Impact",
+"s": "A user installs a free game from an unknown website. Later, the user finds that a hidden program has been recording everything they type, including passwords. Which of the following best describes this hidden program?",
+"o": [
+"Malware",
+"A Creative Commons license",
+"A public key",
+"A crowdsourcing project"
+],
+"a": [
+0
+],
+"e": "Malware is software designed to harm a user or steal information. A program that records keystrokes is a type of malware. It is often hidden inside software from untrusted sources."
+},
+{
+"t": "Creative",
+"s": "Which of the following best describes debugging?",
+"o": [
+"Adding comments to every line of code",
+"Making a program look better on the screen",
+"Asking a friend to run the finished program",
+"Finding and fixing errors in a program"
+],
+"a": [
+3
+],
+"e": "Debugging is the process of locating and correcting errors, or bugs, in a program. Adding comments, improving appearance, and having others run the program may help in other ways but are not debugging."
+},
+{
+"t": "Data",
+"s": "Which of the following is true of lossless compression?",
+"o": [
+"Some detail is removed permanently to save space",
+"The original data can be reconstructed exactly from the compressed data",
+"It always produces a smaller file than lossy compression",
+"It can only be used on audio files"
+],
+"a": [
+1
+],
+"e": "Lossless compression keeps every bit of information so the original can be rebuilt exactly. The first choice describes lossy compression. Lossless files are usually larger than lossy ones, and lossless works on many kinds of data."
+},
+{
+"t": "Algorithms",
+"s": "A program loops over each character in a string. What is displayed as a result of running the code segment?",
+"c": "s = \"banana\"\nc = 0\nfor ch in s:\n    if ch == \"a\":\n        c = c + 1\nprint(c)",
+"o": [
+"1",
+"2",
+"6",
+"3"
+],
+"a": [
+3
+],
+"e": "The loop visits each of the 6 letters in banana. The a at positions 1, 3 and 5 match, so count is 3. 6 is the length of the string, not the number of matches."
+},
+{
+"t": "Systems",
+"s": "Which of the following is the best example of distributed computing?",
+"o": [
+"One computer runs a single program one step at a time.",
+"A person types a document on one laptop.",
+"A computer plays music stored on its own disk.",
+"Thousands of computers in different places each process a small part of one large problem."
+],
+"a": [
+3
+],
+"e": "Distributed computing uses multiple devices, often in different locations, working together on parts of a problem. A, B and C all involve only a single device."
+},
+{
+"t": "Impact",
+"s": "A photographer posts a picture online with a Creative Commons license that allows reuse if credit is given. A student wants to use it in a presentation. Which of the following is the correct action?",
+"o": [
+"Use the picture and claim to have taken it",
+"Use the picture, since everything online is free to copy",
+"Use the picture and give the photographer credit as the license requires",
+"Never use it, since all images on the Internet are illegal to copy"
+],
+"a": [
+2
+],
+"e": "Creative Commons licenses let creators allow others to use their work under stated conditions. Here the condition is credit. Claiming the work as your own is plagiarism, and not all online material is free to use."
+},
+{
+"t": "Creative",
+"s": "A program displays the total cost of a shopping cart on the screen after calculating it. Which of the following best describes the displayed total?",
+"o": [
+"Output",
+"User input",
+"An event",
+"A comment"
+],
+"a": [
+0
+],
+"e": "Information the program sends back to the user, such as text on a screen, is output. Input is data sent into the program, an event is an action like a click that triggers code, and a comment is not shown to the user."
+},
+{
+"t": "Data",
+"s": "An image is 10 pixels wide and 10 pixels tall. Each pixel is stored using 24 bits (3 bytes), and the image is not compressed. How many bytes are needed to store the image?",
+"o": [
+"30",
+"100",
+"300",
+"2,400"
+],
+"a": [
+2
+],
+"e": "There are 10 x 10 = 100 pixels, and each needs 3 bytes, so 100 x 3 = 300 bytes. 2,400 is the number of bits for the pixels at 24 bits each, not bytes."
+},
+{
+"t": "Algorithms",
+"s": "A sorted list contains 1000 items. At most how many items must a binary search examine to find a target value or decide it is not in the list?",
+"o": [
+"5",
+"10",
+"500",
+"1000"
+],
+"a": [
+1
+],
+"e": "Each check cuts the remaining items in half: 1000, 500, 250, 125, 63, 32, 16, 8, 4, 2, 1. That is about 10 checks (2^10 = 1024). 1000 is the worst case for a linear search, and 500 is the average linear case."
+},
+{
+"t": "Systems",
+"s": "The protocols used by the Internet, such as TCP/IP, are open standards. What does this mean?",
+"o": [
+"Anyone can create devices and software that follow the protocols and work on the Internet.",
+"Only the largest companies are allowed to use the protocols.",
+"All Internet data is free to read.",
+"The protocols can never be updated."
+],
+"a": [
+0
+],
+"e": "Open standards are publicly documented, so many different makers can build compatible products. It does not mean data is unprotected or that the protocols are frozen."
+},
+{
+"t": "Impact",
+"s": "A student copies several paragraphs from a website into an essay and does not mention where they came from. Which of the following best describes this action?",
+"o": [
+"Crowdsourcing",
+"Plagiarism",
+"Open-source sharing",
+"Citizen science"
+],
+"a": [
+1
+],
+"e": "Plagiarism means presenting someone else's work as your own without giving credit. Even if the material is online, you must cite it. The other terms describe legitimate ways of sharing or collecting information."
+},
+{
+"t": "Creative",
+"s": "Which of the following best describes an event in a program?",
+"o": [
+"A line of code that explains how the program works",
+"An action, such as a mouse click or key press, that can cause code to run",
+"A mistake that makes the program stop",
+"The final result a program prints"
+],
+"a": [
+1
+],
+"e": "Events are actions like clicks, taps, key presses, or timers that supply input and can trigger code to respond. Explanations are comments, mistakes are errors, and printed results are output."
+},
+{
+"t": "Data",
+"s": "Which of the following are examples of metadata for a digital photo? <span class=\"sel2\">Select two answers.</span>",
+"o": [
+"The date and time the photo was taken",
+"The color of each pixel in the photo",
+"The GPS location where the photo was taken",
+"The objects visible in the picture"
+],
+"a": [
+0,
+2
+],
+"e": "Metadata is data that describes other data, such as when and where a photo was taken. The pixel colors and the objects in the picture are the content of the photo itself."
+},
+{
+"t": "Algorithms",
+"s": "The number of steps an algorithm takes on an input of size n is given for four algorithms. Which two algorithms run in a reasonable amount of time for large values of n? <span class=\"sel2\">Select two answers.</span>",
+"o": [
+"n steps",
+"2<sup>n</sup> steps",
+"n<sup>3</sup> steps",
+"n! steps"
+],
+"a": [
+0,
+2
+],
+"e": "Algorithms whose steps grow as a polynomial (n, n^2, n^3) run in reasonable time. Exponential (2^n) and factorial (n!) growth explode: 2^n for n = 100 is far too large for any computer, so those run in unreasonable time."
+},
+{
+"t": "Systems",
+"s": "The Internet is described as <em>scalable</em>. Which of the following best explains this?",
+"o": [
+"It can only be used by a fixed number of people.",
+"It is always faster than any private network.",
+"It can keep working as more devices and users are added.",
+"It does not use any hardware."
+],
+"a": [
+2
+],
+"e": "Scalability means a system can grow, handling more devices and traffic, without breaking down. A is the opposite, and B and D are not what scalable means."
+},
+{
+"t": "Impact",
+"s": "A social media company adds a feature that shows users which of their friends are nearby. Some users are then followed or harassed by people who can now see where they are. Which of the following best describes this situation?",
+"o": [
+"An intended benefit that worked exactly as planned",
+"A copyright violation",
+"A digital divide",
+"An unintended harmful consequence of a computing innovation"
+],
+"a": [
+3
+],
+"e": "Innovations can have effects their creators did not plan or expect. The feature was meant to help friends meet, but it also allowed harm. Many computing innovations have both beneficial and harmful effects."
+},
+{
+"t": "Creative",
+"s": "Which of the following must be included in the program a student submits for the AP Computer Science Principles Create performance task?",
+"o": [
+"A connection to the internet",
+"Code that was written entirely by another student",
+"A list or other collection that is used to manage complexity",
+"A graphical animation with sound effects"
+],
+"a": [
+2
+],
+"e": "The Create task requires a program with input, output, a list (or other collection), a procedure the student wrote, and an algorithm using sequencing, selection, and iteration. Internet access, animation, and borrowed code are not requirements."
+},
+{
+"t": "Data",
+"s": "Which of the following statements about big data are true? <span class=\"sel2\">Select two answers.</span>",
+"o": [
+"Analyzing very large datasets can reveal trends that are hard to see in small ones",
+"Big data is always free of bias because it contains so many records",
+"Collecting large amounts of personal data can raise privacy concerns",
+"Big data must be small enough to fit in one spreadsheet"
+],
+"a": [
+0,
+2
+],
+"e": "Large datasets can show patterns, but they can also expose private information. A large dataset can still be biased if it was collected unfairly, and big data is by definition too large for ordinary tools like a single spreadsheet."
+},
+{
+"t": "Algorithms",
+"s": "Consider the value of x after the first line. Which two of the following expressions evaluate to true? <span class=\"sel2\">Select two answers.</span>",
+"c": "x = 7",
+"o": [
+"x > 5 and x < 10",
+"x < 5 or x == 8",
+"not (x > 3)",
+"x % 2 == 1"
+],
+"a": [
+0,
+3
+],
+"e": "x is 7. Option A: True and True = True. Option B: False or False = False. Option C: not True = False. Option D: 7 % 2 is 1, so it is True."
+},
+{
+"t": "Systems",
+"s": "Which two of the following statements about the Internet are true? <span class=\"sel2\">Select two answers.</span>",
+"o": [
+"The Internet is owned and controlled by a single company.",
+"Protocols such as TCP/IP are shared standards that let different devices communicate.",
+"If one connection fails, packets can often be sent along another route.",
+"The Internet and the World Wide Web are exactly the same thing."
+],
+"a": [
+1,
+2
+],
+"e": "B is true because the protocols are agreed-upon standards. C is true because the Internet has redundant routes. A is false: no single company owns the Internet. D is false: the Web is just one service that uses the Internet."
+},
+{
+"t": "Impact",
+"s": "A user visits a shopping website. The browser shows that the website has a valid certificate. What is the main purpose of this certificate?",
+"o": [
+"It shows that the website's prices are the lowest",
+"It stores the user's password in the browser",
+"It helps confirm that the website is who it claims to be and supports secure communication",
+"It prevents the user from ever being tracked"
+],
+"a": [
+2
+],
+"e": "Digital certificates are issued by trusted authorities to verify the identity of a website and to support encrypted connections. A certificate says nothing about prices, does not store passwords, and does not stop all tracking."
+},
+{
+"t": "Creative",
+"s": "Which of the following lists the stages of a common program development process in a sensible order?",
+"o": [
+"Test, design, investigate, prototype",
+"Prototype, test, investigate, design",
+"Design, test, prototype, investigate",
+"Investigate, design, prototype, test"
+],
+"a": [
+3
+],
+"e": "A common process starts by investigating the problem and users, then designing a solution, building a prototype, and testing it. The other orders put testing or building before the problem is understood or before there is anything to test."
+},
+{
+"t": "Data",
+"s": "A student combines two lists of people's heights. One list uses inches, the other uses centimeters, and some entries are blank. Which of the following is an example of cleaning the data?",
+"o": [
+"Sorting the people by name and leaving the units alone",
+"Converting every height to the same unit and fixing or removing the blank entries",
+"Making a graph of the mixed values",
+"Compressing the lists into a smaller file"
+],
+"a": [
+1
+],
+"e": "Cleaning data means making it consistent and complete so it can be analyzed correctly. Sorting, graphing and compressing do not fix the mixed units or the missing values."
+},
+{
+"t": "Algorithms",
+"s": "A program uses a loop inside another loop. What value is displayed after the code segment is run?",
+"c": "count = 0\nfor i in range(3):\n    for j in range(i + 1):\n        count = count + 1\nprint(count)",
+"o": [
+"3",
+"4",
+"6",
+"9"
+],
+"a": [
+2
+],
+"e": "j runs i + 1 times: i = 0 gives 1, i = 1 gives 2, i = 2 gives 3 passes. 1 + 2 + 3 = 6. 3 forgets that the inner loop runs i + 1 times, and 9 treats it like 3 x 3."
+},
+{
+"t": "Systems",
+"s": "Which two of the following are examples of computer hardware? <span class=\"sel2\">Select two answers.</span>",
+"o": [
+"A processor chip",
+"A web browser",
+"A keyboard",
+"A spreadsheet program"
+],
+"a": [
+0,
+2
+],
+"e": "Hardware is the physical parts of a computer, such as a processor and a keyboard. A web browser and a spreadsheet program are software, meaning programs made of instructions."
+},
+{
+"t": "Impact",
+"s": "A software project publishes its source code so that anyone can view it, change it, and share improved versions under its license. Which term best describes this kind of software?",
+"o": [
+"Open source",
+"Proprietary",
+"Ransomware",
+"Lossless"
+],
+"a": [
+0
+],
+"e": "Open-source software makes its source code available for others to use and modify under its license. Proprietary software keeps its code private. Ransomware is malware, and lossless is a kind of compression."
+},
+{
+"t": "Creative",
+"s": "In pair programming, two people share one computer. Which of the following best describes how the roles work?",
+"o": [
+"Both people type at the same time and nobody reviews the code.",
+"One person writes the code while the other reviews each line and offers suggestions, and they switch roles often.",
+"One person writes all of the code and the other only tests it at the end.",
+"Each person writes a separate program and the two are never combined."
+],
+"a": [
+1
+],
+"e": "In pair programming, a driver writes code while a navigator reviews and thinks ahead, and the two swap roles. This helps catch mistakes early and share ideas. The other choices describe either no review or no real collaboration."
+},
+{
+"t": "Data",
+"s": "A city finds that on days when ice cream sales are high, the number of sunburn cases is also high. Which conclusion is best supported by this data?",
+"o": [
+"Eating ice cream causes sunburn",
+"Sunburn makes people want to buy ice cream",
+"Banning ice cream would reduce sunburns",
+"The two are correlated, but the data alone does not show that one causes the other"
+],
+"a": [
+3
+],
+"e": "Two things can rise together without one causing the other. Here, sunny weather likely affects both. Correlation alone does not prove causation."
+},
+{
+"t": "Algorithms",
+"s": "A procedure searches a list and can return before finishing the loop. What is displayed when the code segment is run?",
+"c": "def first_big(lst, limit):\n    for x in lst:\n        if x > limit:\n            return x\n    return -1\n\nprint(first_big([4, 9, 2, 15], 5) + first_big([1, 2], 5))",
+"o": [
+"8",
+"9",
+"10",
+"24"
+],
+"a": [
+0
+],
+"e": "first_big([4, 9, 2, 15], 5): 4 is not over 5, 9 is, so it returns 9 immediately (15 is never checked). first_big([1, 2], 5) finds nothing and returns -1. 9 + -1 = 8."
+},
+{
+"t": "Systems",
+"s": "Which of the following best describes <em>latency</em> on a network?",
+"o": [
+"The amount of data a connection can carry each second",
+"The delay between sending data and its arrival at the destination",
+"The number of packets in a message",
+"The number of users on the network"
+],
+"a": [
+1
+],
+"e": "Latency is the time delay for data to travel from source to destination. The amount carried per second is bandwidth, which is easy to confuse with latency."
+},
+{
+"t": "Impact",
+"s": "A bank uses a program to decide who gets loans. The program was built using data that under-represents people from some neighborhoods, and those people are often denied. Which of the following would be the best step to reduce this problem?",
+"o": [
+"Stop checking the program's results, since the algorithm is only math",
+"Remove all older customers from the data",
+"Collect more complete and representative data, and regularly review the program's decisions for unfair patterns",
+"Make the program run faster"
+],
+"a": [
+2
+],
+"e": "Bias often comes from incomplete or unrepresentative data, so the data should be improved and the outcomes tested for fairness. Assuming the algorithm is neutral ignores the problem, and speed has nothing to do with fairness."
+},
+{
+"t": "Creative",
+"s": "Which of the following best describes the <em>function</em> of a program, as opposed to its purpose?",
+"o": [
+"The reason the programmer decided to write it",
+"How much money the program earns",
+"What the program does, including how it responds to inputs and what outputs it produces",
+"The age of the people who use it"
+],
+"a": [
+2
+],
+"e": "A program's function is what it actually does and how it behaves: how it takes input, processes it, and produces output. Purpose is the reason it exists, so the other choices describe motivation, profit, or users instead of behavior."
+},
+{
+"t": "Data",
+"s": "A school wants to know the favorite lunch of all its students, but it surveys only students who attend a Friday night football game. Why might the results be biased?",
+"o": [
+"The survey asks about lunch instead of dinner",
+"Food preferences cannot be measured with a survey",
+"The people surveyed may not be representative of all students",
+"Too many students might answer the survey"
+],
+"a": [
+2
+],
+"e": "Data is biased when the sample leaves out or overrepresents certain groups. Students at a football game may differ from the rest of the school. Having many responses does not cause bias."
+},
+{
+"t": "Algorithms",
+"s": "A while loop uses an index variable to change each element of a list. What is displayed after the code segment is run?",
+"c": "data = [2, 4, 6]\ni = 0\nwhile i < len(data):\n    data[i] = data[i] + i\n    i = i + 1\nprint(data)",
+"o": [
+"[2, 4, 6]",
+"[3, 5, 7]",
+"[2, 6, 8]",
+"[2, 5, 8]"
+],
+"a": [
+3
+],
+"e": "Each item gets its own index added. i = 0: 2 + 0 = 2. i = 1: 4 + 1 = 5. i = 2: 6 + 2 = 8. The list becomes [2, 5, 8]. The loop stops when i reaches 3."
+},
+{
+"t": "Systems",
+"s": "A packet is lost on its way to a computer. Which of the following best describes how TCP helps in this situation?",
+"o": [
+"It deletes the rest of the message.",
+"It changes the domain name to a new IP address.",
+"It speeds up the connection by encrypting the data.",
+"It notices the missing packet and has it sent again, and puts the packets in the correct order."
+],
+"a": [
+3
+],
+"e": "TCP provides reliable delivery by detecting missing packets, requesting them again, and reassembling packets in order. TCP does not translate names (DNS) or encrypt data (HTTPS)."
+},
+{
+"t": "Impact",
+"s": "A fitness app records a user's exact location every minute and sells this data to advertising companies without clearly telling users. Which of the following is the greatest privacy risk?",
+"o": [
+"The app uses a lot of phone battery",
+"Detailed location history could reveal where a user lives, works, and travels, and could be misused",
+"The app has a bright color scheme",
+"Users can see their own running routes"
+],
+"a": [
+1
+],
+"e": "Collecting and selling detailed location data without clear consent lets others learn private habits and could put people at risk. Battery use and colors are not privacy risks, and showing users their own routes is the app's normal purpose."
+},
+{
+"t": "Creative",
+"s": "A program produces the wrong output and a programmer wants to find the cause. Which two of the following actions are most likely to help? <span class=\"sel2\">Select two answers.</span>",
+"o": [
+"Delete all of the comments so the code is shorter",
+"Add temporary print statements to display variable values as the program runs",
+"Run the program once and stop testing if it does not crash",
+"Test small sections of the code separately to find where the results first become wrong"
+],
+"a": [
+1,
+3
+],
+"e": "Displaying values while the program runs and testing sections on their own both help locate where things go wrong. Deleting comments does not change behavior, and stopping when the program does not crash misses logic errors, which produce wrong output without crashing."
+},
+{
+"t": "Data",
+"s": "A student wants to show how a town's population has changed each year for 50 years. Which of the following visualizations is most appropriate?",
+"o": [
+"A line graph with the year on the horizontal axis and the population on the vertical axis",
+"A pie chart with one slice for each year",
+"A bar chart showing only the population in the final year",
+"A photograph of the town taken this year"
+],
+"a": [
+0
+],
+"e": "A line graph shows how a value changes over time. A pie chart shows parts of one whole, the bar of the final year shows no change, and a photograph is not a data visualization of the trend."
+},
+{
+"t": "Algorithms",
+"s": "Which of the following best describes an undecidable problem?",
+"o": [
+"A problem that takes more than a year to solve on any computer",
+"A problem for which no algorithm has been written yet, but one could be",
+"A problem for which no algorithm can be written that solves every instance of the problem",
+"A problem that has more than one correct answer"
+],
+"a": [
+2
+],
+"e": "An undecidable problem is one where it is proven that no algorithm can always give a correct yes-or-no answer for every input, however much time or computing power is used. A problem that is only slow is unreasonable in time, not undecidable."
+},
+{
+"t": "Systems",
+"s": "A program takes 100 seconds to run on one processor. 20 seconds of that work must run sequentially, and the other 80 seconds can be split perfectly among any number of processors. Even with an unlimited number of processors, what is the shortest possible running time?",
+"o": [
+"20 seconds",
+"0 seconds",
+"80 seconds",
+"100 seconds"
+],
+"a": [
+0
+],
+"e": "The parallel part can be shrunk toward zero, but the 20-second sequential part cannot be split, so the program can never finish faster than 20 seconds. This limits the speedup from parallel computing."
+},
+{
+"t": "Impact",
+"s": "Which two of the following actions help protect a user from phishing attacks? <span class=\"sel2\">Select two answers.</span>",
+"o": [
+"Not clicking links in unexpected emails that ask for personal information",
+"Contacting the company using a phone number or website you already know to check whether a message is real",
+"Using the same password for every account",
+"Turning off software updates to avoid changes"
+],
+"a": [
+0,
+1
+],
+"e": "Being cautious with unexpected links and checking with the real company through a trusted channel both help avoid phishing. Reusing a password makes a theft far more damaging, and skipping updates leaves security holes open."
+},
+{
+"t": "Creative",
+"s": "A program prints <code>Pass</code> when a score is 60 or higher and <code>Fail</code> otherwise. Which two test values are best for checking the cutoff between passing and failing? <span class=\"sel2\">Select two answers.</span>",
+"o": [
+"59",
+"75",
+"60",
+"100"
+],
+"a": [
+0,
+2
+],
+"e": "Errors in conditions often happen right at the boundary, so testing 59 (just below) and 60 (exactly on the cutoff) checks the dividing line. Values like 75 and 100 are far from the cutoff and would work even if the boundary was written incorrectly."
+},
+{
+"t": "Data",
+"s": "In hexadecimal, the digits A through F stand for the values 10 through 15. What is the decimal value of the hexadecimal number <code>1F</code>?",
+"o": [
+"15",
+"31",
+"32",
+"115"
+],
+"a": [
+1
+],
+"e": "The left digit is in the 16s place and the right digit is in the 1s place. 1 x 16 + 15 x 1 = 31. A pick of 15 forgets the 16s place, and 115 wrongly reads the digits as decimal."
+},
+{
+"t": "Algorithms",
+"s": "Which of the following is an advantage of using a simulation to study a system?",
+"o": [
+"Simulations always produce results identical to what happens in the real world",
+"Simulations allow situations that are too dangerous, costly, or slow to test in real life to be explored",
+"Simulations remove the need to make any assumptions about the system",
+"Simulations guarantee that the real system will behave exactly as predicted"
+],
+"a": [
+1
+],
+"e": "Simulations model a system so it can be tested safely and cheaply, such as crash tests or disease spread. They simplify reality, so results can differ from real life."
+},
+{
+"t": "Systems",
+"s": "When a person opens a web page, the browser sends a request to a web server and the server sends back the page. Which protocol defines the rules for this request and response?",
+"o": [
+"DNS",
+"HTML",
+"HTTP",
+"RGB"
+],
+"a": [
+2
+],
+"e": "HTTP (HyperText Transfer Protocol) defines how browsers request pages and how servers respond. HTML describes the content of a page, and DNS only looks up addresses."
+},
+{
+"t": "Impact",
+"s": "A city places cameras with facial recognition software in public places to help find missing people. Which two of the following are possible concerns about this technology? <span class=\"sel2\">Select two answers.</span>",
+"o": [
+"The cameras make the Internet slower for everyone",
+"The system may be less accurate for some groups of people, leading to wrongful identification",
+"The cameras can never record a video",
+"People's movements may be tracked and stored, creating privacy concerns"
+],
+"a": [
+1,
+3
+],
+"e": "Facial recognition can have uneven accuracy across groups and can enable constant tracking, so both are real concerns even though finding missing people is a benefit. The cameras do not slow the Internet, and recording video is what they do."
+}
+];
+
+(function(){
+  var KEY='apcsp-pretest-v1', state={};
+  try{ state=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ state={}; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+  var quiz=document.getElementById('quiz'), filt='All', missedOnly=false;
+  var topics=['All'].concat(["Creative", "Data", "Algorithms", "Systems", "Impact"]);
+  document.getElementById('heroCount').textContent=Q.length;
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function same(a,b){ if(a.length!==b.length) return false; var x=a.slice().sort(), y=b.slice().sort(); return x.every(function(v,i){return v===y[i];}); }
+
+  var fwrap=document.getElementById('filters');
+  topics.forEach(function(t){
+    var b=document.createElement('button'); b.type='button'; b.className='fbtn'+(t==='All'?' on':''); b.textContent=LAB[t]||t;
+    b.onclick=function(){ filt=t; [].forEach.call(fwrap.children,function(c){c.classList.toggle('on',c===b);}); apply(); };
+    fwrap.appendChild(b);
+  });
+
+  Q.forEach(function(q,i){
+    var multi=q.a.length>1, el=document.createElement('div'); el.className='q'; el.dataset.t=q.t; el.id='q'+i;
+    var h='<div class="qh"><span class="qn">Question '+(i+1)+'</span><span class="qt">'+(LAB[q.t]||q.t)+'</span></div><div class="stem">'+q.s+'</div>';
+    if(q.c) h+='<div class="code">'+esc(q.c)+'</div>';
+    h+='<div class="opts">'+q.o.map(function(o,j){return '<button type="button" class="opt" data-j="'+j+'"><span class="l">'+'ABCD'[j]+'</span><span>'+o+'</span></button>';}).join('')+'</div>';
+    if(multi) h+='<button type="button" class="check" disabled>Check answer</button>';
+    h+='<div class="why"></div>';
+    el.innerHTML=h; quiz.appendChild(el);
+    var picks=[], btns=el.querySelectorAll('.opt'), chk=el.querySelector('.check');
+    [].forEach.call(btns,function(b){
+      b.onclick=function(){
+        if(el.classList.contains('done')) return;
+        var j=+b.dataset.j;
+        if(!multi){ grade(i,[j]); return; }
+        var k=picks.indexOf(j);
+        if(k>=0) picks.splice(k,1); else if(picks.length<2) picks.push(j);
+        [].forEach.call(btns,function(x){ x.classList.toggle('picked', picks.indexOf(+x.dataset.j)>=0); });
+        chk.disabled=picks.length!==2;
+      };
+    });
+    if(chk) chk.onclick=function(){ grade(i,picks.slice()); };
+    if(state[i]) render(i,state[i]);
+  });
+
+  function grade(i,picked){ state[i]=picked; save(); render(i,picked); tally(); }
+  function render(i,picked){
+    var q=Q[i], el=document.getElementById('q'+i), ok=same(picked,q.a);
+    el.classList.add('done', ok?'right':'wrong');
+    [].forEach.call(el.querySelectorAll('.opt'),function(b){
+      var j=+b.dataset.j; b.disabled=true; b.classList.remove('picked');
+      if(q.a.indexOf(j)>=0) b.classList.add('ok'); else if(picked.indexOf(j)>=0) b.classList.add('bad');
+    });
+    var c=el.querySelector('.check'); if(c) c.style.display='none';
+    var ans=q.a.map(function(j){return 'ABCD'[j];}).join(' and ');
+    el.querySelector('.why').innerHTML=(ok?'<b class="v">Correct.</b> ':'<b class="x">Not quite. The answer is '+ans+'.</b> ')+q.e;
+  }
+  function tally(){
+    var done=0,right=0;
+    Q.forEach(function(q,i){ if(state[i]){ done++; if(same(state[i],q.a)) right++; } });
+    document.getElementById('score').innerHTML=right+' / '+done+' <span>correct &middot; '+(Q.length-done)+' left</span>';
+    var dm=document.getElementById('doneMsg');
+    if(done===Q.length){
+      var pct=Math.round(100*right/Q.length);
+      dm.style.display='block';
+      var by={};Q.forEach(function(q,i){var r=by[q.t]=by[q.t]||[0,0];r[1]++;if(same(state[i],q.a))r[0]++;});var rows=Object.keys(by).map(function(k){return '<li>'+(LAB[k]||k)+': <b>'+by[k][0]+' / '+by[k][1]+'</b></li>';}).join('');dm.innerHTML='<h3>Finished: '+right+' / '+Q.length+' ('+pct+'%)</h3><p style="color:#C4CDD8">This is a starting point, not a grade. Your score for each Big Idea:</p><ul style="color:#C4CDD8">'+rows+'</ul><p style="color:#C4CDD8">Click “Show missed only” to read the explanations again. You can Reset and retake it at the end of the year.</p>';
+    } else dm.style.display='none';
+  }
+  function apply(){
+    Q.forEach(function(q,i){
+      var el=document.getElementById('q'+i);
+      var show=(filt==='All'||q.t===filt) && (!missedOnly || (state[i] && !same(state[i],q.a)));
+      el.style.display=show?'':'none';
+    });
+  }
+  document.getElementById('missedBtn').onclick=function(){ missedOnly=!missedOnly; this.classList.toggle('on',missedOnly); this.textContent=missedOnly?'Show all':'Show missed only'; apply(); };
+  document.getElementById('resetBtn').onclick=function(){
+    if(!confirm('Clear all your answers and start over?')) return;
+    state={}; save(); location.hash='#test'; location.reload();
+  };
+  tally();
+})();
+</script>
+</body>
+</html>
