@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 12 Puzzles | AP Computer Science Principles</title>
+<meta name="description" content="Ten put-the-steps-in-order puzzles for AP CSP Unit 12 lessons.">
+<link rel="icon" href="../../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.pz{max-width:980px;margin:0 auto;padding:18px 24px 60px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#16202e}
+.pz h1{font-size:32px;letter-spacing:-.02em;font-weight:800;margin:8px 0 6px}
+.pz .lede{color:#56616f;font-size:15.5px;margin:0 0 20px;max-width:720px}
+.pz .crumb{font-size:14px;color:#56616f;margin-bottom:6px}.pz .crumb a{color:#56616f;text-decoration:none}.pz .crumb a:hover{text-decoration:underline}
+.pz .note{display:inline-block;background:#fff;border:1px solid #d9dee5;border-radius:99px;padding:5px 14px;font-size:13px;color:#56616f;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{display:block;background:#1b2f4b;color:#fff;border-radius:16px;padding:16px 18px;text-decoration:none;box-shadow:0 4px 16px #1b2f4b33}
+.card:hover{background:#243c5e}
+.card .n{display:inline-block;background:#9b1c2c;border-radius:99px;padding:2px 11px;font-weight:800;font-size:12.5px}
+.card h3{margin:8px 0 10px;font-size:17px;font-weight:800;line-height:1.25}
+.bar{height:8px;background:#ffffff33;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#fff}
+.card small{display:block;margin-top:6px;color:#c5d2e4;font-size:12.5px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:6px}
+.plist a{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #d9dee5;border-radius:12px;padding:11px 14px;text-decoration:none;color:#16202e;font-weight:600;font-size:14.5px}
+.plist a:hover{border-color:#16202e}.plist a b{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:#eef1f4;font-size:13px}
+.plist a.done b{background:#2e7d32;color:#fff}
+.prob h2{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:6px 0 8px}
+.story{background:#fff;border:1px solid #d9dee5;border-radius:14px;padding:14px 18px;margin-bottom:16px;font-size:16px}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.zones{grid-template-columns:1fr}.pz{padding:14px 16px 50px}}
+.zone h4{margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#9b1c2c;font-weight:800}
+.drop{min-height:120px;padding:8px;border-radius:14px;background:#eef1f4;border:2px dashed #cfd6df;display:flex;flex-direction:column;gap:8px}
+.drop.ans{background:#fff;border-color:#1b2f4b}
+.piece{background:#1b2f4b;color:#fff;border-radius:10px;padding:10px 14px;font-size:14.5px;line-height:1.35;cursor:grab;touch-action:none;display:flex;gap:10px;align-items:flex-start}
+.piece .num{flex:none;font-weight:800;opacity:.7;min-width:1.2em}
+.drop:not(.ans) .piece .num{display:none}
+.piece.good{background:#2e7d32}.piece.bad{background:#b4232f}
+.sortable-ghost{opacity:.4}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.btn{font:inherit;font-weight:800;font-size:15px;padding:11px 22px;border-radius:99px;border:1px solid #16202e;background:#fff;color:#16202e;cursor:pointer;text-decoration:none}
+.btn.go{background:#131c29;color:#fff}.btn:hover{border-color:#9b1c2c}.btn[disabled]{opacity:.45;cursor:default}
+.msg{margin-top:14px;border-radius:12px;padding:12px 16px;font-size:15px}
+.msg.ok{background:#e7f5e8;border:1px solid #a9d8ac}.msg.no{background:#fdecee;border:1px solid #f0b8be}
+.msg b{display:block;margin-bottom:2px}
+</style>
+</head>
+<body>
+<div id="site-header-root"></div>
+<main class="pz" id="app"></main>
+<script src="../../assets/nav.js"></script>
+<script src="concept-data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<script>
+renderHeader();
+(function () {
+  var D = window.APPARSONS || {}, app = document.getElementById("app"), Q = new URLSearchParams(location.search);
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function ls(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return null; }
+  function solved(l) { return ls("ap12:parsons:" + l) || {}; }
+  function doneCount(l) { var s = solved(l); return D[l].problems.filter(function (p, i) { return s[i]; }).length; }
+  var NOTE = '<span class="note">Practice only. These puzzles are not graded.</span>';
+  function hub() {
+    document.title = "Unit 12 Puzzles | AP Computer Science Principles";
+    app.innerHTML = '<div class="crumb"><a href="index.html">Unit 12: Data</a></div><h1>Parsons Problems</h1><p class="lede">Each lesson here has ten puzzles. Each one gives you the steps in the wrong order, and sometimes a step that does not belong. Drag the steps into the right order, then press Check.</p>' + NOTE +
+      '<div class="grid">' + Object.keys(D).map(function (l) { var n = doneCount(l); return '<a class="card" href="?l=' + l + '"><span class="n">' + l + '</span><h3>' + esc(D[l].title) + '</h3><div class="bar"><i style="width:' + (n * 10) + '%"></i></div><small>' + n + ' of 10 solved</small></a>'; }).join("") + "</div>";
+  }
+  function lesson(l) {
+    var L = D[l], s = solved(l); document.title = l + " Parsons Problems | AP Computer Science Principles";
+    app.innerHTML = '<div class="crumb"><a href="index.html">Unit 12: Data</a> / <a href="parsons.html">Parsons Problems</a></div><h1>' + l + " " + esc(L.title) + "</h1>" + NOTE +
+      '<div class="plist">' + L.problems.map(function (p, i) { return '<a class="' + (s[i] ? "done" : "") + '" href="?l=' + l + "&p=" + (i + 1) + '"><b>' + (s[i] ? "&#10003;" : i + 1) + "</b>" + esc(p.title) + "</a>"; }).join("") + "</div>";
+  }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function problem(l, pi) {
+    var L = D[l], P = L.problems[pi]; document.title = l + "." + (pi + 1) + " " + P.title + " | Parsons Problems";
+    var pieces = P.steps.concat(P.decoys || []), order;
+    do { order = shuffle(pieces); } while (order.length > 1 && order.slice(0, P.steps.length).join("|") === P.steps.join("|"));
+    var next = pi + 1 < L.problems.length ? "?l=" + l + "&p=" + (pi + 2) : "?l=" + l;
+    app.innerHTML = '<div class="crumb"><a href="index.html">Unit 12</a> / <a href="parsons.html">Parsons Problems</a> / <a href="?l=' + l + '">' + l + " " + esc(L.title) + '</a></div><div class="prob"><h2>' + l + "." + (pi + 1) + " " + esc(P.title) + "</h2>" + NOTE +
+      '<div class="story">' + esc(P.story) + (P.decoys && P.decoys.length ? " <b>One piece does not belong. Leave it out.</b>" : "") + '</div>' +
+      '<div class="zones"><div class="zone"><h4>Pieces</h4><div class="drop" id="bank"></div></div><div class="zone"><h4>Your answer, first step at the top</h4><div class="drop ans" id="ans"></div></div></div>' +
+      '<div class="acts"><button class="btn go" id="chk">Check</button><button class="btn" id="rst">Start over</button><a class="btn" href="' + next + '" id="nxt" hidden>' + (pi + 1 < L.problems.length ? "Next puzzle" : "Back to the list") + '</a></div><div id="out" aria-live="polite"></div></div>';
+    var bank = document.getElementById("bank"), ans = document.getElementById("ans"), out = document.getElementById("out");
+    function piece(t) { var d = document.createElement("div"); d.className = "piece"; d.innerHTML = '<span class="num"></span><span>' + esc(t) + "</span>"; d.setAttribute("data-t", t); return d; }
+    function fill() { bank.innerHTML = ""; ans.innerHTML = ""; order.forEach(function (t) { bank.appendChild(piece(t)); }); numbers(); out.innerHTML = ""; }
+    function numbers() { [].forEach.call(ans.children, function (c, i) { c.querySelector(".num").textContent = (i + 1) + "."; c.classList.remove("good", "bad"); }); }
+    var opts = { group: "pz", animation: 150, onSort: numbers, onAdd: numbers, onRemove: numbers };
+    if (window.Sortable) { new Sortable(bank, opts); new Sortable(ans, opts); }
+    else { out.innerHTML = '<div class="msg no">The drag tool did not load. Check your connection and refresh the page.</div>'; }
+    fill();
+    document.getElementById("rst").onclick = fill;
+    document.getElementById("chk").onclick = function () {
+      var got = [].map.call(ans.children, function (c) { return c.getAttribute("data-t"); }), want = P.steps;
+      numbers();
+      if (!got.length) { out.innerHTML = '<div class="msg no"><b>Nothing in your answer yet.</b>Drag the pieces over to the right side.</div>'; return; }
+      var inPlace = 0; [].forEach.call(ans.children, function (c, i) { var ok = c.getAttribute("data-t") === want[i]; if (ok) inPlace++; c.classList.add(ok ? "good" : "bad"); });
+      var okAll = got.length === want.length && inPlace === want.length;
+      if (okAll) {
+        var s = solved(l); s[pi] = 1; ls("ap12:parsons:" + l, s);
+        out.innerHTML = '<div class="msg ok"><b>Correct!</b>' + esc(P.why) + "</div>"; document.getElementById("nxt").hidden = false; document.getElementById("chk").disabled = true;
+      } else {
+        var extra = got.filter(function (t) { return want.indexOf(t) < 0; }).length, missing = want.length - got.filter(function (t) { return want.indexOf(t) > -1; }).length;
+        var hint = extra ? "One piece in your answer does not belong." : missing ? "A step is still missing from your answer." : "All the steps are there, but some are in the wrong order.";
+        out.innerHTML = '<div class="msg no"><b>Not quite yet.</b>' + hint + " Green pieces are in the right place, red ones are not. Move the red ones and check again.</div>";
+      }
+    };
+  }
+  var l = Q.get("l"), p = parseInt(Q.get("p"), 10);
+  if (l && D[l] && p >= 1 && p <= D[l].problems.length) problem(l, p - 1); else if (l && D[l]) lesson(l); else hub();
+})();
+</script>
+</body>
+</html>
