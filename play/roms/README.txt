@@ -1,7 +1,12 @@
 Game library for the Play page (play/index.html).
 
-1. Put a public-domain or homebrew .nes file in this folder.
-2. Add an entry to games.json (keep the square brackets):
+Two ways to add games:
+
+1. Drag .nes files onto the Play page. Each file gets its own card in that
+   browser's library. Remove a card with the x on it.
+
+2. Site games: put a public-domain or homebrew .nes file in this folder, then
+   add an entry to games.json (keep the square brackets):
 
    [
      { "title": "Game Name", "file": "game-file.nes", "note": "Short description" }

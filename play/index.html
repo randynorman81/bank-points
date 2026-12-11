@@ -19,7 +19,10 @@
   .tb:hover { background: linear-gradient(#55555d, #45454c); }
   .tb:disabled { opacity: .4; cursor: default; }
   .tb.on { background: linear-gradient(#2f6fd6, #245bb3); border-color: #0d2a5c; }
-  .toolbar .sp { flex: 1; }
+  .toolbar .sp { flex: 1; min-width: 4px; }
+  .toolbar { overflow-x: auto; white-space: nowrap; }
+  .tb { white-space: nowrap; flex: none; }
+  .toolbar .game-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
   .toolbar .game-name { font-size: 13px; font-weight: 600; color: #d6d6dc; }
   .body { display: grid; grid-template-columns: 200px 1fr; min-height: 560px; }
   .side { background: #232328; border-right: 1px solid #000; padding: 14px 10px; }
@@ -29,17 +32,22 @@
   .side button.sel { background: #3a6fd0; color: #fff; }
   .side .sys { width: 22px; height: 22px; border-radius: 5px; background: linear-gradient(#e8e8ec, #bdbdc4); display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #444; }
   .main { background: #18181b; padding: 18px; position: relative; }
+  .emu-window.dropping .main { outline: 2px dashed #3a6fd0; outline-offset: -10px; }
+  .emu-window.dropping .main::after { content: "Drop .nes files to add them"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #18181bcc; font-size: 17px; font-weight: 700; color: #cfe0ff; pointer-events: none; }
   .view { display: none; }
   .view.show { display: block; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
-  .tile { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: #e9e9ec; font: inherit; }
-  .tile .cover { aspect-ratio: 1 / 1.1; border-radius: 9px; box-shadow: 0 8px 18px #0008, inset 0 0 0 1px #ffffff14; display: flex; align-items: flex-end; padding: 12px; position: relative; overflow: hidden; }
+  .tile-wrap { position: relative; }
+  .tile { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: #e9e9ec; font: inherit; width: 100%; }
+  .tile .cover { aspect-ratio: 1 / 1.1; border-radius: 9px; box-shadow: 0 8px 18px #0008, inset 0 0 0 1px #ffffff14; display: flex; align-items: flex-end; padding: 12px; position: relative; overflow: hidden; transition: transform .15s; }
   .tile .cover::before { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, #ffffff22, transparent 55%); }
   .tile .cover span { position: relative; font-size: 15px; font-weight: 800; line-height: 1.15; text-shadow: 0 2px 6px #000a; color: #fff; }
   .tile:hover .cover { transform: translateY(-2px); }
-  .tile .cover { transition: transform .15s; }
   .tile .nm { font-size: 13px; margin-top: 8px; font-weight: 600; }
   .tile .nt { font-size: 12px; color: #8b8b94; margin-top: 2px; }
+  .rm { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: #000c; color: #fff; cursor: pointer; font-size: 16px; line-height: 22px; text-align: center; display: none; }
+  .tile-wrap:hover .rm, .rm:focus { display: block; }
+  @media (hover: none) { .rm { display: block; } }
   .empty { color: #a3a3ab; font-size: 14.5px; line-height: 1.6; max-width: 620px; }
   .empty code { background: #2c2c32; padding: 1px 6px; border-radius: 4px; color: #e6e6ea; }
   .screen-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
@@ -48,12 +56,21 @@
   .screen:fullscreen { box-shadow: none; border-radius: 0; width: 100vw; height: 100vh; aspect-ratio: auto; display: flex; align-items: center; justify-content: center; background: #000; }
   .screen:fullscreen canvas { width: auto; height: 100%; max-width: 100vw; object-fit: contain; border-radius: 0; }
   .status { font-size: 12.5px; color: #8b8b94; min-height: 18px; text-align: center; }
+  .status.left { text-align: left; margin-bottom: 12px; }
   .help { font-size: 12.5px; color: #a3a3ab; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
   .help kbd { background: #2c2c32; border: 1px solid #3c3c44; border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; color: #e6e6ea; font-family: inherit; }
   .lib-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
   .lib-head h2 { margin: 0; font-size: 18px; color: #f0f0f4; font-weight: 700; }
   .lib-head span { font-size: 12.5px; color: #8b8b94; }
   .back { margin-bottom: 12px; }
+  /* Full Screen makes the whole app fill the monitor: toolbar, library and game screen */
+  .emu-window:fullscreen, .emu-window.app-full { width: 100vw; height: 100vh; border-radius: 0; box-shadow: none; overflow: auto; display: flex; flex-direction: column; }
+  .emu-window.app-full { position: fixed; inset: 0; z-index: 9999; }
+  .emu-window:fullscreen .body, .emu-window.app-full .body { flex: 1; min-height: 0; grid-template-rows: 1fr; }
+  .emu-window:fullscreen .main, .emu-window.app-full .main { overflow: auto; }
+  .emu-window:fullscreen .screen, .emu-window.app-full .screen { width: auto; height: calc(100vh - 170px); max-width: 100%; }
+  .emu-window:fullscreen .screen canvas, .emu-window.app-full .screen canvas { width: 100%; height: 100%; }
+  .emu-window:fullscreen .grid, .emu-window.app-full .grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
   @media (max-width: 720px) { .body { grid-template-columns: 1fr; } .side { border-right: 0; border-bottom: 1px solid #000; } }
 </style>
 </head>
@@ -65,7 +82,7 @@
   <div class="emu-wrap">
     <div class="breadcrumb" style="margin-bottom:10px"><a href="../index.html">CS Home</a><span class="sep">/</span><a href="../student-resources/index.html">Student Resources</a><span class="sep">/</span>Play</div>
 
-    <div class="emu-window">
+    <div class="emu-window" id="win">
       <div class="titlebar">
         <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
         <div class="title">Play</div>
@@ -81,7 +98,7 @@
         <span class="sp"></span>
         <span class="game-name" id="gameName"></span>
         <span class="sp"></span>
-        <button class="tb" id="fsBtn" type="button" disabled>Full Screen</button>
+        <button class="tb" id="fsBtn" type="button">Full Screen</button>
       </div>
 
       <div class="body">
@@ -93,9 +110,10 @@
         <div class="main">
           <div class="view show" id="libraryView">
             <div class="lib-head"><h2>Nintendo (NES)</h2><span id="libCount"></span></div>
+            <div class="status left" id="libMsg"></div>
             <div class="grid" id="grid"></div>
             <div class="empty" id="emptyMsg" style="display:none">
-              There are no games here yet. Put public-domain or homebrew <code>.nes</code> files in <code>play/roms/</code>, then list each one in <code>play/roms/games.json</code>. Each entry needs a <code>title</code> and a <code>file</code> name. The games appear here after the page reloads.
+              Your library is empty. Drag <code>.nes</code> files from your computer onto this window and each game will be added here with its own card. Games are kept in this browser only. Only add public-domain or homebrew games.
             </div>
           </div>
 
@@ -117,7 +135,7 @@
       </div>
     </div>
 
-    <p class="hint" style="margin-top:14px">Only public-domain and homebrew games belong here. Nothing you play is saved anywhere except this browser, and only when you press Save State.</p>
+    <p class="hint" style="margin-top:14px">Only public-domain and homebrew games belong here. Games you drop in are stored in this browser only, and save states are kept only when you press Save State.</p>
   </div>
 </main>
 
@@ -131,22 +149,59 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var FRAME_MS = 1000 / 60;
-  var games = [];
-  var current = null;        /* { title, file } */
+  var serverGames = [], localGames = [], games = [];
+  var current = null;        /* the game being played */
   var nes = null, ctx = null, proc = null, soundOn = true;
   var running = false, rafId = 0, lastT = 0, acc = 0;
   var ring = new Float32Array(1 << 16), ringR = 0, ringW = 0;
   var canvas = $("canvas"), g2d = canvas.getContext("2d");
-  var img = g2d.createImageData(256, 240), buf8 = new Uint8ClampedArray(img.data.buffer), buf32 = new Uint32Array(img.data.buffer);
+  var img = g2d.createImageData(256, 240), buf32 = new Uint32Array(img.data.buffer);
 
-  /* ---- library ---- */
+  /* ---- your library: .nes files dropped on the page, kept in this browser (IndexedDB) ---- */
+  var DB_NAME = "schs-nes-library", STORE = "roms", db = null;
+  function openDB() {
+    if (db) return Promise.resolve(db);
+    return new Promise(function (res, rej) {
+      var req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function () { req.result.createObjectStore(STORE, { keyPath: "id" }); };
+      req.onsuccess = function () { db = req.result; res(db); };
+      req.onerror = function () { rej(req.error); };
+    });
+  }
+  function dbRun(mode, fn) {
+    return openDB().then(function (d) {
+      return new Promise(function (res, rej) {
+        var tx = d.transaction(STORE, mode);
+        var req = fn(tx.objectStore(STORE));
+        tx.oncomplete = function () { res(req ? req.result : undefined); };
+        tx.onerror = function () { rej(tx.error); };
+        tx.onabort = function () { rej(tx.error); };
+      });
+    });
+  }
+  function dbAll() { return dbRun("readonly", function (s) { return s.getAll(); }); }
+  function dbPut(rec) { return dbRun("readwrite", function (s) { return s.put(rec); }); }
+  function dbDel(id) { return dbRun("readwrite", function (s) { return s.delete(id); }); }
+
+  function refreshLocal() {
+    return dbAll().then(function (recs) {
+      localGames = (recs || []).sort(function (a, b) { return a.added - b.added; }).map(function (r) {
+        return { id: r.id, title: r.title, file: r.file, note: "Your library", local: true, data: r.data };
+      });
+    }, function () { localGames = []; libMsg("This browser will not keep games you add (storage is blocked)."); });
+  }
+  function allGames() { games = serverGames.concat(localGames); renderLibrary(); }
+
+  /* ---- library cards ---- */
   function hue(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
+  function libMsg(s) { $("libMsg").textContent = s; }
   function renderLibrary() {
     var grid = $("grid"); grid.innerHTML = "";
     $("libCount").textContent = games.length ? games.length + (games.length === 1 ? " game" : " games") : "";
     $("emptyMsg").style.display = games.length ? "none" : "";
     games.forEach(function (g) {
       var h = hue(g.title);
+      var wrap = document.createElement("div"); wrap.className = "tile-wrap";
       var b = document.createElement("button");
       b.type = "button"; b.className = "tile";
       b.innerHTML = '<div class="cover" style="background:linear-gradient(160deg,hsl(' + h + ',55%,42%),hsl(' + ((h + 40) % 360) + ',60%,22%))"><span></span></div>' +
@@ -155,8 +210,21 @@
       b.querySelector(".nm").textContent = g.title;
       b.querySelector(".nt").textContent = g.note || "NES";
       b.onclick = function () { openGame(g); };
-      grid.appendChild(b);
+      wrap.appendChild(b);
+      if (g.local) {
+        var x = document.createElement("button");
+        x.type = "button"; x.className = "rm"; x.title = "Remove from library";
+        x.setAttribute("aria-label", "Remove " + g.title); x.innerHTML = "&times;";
+        x.onclick = function (e) { e.stopPropagation(); removeLocal(g); };
+        wrap.appendChild(x);
+      }
+      grid.appendChild(wrap);
     });
+  }
+  function removeLocal(g) {
+    if (!window.confirm("Remove " + g.title + " from your library in this browser?")) return;
+    dbDel(g.id).then(refreshLocal).then(function () { allGames(); libMsg("Removed " + g.title + "."); })
+      .catch(function () { libMsg("Could not remove " + g.title + "."); });
   }
   function showView(name) {
     $("libraryView").classList.toggle("show", name === "library");
@@ -167,10 +235,50 @@
     fetch("roms/games.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; })
       .catch(function () { return []; })
       .then(function (list) {
-        games = (Array.isArray(list) ? list : []).filter(function (g) { return g && g.title && g.file; });
-        renderLibrary();
-      });
+        serverGames = (Array.isArray(list) ? list : []).filter(function (g) { return g && g.title && g.file; })
+          .map(function (g) { return { id: "srv-" + g.file, title: g.title, file: g.file, note: g.note }; });
+        return refreshLocal();
+      })
+      .then(allGames);
   }
+
+  /* ---- drag and drop: .nes files are checked, saved, and get a card ---- */
+  function looksLikeNES(u) { return u.length > 16 && u[0] === 0x4e && u[1] === 0x45 && u[2] === 0x53 && u[3] === 0x1a; }
+  function installFiles(fileList) {
+    var all = Array.prototype.slice.call(fileList || []);
+    var files = all.filter(function (f) { return /\.nes$/i.test(f.name); });
+    var skipped = all.length - files.length;
+    if (!files.length) { libMsg("Only .nes files can be added. Nothing was added."); return; }
+    Promise.all(files.map(function (f) {
+      return f.arrayBuffer().then(function (buf) {
+        if (!looksLikeNES(new Uint8Array(buf))) throw new Error(f.name + " is not a valid NES file");
+        var title = f.name.replace(/\.nes$/i, "").replace(/_+/g, " ").trim() || f.name;
+        return dbPut({ id: "local-" + f.name.toLowerCase(), title: title, file: f.name, data: buf, added: Date.now() })
+          .then(function () { return { ok: true, title: title }; });
+      }).catch(function (e) { return { ok: false, msg: e.message }; });
+    })).then(function (results) {
+      var added = results.filter(function (r) { return r.ok; });
+      var bad = results.filter(function (r) { return !r.ok; });
+      return refreshLocal().then(function () {
+        allGames();
+        var parts = [];
+        if (added.length) parts.push("Added " + added.map(function (r) { return r.title; }).join(", ") + ".");
+        bad.forEach(function (r) { parts.push(r.msg + "."); });
+        if (skipped) parts.push(skipped + " file" + (skipped === 1 ? " was" : "s were") + " not .nes and skipped.");
+        libMsg(parts.join(" "));
+      });
+    }).catch(function (e) { libMsg("Could not save to this browser: " + (e && e.message ? e.message : e)); });
+  }
+  var win = $("win"), dragDepth = 0;
+  function hasFiles(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") > -1; }
+  document.addEventListener("dragenter", function (e) { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; win.classList.add("dropping"); });
+  document.addEventListener("dragover", function (e) { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = "copy"; });
+  document.addEventListener("dragleave", function (e) { if (!hasFiles(e)) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) win.classList.remove("dropping"); });
+  document.addEventListener("drop", function (e) {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); dragDepth = 0; win.classList.remove("dropping");
+    installFiles(e.dataTransfer.files);
+  });
 
   /* ---- sound: a ring buffer filled by JSNES and drained by a ScriptProcessor ---- */
   function startSound() {
@@ -199,9 +307,9 @@
     current = g;
     $("gameName").textContent = g.title;
     setStatus("Loading " + g.title + "...");
-    fetch("roms/" + encodeURIComponent(g.file), { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("not found"); return r.arrayBuffer(); })
-      .then(function (data) {
+    var load = g.local ? Promise.resolve(g.data) : fetch("roms/" + encodeURIComponent(g.file), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("not found"); return r.arrayBuffer(); });
+    load.then(function (data) {
         stop();
         if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
         var rate = ctx.sampleRate || 48000;
@@ -217,13 +325,13 @@
         });
         nes.loadROM(new Uint8Array(data));
         showView("player");
-        ["playBtn", "resetBtn", "saveBtn", "loadBtn", "soundBtn", "fsBtn"].forEach(function (id) { $(id).disabled = false; });
+        ["playBtn", "resetBtn", "saveBtn", "loadBtn", "soundBtn"].forEach(function (id) { $(id).disabled = false; });
         startSound();
         play();
         setStatus(g.title + " is running. Press Space to pause.");
       })
       .catch(function (err) {
-        setStatus("Could not load " + g.title + ": " + (err && err.message ? err.message : "error") + ". Check the file name in games.json.");
+        setStatus("Could not load " + g.title + ": " + (err && err.message ? err.message : "error") + ".");
         current = null;
       });
   }
@@ -258,18 +366,36 @@
   $("resetBtn").onclick = function () { if (!nes || !current) return; nes.reloadROM(); setStatus("Reset " + current.title + "."); };
   $("saveBtn").onclick = function () {
     if (!nes || !current) return;
-    try { localStorage.setItem("nes-save-" + current.file, JSON.stringify(nes.toJSON())); setStatus("Saved " + current.title + " in this browser."); }
+    try { localStorage.setItem("nes-save-" + current.id, JSON.stringify(nes.toJSON())); setStatus("Saved " + current.title + " in this browser."); }
     catch (e) { setStatus("Could not save: " + e.message); }
   };
   $("loadBtn").onclick = function () {
     if (!nes || !current) return;
-    var s = localStorage.getItem("nes-save-" + current.file);
+    var s = localStorage.getItem("nes-save-" + current.id);
     if (!s) { setStatus("No save for " + current.title + " yet."); return; }
     try { nes.fromJSON(JSON.parse(s)); setStatus("Loaded your save for " + current.title + "."); }
     catch (e) { setStatus("That save does not fit this game: " + e.message); }
   };
   $("soundBtn").onclick = function () { soundOn = !soundOn; this.textContent = "Sound: " + (soundOn ? "On" : "Off"); this.classList.toggle("on", soundOn); if (!soundOn) { ringR = ringW = 0; } };
-  $("fsBtn").onclick = function () { var s = $("screen"); if (document.fullscreenElement) document.exitFullscreen(); else if (s.requestFullscreen) s.requestFullscreen(); };
+  /* Full Screen uses the browser's full-screen mode; if the browser refuses, the app fills the window instead */
+  function updateFsBtn() {
+    $("fsBtn").textContent = (document.fullscreenElement || win.classList.contains("app-full")) ? "Exit Full Screen" : "Full Screen";
+  }
+  function leaveFull() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    win.classList.remove("app-full");
+    updateFsBtn();
+  }
+  $("fsBtn").onclick = function () {
+    if (document.fullscreenElement || win.classList.contains("app-full")) { leaveFull(); return; }
+    var p = win.requestFullscreen ? win.requestFullscreen() : null;
+    if (p && p.then) p.then(updateFsBtn, function () { win.classList.add("app-full"); updateFsBtn(); });
+    else { win.classList.add("app-full"); updateFsBtn(); }
+  };
+  document.addEventListener("fullscreenchange", updateFsBtn);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && win.classList.contains("app-full") && !document.fullscreenElement) leaveFull();
+  });
   $("backBtn").onclick = function () { stop(); showView("library"); setStatus(""); };
   $("sysNES").onclick = function () { showView("library"); };
 
