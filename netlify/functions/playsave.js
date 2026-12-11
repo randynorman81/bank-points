@@ -10,6 +10,7 @@ const JSON_HEADERS = { "Content-Type": "application/json" };
 const GOOGLE_CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com";
 const SCHOOL_EMAIL_DOMAIN = "socialcircleschools.org";
 const MAX_SAVE_CHARS = 900000;
+const TEACHER_EMAILS = ["randy.norman@socialcircleschools.org"];   // same teacher list as the Daily Hunt (netlify/functions/hunt.js)
 
 const store = () => getStore({ name: "play-saves", consistency: "strong" });
 
@@ -34,6 +35,18 @@ export default async (req) => {
     const body = await req.json().catch(() => ({}));
     const user = await verifyGoogleToken(body.credential);
     if (!user) return reply({ ok: false, error: "Sign in with your school Google account first." }, 401);
+    if (body.action === "list") {
+      if (TEACHER_EMAILS.indexOf(user.email) < 0) return reply({ ok: false, error: "Only the teacher can see student saves." }, 403);
+      const listed = await store().list({ prefix: "save:" });
+      const rows = [];
+      for (const b of listed.blobs.slice(0, 1000)) {
+        const rec = await store().get(b.key, { type: "json" });
+        const parts = b.key.split(":");
+        rows.push({ email: parts[1] || "", game: parts.slice(2).join(":"), savedAt: rec ? rec.savedAt : null, size: rec && rec.data ? rec.data.length : 0 });
+      }
+      rows.sort((a, b) => (a.email + a.game).localeCompare(b.email + b.game));
+      return reply({ ok: true, rows: rows });
+    }
     const game = cleanGame(body.game);
     if (!game) return reply({ ok: false, error: "No game was given." }, 400);
     const key = "save:" + user.email + ":" + game;
