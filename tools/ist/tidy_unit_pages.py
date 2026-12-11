@@ -7,6 +7,18 @@ import os, re, glob
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 STYLE = '<style id="sg-bottom">.sg .sglist{margin-top:18px}.sg .sglist h3{margin:0 0 8px;font-size:16px}.sg .lpgrid{margin-top:6px}</style>'
 
+def speedup(s):
+    """Unit pages show at once: no script holds the page back. The site header comes ready-made from the server and /assets/chrome.js (added to every page) wires its search after the page has loaded,
+    so the page's own nav.js, course-nav.js, weekbar.js and the little renderHeader() script are not needed; the Google font no longer blocks the first paint."""
+    i = s.find('<footer')
+    if i < 0: return s
+    head, tail = s[:i], s[i:]
+    tail = re.sub(r'<script src="\.\./\.\./assets/(?:nav|course-nav|weekbar)\.js(?:\?[^"]*)?"></script>\s*', '', tail)
+    tail = re.sub(r'<script>\s*renderHeader\(\);\s*</script>\s*', '', tail)
+    tail = re.sub(r'<script>\s*renderHeader\(\);(?:(?!</script>).)*?lesson-grid-root(?:(?!</script>).)*?</script>\s*', '', tail, flags=re.S)
+    head = re.sub(r'<link rel="stylesheet" href="(https://fonts\.googleapis\.com/[^"]*)">', r'<link rel="stylesheet" href="\1" media="print" onload="this.media=\'all\'">', head)
+    return head + tail
+
 def tidy(s):
     a = s.find('<article class="lesson-content">'); b = s.find('</article>')
     if a < 0 or b < 0 or 'lpgrid' not in s[a:b]: return s
@@ -98,7 +110,7 @@ def tidy(s):
     if '<div class="lpgrid row1">' in body and '<!--/sg-->' in body:
         a = body.find('<div class="lpgrid row1">'); z = body.find('<!--/sg-->') + len('<!--/sg-->')
         if a < z: body = body[:a] + '<div class="side2">' + body[a:z] + '<!--/side2--></div>' + body[z:]
-    return head + body + tail
+    return speedup(head + body + tail)
 
 if __name__ == '__main__':
     for p in sorted(glob.glob(os.path.join(ROOT, 'ist', 'unit-*', 'index.html'))):
