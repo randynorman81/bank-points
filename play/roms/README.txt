@@ -7,15 +7,16 @@ Adding games
    add an entry to games.json (keep the square brackets):
 
    [
-     { "title": "Game Name", "file": "game-file.nes", "note": "Short description", "cover": "../play/covers/game-file.jpg" }
+     { "title": "Game Name", "file": "game-file.nes", "note": "Short description", "cover": "covers/game-file.png" }
    ]
 
    "title" is the name shown on the cover. "file" must match the .nes file name exactly.
-   "note" and "cover" are optional. "cover" is a picture file (jpg, png or webp).
+   "note" and "cover" are optional.
 
-Box art
-- Drop a picture onto a game's card to set its box art in that browser.
-- Or set "cover" in games.json for a site game.
+Box art (cover pictures)
+- For everyone on the site: save the picture in play/covers/ (jpg, png or webp)
+  and set "cover" to "covers/your-file.png" in that game's entry above.
+- Just for you, in your browser: drop the picture onto the game's card.
 
 Only add games and pictures you have the right to share. Commercial NES games and
 their box art are copyrighted, so use your own homebrew art.
