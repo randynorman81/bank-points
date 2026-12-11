@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What-If Grade Calculator | SCHS Computer Science</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="icon" href="../../assets/logo.png">
+<style>
+  .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .calc-grid .card { padding: 14px 16px; }
+  .calc-grid .t { font-size: 0.8rem; color: var(--gray-700); text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
+  .calc-grid .v { font-size: 2rem; font-weight: 800; margin: 2px 0; }
+  .calc-grid .p { font-size: 0.9rem; color: var(--gray-700); }
+  .card-block { padding: 18px 20px; margin-bottom: 16px; }
+  .card-block h2 { margin: 0 0 4px; font-size: 1.1rem; }
+  .card-block .sub { margin: 0 0 12px; font-size: 0.88rem; color: var(--gray-700); }
+  .sem-tabs { display: flex; gap: 8px; margin: 0 0 16px; }
+  table.cats { width: 100%; border-collapse: collapse; }
+  table.cats th, table.cats td { padding: 7px 6px; text-align: left; border-bottom: 1px solid var(--gray-300); font-size: 0.95rem; vertical-align: middle; }
+  table.cats th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--gray-700); }
+  table.cats input { width: 100%; box-sizing: border-box; font: inherit; padding: 7px 9px; border: 1px solid var(--gray-500); border-radius: 10px; background: #fff; }
+  table.cats input.num { max-width: 110px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+  .row label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--gray-700); font-weight: 600; }
+  .row input, .row select { font: inherit; padding: 8px 10px; border: 1px solid var(--gray-500); border-radius: 10px; background: #fff; min-width: 0; }
+  .row input.num { width: 110px; }
+  .plan-list { margin: 12px 0 0; padding: 0; list-style: none; }
+  .plan-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--gray-300); font-size: 0.95rem; }
+  .compare { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--gray-100); font-size: 0.95rem; line-height: 1.7; }
+  .compare.down { background: #fbeaea; }
+  .note { font-size: 0.82rem; color: var(--gray-700); margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<div id="site-header-root"></div>
+
+<main>
+  <div class="breadcrumb"><a href="../../index.html">CS Home</a><span class="sep">/</span>Tools<span class="sep">/</span>What-If Grade Calculator</div>
+
+  <div style="display:flex;align-items:center;gap:14px;margin:6px 0 8px">
+    <img src="../../assets/logo.png" alt="Social Circle High School logo" style="width:52px;height:52px;object-fit:contain">
+    <h1 style="margin:0">What-If Grade Calculator</h1>
+  </div>
+  <p class="hint" style="margin:0 0 16px">Type the totals from Infinite Campus for each semester. Nothing is saved or sent anywhere.</p>
+
+  <div class="sem-tabs" role="tablist">
+    <button type="button" class="btn btn-primary btn-sm" data-sem="1">Semester 1</button>
+    <button type="button" class="btn btn-ghost btn-sm" data-sem="2">Semester 2</button>
+  </div>
+
+  <section class="card card-block">
+    <h2 id="semTitle">Semester 1</h2>
+    <p class="sub">Weight is the percent of this semester's grade each category counts for. Enter points earned and points possible from Infinite Campus. Add or remove categories to match the class.</p>
+    <table class="cats" id="cats">
+      <thead><tr><th>Category</th><th>Weight %</th><th>Points earned</th><th>Points possible</th><th>Category %</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="row" style="margin-top:12px"><button class="btn btn-ghost btn-sm" id="addCat" type="button">+ Add category</button></div>
+    <div class="note" id="weightNote"></div>
+    <div class="note" id="overallNote"></div>
+  </section>
+
+  <section class="card card-block">
+    <h2>Your grades</h2>
+    <div class="calc-grid" style="margin-top:10px">
+      <div class="card"><div class="t">Semester 1</div><div class="v" id="g1">--</div><div class="p" id="p1"></div></div>
+      <div class="card"><div class="t">Semester 2</div><div class="v" id="g2">--</div><div class="p" id="p2"></div></div>
+      <div class="card"><div class="t">Year average</div><div class="v" id="gy">--</div><div class="p" id="py"></div></div>
+    </div>
+    <div class="note">The year average is the average of the two semester grades. It shows once both semesters have points.</div>
+  </section>
+
+  <section class="card card-block">
+    <h2>Planned assignments</h2>
+    <p class="sub">Add as many tests or assignments as you want. Each one goes into its category and changes this semester's projected grade.</p>
+    <div class="row">
+      <label>Name<input id="pName" type="text" placeholder="Unit 3 test" style="width:170px"></label>
+      <label>Category<select id="pCat"></select></label>
+      <label>Points possible<input id="pPossible" class="num" type="number" min="0" step="any"></label>
+      <label>Points I expect<input id="pEarned" class="num" type="number" min="0" step="any"></label>
+      <button class="btn btn-primary btn-sm" id="addPlan" type="button">Add assignment</button>
+    </div>
+    <ul class="plan-list" id="planList"></ul>
+    <div class="compare" id="planCompare" style="display:none"></div>
+  </section>
+
+  <section class="card card-block">
+    <h2>Grade scale</h2>
+    <p class="sub">Letters use the grade rounded to a whole number, with .5 rounding up (79.5 is an 80, so a B). Below the D cutoff is an F (69.4 and below). The scale applies to both semesters.</p>
+    <div class="row">
+      <label>A at least<input class="num" id="sA" type="number" value="90"></label>
+      <label>B at least<input class="num" id="sB" type="number" value="80"></label>
+      <label>C at least<input class="num" id="sC" type="number" value="75"></label>
+      <label>D at least<input class="num" id="sD" type="number" value="70"></label>
+    </div>
+  </section>
+
+  <p class="hint">This uses only the totals shown in Infinite Campus. Each category's percent is its earned points divided by its possible points, and the semester grade is the weighted average of those percents. Categories with no points are left out and the other weights scale up. Percents are cut off at two decimals, the way Infinite Campus shows them, so the calculator may differ from IC by a hundredth.</p>
+</main>
+
+<footer class="site-footer">
+  Social Circle High School &middot; Computer Science &middot; questions? see Mr. Norman
+</footer>
+
+<script src="../../assets/nav.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var seq = 0, active = 1;
+  var sems = { 1: newSem(), 2: newSem() };
+
+  function newSem() {
+    var s = { cats: [], planned: [] };
+    [["Daily", 10], ["Formative", 30], ["Summative", 50], ["Final Exam", 10]].forEach(function (d) { addCat(s, d[0], d[1]); });
+    return s;
+  }
+  function addCat(s, name, weight) {
+    s.cats.push({ id: "c" + (++seq), name: name, weight: weight, earned: "", possible: "" });
+  }
+  function S() { return sems[active]; }
+  function find(s, id) { return s.cats.filter(function (c) { return c.id === id; })[0]; }
+  function num(v) { var n = parseFloat(v); return isNaN(n) ? null : n; }
+  function scale() {
+    return [[num($("sA").value) || 90, "A"], [num($("sB").value) || 80, "B"], [num($("sC").value) || 75, "C"], [num($("sD").value) || 70, "D"], [0, "F"]];
+  }
+
+  /* ---- math ---- */
+  function overall(cats, weights) {
+    var sum = 0, den = 0;
+    Object.keys(weights).forEach(function (id) {
+      var c = cats[id];
+      if (!c || !(c.possible > 0)) return;
+      sum += weights[id] * (c.earned / c.possible);
+      den += weights[id];
+    });
+    return den > 0 ? (sum / den) * 100 : null;
+  }
+  function cut2(x) { return (Math.floor(x * 100 + 1e-9) / 100).toFixed(2); }
+  function letter(pct) {
+    if (pct === null) return "";
+    pct = Math.floor(Math.floor(pct * 100 + 1e-9) / 100 + 0.5);
+    var sc = scale();
+    for (var i = 0; i < sc.length; i++) if (pct >= sc[i][0]) return sc[i][1];
+    return sc[sc.length - 1][1];
+  }
+  /* totals for one semester, optionally with its planned assignments added */
+  function build(s, withPlanned) {
+    var cats = {}, weights = {};
+    s.cats.forEach(function (c) {
+      weights[c.id] = num(c.weight) || 0;
+      cats[c.id] = { earned: num(c.earned) || 0, possible: num(c.possible) || 0 };
+    });
+    if (withPlanned) s.planned.forEach(function (p) {
+      if (!cats[p.cat]) return;
+      cats[p.cat].earned += p.earned;
+      cats[p.cat].possible += p.possible;
+    });
+    return { cats: cats, weights: weights };
+  }
+  function semGrade(s, withPlanned) {
+    var b = build(s, withPlanned);
+    return overall(b.cats, b.weights);
+  }
+
+  /* ---- rendering ---- */
+  function renderCats() {
+    var s = S(), tbody = document.querySelector("#cats tbody");
+    tbody.innerHTML = "";
+    s.cats.forEach(function (c) {
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td><input type="text" data-id="' + c.id + '" data-f="name" value="' + c.name.replace(/"/g, "&quot;") + '"></td>' +
+        '<td><input class="num" type="number" min="0" step="any" data-id="' + c.id + '" data-f="weight" value="' + c.weight + '"></td>' +
+        '<td><input class="num" type="number" min="0" step="any" data-id="' + c.id + '" data-f="earned" value="' + c.earned + '"></td>' +
+        '<td><input class="num" type="number" min="0" step="any" data-id="' + c.id + '" data-f="possible" value="' + c.possible + '"></td>' +
+        '<td data-pct="' + c.id + '">--</td>' +
+        '<td><button class="btn btn-ghost btn-sm" type="button" data-del="' + c.id + '">Remove</button></td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderSelects() {
+    var s = S(), keep = $("pCat").value;
+    var sel = $("pCat"); sel.innerHTML = "";
+    s.cats.forEach(function (c) {
+      var o = document.createElement("option"); o.value = c.id; o.textContent = c.name || "(no name)"; sel.appendChild(o);
+    });
+    if (find(s, keep)) sel.value = keep;
+  }
+
+  function renderTop() {
+    [1, 2].forEach(function (n) {
+      var s = sems[n], cur = semGrade(s, false), proj = semGrade(s, true);
+      $("g" + n).textContent = cur === null ? "--" : cut2(cur) + "%";
+      $("p" + n).textContent = cur === null ? "" : "Letter " + letter(cur) + (proj !== null ? " · with planned " + cut2(proj) + "% (" + letter(proj) + ")" : "");
+    });
+    var a = semGrade(sems[1], false), b = semGrade(sems[2], false);
+    var ap = semGrade(sems[1], true), bp = semGrade(sems[2], true);
+    if (a !== null && b !== null) {
+      var avg = (a + b) / 2;
+      $("gy").textContent = cut2(avg) + "%";
+      $("py").textContent = "Letter " + letter(avg) + (ap !== null && bp !== null ? " · with planned " + cut2((ap + bp) / 2) + "% (" + letter((ap + bp) / 2) + ")" : "");
+    } else {
+      $("gy").textContent = "--";
+      $("py").textContent = "Needs points in both semesters.";
+    }
+  }
+
+  function renderCompare() {
+    var s = S(), box = $("planCompare");
+    var cur = semGrade(s, false), proj = semGrade(s, true);
+    if (!s.planned.length || cur === null || proj === null) { box.style.display = "none"; return; }
+    var c = parseFloat(cut2(cur)), p = parseFloat(cut2(proj)), d = Math.round((p - c) * 100) / 100;
+    box.style.display = "";
+    box.className = "compare" + (d < 0 ? " down" : "");
+    box.innerHTML = "<strong>Current grade:</strong> " + cut2(cur) + "% (" + letter(cur) + ")<br>" +
+      "<strong>With planned assignments:</strong> " + cut2(proj) + "% (" + letter(proj) + ")<br>" +
+      "<strong>Change:</strong> " + (d > 0 ? "+" : "") + d.toFixed(2) + " points";
+  }
+
+  function renderSem() {
+    $("semTitle").textContent = "Semester " + active;
+    document.querySelectorAll(".sem-tabs button").forEach(function (btn) {
+      var on = +btn.dataset.sem === active;
+      btn.classList.toggle("btn-primary", on);
+      btn.classList.toggle("btn-ghost", !on);
+    });
+    renderCats(); renderSelects(); renderSummary();
+  }
+
+  function renderSummary() {
+    var s = S(), cur = build(s, false);
+    var curPct = overall(cur.cats, cur.weights);
+    s.cats.forEach(function (c) {
+      var t = document.querySelector('[data-pct="' + c.id + '"]');
+      var p = cur.cats[c.id].possible;
+      if (t) t.textContent = p > 0 ? cut2(cur.cats[c.id].earned / p * 100) + "%" : "--";
+    });
+    var total = s.cats.reduce(function (acc, c) { return acc + (num(c.weight) || 0); }, 0);
+    $("weightNote").textContent = total === 100 ? "" : "Weights add to " + total + "%. Grades are calculated with the weights as entered.";
+    var blank = s.cats.filter(function (c) { return (num(c.weight) || 0) > 0 && !(num(c.possible) > 0); }).map(function (c) { return c.name; });
+    $("overallNote").textContent = curPct === null
+      ? "Enter points earned and points possible in at least one category."
+      : blank.length ? "No points entered for " + blank.join(", ") + " yet, so this semester leaves those out. Infinite Campus may count them differently." : "";
+
+    var ul = $("planList"); ul.innerHTML = "";
+    if (!s.planned.length) { var empty = document.createElement("li"); empty.textContent = "No planned assignments yet."; ul.appendChild(empty); }
+    s.planned.forEach(function (p) {
+      var li = document.createElement("li"), cat = find(s, p.cat);
+      li.innerHTML = '<span></span><button class="btn btn-ghost btn-sm" type="button" data-rm="' + p.id + '">Remove</button>';
+      li.firstChild.textContent = (p.name || "Assignment") + " (" + (cat ? cat.name : "deleted category") + "): " + p.earned + " of " + p.possible;
+      ul.appendChild(li);
+    });
+    renderCompare();
+    renderTop();
+  }
+
+  /* ---- events ---- */
+  document.querySelector(".sem-tabs").addEventListener("click", function (e) {
+    var n = +e.target.dataset.sem; if (!n) return;
+    active = n; renderSem();
+  });
+  $("cats").addEventListener("input", function (e) {
+    var el = e.target, id = el.dataset.id, f = el.dataset.f; if (!id || !f) return;
+    var c = find(S(), id); if (!c) return;
+    c[f] = el.value;
+    if (f === "name") renderSelects();
+    renderSummary();
+  });
+  $("cats").addEventListener("click", function (e) {
+    var id = e.target.dataset.del; if (!id) return;
+    var s = S();
+    s.cats = s.cats.filter(function (c) { return c.id !== id; });
+    s.planned = s.planned.filter(function (p) { return p.cat !== id; });
+    renderCats(); renderSelects(); renderSummary();
+  });
+  $("addCat").onclick = function () { addCat(S(), "New category", 0); renderCats(); renderSelects(); renderSummary(); };
+  ["sA", "sB", "sC", "sD"].forEach(function (id) { $(id).addEventListener("input", renderSummary); });
+
+  $("addPlan").onclick = function () {
+    var s = S(), earned = num($("pEarned").value), possible = num($("pPossible").value);
+    if (!find(s, $("pCat").value)) { alert("Add a category first."); return; }
+    if (possible === null || possible <= 0 || earned === null || earned < 0) {
+      alert("Enter the points you expect to earn and the points possible (more than 0)."); return;
+    }
+    s.planned.push({ id: "p" + (++seq), name: $("pName").value.trim(), cat: $("pCat").value, earned: earned, possible: possible });
+    $("pName").value = ""; $("pEarned").value = ""; $("pPossible").value = "";
+    renderSummary();
+  };
+  $("planList").addEventListener("click", function (e) {
+    var id = e.target.dataset.rm; if (!id) return;
+    var s = S(); s.planned = s.planned.filter(function (p) { return p.id !== id; });
+    renderSummary();
+  });
+
+  renderSem();
+})();
+</script>
+</body>
+</html>
