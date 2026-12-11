@@ -37,7 +37,7 @@ def old_style_cards(s, folder):
             fm = re.search(r'-(\d+)-(\d+)-([a-z])\.html$', f); ln, lt = ('%s.%s%s' % fm.groups()) if fm else d.group(1), d.group(2)
         elif 'Performance Task' in title: ln, lt = 'PT', title
         else: ln, lt = '', title
-        short = {'Intro to Paired Programming & Collaboration': 'Intro to Paired Programming', 'AP Audit Checklist and Verification': 'AP Audit Checklist'}.get(lt, lt)   # keeps every card title on one line
+        short = {'Intro to Paired Programming & Collaboration': 'Intro to Paired Programming', 'AP Audit Checklist and Verification': 'AP Audit Checklist', 'Video, Reference Sheet, Written Responses': 'Video and Written Responses'}.get(lt, lt)   # keeps every card title on one line
         rows = [row(base + f, '&#128214;', 'Notes', esc(short), 'read')]
         pth = os.path.join(ROOT, 'apcsp', base.replace('../', '') + f) if True else None
         src = os.path.join(ROOT, 'apcsp', folder, base + f) if base else os.path.join(ROOT, 'apcsp', folder, f)
@@ -141,7 +141,7 @@ def build(path):
         body = re.sub(r'<!-- practice-buttons:start -->.*?<!-- practice-buttons:end -->\s*', '', body, flags=re.S)
         body = re.sub(r'(<h2>Lessons</h2>\s*)<p>.*?</p>', r'\1' + HINT, body, count=1, flags=re.S)
         if 'Parsons problems</b>' not in body and U in (3, 4, 5): body = add_practice_rows(body, U)
-    if U == 2: body = body.replace('<div class="lpgrid">', '<div class="lpgrid eq">', 1)   # Unit 2: card titles and white rows line up across the cards
+    if U in (2, 6): body = body.replace('<div class="lpgrid">', '<div class="lpgrid eq">', 1)   # Unit 2: card titles and white rows line up across the cards
     # the page styles (no sidebar, study guide box, lesson cards): same blocks the IST pages carry
     if '.lpgrid{display:grid' not in s:
         ref = open(os.path.join(ROOT, 'apcsp', 'unit-3', 'index.html'), encoding='utf-8').read()
