@@ -8,7 +8,7 @@
 <link rel="icon" href="../assets/logo.png">
 <style>
   /* OpenEmu-style window: dark Mac chrome, sidebar library, toolbar, big game screen */
-  .emu-wrap { max-width: 1100px; margin: 0 auto; }
+  .emu-wrap { max-width: 1240px; margin: 0 auto; }
   .emu-window { background: #1f1f23; border-radius: 12px; overflow: hidden; box-shadow: 0 18px 50px #0006, 0 0 0 1px #000; color: #e9e9ec; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; }
   .titlebar { height: 38px; background: linear-gradient(#3a3a40, #2c2c31); display: flex; align-items: center; gap: 8px; padding: 0 14px; border-bottom: 1px solid #000; position: relative; }
   .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
@@ -52,7 +52,7 @@
   .empty { color: #a3a3ab; font-size: 14.5px; line-height: 1.6; max-width: 620px; }
   .empty code { background: #2c2c32; padding: 1px 6px; border-radius: 4px; color: #e6e6ea; }
   .screen-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-  .screen { background: #000; border-radius: 6px; box-shadow: 0 0 0 6px #0c0c0e, 0 14px 40px #000c; width: min(100%, 900px); aspect-ratio: 256 / 240; }
+  .screen { background: #000; border-radius: 6px; box-shadow: 0 0 0 6px #0c0c0e, 0 14px 40px #000c; width: min(100%, 900px, calc((100vh - 340px) * 256 / 240)); aspect-ratio: 256 / 240; }
   .screen canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; border-radius: 6px; }
   .screen:fullscreen { box-shadow: none; border-radius: 0; width: 100vw; height: 100vh; aspect-ratio: auto; display: flex; align-items: center; justify-content: center; background: #000; }
   .screen:fullscreen canvas { width: auto; height: 100%; max-width: 100vw; object-fit: contain; border-radius: 0; }
@@ -187,7 +187,7 @@
   .play-side .shortcuts { width: 100%; box-sizing: border-box; }
   .screen-wrap > .art-under { grid-column: 2; grid-row: 3; justify-self: center; width: min(100%, 560px); box-sizing: border-box; }
   .play-side .sc-name { width: 96px; }
-  @media (max-width: 900px) {
+  @media (max-width: 1100px) {
     .screen-wrap { grid-template-columns: minmax(0, 1fr); }
     .screen-wrap > .screen, .screen-wrap > .status, .screen-wrap > .art-under, .play-side { grid-column: 1; grid-row: auto; }
   }
@@ -203,7 +203,7 @@
 
 <div id="site-header-root"></div>
 
-<main style="padding:18px 16px 60px">
+<main style="padding:18px 16px 60px; max-width:none">
   <div class="emu-wrap">
     <div class="breadcrumb" style="margin-bottom:10px"><a href="../index.html">CS Home</a><span class="sep">/</span><a href="../student-resources/index.html">Student Resources</a><span class="sep">/</span>Play</div>
 
@@ -526,6 +526,12 @@
   /* ---- emulator ---- */
   function openGame(g) {
     current = g;
+    /* games open full screen by default; the browser may refuse, so fall back to the in-page full view */
+    if (!document.fullscreenElement && !win.classList.contains("app-full")) {
+      var fp = win.requestFullscreen ? win.requestFullscreen() : null;
+      if (fp && fp.then) fp.then(updateFsBtn, function () { win.classList.add("app-full"); updateFsBtn(); });
+      else { win.classList.add("app-full"); updateFsBtn(); }
+    }
     $("gameName").textContent = g.title;
     setStatus("Loading " + g.title + "...");
     var load = g.local ? Promise.resolve(g.data) : fetch("roms/" + encodeURIComponent(g.file), { cache: "no-store" })
