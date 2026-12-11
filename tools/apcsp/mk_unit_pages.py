@@ -60,6 +60,69 @@ def add_practice_rows(body, U):
         return c[:-len('</div>')] + extra + '</div>'
     return re.sub(r'<div class="lpcard">.*?</div>(?=<div class="lpcard">|</div>)', one, body, flags=re.S)
 
+def pdf_pages(path):
+    try:
+        import fitz
+        return len(fitz.open(path))
+    except Exception:
+        return len(re.findall(rb'/Type\s*/Page[^s]', open(path, 'rb').read()))
+
+def unit1_box():
+    DL = os.path.join(ROOT, 'apcsp', 'downloads')
+    up = [f for f in glob.glob(os.path.join(DL, 'units', 'AP-CSP-Unit-01-*.pdf'))][0]
+    un = os.path.basename(up); zn = 'AP-CSP-Study-Guides-All-Units.zip'
+    mb = lambda f: '%.1f MB' % (os.path.getsize(f) / 1e6)
+    rows = ''
+    for f in sorted(glob.glob(os.path.join(DL, 'lessons', 'AP-CSP-Lesson-01-*.pdf'))):
+        n = os.path.basename(f); m = re.match(r'AP-CSP-Lesson-01-(\d+)(b?)-(.*)\.pdf', n)
+        title = lesson_titles().get('%d%s' % (int(m.group(1)), m.group(2)), m.group(3).replace('-', ' '))
+        href = '../downloads/lessons/' + n
+        rows += ('<div class="lprow sg"><span class="ic">&#128196;</span><span class="tx"><b>1.%d%s %s</b><span>%d-page PDF</span></span><span class="st">'
+                 '<a href="%s" target="_blank" rel="noopener">Open</a> &nbsp;|&nbsp; <a href="%s" download>Download</a></span></div>') % (int(m.group(1)), m.group(2), esc(title), pdf_pages(f), href, href)
+    rows += '<a class="lprow" href="unit-1-study-guide.html"><span class="ic">&#128214;</span><span class="tx"><b>Unit 1 Study Guide, the web version</b><span>read on the website</span></span><span class="st">read</span></a>'
+    return ('<style id="sg-bottom">.sg .sglist{margin-top:18px}.sg .sglist h3{margin:0 0 8px;font-size:16px}.sg .lpgrid{margin-top:6px}</style>'
+            '<div class="sg" id="study-guide"><h2>Unit 1 Study Guide</h2><p>Printable PDFs for this unit: the whole guide, or one lesson at a time. Every lesson has the key ideas in plain words, worked examples, tracing practice, common mistakes, and practice questions with answers.</p>'
+            '<div class="btns3"><div class="b1"><a class="big alt" href="../downloads/%s" download>&#128230; All units (ZIP)</a><small>every unit, 19 PDFs</small></div>'
+            '<div class="b1"><a class="big" href="../downloads/units/%s" download>&#128196; Download Whole Unit 1 (PDF)</a><small>%d pages, %s</small></div>'
+            '<div class="b1"><a class="big open" href="../downloads/units/%s" target="_blank" rel="noopener">&#128065; Open Unit 1 in browser</a><small>opens in a new tab</small></div></div>'
+            '<div class="sglist"><h3>Study guide for each lesson</h3><div class="lpgrid"><div class="lpcard">%s</div></div></div></div><!--/sg-->') % (zn, un, pdf_pages(up), mb(up), un, rows)
+
+_LT = {}
+def lesson_titles():
+    if not _LT:
+        s = open(os.path.join(ROOT, 'apcsp', 'unit-1', 'index.html'), encoding='utf-8').read()
+        for m in re.finditer(r'<span class="ln">1\.(\d+[a-z]?)</span><span class="lt">([^<]*)</span>', s): _LT[m.group(1)] = m.group(2).replace('&amp;', '&')
+    return _LT
+
+def unit1_rows(body):
+    """walkthrough, assignment and puzzle rows for each Unit 1 lesson (labs 101.N live in ist/lab/data.js; puzzles in apcsp/unit-1/)"""
+    import json
+    t = open(os.path.join(ROOT, 'ist', 'lab', 'data.js'), encoding='utf-8').read()
+    labs = json.loads(t[t.find('{'):t.rfind('}') + 1])['lessons']
+    kp = open(os.path.join(ROOT, 'apcsp', 'unit-1', 'parsons-data.js'), encoding='utf-8').read() if os.path.exists(os.path.join(ROOT, 'apcsp', 'unit-1', 'parsons-data.js')) else ''
+    cp = open(os.path.join(ROOT, 'apcsp', 'unit-1', 'concept-data.js'), encoding='utf-8').read() if os.path.exists(os.path.join(ROOT, 'apcsp', 'unit-1', 'concept-data.js')) else ''
+    def one(m):
+        c = m.group(0); ln = re.search(r'<span class="ln">1\.(\d+)</span>', c)
+        if not ln: return c
+        n = ln.group(1); lid = '101.' + n; L = labs.get(lid, {})
+        c = re.sub(r'<a class="lprow lab"[^>]*>.*?</a>', '', c, flags=re.S)
+        c = re.sub(r'<a class="lprow" href="(?:practice|parsons)\.html[^"]*">.*?</a>', '', c, flags=re.S)
+        extra = ''
+        if L.get('w'):
+            code = any(it.get('type') == 'karel' for st in L['w']['steps'] for it in st['items'])
+            extra += ('<a class="lprow lab" href="../../ist/lab/lab.html?lab=%sw" data-lab="%sw"><span class="ic">&#128187;</span><span class="tx"><b>Walkthrough</b><span>%s</span></span><span class="st">auto-scored</span></a>'
+                      % (lid, lid, 'Go through the notes and write Karel programs' if code else 'Go through the notes and answer the questions'))
+        if L.get('a'):
+            a = L['a']; extra += ('<a class="lprow lab" href="../../ist/lab/lab.html?lab=%sa" data-lab="%sa"><span class="ic">&#128221;</span><span class="tx"><b>Assignment</b><span>Assignment 1.%s: %s (%s)</span></span><span class="st">auto-scored</span></a>'
+                                  % (lid, lid, n, esc(a.get('subject', L['title'])), esc(a.get('company', ''))))
+        if '"1.%s":' % n in cp: extra += row('parsons.html?l=1.%s' % n, '&#129513;', 'Parsons problems', 'put the steps in order', 'practice')
+        elif '"1.%s":' % n in kp: extra += row('practice.html?l=1.%s' % n, '&#129513;', 'Parsons problems', 'put the Karel code in order', 'practice')
+        return c[:-len('</div>')] + extra + '</div>'
+    body = re.sub(r'<div class="lpcard">.*?</div>(?=<div class="lpcard">|</div>)', one, body, flags=re.S)
+    if 'lprow.lab' not in body:
+        body = body.rstrip() + '\n<script>\n/* walkthrough and assignment rows are links only when the teacher has opened that lab (ist/lab/teacher.html); until then they show "opens soon" */\n(function () {\n  var rows = [].slice.call(document.querySelectorAll(".lprow.lab"));\n  function closeRow(a) { a.removeAttribute("href"); a.classList.add("off"); a.querySelector(".st").textContent = "opens soon"; }\n  rows.forEach(function (a) { a.setAttribute("data-href", a.getAttribute("href")); closeRow(a); });\n  fetch("/api/istlab", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "open" }) }).then(function (r) { return r.json(); }).then(function (d) {\n    var open = (d && d.open) || [];\n    rows.forEach(function (a) { if (open.indexOf(a.getAttribute("data-lab")) > -1) { a.setAttribute("href", a.getAttribute("data-href")); a.classList.remove("off"); a.querySelector(".st").textContent = "auto-scored"; } });\n  }).catch(function () {});\n})();\n</script>\n    '
+    return body
+
 def build(path):
     s = open(path, encoding='utf-8').read(); folder = os.path.basename(os.path.dirname(path)); U = int(folder.split('-')[1])
     a = s.find('<article class="lesson-content">'); b = s.find('</article>')
@@ -83,14 +146,11 @@ def build(path):
         body = body.rstrip() + '\n' + ''.join(blocks) + '\n    '
     if 'no sidebar' not in s and 'lesson-sidebar{display:none}' not in s:
         body = body.rstrip() + '\n<style>/* no sidebar, content uses the whole page width */.lesson-layout{grid-template-columns:1fr;max-width:none}.lesson-sidebar{display:none}</style>\n    '
-    # Unit 1 has a web study guide and a PDF: they go in the study guide box at the bottom
-    if os.path.exists(os.path.join(ROOT, 'apcsp', folder, 'unit-%d-study-guide.html' % U)) and 'id="study-guide"' not in body:
-        pdf = 'unit-%d-study-guide.pdf' % U; has_pdf = os.path.exists(os.path.join(ROOT, 'apcsp', folder, pdf))
-        btns = ('<div class="b1"><a class="big" href="%s" download>&#128196; Download Whole Unit %d (PDF)</a><small>PDF</small></div>'
-                '<div class="b1"><a class="big open" href="%s" target="_blank" rel="noopener">&#128065; Open Unit %d in browser</a><small>opens in a new tab</small></div>') % (pdf, U, pdf, U) if has_pdf else ''
-        box = ('<div class="sg" id="study-guide"><h2>Unit %d Study Guide</h2><p>Printable study guide for this unit.</p><div class="btns3">%s</div>'
-               '<div class="sglist"><h3>Study guide for each lesson</h3><div class="lpgrid"><div class="lpcard"><a class="lprow" href="unit-%d-study-guide.html"><span class="ic">&#128214;</span><span class="tx"><b>Unit %d Study Guide, the web version</b><span>read on the website</span></span><span class="st">read</span></a></div></div></div></div><!--/sg-->') % (U, btns, U, U)
-        body = body.rstrip() + '\n' + box + '\n    '
+    if U == 1 and 'lpgrid' in body: body = unit1_rows(body)
+    # Unit 1: the study guide box has the same pieces as IST's: ZIP, whole-unit PDF (download and open in the browser), and a PDF for every lesson
+    if U == 1:
+        body = re.sub(r'(?:<style id="sg-bottom">.*?</style>)?<div class="sg" id="study-guide">.*?<!--/sg-->\s*', '', body, flags=re.S)
+        body = body.rstrip() + '\n' + unit1_box() + '\n    '
     # no intro text or editor link between the heading and Lessons (same as IST)
     body = re.sub(r'(</h1>|</div>)(\s*(?:<p\b[^>]*>.*?</p>|<a class="resource-link"[^>]*>.*?</a>)\s*)+(?=\s*<h2>Lessons)', r'\1\n      ', body, flags=re.S)
     # the Python Editor button beside the heading

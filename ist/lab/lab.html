@@ -140,8 +140,8 @@ function save(){try{sessionStorage.setItem("istlab:"+labId,JSON.stringify(answer
 if(!LESSON||!PART){ $("hero").innerHTML='<h1>Lab not found</h1><p class="deck">Go back to the unit page and pick a lesson.</p>'; return; }
 $("back").href=LESSON.back||"../unit-1/index.html";
 var isW=KIND==="w";
-document.title=(isW?"Walkthrough ":"Assignment ")+LESSON.id+": "+LESSON.title+" | Intro to Software Technology";
-var h='<div class="tag">Lesson '+esc(LESSON.id)+" &middot; "+(isW?"Walkthrough":"Assignment")+'</div><h1>'+esc(LESSON.title)+'</h1>';
+var AP=/^101\./.test(LESSON.id);document.title=(isW?"Walkthrough ":"Assignment ")+(AP?"1."+LESSON.id.slice(4):LESSON.id)+": "+LESSON.title+" | "+(AP?"AP Computer Science Principles":"Intro to Software Technology");
+var h='<div class="tag">Lesson '+esc(/^101\./.test(LESSON.id)?"AP CSP 1."+LESSON.id.slice(4):LESSON.id)+" &middot; "+(isW?"Walkthrough":"Assignment")+'</div><h1>'+esc(LESSON.title)+'</h1>';
 if(isW){ h+='<p class="deck">'+PART.intro+'</p>'; }
 else { h+='<div class="company"><span class="logo" style="background:'+esc(PART.color||"#4f46e5")+'">'+esc(PART.company)+'</span></div><p class="deck" style="margin-top:12px">'+PART.tagline+'</p>'; }
 h+='<span class="pts">'+PART.pts+' points</span>';
