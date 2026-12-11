@@ -127,6 +127,12 @@
   .sc-bind { color: #56616f; }
   .sc-bind.learning { color: #9b1c2c; font-weight: 700; }
   .emu-window.app-full { background: #eef1f4; border: 0; }
+  .artbox { width: min(100%, 560px); background: #ffffff; border: 1.5px solid #d9dee5; border-radius: 18px; padding: 10px 14px; box-shadow: 0 2px 12px #16202e10; }
+  .art-row { display: flex; align-items: center; gap: 12px; }
+  .art-preview { width: 64px; height: 80px; flex: none; border-radius: 8px; background: #eef1f4; border: 1px solid #d9dee5; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 11px; color: #6b7686; text-align: center; padding: 4px; }
+  .art-preview img { width: 100%; height: 100%; object-fit: cover; }
+  .art-drop { flex: 1; min-height: 80px; border: 2px dashed #b8c2cf; border-radius: 14px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 13px; color: #56616f; padding: 8px; }
+  .art-drop:hover { border-color: #9b1c2c; color: #9b1c2c; background: #fbf4f5; }
 </style>
 </head>
 <body>
@@ -194,6 +200,14 @@
                 </select></label>
               </div>
               <div class="pad-hint" id="padHint">Press a button on a controller to connect it. Most USB and Bluetooth controllers work. Arcade sticks may need a different layout.</div>
+              <div class="artbox">
+                <div class="sc-title">Box art</div>
+                <div class="art-row">
+                  <div class="art-preview" id="artPreview"></div>
+                  <div class="art-drop" id="artDrop">Open a game to set its box art</div>
+                  <button class="tb" type="button" id="artClear" disabled>Remove art</button>
+                </div>
+              </div>
               <div class="shortcuts">
                 <div class="sc-title">Shortcuts</div>
                 <div class="sc-row"><span class="sc-name">Save State</span><span class="sc-bind" id="scb-save"></span><button class="tb" type="button" id="set-save">Set</button><button class="tb" type="button" id="clr-save">Clear</button></div>
@@ -270,7 +284,7 @@
       });
     }, function () { localGames = []; libMsg("This browser will not keep games you add (storage is blocked)."); });
   }
-  function allGames() { games = serverGames.concat(localGames); renderLibrary(); }
+  function allGames() { games = serverGames.concat(localGames); renderLibrary(); refreshArtBox(); }
 
   /* ---- library cards ---- */
   function hue(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
@@ -357,7 +371,7 @@
   }
   var win = $("win"), dragDepth = 0;
   function hasFiles(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") > -1; }
-  document.addEventListener("dragenter", function (e) { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; win.classList.add("dropping"); });
+  document.addEventListener("dragenter", function (e) { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; if ($("libraryView").classList.contains("show")) win.classList.add("dropping"); });
   document.addEventListener("dragover", function (e) { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = "copy"; });
   document.addEventListener("dragleave", function (e) { if (!hasFiles(e)) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) win.classList.remove("dropping"); });
   document.addEventListener("drop", function (e) {
@@ -370,18 +384,34 @@
     var pics = all.filter(function (f) { return /^image\//.test(f.type); });
     var others = all.filter(function (f) { return !/^image\//.test(f.type); });
     if (pics.length) {
+      var art = e.target && e.target.closest ? e.target.closest("#artDrop") : null;
       var card = e.target && e.target.closest ? e.target.closest(".tile-wrap") : null;
-      if (card) setCover(card.dataset.id, pics[0]);
-      else libMsg("To set box art, drop the picture onto a game's card.");
+      if (art) { if (current) setCover(current.id, pics[0]); else setStatus("Open a game first, then drop its picture here."); }
+      else if (card) setCover(card.dataset.id, pics[0]);
+      else libMsg("To set box art, drop the picture onto a game's card, or onto the Box art box while a game is open.");
     }
     if (others.length) installFiles(others);
+  }
+  /* the Box art panel under the screen always shows the open game */
+  function refreshArtBox() {
+    var box = $("artPreview"), own = current ? coverUrl[current.id] : null;
+    box.innerHTML = "";
+    if (current && (own || current.cover)) {
+      var im = document.createElement("img"); im.alt = ""; im.src = own || current.cover; box.appendChild(im);
+    } else box.textContent = "No art yet";
+    $("artClear").disabled = !own;
+    $("artDrop").textContent = current ? "Drag a picture here to set the box art for " + current.title : "Open a game to set its box art";
+  }
+  function clearCover(g) {
+    dbDel(COVERS, g.id).then(refreshLocal).then(function () { allGames(); setStatus("Removed the box art for " + g.title + "."); })
+      .catch(function () { setStatus("Could not remove the box art."); });
   }
   function setCover(id, file) {
     var g = games.filter(function (x) { return x.id === id; })[0];
     if (!g) return;
     dbPut(COVERS, { id: id, blob: file, type: file.type })
       .then(refreshLocal)
-      .then(function () { allGames(); libMsg("Box art set for " + g.title + "."); })
+      .then(function () { allGames(); libMsg("Box art set for " + g.title + "."); setStatus("Box art set for " + g.title + "."); })
       .catch(function () { libMsg("Could not save the picture for " + g.title + "."); });
   }
 
@@ -420,6 +450,7 @@
         var rate = ctx.sampleRate || 48000;
         ringR = ringW = 0;
         prevBits = { 1: 0, 2: 0 };
+        refreshArtBox();
         nes = new jsnes.NES({
           sampleRate: rate,
           onFrame: function (buffer) {
@@ -649,6 +680,7 @@
     $("clr-" + a).onclick = function () { binds[a] = null; saveBinds(); renderBinds(); $("padHint").textContent = ACTIONS[a] + " shortcut cleared."; };
   });
   renderBinds();
+  $("artClear").onclick = function () { if (current) clearCover(current); };
   setInterval(pollShortcuts, 30); /* a timer, not requestAnimationFrame, so it keeps running when the pane is hidden or the game is paused */
   refreshDevices();
   loadLibrary();
