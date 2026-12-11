@@ -37,8 +37,8 @@ def old_style_cards(s, folder):
             fm = re.search(r'-(\d+)-(\d+)-([a-z])\.html$', f); ln, lt = ('%s.%s%s' % fm.groups()) if fm else d.group(1), d.group(2)
         elif 'Performance Task' in title: ln, lt = 'PT', title
         else: ln, lt = '', title
-        short = {'Intro to Paired Programming & Collaboration': 'Intro to Paired Programming'}.get(lt, lt)   # keeps every card title on one line
-        rows = [row(base + f, '&#128214;', 'Notes', esc(lt), 'read')]
+        short = {'Intro to Paired Programming & Collaboration': 'Intro to Paired Programming', 'AP Audit Checklist and Verification': 'AP Audit Checklist'}.get(lt, lt)   # keeps every card title on one line
+        rows = [row(base + f, '&#128214;', 'Notes', esc(short), 'read')]
         pth = os.path.join(ROOT, 'apcsp', base.replace('../', '') + f) if True else None
         src = os.path.join(ROOT, 'apcsp', folder, base + f) if base else os.path.join(ROOT, 'apcsp', folder, f)
         src = os.path.normpath(src)
