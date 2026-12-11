@@ -33,9 +33,11 @@ def old_style_cards(s, folder):
         d = re.match(r'^(Day \d+):\s*(.*?)(?:\s+\d\.\d [a-z])?$', title)
         if m: ln, lt = m.group(1), m.group(2)
         elif mm: ln, lt = mm.group(2), mm.group(1)
-        elif d: ln, lt = d.group(1), d.group(2)
+        elif d:
+            fm = re.search(r'-(\d+)-(\d+)-([a-z])\.html$', f); ln, lt = ('%s.%s%s' % fm.groups()) if fm else d.group(1), d.group(2)
         elif 'Performance Task' in title: ln, lt = 'PT', title
         else: ln, lt = '', title
+        short = {'Intro to Paired Programming & Collaboration': 'Intro to Paired Programming'}.get(lt, lt)   # keeps every card title on one line
         rows = [row(base + f, '&#128214;', 'Notes', esc(lt), 'read')]
         pth = os.path.join(ROOT, 'apcsp', base.replace('../', '') + f) if True else None
         src = os.path.join(ROOT, 'apcsp', folder, base + f) if base else os.path.join(ROOT, 'apcsp', folder, f)
@@ -46,7 +48,7 @@ def old_style_cards(s, folder):
             g = re.search(r'href="([^"]*editor\.html\?a=a\d+)"[^>]*>\s*Play the game', t)
             if w: rows.append(row('../' + w.group(1), '&#128187;', 'Walkthrough', esc(lt), '100 pts'))
             if g: rows.append(row('../' + g.group(1), '&#127918;', 'Bonus game', esc(lt), '10 pts'))
-        cards.append(card(ln, esc(lt), rows))
+        cards.append(card(ln, esc(short), rows))
     return cards, extra
 
 def add_practice_rows(body, U):
