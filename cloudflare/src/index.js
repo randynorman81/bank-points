@@ -107,7 +107,7 @@ export default {
             el.append((own ? "" : '<script src="/assets/chrome.js?v=3" defer></script>') + '<script src="/assets/hunt.js?v=5" defer></script><script src="/assets/touchid.js?v=2" defer></script>' + (own ? "" : '<span id="pageready"></span>'), { html: true });
           } });
           if (top) rw.on("#site-header-root", { element(el) { if (placed) el.remove(); else el.setInnerContent(hdr, { html: true }); } });   /* a page that already has its own header spot gets it filled in; the one we put at the top replaces it */
-          if (!own) rw.on("head", { element(el) { el.append('<style>@view-transition{navigation:auto}::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation:none!important}</style><link rel="expect" href="#pageready" blocking="render">' + (top ? '<link id="ch-css" rel="stylesheet" href="/assets/site-header.css?v=20"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media=\'all\'">' : ""), { html: true }); } });
+          if (!own) rw.on("head", { element(el) { el.append('<style>@view-transition{navigation:auto}::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation:none!important}</style><link rel="expect" href="#pageready" blocking="render">' + (top ? '<link id="ch-css" rel="stylesheet" href="/assets/site-header.css?v=21"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media=\'all\'">' : ""), { html: true }); } });
           return rw.transform(out);
         } catch (e) { return out; }
       }
