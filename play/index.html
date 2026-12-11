@@ -67,6 +67,12 @@
   .pads { display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: center; font-size: 12.5px; color: #c3c3ca; }
   .pads select { font: inherit; font-size: 12.5px; color: #e9e9ec; background: #2c2c32; border: 1px solid #3c3c44; border-radius: 6px; padding: 3px 6px; max-width: 260px; }
   .pad-hint { font-size: 12px; color: #8b8b94; text-align: center; max-width: 640px; }
+  .shortcuts { width: min(100%, 560px); background: #232328; border: 1px solid #000; border-radius: 10px; padding: 10px 14px; }
+  .sc-title { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8b8b94; font-weight: 700; margin-bottom: 4px; }
+  .sc-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; color: #e9e9ec; }
+  .sc-name { width: 110px; }
+  .sc-bind { flex: 1; color: #c3c3ca; }
+  .sc-bind.learning { color: #8fb7ff; font-weight: 600; }
   /* Full Screen makes the whole app fill the monitor: toolbar, library and game screen */
   .emu-window:fullscreen, .emu-window.app-full { width: 100vw; height: 100vh; border-radius: 0; box-shadow: none; overflow: auto; display: flex; flex-direction: column; }
   .emu-window.app-full { position: fixed; inset: 0; z-index: 9999; }
@@ -143,6 +149,13 @@
                 </select></label>
               </div>
               <div class="pad-hint" id="padHint">Press a button on a controller to connect it. Most USB and Bluetooth controllers work. Arcade sticks may need a different layout.</div>
+              <div class="shortcuts">
+                <div class="sc-title">Shortcuts</div>
+                <div class="sc-row"><span class="sc-name">Save State</span><span class="sc-bind" id="scb-save"></span><button class="tb" type="button" id="set-save">Set</button><button class="tb" type="button" id="clr-save">Clear</button></div>
+                <div class="sc-row"><span class="sc-name">Load State</span><span class="sc-bind" id="scb-load"></span><button class="tb" type="button" id="set-load">Set</button><button class="tb" type="button" id="clr-load">Clear</button></div>
+                <div class="sc-row"><span class="sc-name">Pause / Play</span><span class="sc-bind" id="scb-pause"></span><button class="tb" type="button" id="set-pause">Set</button><button class="tb" type="button" id="clr-pause">Clear</button></div>
+                <div class="sc-row"><span class="sc-name">Reset</span><span class="sc-bind" id="scb-reset"></span><button class="tb" type="button" id="set-reset">Set</button><button class="tb" type="button" id="clr-reset">Clear</button></div>
+              </div>
             </div>
           </div>
         </div>
@@ -466,13 +479,87 @@
     $("padHint").textContent = "A controller was disconnected.";
   });
   document.addEventListener("keydown", function (e) {
+    if (learning) {
+      e.preventDefault();
+      if (e.code === "Escape") { learning = null; renderBinds(); $("padHint").textContent = "Cancelled."; }
+      else finishLearn({ type: "key", code: e.code });
+      return;
+    }
     if (!nes || !$("playerView").classList.contains("show")) return;
+    var sc = keyAction(e.code);
+    if (sc) { e.preventDefault(); if (!e.repeat) fire(sc); return; }
     if (e.code === "Space") { e.preventDefault(); if (!e.repeat) togglePlay(); return; }
     if (KEYS[e.code] !== undefined) { e.preventDefault(); kb[KEYS[e.code]] = true; }
   });
   document.addEventListener("keyup", function (e) {
     if (KEYS[e.code] !== undefined) { e.preventDefault(); kb[KEYS[e.code]] = false; }
   });
+
+  /* ---- shortcuts: bind Save, Load, Pause and Reset to any controller button or a key ---- */
+  var ACTIONS = { save: "Save State", load: "Load State", pause: "Pause / Play", reset: "Reset" };
+  var PAD_NAMES = ["Bottom button", "Right button", "Left button", "Top button", "L1", "R1", "L2", "R2", "Select", "Start",
+    "Left stick press", "Right stick press", "D-pad up", "D-pad down", "D-pad left", "D-pad right"];
+  var SHORTCUTS_KEY = "nes-shortcuts-v1";
+  var learning = null, prevPad = {};
+  var binds = loadBinds();
+  function loadBinds() {
+    var base = { save: { type: "key", code: "KeyS" }, load: { type: "key", code: "KeyL" }, pause: null, reset: null };
+    try { var s = JSON.parse(localStorage.getItem(SHORTCUTS_KEY)); if (s && typeof s === "object") Object.keys(ACTIONS).forEach(function (a) { if (a in s) base[a] = s[a]; }); } catch (e) {}
+    return base;
+  }
+  function saveBinds() { try { localStorage.setItem(SHORTCUTS_KEY, JSON.stringify(binds)); } catch (e) {} }
+  function bindLabel(b) {
+    if (!b) return "Not set";
+    if (b.type === "key") return "Key " + b.code.replace(/^Key|^Digit/, "");
+    return "Controller: " + (PAD_NAMES[b.button] || ("Button " + b.button));
+  }
+  function renderBinds() {
+    Object.keys(ACTIONS).forEach(function (a) {
+      var el = $("scb-" + a);
+      el.textContent = learning === a ? "Press a controller button or a key..." : bindLabel(binds[a]);
+      el.classList.toggle("learning", learning === a);
+    });
+  }
+  function keyAction(code) {
+    var found = null;
+    Object.keys(binds).forEach(function (a) { if (binds[a] && binds[a].type === "key" && binds[a].code === code) found = a; });
+    return found;
+  }
+  /* the toolbar buttons do the work, so their enabled state and status text are respected */
+  function fire(action) {
+    if (action === "save") $("saveBtn").click();
+    else if (action === "load") $("loadBtn").click();
+    else if (action === "pause") $("playBtn").click();
+    else if (action === "reset") $("resetBtn").click();
+  }
+  function setLearn(a) {
+    learning = a; renderBinds();
+    $("padHint").textContent = a ? "Press a controller button or a key to set " + ACTIONS[a] + ". Press Esc to cancel." : "";
+  }
+  function finishLearn(b) { binds[learning] = b; learning = null; saveBinds(); renderBinds(); $("padHint").textContent = "Shortcut saved: " + bindLabel(b) + "."; }
+  /* runs every frame, even when paused, so Load State works while the game is stopped */
+  function pollShortcuts() {
+    var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    var pressed = [];
+    for (var i = 0; i < pads.length; i++) {
+      var gp = pads[i]; if (!gp) continue;
+      gp.buttons.forEach(function (bt, k) { if (bt && bt.pressed) pressed.push({ key: i + ":" + k, button: k }); });
+    }
+    var now = {};
+    pressed.forEach(function (p) { now[p.key] = true; });
+    if (learning) {
+      var fresh = pressed.filter(function (p) { return !prevPad[p.key]; });
+      if (fresh.length) finishLearn({ type: "pad", button: fresh[0].button });
+    } else {
+      Object.keys(binds).forEach(function (a) {
+        var b = binds[a];
+        if (!b || b.type !== "pad") return;
+        var hit = pressed.some(function (p) { return p.button === b.button && !prevPad[p.key]; });
+        if (hit) fire(a);
+      });
+    }
+    prevPad = now;
+  }
 
   /* ---- toolbar ---- */
   $("playBtn").onclick = togglePlay;
@@ -512,6 +599,12 @@
   $("backBtn").onclick = function () { stop(); showView("library"); setStatus(""); };
   $("sysNES").onclick = function () { showView("library"); };
 
+  Object.keys(ACTIONS).forEach(function (a) {
+    $("set-" + a).onclick = function () { setLearn(learning === a ? null : a); };
+    $("clr-" + a).onclick = function () { binds[a] = null; saveBinds(); renderBinds(); $("padHint").textContent = ACTIONS[a] + " shortcut cleared."; };
+  });
+  renderBinds();
+  setInterval(pollShortcuts, 30); /* a timer, not requestAnimationFrame, so it keeps running when the pane is hidden or the game is paused */
   refreshDevices();
   loadLibrary();
   showView("library");
