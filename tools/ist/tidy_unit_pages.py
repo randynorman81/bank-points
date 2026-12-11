@@ -11,6 +11,7 @@ def tidy(s):
     a = s.find('<article class="lesson-content">'); b = s.find('</article>')
     if a < 0 or b < 0 or 'lpgrid' not in s[a:b]: return s
     head, body, tail = s[:a], s[a:b], s[b:]
+    body = body.replace('<div class="side2">', '').replace('<!--/side2--></div>', '')
     # 1. the intro paragraph under the title
     body = re.sub(r'(<h1>.*?</h1>\s*)<p class="hint">.*?</p>\s*', r'\1', body, count=1, flags=re.S)
     # 2. buttons: quiz games and case files (the case files now sit inside the assignments that use them)
@@ -94,6 +95,9 @@ def tidy(s):
         box = box[:-len('</div>')] + lst + '</div><!--/sg-->'
         if 'id="sg-bottom"' not in box: box = STYLE + box
         body = body.rstrip() + '\n' + box + (('\n' + tools) if tools else '') + '\n    '
+    if '<div class="lpgrid row1">' in body and '<!--/sg-->' in body:
+        a = body.find('<div class="lpgrid row1">'); z = body.find('<!--/sg-->') + len('<!--/sg-->')
+        if a < z: body = body[:a] + '<div class="side2">' + body[a:z] + '<!--/side2--></div>' + body[z:]
     return head + body + tail
 
 if __name__ == '__main__':
