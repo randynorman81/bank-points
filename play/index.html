@@ -33,7 +33,7 @@
   .side .sys { width: 22px; height: 22px; border-radius: 5px; background: linear-gradient(#e8e8ec, #bdbdc4); display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #444; }
   .main { background: #18181b; padding: 18px; position: relative; }
   .emu-window.dropping .main { outline: 2px dashed #3a6fd0; outline-offset: -10px; }
-  .emu-window.dropping .main::after { content: "Drop .nes files to add them"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #18181bcc; font-size: 17px; font-weight: 700; color: #cfe0ff; pointer-events: none; }
+  .emu-window.dropping .main::after { content: "Drop .nes files to add games, or a picture onto a card for box art"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #18181bcc; font-size: 17px; font-weight: 700; color: #cfe0ff; pointer-events: none; }
   .view { display: none; }
   .view.show { display: block; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
@@ -41,6 +41,7 @@
   .tile { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: #e9e9ec; font: inherit; width: 100%; }
   .tile .cover { aspect-ratio: 1 / 1.1; border-radius: 9px; box-shadow: 0 8px 18px #0008, inset 0 0 0 1px #ffffff14; display: flex; align-items: flex-end; padding: 12px; position: relative; overflow: hidden; transition: transform .15s; }
   .tile .cover::before { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, #ffffff22, transparent 55%); }
+  .tile .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .tile .cover span { position: relative; font-size: 15px; font-weight: 800; line-height: 1.15; text-shadow: 0 2px 6px #000a; color: #fff; }
   .tile:hover .cover { transform: translateY(-2px); }
   .tile .nm { font-size: 13px; margin-top: 8px; font-weight: 600; }
@@ -113,7 +114,7 @@
             <div class="status left" id="libMsg"></div>
             <div class="grid" id="grid"></div>
             <div class="empty" id="emptyMsg" style="display:none">
-              Your library is empty. Drag <code>.nes</code> files from your computer onto this window and each game will be added here with its own card. Games are kept in this browser only. Only add public-domain or homebrew games.
+              Your library is empty. Drag <code>.nes</code> files from your computer onto this window and each game will be added here with its own card. Games are kept in this browser only. Drop a picture onto a game's card to set its box art. Only add public-domain or homebrew games.
             </div>
           </div>
 
@@ -158,34 +159,42 @@
   var img = g2d.createImageData(256, 240), buf32 = new Uint32Array(img.data.buffer);
 
   /* ---- your library: .nes files dropped on the page, kept in this browser (IndexedDB) ---- */
-  var DB_NAME = "schs-nes-library", STORE = "roms", db = null;
+  var DB_NAME = "schs-nes-library", STORE = "roms", COVERS = "covers", db = null;
   function openDB() {
     if (db) return Promise.resolve(db);
     return new Promise(function (res, rej) {
-      var req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = function () { req.result.createObjectStore(STORE, { keyPath: "id" }); };
+      var req = indexedDB.open(DB_NAME, 2);
+      req.onupgradeneeded = function () {
+        if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE, { keyPath: "id" });
+        if (!req.result.objectStoreNames.contains(COVERS)) req.result.createObjectStore(COVERS, { keyPath: "id" });
+      };
       req.onsuccess = function () { db = req.result; res(db); };
       req.onerror = function () { rej(req.error); };
     });
   }
-  function dbRun(mode, fn) {
+  function dbRun(store, mode, fn) {
     return openDB().then(function (d) {
       return new Promise(function (res, rej) {
-        var tx = d.transaction(STORE, mode);
-        var req = fn(tx.objectStore(STORE));
+        var tx = d.transaction(store, mode);
+        var req = fn(tx.objectStore(store));
         tx.oncomplete = function () { res(req ? req.result : undefined); };
         tx.onerror = function () { rej(tx.error); };
         tx.onabort = function () { rej(tx.error); };
       });
     });
   }
-  function dbAll() { return dbRun("readonly", function (s) { return s.getAll(); }); }
-  function dbPut(rec) { return dbRun("readwrite", function (s) { return s.put(rec); }); }
-  function dbDel(id) { return dbRun("readwrite", function (s) { return s.delete(id); }); }
+  function dbAll(store) { return dbRun(store, "readonly", function (s) { return s.getAll(); }); }
+  function dbPut(store, rec) { return dbRun(store, "readwrite", function (s) { return s.put(rec); }); }
+  function dbDel(store, id) { return dbRun(store, "readwrite", function (s) { return s.delete(id); }); }
 
+  /* box art by game id: from a picture dropped on a card, or a cover listed in games.json */
+  var coverUrl = {};
   function refreshLocal() {
-    return dbAll().then(function (recs) {
-      localGames = (recs || []).sort(function (a, b) { return a.added - b.added; }).map(function (r) {
+    return Promise.all([dbAll(STORE), dbAll(COVERS)]).then(function (both) {
+      var recs = both[0] || [];
+      coverUrl = {};
+      (both[1] || []).forEach(function (c) { coverUrl[c.id] = URL.createObjectURL(c.blob); });
+      localGames = recs.sort(function (a, b) { return a.added - b.added; }).map(function (r) {
         return { id: r.id, title: r.title, file: r.file, note: "Your library", local: true, data: r.data };
       });
     }, function () { localGames = []; libMsg("This browser will not keep games you add (storage is blocked)."); });
@@ -201,7 +210,7 @@
     $("emptyMsg").style.display = games.length ? "none" : "";
     games.forEach(function (g) {
       var h = hue(g.title);
-      var wrap = document.createElement("div"); wrap.className = "tile-wrap";
+      var wrap = document.createElement("div"); wrap.className = "tile-wrap"; wrap.dataset.id = g.id;
       var b = document.createElement("button");
       b.type = "button"; b.className = "tile";
       b.innerHTML = '<div class="cover" style="background:linear-gradient(160deg,hsl(' + h + ',55%,42%),hsl(' + ((h + 40) % 360) + ',60%,22%))"><span></span></div>' +
@@ -209,6 +218,12 @@
       b.querySelector(".cover span").textContent = g.title;
       b.querySelector(".nm").textContent = g.title;
       b.querySelector(".nt").textContent = g.note || "NES";
+      var art = coverUrl[g.id] || g.cover;
+      if (art) {
+        var im = document.createElement("img"); im.alt = ""; im.src = art;
+        b.querySelector(".cover").prepend(im);
+        b.querySelector(".cover span").style.display = "none";
+      }
       b.onclick = function () { openGame(g); };
       wrap.appendChild(b);
       if (g.local) {
@@ -223,7 +238,7 @@
   }
   function removeLocal(g) {
     if (!window.confirm("Remove " + g.title + " from your library in this browser?")) return;
-    dbDel(g.id).then(refreshLocal).then(function () { allGames(); libMsg("Removed " + g.title + "."); })
+    Promise.all([dbDel(STORE, g.id), dbDel(COVERS, g.id)]).then(refreshLocal).then(function () { allGames(); libMsg("Removed " + g.title + "."); })
       .catch(function () { libMsg("Could not remove " + g.title + "."); });
   }
   function showView(name) {
@@ -236,7 +251,7 @@
       .catch(function () { return []; })
       .then(function (list) {
         serverGames = (Array.isArray(list) ? list : []).filter(function (g) { return g && g.title && g.file; })
-          .map(function (g) { return { id: "srv-" + g.file, title: g.title, file: g.file, note: g.note }; });
+          .map(function (g) { return { id: "srv-" + g.file, title: g.title, file: g.file, note: g.note, cover: g.cover }; });
         return refreshLocal();
       })
       .then(allGames);
@@ -253,7 +268,7 @@
       return f.arrayBuffer().then(function (buf) {
         if (!looksLikeNES(new Uint8Array(buf))) throw new Error(f.name + " is not a valid NES file");
         var title = f.name.replace(/\.nes$/i, "").replace(/_+/g, " ").trim() || f.name;
-        return dbPut({ id: "local-" + f.name.toLowerCase(), title: title, file: f.name, data: buf, added: Date.now() })
+        return dbPut(STORE, { id: "local-" + f.name.toLowerCase(), title: title, file: f.name, data: buf, added: Date.now() })
           .then(function () { return { ok: true, title: title }; });
       }).catch(function (e) { return { ok: false, msg: e.message }; });
     })).then(function (results) {
@@ -277,8 +292,27 @@
   document.addEventListener("drop", function (e) {
     if (!hasFiles(e)) return;
     e.preventDefault(); dragDepth = 0; win.classList.remove("dropping");
-    installFiles(e.dataTransfer.files);
+    handleDrop(e);
   });
+  function handleDrop(e) {
+    var all = Array.prototype.slice.call(e.dataTransfer.files || []);
+    var pics = all.filter(function (f) { return /^image\//.test(f.type); });
+    var others = all.filter(function (f) { return !/^image\//.test(f.type); });
+    if (pics.length) {
+      var card = e.target && e.target.closest ? e.target.closest(".tile-wrap") : null;
+      if (card) setCover(card.dataset.id, pics[0]);
+      else libMsg("To set box art, drop the picture onto a game's card.");
+    }
+    if (others.length) installFiles(others);
+  }
+  function setCover(id, file) {
+    var g = games.filter(function (x) { return x.id === id; })[0];
+    if (!g) return;
+    dbPut(COVERS, { id: id, blob: file, type: file.type })
+      .then(refreshLocal)
+      .then(function () { allGames(); libMsg("Box art set for " + g.title + "."); })
+      .catch(function () { libMsg("Could not save the picture for " + g.title + "."); });
+  }
 
   /* ---- sound: a ring buffer filled by JSNES and drained by a ScriptProcessor ---- */
   function startSound() {
