@@ -71,6 +71,9 @@ def tidy(s):
     # 7d. Units 4 and 5 have no Unit Test card
     if re.search(r'<h1>Unit [456] &mdash;', body):
         body = re.sub(r'<div class="lpcard"><div class="lpch"><span class="ln">Test</span><span class="lt">Unit Test</span></div>.*?</a></div>', '', body, flags=re.S)
+    # 7e. Unit 7 has one lesson: the card is one wide row (title and buttons side by side)
+    if '<h1>Unit 7 &mdash; Complete' in body:
+        body = body.replace('<div class="lpgrid">', '<div class="lpgrid row1">', 1)
     # 7c. Unit 3 (HTML): Web Editor and HTML Colors are buttons beside the heading; no questions or videos buttons
     if re.search(r'<h1>Unit [3-6] &mdash; (?:Web Design|Advanced HTML|Intro to CSS|Bootstrap)', body):
         tools = ''
