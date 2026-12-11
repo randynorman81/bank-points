@@ -130,6 +130,57 @@ def unit1_rows(body):
         body = body.rstrip() + '\n<script>\n/* walkthrough and assignment rows are links only when the teacher has opened that lab (ist/lab/teacher.html); until then they show "opens soon" */\n(function () {\n  var rows = [].slice.call(document.querySelectorAll(".lprow.lab"));\n  function closeRow(a) { a.removeAttribute("href"); a.classList.add("off"); a.querySelector(".st").textContent = "opens soon"; }\n  rows.forEach(function (a) { a.setAttribute("data-href", a.getAttribute("href")); closeRow(a); });\n  fetch("/api/istlab", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "open" }) }).then(function (r) { return r.json(); }).then(function (d) {\n    var open = (d && d.open) || [];\n    rows.forEach(function (a) { if (open.indexOf(a.getAttribute("data-lab")) > -1) { a.setAttribute("href", a.getAttribute("data-href")); a.classList.remove("off"); a.querySelector(".st").textContent = "auto-scored"; } });\n  }).catch(function () {});\n})();\n</script>\n    '
     return body
 
+_PYL = {}
+def py_lessons():
+    """python/lessons.js: for every lesson the walkthrough (w), assignment (p) and game (g) slot ids in the Python Editor"""
+    if not _PYL:
+        t = open(os.path.join(ROOT, 'python', 'lessons.js'), encoding='utf-8').read()
+        for blk in re.finditer(r'\{ n: (\d+), name:.*?lessons: \[(.*?)\n  \] \}', t, re.S):
+            for m in re.finditer(r'\{ id: "([^"]*)", t: "([^"]*)"(?:, notes: "[^"]*")?(?:, w: (\[[^\]]*\]|"[^"]*"))?(?:, p: "([^"]*)")?(?:, g: "([^"]*)")?', blk.group(2)):
+                w = re.findall(r'a\d+', m.group(3) or '')
+                _PYL[m.group(1)] = {'t': m.group(2), 'w': w, 'p': m.group(4), 'g': m.group(5)}
+    return _PYL
+
+_REC = {}
+def py_records():
+    if not _REC:
+        t = open(os.path.join(ROOT, 'teacher-settings', 'python-records.js'), encoding='utf-8').read()
+        for m in re.finditer(r'"(a\d+)":\{"title":"([^"]*)"[^{}]*?"points":(\d+)', t): _REC[m.group(1)] = (m.group(2), int(m.group(3)))
+    return _REC
+
+def py_unit_rows(body, U):
+    """Walkthrough, Assignment, Mission/Bonus game (Python Editor slots) and the puzzle row for each lesson of units 6-19"""
+    import json
+    lm = json.load(open(os.path.join(ROOT, 'tools', 'guides', 'lessons-map.json'), encoding='utf-8'))
+    pl = py_lessons()
+    cp = ''
+    cpath = os.path.join(ROOT, 'apcsp', 'unit-%d' % U, 'concept-data.js')
+    if os.path.exists(cpath): cp = open(cpath, encoding='utf-8').read()
+    ed = '../../python/editor.html#'
+    def one(m):
+        c = m.group(0); ln = re.search(r'<span class="ln">(\d+\.\d+)[^<]*</span>', c)
+        if not ln or not ln.group(1).startswith('%d.' % U): return c
+        key = ln.group(1); L = pl.get(key); M = lm.get(key, {})
+        c = re.sub(r'<a class="lprow(?: lab)?"[^>]*href="[^"]*(?:editor\.html|parsons\.html)[^"]*"[^>]*>.*?</a>', '', c, flags=re.S)
+        title = re.search(r'<span class="lt">([^<]*)</span>', c).group(1)
+        extra = ''
+        if L:
+            for wi, w in enumerate(L['w']):
+                extra += row(ed + w, '&#128187;', 'Walkthrough', title + (' (part %d)' % (wi + 1) if len(L['w']) > 1 else ''), '100 pts')
+            if L['p']:
+                pt = (M.get('p') or {}).get('title')
+                extra += row(ed + L['p'], '&#128221;', 'Assignment', ('Assignment %s: %s' % (key, esc(pt))) if pt else 'Assignment %s' % key, '100 pts')
+            if L['g']:
+                g = M.get('g') or {}
+                if not g.get('title'):
+                    rc = py_records().get(L['g'])
+                    if rc: g = {'title': rc[0], 'pts': rc[1]}
+                big = (g.get('pts') or 0) >= 100
+                extra += row(ed + L['g'], '&#127918;', 'Mission' if big else 'Bonus game', esc(g.get('title') or ('Game ' + key)), '100 pts' if big else '10 pts')
+        if '"%s":' % key in cp: extra += row('parsons.html?l=%s' % key, '&#129513;', 'Parsons problems', 'put the steps in order', 'practice')
+        return c[:-len('</div>')] + extra + '</div>'
+    return re.sub(r'<div class="lpcard">.*?</div>(?=<div class="lpcard">|</div>)', one, body, flags=re.S)
+
 def build(path):
     s = open(path, encoding='utf-8').read(); folder = os.path.basename(os.path.dirname(path)); U = int(folder.split('-')[1])
     a = s.find('<article class="lesson-content">'); b = s.find('</article>')
@@ -155,6 +206,7 @@ def build(path):
     if 'no sidebar' not in s and 'lesson-sidebar{display:none}' not in s:
         body = body.rstrip() + '\n<style>/* no sidebar, content uses the whole page width */.lesson-layout{grid-template-columns:1fr;max-width:none}.lesson-sidebar{display:none}</style>\n    '
     if U == 1 and 'lpgrid' in body: body = unit1_rows(body)
+    if 6 <= U <= 19 and 'lpgrid' in body: body = py_unit_rows(body, U)
     # every unit that has study guide PDFs gets the same box as IST's (units 3-5 get theirs from tools/guides/linkgen.py)
     if U not in (3, 4, 5) and glob.glob(os.path.join(ROOT, 'apcsp', 'downloads', 'units', 'AP-CSP-Unit-%02d-*.pdf' % U)):
         body = re.sub(r'(?:<style id="sg-bottom">.*?</style>)?<div class="sg" id="study-guide">.*?<!--/sg-->\s*', '', body, flags=re.S)
