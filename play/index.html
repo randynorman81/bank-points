@@ -52,7 +52,7 @@
   .empty { color: #a3a3ab; font-size: 14.5px; line-height: 1.6; max-width: 620px; }
   .empty code { background: #2c2c32; padding: 1px 6px; border-radius: 4px; color: #e6e6ea; }
   .screen-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-  .screen { background: #000; border-radius: 6px; box-shadow: 0 0 0 6px #0c0c0e, 0 14px 40px #000c; width: min(100%, 768px); aspect-ratio: 256 / 240; }
+  .screen { background: #000; border-radius: 6px; box-shadow: 0 0 0 6px #0c0c0e, 0 14px 40px #000c; width: min(100%, 900px); aspect-ratio: 256 / 240; }
   .screen canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; border-radius: 6px; }
   .screen:fullscreen { box-shadow: none; border-radius: 0; width: 100vw; height: 100vh; aspect-ratio: auto; display: flex; align-items: center; justify-content: center; background: #000; }
   .screen:fullscreen canvas { width: auto; height: 100%; max-width: 100vw; object-fit: contain; border-radius: 0; }
@@ -64,12 +64,15 @@
   .lib-head h2 { margin: 0; font-size: 18px; color: #f0f0f4; font-weight: 700; }
   .lib-head span { font-size: 12.5px; color: #8b8b94; }
   .back { margin-bottom: 12px; }
+  .pads { display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: center; font-size: 12.5px; color: #c3c3ca; }
+  .pads select { font: inherit; font-size: 12.5px; color: #e9e9ec; background: #2c2c32; border: 1px solid #3c3c44; border-radius: 6px; padding: 3px 6px; max-width: 260px; }
+  .pad-hint { font-size: 12px; color: #8b8b94; text-align: center; max-width: 640px; }
   /* Full Screen makes the whole app fill the monitor: toolbar, library and game screen */
   .emu-window:fullscreen, .emu-window.app-full { width: 100vw; height: 100vh; border-radius: 0; box-shadow: none; overflow: auto; display: flex; flex-direction: column; }
   .emu-window.app-full { position: fixed; inset: 0; z-index: 9999; }
   .emu-window:fullscreen .body, .emu-window.app-full .body { flex: 1; min-height: 0; grid-template-rows: 1fr; }
   .emu-window:fullscreen .main, .emu-window.app-full .main { overflow: auto; }
-  .emu-window:fullscreen .screen, .emu-window.app-full .screen { width: auto; height: calc(100vh - 170px); max-width: 100%; }
+  .emu-window:fullscreen .screen, .emu-window.app-full .screen { width: min(100%, calc((100vh - 260px) * 256 / 240)); height: auto; }
   .emu-window:fullscreen .screen canvas, .emu-window.app-full .screen canvas { width: 100%; height: 100%; }
   .emu-window:fullscreen .grid, .emu-window.app-full .grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
   @media (max-width: 720px) { .body { grid-template-columns: 1fr; } .side { border-right: 0; border-bottom: 1px solid #000; } }
@@ -130,6 +133,16 @@
                 <span><kbd>Shift</kbd> Select</span>
                 <span><kbd>Space</kbd> Pause</span>
               </div>
+              <div class="pads">
+                <label>Player 1 <select id="p1"></select></label>
+                <label>Player 2 <select id="p2"></select></label>
+                <label>Button layout <select id="padLayout">
+                  <option value="a-bottom">Xbox / PlayStation (bottom button = A)</option>
+                  <option value="b-bottom">Nintendo (bottom button = B)</option>
+                  <option value="nes">Original NES (A right, B left)</option>
+                </select></label>
+              </div>
+              <div class="pad-hint" id="padHint">Press a button on a controller to connect it. Most USB and Bluetooth controllers work. Arcade sticks may need a different layout.</div>
             </div>
           </div>
         </div>
@@ -348,6 +361,7 @@
         if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
         var rate = ctx.sampleRate || 48000;
         ringR = ringW = 0;
+        prevBits = { 1: 0, 2: 0 };
         nes = new jsnes.NES({
           sampleRate: rate,
           onFrame: function (buffer) {
@@ -373,6 +387,7 @@
     if (!running) return;
     if (!lastT) lastT = t;
     acc += t - lastT; lastT = t;
+    applyInput();
     var n = 0;
     while (acc >= FRAME_MS && n < 4) { try { nes.frame(); } catch (e) { setStatus("The game stopped: " + e.message + ". Press Reset."); stop(); return; } acc -= FRAME_MS; n++; }
     if (acc > FRAME_MS * 4) acc = 0;
@@ -385,14 +400,78 @@
 
   /* ---- keyboard ---- */
   var KEYS = { KeyX: 0, KeyZ: 1, ShiftLeft: 2, ShiftRight: 2, Enter: 3, ArrowUp: 4, ArrowDown: 5, ArrowLeft: 6, ArrowRight: 7 };
+  /* Each player (1 and 2) uses the keyboard, a gamepad, or nothing. Gamepads go through the browser's Gamepad API,
+     so any controller the browser recognises works. The layout picks which pad button is NES A and B. */
+  var kb = [false, false, false, false, false, false, false, false];
+  var prevBits = { 1: 0, 2: 0 };
+  var assign = { 1: "keyboard", 2: "none" };
+  var LAYOUTS = { "a-bottom": { A: 0, B: 1 }, "b-bottom": { A: 1, B: 0 }, "nes": { A: 1, B: 2 } };
+  function bitsFromPad(index) {
+    var gp = navigator.getGamepads ? navigator.getGamepads()[index] : null;
+    if (!gp) return null;
+    var lay = LAYOUTS[$("padLayout").value] || LAYOUTS["a-bottom"];
+    var pressed = function (i) { return !!(gp.buttons[i] && gp.buttons[i].pressed); };
+    var ax = gp.axes || [];
+    /* order matches the NES: A, B, Select, Start, Up, Down, Left, Right. Pad: Select = 8, Start = 9, D-pad = 12-15 or left stick */
+    return [
+      pressed(lay.A), pressed(lay.B), pressed(8), pressed(9),
+      pressed(12) || ax[1] < -0.5, pressed(13) || ax[1] > 0.5,
+      pressed(14) || ax[0] < -0.5, pressed(15) || ax[0] > 0.5
+    ];
+  }
+  function applyInput() {
+    if (!nes) return;
+    [1, 2].forEach(function (p) {
+      var a = assign[p], bits = null;
+      if (a === "keyboard" && p === 1) bits = kb.slice();
+      else if (a && a.indexOf("pad:") === 0) bits = bitsFromPad(+a.slice(4));
+      if (!bits) bits = [false, false, false, false, false, false, false, false];
+      var mask = 0;
+      for (var k = 0; k < 8; k++) {
+        if (bits[k]) mask |= (1 << k);
+        var was = !!(prevBits[p] & (1 << k));
+        if (was !== bits[k]) { if (bits[k]) nes.buttonDown(p, k); else nes.buttonUp(p, k); }
+      }
+      prevBits[p] = mask;
+    });
+  }
+  function padList() {
+    var out = [], pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (var i = 0; i < pads.length; i++) if (pads[i]) out.push(["pad:" + i, pads[i].id || ("Controller " + (i + 1))]);
+    return out;
+  }
+  function refreshDevices() {
+    [1, 2].forEach(function (p) {
+      var sel = $("p" + p), cur = assign[p], opts = [];
+      if (p === 1) opts.push(["keyboard", "Keyboard"]);
+      opts.push(["none", "Nothing"]);
+      padList().forEach(function (o) { opts.push(o); });
+      sel.innerHTML = "";
+      opts.forEach(function (o) { var op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op); });
+      if (!opts.some(function (o) { return o[0] === cur; })) assign[p] = "none";
+      sel.value = assign[p];
+    });
+  }
+  [1, 2].forEach(function (p) { $("p" + p).onchange = function () { assign[p] = this.value; }; });
+  window.addEventListener("gamepadconnected", function (e) {
+    var v = "pad:" + e.gamepad.index;
+    if (assign[1] === "none") assign[1] = v; else if (assign[2] === "none") assign[2] = v;
+    refreshDevices();
+    $("padHint").textContent = "Connected: " + e.gamepad.id + ".";
+  });
+  window.addEventListener("gamepaddisconnected", function (e) {
+    var v = "pad:" + e.gamepad.index;
+    [1, 2].forEach(function (p) { if (assign[p] === v) assign[p] = "none"; });
+    refreshDevices();
+    $("padHint").textContent = "A controller was disconnected.";
+  });
   document.addEventListener("keydown", function (e) {
     if (!nes || !$("playerView").classList.contains("show")) return;
     if (e.code === "Space") { e.preventDefault(); if (!e.repeat) togglePlay(); return; }
-    if (KEYS[e.code] !== undefined) { e.preventDefault(); nes.buttonDown(1, KEYS[e.code]); }
+    if (KEYS[e.code] !== undefined) { e.preventDefault(); kb[KEYS[e.code]] = true; }
   });
   document.addEventListener("keyup", function (e) {
-    if (!nes) return;
-    if (KEYS[e.code] !== undefined) { e.preventDefault(); nes.buttonUp(1, KEYS[e.code]); }
+    if (KEYS[e.code] !== undefined) { e.preventDefault(); kb[KEYS[e.code]] = false; }
   });
 
   /* ---- toolbar ---- */
@@ -433,6 +512,7 @@
   $("backBtn").onclick = function () { stop(); showView("library"); setStatus(""); };
   $("sysNES").onclick = function () { showView("library"); };
 
+  refreshDevices();
   loadLibrary();
   showView("library");
 })();
