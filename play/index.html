@@ -197,6 +197,8 @@
         <button class="tb" id="resetBtn" type="button" disabled>Reset</button>
         <button class="tb" id="saveBtn" type="button" disabled>Save State</button>
         <button class="tb" id="loadBtn" type="button" disabled>Load State</button>
+        <button class="tb" id="tbCloudSave" type="button" disabled title="Save this game to your school account">Save to Account</button>
+        <button class="tb" id="tbCloudLoad" type="button" disabled title="Load your saved game from your school account">Load from Account</button>
         <button class="tb" id="soundBtn" type="button" disabled>Sound: On</button>
         <span class="sp"></span>
         <span class="game-name" id="gameName"></span>
@@ -511,7 +513,6 @@
         ringR = ringW = 0;
         prevBits = { 1: 0, 2: 0 };
         refreshArtBox();
-        updateCloudButtons();
         nes = new jsnes.NES({
           sampleRate: rate,
           onFrame: function (buffer) {
@@ -526,6 +527,7 @@
         ["playBtn", "resetBtn", "saveBtn", "loadBtn", "soundBtn"].forEach(function (id) { $(id).disabled = false; });
         startSound();
         play();
+        updateCloudButtons();
         setStatus(g.title + " is running. Press Space to pause.");
       })
       .catch(function (err) {
@@ -748,9 +750,13 @@
   function tokenPayload(c) { try { return JSON.parse(atob(c.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { return null; } }
   function credValid(c) { var p = c ? tokenPayload(c) : null; return !!(p && p.exp * 1000 > Date.now() + 60000); }
   if (!credValid(cred)) cred = "";
-  function cloudMsg(s) { $("cloudMsg").textContent = s; }
+  function cloudMsg(s) { $("cloudMsg").textContent = s; if (current) setStatus(s); }
   function signOutLocal() { cred = ""; try { sessionStorage.removeItem("play_cred"); } catch (e) {} }
-  function updateCloudButtons() { var on = !!(cred && nes && current); $("cloudSave").disabled = !on; $("cloudLoad").disabled = !on; }
+  function updateCloudButtons() {
+    var on = !!(cred && nes && current), play = !!(nes && current);
+    $("cloudSave").disabled = !on; $("cloudLoad").disabled = !on;
+    $("tbCloudSave").disabled = !play; $("tbCloudLoad").disabled = !play;
+  }
   function acctRefresh() {
     var signed = !!cred, p = signed ? tokenPayload(cred) : null;
     $("acctOut").style.display = signed ? "" : "none";
@@ -762,7 +768,11 @@
     return fetch("/api/playsave", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ credential: cred }, body)) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || "Could not reach the server."); return j; }); });
   }
-  function needSignIn() { signOutLocal(); acctRefresh(); cloudMsg("Your sign-in has ended. Sign in again to continue."); }
+  function needSignIn() {
+    var had = !!cred;
+    signOutLocal(); acctRefresh();
+    cloudMsg(had ? "Your sign-in has ended. Sign in again to continue." : "Sign in first: in the Library, press Sign in with Google (Student account).");
+  }
   function initGoogle() {
     var tries = 0, t = setInterval(function () {
       if (window.google && google.accounts && google.accounts.id) {
@@ -772,6 +782,9 @@
       } else if (++tries > 100) { clearInterval(t); cloudMsg("Google sign-in did not load. Check your connection and reload."); }
     }, 100);
   }
+  /* the toolbar buttons use the same handlers as the account panel */
+  $("tbCloudSave").onclick = function () { $("cloudSave").onclick(); };
+  $("tbCloudLoad").onclick = function () { $("cloudLoad").onclick(); };
   $("acctOut").onclick = function () {
     signOutLocal();
     try { if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); } catch (e) {}
