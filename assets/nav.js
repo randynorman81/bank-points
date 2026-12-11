@@ -75,7 +75,7 @@ const COURSES = [
       { n: 12, title: "Practice PT: Personal Data Tracker", migrated: true, path: "apcsp/unit-15/index.html", badge: "PYTHON COMPILER" },
       { n: 13, title: "Create Performance Task", migrated: true, path: "apcsp/unit-17/index.html", badge: "NOTES" },
       { n: 14, title: "AP Exam Review", migrated: true, path: "apcsp/unit-18/index.html", badge: "NOTES" },
-      { n: 15, title: "Final", migrated: false, googleSite: "https://codehs.com", badge: "CodeHS" },
+      { n: 15, title: "Final", migrated: true, path: "apcsp/unit-18/index.html", badge: "NOTES" },
       { n: 16, title: "Computer Science Principles Pretest", migrated: false, googleSite: "https://codehs.com", badge: "CodeHS" },
       { label: "Calendar", title: "Pacing Calendar", migrated: true, path: "apcsp/calendar.html" },
       { label: "Vocab", title: "Vocabulary", migrated: true, path: "apcsp/vocab.html" },
