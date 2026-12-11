@@ -98,6 +98,9 @@ def build(path):
         body = re.sub(r'(<h1>[^<]*</h1>)', lambda m: '<div class="uttl">' + m.group(1) + PY_BTN + '</div>', body, count=1)
     s = s[:a] + body + s[b:]
     s = T.tidy(s)
+    # a short practice test button: the long description goes under it, like the other study guide buttons
+    s = re.sub(r'<div class="b1"><a class="big" href="([^"]*practice-test\.html)">(&#9989; Unit \d+ Practice Test) \(([^)]*)\)</a><small>[^<]*</small></div>',
+               lambda m: '<div class="b1"><a class="big" href="%s">%s</a><small>%s</small></div>' % (m.group(1), m.group(2), m.group(3)), s)
     s = re.sub(r'<h2>Review</h2>\s*(?=<div id="prev-next-root"|</article>)', '', s)
     s = re.sub(r'<!-- (?:practice-buttons|study-guide|lesson-cards):(?:start|end) -->\s*', '', s)
     s = re.sub(r'<div class="unit-grid" id="lesson-grid-root"></div>\s*', '', s)
