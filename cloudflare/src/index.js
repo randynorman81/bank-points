@@ -89,7 +89,9 @@ export default {
     if (rootCode) {
       return new Response(null, { status: 302, headers: { Location: "/tools/quiz-arena/?code=" + rootCode[1] } });
     }
-    const res = await env.ASSETS.fetch(req);
+    /* a link ending in /index.html is served straight from its folder: no redirect to the trailing-slash address (that was a whole extra trip before every unit page opened) */
+    const idx = req.method === "GET" ? path.match(/^(.*\/)index\.html$/) : null;
+    const res = await env.ASSETS.fetch(idx ? new Request(new URL(idx[1] + new URL(req.url).search, req.url), req) : req);
     /* pages always revalidate, so students never get a stale page after a change (their versioned scripts then load fresh too) */
     if ((res.headers.get("content-type") || "").indexOf("text/html") > -1) {
       const out = new Response(res.body, res); out.headers.set("Cache-Control", "no-cache");
