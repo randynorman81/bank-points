@@ -33,7 +33,7 @@
   .side .sys { width: 22px; height: 22px; border-radius: 5px; background: linear-gradient(#e8e8ec, #bdbdc4); display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #444; }
   .main { background: #18181b; padding: 18px; position: relative; }
   .emu-window.dropping .main { outline: 2px dashed #3a6fd0; outline-offset: -10px; }
-  .emu-window.dropping .main::after { content: "Drop .nes files to add games, or a picture onto a card for box art"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #18181bcc; font-size: 17px; font-weight: 700; color: #cfe0ff; pointer-events: none; }
+  .emu-window.dropping .main::after { content: "Drop .nes, .sfc or .smc files to add games, or a picture onto a card for box art"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #18181bcc; font-size: 17px; font-weight: 700; color: #cfe0ff; pointer-events: none; }
   .view { display: none; }
   .view.show { display: block; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
@@ -191,6 +191,9 @@
     .screen-wrap { grid-template-columns: minmax(0, 1fr); }
     .screen-wrap > .screen, .screen-wrap > .status, .screen-wrap > .art-under, .play-side { grid-column: 1; grid-row: auto; }
   }
+  /* SNES games run in an EmulatorJS frame in the same spot as the NES screen */
+  .snes-host { display: flex; justify-content: center; }
+  .snes-frame { width: min(100%, 900px, calc((100vh - 340px) * 4 / 3)); aspect-ratio: 4 / 3; border: 0; border-radius: 10px; background: #000; display: block; }
   /* the student account panel: small, centered above the game */
   .acct { width: fit-content; max-width: 100%; margin: 0 auto 14px; padding: 8px 14px; }
   .acct .sc-title { display: none; }
@@ -257,13 +260,14 @@
             <div class="status left" id="libMsg"></div>
             <div class="grid" id="grid"></div>
             <div class="empty" id="emptyMsg" style="display:none">
-              Your library is empty. Drag <code>.nes</code> files from your computer onto this window and each game will be added here with its own card. Games are kept in this browser only. Drop a picture onto a game's card to set its box art. Only add public-domain or homebrew games.
+              Your library is empty. Drag <code>.nes</code>, <code>.sfc</code> or <code>.smc</code> files from your computer onto this window and each game will be added here with its own card. Games are kept in this browser only. Drop a picture onto a game's card to set its box art. Only add public-domain or homebrew games.
             </div>
           </div>
 
           <div class="view" id="playerView">
             <div class="screen-wrap">
               <div class="screen" id="screen"><canvas id="canvas" width="256" height="240"></canvas></div>
+              <div class="snes-host" id="snesHost" style="display:none"></div>
               <div class="status" id="status"></div>
               <div class="artbox art-under">
                 <div class="sc-title">Box art</div>
@@ -366,7 +370,8 @@
       coverUrl = {};
       (both[1] || []).forEach(function (c) { coverUrl[c.id] = URL.createObjectURL(c.blob); });
       localGames = recs.sort(function (a, b) { return a.added - b.added; }).map(function (r) {
-        return { id: r.id, title: r.title, file: r.file, note: "Your library", local: true, data: r.data };
+        var snes = r.system === "snes";
+        return { id: r.id, title: r.title, file: r.file, system: snes ? "snes" : "nes", note: snes ? "SNES - Your library" : "Your library", local: true, data: r.data };
       });
     }, function () { localGames = []; libMsg("This browser will not keep games you add (storage is blocked)."); });
   }
@@ -388,7 +393,7 @@
         '<div class="nm"></div><div class="nt"></div>';
       b.querySelector(".cover span").textContent = g.title;
       b.querySelector(".nm").textContent = g.title;
-      b.querySelector(".nt").textContent = g.note || "NES";
+      b.querySelector(".nt").textContent = g.note || (g.system === "snes" ? "SNES" : "NES");
       var art = coverUrl[g.id] || g.cover;
       if (art) {
         var im = document.createElement("img"); im.alt = ""; im.src = art;
@@ -422,7 +427,7 @@
       .catch(function () { return []; })
       .then(function (list) {
         serverGames = (Array.isArray(list) ? list : []).filter(function (g) { return g && g.title && g.file; })
-          .map(function (g) { return { id: "srv-" + g.file, title: g.title, file: g.file, note: g.note, cover: g.cover }; });
+          .map(function (g) { return { id: "srv-" + g.file, title: g.title, file: g.file, system: g.system === "snes" ? "snes" : "nes", note: g.note, cover: g.cover }; });
         return refreshLocal();
       })
       .then(allGames);
@@ -430,16 +435,19 @@
 
   /* ---- drag and drop: .nes files are checked, saved, and get a card ---- */
   function looksLikeNES(u) { return u.length > 16 && u[0] === 0x4e && u[1] === 0x45 && u[2] === 0x53 && u[3] === 0x1a; }
+  /* SNES ROMs have no fixed header: accept sizes of a whole number of 1 KB blocks, with or without a 512-byte copier header */
+  function looksLikeSNES(n) { return n >= 32768 && (n % 1024 === 0 || (n - 512) % 1024 === 0); }
   function installFiles(fileList) {
     var all = Array.prototype.slice.call(fileList || []);
-    var files = all.filter(function (f) { return /\.nes$/i.test(f.name); });
+    var files = all.filter(function (f) { return /\.(nes|sfc|smc)$/i.test(f.name); });
     var skipped = all.length - files.length;
-    if (!files.length) { libMsg("Only .nes files can be added. Nothing was added."); return; }
+    if (!files.length) { libMsg("Only .nes, .sfc or .smc files can be added. Nothing was added."); return; }
     Promise.all(files.map(function (f) {
       return f.arrayBuffer().then(function (buf) {
-        if (!looksLikeNES(new Uint8Array(buf))) throw new Error(f.name + " is not a valid NES file");
-        var title = f.name.replace(/\.nes$/i, "").replace(/_+/g, " ").trim() || f.name;
-        return dbPut(STORE, { id: "local-" + f.name.toLowerCase(), title: title, file: f.name, data: buf, added: Date.now() })
+        var sys = /\.(sfc|smc)$/i.test(f.name) ? "snes" : "nes";
+        if (sys === "nes" ? !looksLikeNES(new Uint8Array(buf)) : !looksLikeSNES(buf.byteLength)) throw new Error(f.name + " is not a valid " + (sys === "snes" ? "SNES" : "NES") + " file");
+        var title = f.name.replace(/\.(nes|sfc|smc)$/i, "").replace(/_+/g, " ").trim() || f.name;
+        return dbPut(STORE, { id: "local-" + f.name.toLowerCase(), title: title, file: f.name, system: sys, data: buf, added: Date.now() })
           .then(function () { return { ok: true, title: title }; });
       }).catch(function (e) { return { ok: false, msg: e.message }; });
     })).then(function (results) {
@@ -524,6 +532,36 @@
   }
 
   /* ---- emulator ---- */
+  /* SNES: EmulatorJS (from its CDN) runs inside a frame that holds the game */
+  var SNES_DATA = "https://cdn.emulatorjs.org/stable/data/";
+  function snesDoc(url, title) {
+    return '<!DOCTYPE html><html><body style="margin:0;background:#000">' +
+      '<div id="game" style="width:100%;height:100vh"></div>' +
+      '<script>EJS_player="#game";EJS_core="snes";EJS_gameUrl=' + JSON.stringify(url) + ';EJS_gameName=' + JSON.stringify(title) +
+      ';EJS_pathtodata=' + JSON.stringify(SNES_DATA) + ';EJS_startOnLoaded=true;<\/script>' +
+      '<script src="' + SNES_DATA + 'loader.js"><\/script></body></html>';
+  }
+  function openSnes(g) {
+    stop(); nes = null;
+    $("gameName").textContent = g.title;
+    $("screen").style.display = "none";
+    var host = $("snesHost"); host.innerHTML = ""; host.style.display = "";
+    ["playBtn", "resetBtn", "saveBtn", "loadBtn", "soundBtn"].forEach(function (id) { $(id).disabled = true; });
+    updateCloudButtons();
+    showView("player");
+    setStatus("Loading " + g.title + "...");
+    var get = g.local ? Promise.resolve(g.data) : fetch("roms/" + encodeURIComponent(g.file), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("not found"); return r.arrayBuffer(); });
+    get.then(function (data) {
+      var url = URL.createObjectURL(new Blob([data]));
+      var frame = document.createElement("iframe");
+      frame.className = "snes-frame";
+      frame.setAttribute("allow", "gamepad; fullscreen; autoplay");
+      frame.srcdoc = snesDoc(url, g.title);
+      host.appendChild(frame);
+      setStatus(g.title + " is running. Use the emulator's menu for its save states.");
+    }).catch(function () { setStatus("Could not load " + g.title + "."); });
+  }
   function openGame(g) {
     current = g;
     /* games open full screen by default; the browser may refuse, so fall back to the in-page full view */
@@ -532,6 +570,8 @@
       if (fp && fp.then) fp.then(updateFsBtn, function () { win.classList.add("app-full"); updateFsBtn(); });
       else { win.classList.add("app-full"); updateFsBtn(); }
     }
+    if (g.system === "snes") return openSnes(g);
+    $("screen").style.display = ""; $("snesHost").innerHTML = ""; $("snesHost").style.display = "none";
     $("gameName").textContent = g.title;
     setStatus("Loading " + g.title + "...");
     var load = g.local ? Promise.resolve(g.data) : fetch("roms/" + encodeURIComponent(g.file), { cache: "no-store" })
@@ -765,7 +805,7 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && win.classList.contains("app-full") && !document.fullscreenElement) leaveFull();
   });
-  $("backBtn").onclick = function () { stop(); showView("library"); setStatus(""); };
+  $("backBtn").onclick = function () { stop(); $("snesHost").innerHTML = ""; showView("library"); setStatus(""); };
   $("sysNES").onclick = function () { showView("library"); };
 
   Object.keys(ACTIONS).forEach(function (a) {
