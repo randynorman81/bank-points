@@ -23,7 +23,7 @@
   .clipno, .count { font: 700 12px/1 "JetBrains Mono", monospace; letter-spacing: 0.13em; color: #93A0B8; }
   .count { color: #FB923C; }
 
-  main { display: grid; grid-template-columns: 1.42fr 1fr; gap: 20px; padding: 20px 0; min-height: 0; }
+  main { position: relative; display: grid; grid-template-columns: 1.42fr 1fr; gap: 20px; padding: 20px 0; min-height: 0; }
   .pane { background: #121722; border: 1px solid #26304A; border-radius: 14px; overflow: hidden;
     display: flex; flex-direction: column; min-width: 0; min-height: 0; transition: border-color 0.2s; }
   .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; height: 40px;
@@ -74,6 +74,22 @@
   .cap code { font: 500 0.9em "JetBrains Mono", monospace; background: #171D2B;
     border: 1px solid #26304A; color: #FDA96B; padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
   .cap b { color: #fff; }
+  .tab { display: flex; align-items: center; gap: 7px; flex: none; max-width: 230px; background: #1E2638; border: 1px solid #2B3550;
+    border-bottom: 0; border-radius: 8px 8px 0 0; padding: 5px 11px 5px 9px; font: 600 12.5px/1.2 Manrope, sans-serif; color: #D5DCEA; margin-bottom: -7px; }
+  .tab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fav { width: 15px; height: 15px; border-radius: 3px; background: #39496B center/cover no-repeat; flex: none; }
+  .pop { position: absolute; z-index: 5; padding: 14px 18px 16px; border-radius: 14px; background: rgba(12, 17, 30, 0.97);
+    border: 1.5px solid var(--pc); box-shadow: 0 16px 44px rgba(0,0,0,.6), 0 0 0 5px rgba(0,0,0,.18); opacity: 0; pointer-events: none; }
+  .pop.left { left: 44px; bottom: 34px; width: 520px; }
+  .pop.right { right: 34px; bottom: 34px; width: 520px; }
+  .pop.mid { left: 50%; bottom: 34px; width: 620px; margin-left: -310px; }
+  .pop.tip { --pc: #7DD3FC; } .pop.warn { --pc: #F87171; } .pop.rule { --pc: #FB923C; } .pop.why { --pc: #C4B5FD; } .pop.key { --pc: #86EFAC; }
+  .ptag { font: 800 11px/1 "JetBrains Mono", monospace; letter-spacing: .16em; color: var(--pc); margin-bottom: 9px; }
+  .ptitle { font: 800 21px/1.2 Manrope, sans-serif; margin-bottom: 5px; color: #fff; }
+  .ptext { font: 600 18px/1.42 Manrope, sans-serif; color: #D5DCEA; }
+  .ptext code, .ptitle code { font: 500 0.9em "JetBrains Mono", monospace; background: #1B2336; border: 1px solid #2E3A57; color: #FDA96B; padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
+  .ptext b { color: #fff; }
+  kbd { font: 700 0.85em "JetBrains Mono", monospace; background: #232C42; border: 1px solid #3A4766; border-bottom-width: 3px; border-radius: 6px; padding: 2px 8px; color: #fff; }
   .pips { display: flex; gap: 5px; align-items: center; }
   .pips i { width: 22px; height: 5px; border-radius: 3px; background: #26304A; transition: background .2s; }
   .pips i.done { background: #FB923C; }
@@ -99,9 +115,10 @@
     </section>
     <section class="pane view" id="view">
       <div class="head"><span>Your page</span><span class="mode">LIVE</span></div>
-      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="addr" id="addr">index.html</span></div>
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="tab"><i class="fav" id="fav"></i><span id="tabt">index.html</span></span><span class="addr" id="addr">index.html</span></div>
       <div class="frame"><iframe id="prev" title="preview"></iframe></div>
     </section>
+    <div class="pop" id="pop"></div>
   </main>
   <footer>
     <div class="capnum" id="capnum">START</div>
@@ -110,7 +127,15 @@
   <div class="track"><div class="fill" id="fill"></div></div>
 </div>
 <script src="clips-links.js"></script>
-<script src="clips-text.js"></script>
+<script src="clips-common.js"></script>
+<script src="clips-l31.js"></script>
+<script src="clips-l32.js"></script>
+<script src="clips-l33.js"></script>
+<script src="clips-l34.js"></script>
+<script src="clips-l35.js"></script>
+<script src="clips-l36.js"></script>
+<script src="clips-l37.js"></script>
+<script src="clips-l38.js"></script>
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
@@ -126,6 +151,7 @@
     addr = by('addr'), addrLeft = by('addr-left'), modeEl = by('mode'), view = by('view'),
     kicker = by('kicker');
 
+  if (clip.codeSize) { codeEl.style.fontSize = clip.codeSize + 'px'; }
   var total = Object.keys(set.clips).length;
   kicker.textContent = set.lesson || 'HTML';
   film.textContent = clip.title;
@@ -133,7 +159,9 @@
   addr.textContent = clip.file;
   addrLeft.textContent = clip.file;
 
-  var LEAD = 1100, PAUSE = 700, HOLD = 1600, INTRO = 2600, TAIL = 3600;
+  var T = clip.timing || {};
+  var INTRO = T.intro != null ? T.intro : 2600, LEAD = T.lead != null ? T.lead : 1100, PAUSE = T.pause != null ? T.pause : 700,
+    HOLD = T.hold != null ? T.hold : 1600, TAIL = T.tail != null ? T.tail : 3600, SC = T.scale || 1, MAXTYPO = T.typos != null ? T.typos : 2;
 
   /* a small seeded random generator, so every render of a clip types exactly the same way */
   function rng(seed) {
@@ -149,28 +177,29 @@
   function seedOf(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h; }
   var NEAR = { a: 'sq', b: 'vn', c: 'xv', d: 'sf', e: 'wr', f: 'dg', g: 'fh', h: 'gj', i: 'uo', k: 'jl', l: 'k', m: 'n', n: 'bm', o: 'ip', p: 'o', r: 'et', s: 'ad', t: 'ry', u: 'yi', w: 'qe', y: 'tu' };
 
-  /* turns the text of one step into keystrokes: [ { time-gap, text-after-this-key } ] */
-  function keystrokes(text, rnd, allowTypos) {
-    var keys = [], buf = '', typos = 0, sinceThink = 0;
+  /* one step as keystrokes: backspace over `erase` characters, then type (or paste) `text`.
+     Every key is { gap before it, the whole document after it }. */
+  function keystrokes(prefix, erase, text, rnd, paste) {
+    var keys = [], buf = prefix, typos = 0, sinceThink = 0;
+    for (var e = 0; e < erase; e++) { buf = Array.from(buf).slice(0, -1).join(''); keys.push({ gap: e === 0 ? 380 : (erase > 12 ? 28 : 60), text: buf }); }
+    if (paste) { if (text) keys.push({ gap: 420, text: buf + text }); return keys; }
     for (var i = 0; i < text.length; i++) {
-      var ch = text[i], prev = i ? text[i - 1] : '';
-      var gap = 58 + rnd() * 78;                              /* an ordinary key: about 60-135 ms */
-      if (rnd() < 0.22) gap *= 0.62;                          /* a quick burst */
-      if (rnd() < 0.07) gap += 90 + rnd() * 170;              /* a small hesitation */
-      if (ch === ' ') gap += 25 + rnd() * 45;                 /* the space bar comes a beat later */
-      if (prev === ' ' && ch !== ' ') gap += rnd() * 55;      /* start of a new word */
-      if (/[<>"=;:\/]/.test(ch)) gap += 35 + rnd() * 70;     /* symbols need the shift key */
+      var ch = text[i], prev = i ? text[i - 1] : (buf.slice(-1) || '');
+      var gap = 58 + rnd() * 78;
+      if (rnd() < 0.22) gap *= 0.62;
+      if (rnd() < 0.07) gap += 90 + rnd() * 170;
+      if (ch === ' ') gap += 25 + rnd() * 45;
+      if (prev === ' ' && ch !== ' ') gap += rnd() * 55;
+      if (/[<>"=;:\/]/.test(ch)) gap += 35 + rnd() * 70;
       if (prev === '>' && ch !== '\n') gap += 30 + rnd() * 60;
-      if (ch === '\n') gap += 260 + rnd() * 220;               /* press return, glance at the line */
-      if (prev === '\n' || (ch === ' ' && /^\s*$/.test(buf.slice(buf.lastIndexOf('\n') + 1)))) gap = 38; /* auto-indent: quick */
+      if (ch === '\n') gap += 260 + rnd() * 220;
+      if (prev === '\n' || (ch === ' ' && /^\s*$/.test(buf.slice(buf.lastIndexOf('\n') + 1)))) gap = 38;
       sinceThink++;
-      if (sinceThink > 6 && /[\w]/.test(ch) && /[ ":=>]/.test(prev) && rnd() < 0.2) { gap += 260 + rnd() * 420; sinceThink = 0; }  /* stop and think about the value */
-
-      /* now and then hit the wrong key, notice, and fix it */
-      if (allowTypos && typos < 2 && text.length > 12 && i > 3 && NEAR[ch] && /[a-z]/.test(prev) && /[a-z]/.test(text[i + 1] || '') && rnd() < 0.045) {
+      if (sinceThink > 6 && /\w/.test(ch) && /[ ":=>]/.test(prev) && rnd() < 0.2) { gap += 260 + rnd() * 420; sinceThink = 0; }
+      if (typos < MAXTYPO && text.length > 12 && i > 3 && NEAR[ch] && /[a-z]/.test(prev) && /[a-z]/.test(text[i + 1] || '') && rnd() < 0.045) {
         var wrong = NEAR[ch][Math.floor(rnd() * NEAR[ch].length)];
         keys.push({ gap: gap, text: buf + wrong });
-        keys.push({ gap: 230 + rnd() * 260, text: buf });     /* notice it, then backspace */
+        keys.push({ gap: 230 + rnd() * 260, text: buf });
         gap = 70 + rnd() * 60;
         typos++;
       }
@@ -180,28 +209,36 @@
     return keys;
   }
 
-  var events = [], t = INTRO;
+  var events = [], t = INTRO, prevCode = clip.base, codeAt = [clip.base];
+  function popMs(pop) { return pop.dur || Math.max(2000, 700 + String((pop.title || '') + ' ' + (pop.text || '')).replace(/<[^>]+>/g, '').split(/\s+/).length * 235); }
   clip.steps.forEach(function (step, i) {
     var start = t;
     var typeStart = start + (step.lead != null ? step.lead : LEAD);
     var rnd = rng(seedOf(setKey + ':' + id + ':' + i));
-    var keys = keystrokes(String(step.insert || ''), rnd, true);
-    var marks = [], states = [''], ct = typeStart;
-    keys.forEach(function (k) { ct += (step.speed ? step.speed : k.gap); marks.push(ct); states.push(k.text); });
-    var typedEnd = marks.length ? ct : typeStart + 400;
+    var head = prevCode, rest = '';
+    if (step.after != null) { var ix = prevCode.indexOf(step.after); if (ix >= 0) { head = prevCode.slice(0, ix + step.after.length); rest = prevCode.slice(ix + step.after.length); } }
+    var keys = keystrokes(head, step.erase || 0, String(step.insert || ''), rnd, !!step.paste);
+    var marks = [], states = [prevCode], carets = [head.length], ct = typeStart;
+    keys.forEach(function (k) { ct += (step.speed ? step.speed : k.gap * SC); marks.push(ct); states.push(k.text + rest); carets.push(k.text.length); });
+    var typedEnd = marks.length ? ct : typeStart + 250;
     var previewAt = typedEnd + (step.pause != null ? step.pause : PAUSE);
     var end = previewAt + (step.hold != null ? step.hold : HOLD);
-    events.push({ i: i, step: step, start: start, marks: marks, states: states, typedEnd: typedEnd, previewAt: previewAt, end: end });
+    var popAt = null, popEnd = null;
+    if (step.pop) {
+      popAt = typedEnd + (step.pop.delay != null ? step.pop.delay : 150);
+      popEnd = popAt + popMs(step.pop);
+      end = Math.max(end, popEnd + 250);
+    }
+    var after = states[states.length - 1];
+    events.push({ i: i, step: step, start: start, marks: marks, states: states, carets: carets, typedEnd: typedEnd, previewAt: previewAt, end: end, popAt: popAt, popEnd: popEnd, paste: !!step.paste });
+    prevCode = after; codeAt.push(after);
     t = end;
   });
   var outroAt = t;
   var duration = t + (clip.tail || TAIL);
   window.__duration = duration;
 
-  var fullCode = clip.base;
-  events.forEach(function (e) { fullCode += (e.step.insert || ''); });
-  var codeAt = [clip.base];
-  events.forEach(function (e) { codeAt.push(codeAt[codeAt.length - 1] + (e.step.insert || '')); });
+  var fullCode = prevCode;
 
   function esc(s) {
     return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -295,7 +332,11 @@
     if (code === shownPreview) return false;
     shownPreview = code;
     lastPreviewAt = at;
-    prev.srcdoc = code;
+    var base = '<base href="' + location.origin + '/tools/videos/pics/">';
+    prev.srcdoc = /<head>/i.test(code) ? code.replace(/<head>/i, '<head>' + base) : base + code;
+    var tm = /<title>([^<]*)/i.exec(code), fv = /<link[^>]*rel=["']icon["'][^>]*href=["']([^"']+)["']/i.exec(code);
+    by('tabt').textContent = tm ? tm[1] : clip.file;
+    by('fav').style.backgroundImage = fv ? 'url(' + location.origin + '/tools/videos/pics/' + fv[1] + ')' : 'none';
     return true;
   }
 
@@ -303,15 +344,15 @@
     var idx = -1;
     for (var k = 0; k < events.length; k++) if (t >= events[k].start) idx = k;
 
-    var code, caption, label;
+    var code, caption, label, caretPos = null;
     if (idx < 0) {
-      code = clip.base; caption = clip.intro; label = 'START';
+      code = clip.base; caption = clip.intro; label = 'START'; caretPos = clip.base.length;
     } else if (t >= outroAt) {
       code = fullCode; caption = clip.outro; label = 'DONE';
     } else {
       var ev = events[idx], typed = 0;
       for (var m = 0; m < ev.marks.length; m++) if (ev.marks[m] <= t) typed++;
-      code = codeAt[idx] + ev.states[typed];
+      code = ev.states[typed]; caretPos = ev.carets[typed];
       caption = ev.step.caption; label = 'STEP ' + (idx + 1);
     }
 
@@ -321,14 +362,21 @@
       : (t >= outroAt ? 'DONE' : 'STEP ' + (idx + 1) + ' / ' + events.length);
 
     var lines = code.split('\n');
+    var caretLine = caretPos == null ? -1 : (code.slice(0, caretPos).match(/\n/g) || []).length;
+    if (clip.suffix) lines = lines.concat(clip.suffix.split('\n'));
     var blink = Math.floor(t / 520) % 2 === 0;
-    var typing = idx >= 0 && t < events[idx].typedEnd;
+    var typing = idx >= 0 && t < events[idx].typedEnd && !events[idx].paste;
     var showCaret = !(t >= outroAt) && (typing || blink);
     var rows = '';
     for (var n = 0; n < lines.length; n++) {
-      var body = hlLine(lines[n]);
-      if (n === lines.length - 1 && showCaret) body += '<span class="caret"></span>';
-      rows += '<div class="line' + (n === lines.length - 1 && !(t >= outroAt) ? ' cur' : '') + '"><span class="num">' + (n + 1) + '</span><span class="src">' + (lines[n] ? '' : ' ') + body + '</span></div>';
+      var body;
+      if (n === caretLine && caretPos != null) {
+        var ls = code.slice(0, caretPos).lastIndexOf('\n') + 1, col = caretPos - ls;
+        body = col >= lines[n].length ? hlLine(lines[n]) : hlLine(lines[n].slice(0, col));
+        if (showCaret) body += '<span class="caret"></span>';
+        if (col < lines[n].length) body += hlLine(lines[n].slice(col));
+      } else body = hlLine(lines[n]);
+      rows += '<div class="line' + (n === caretLine && !(t >= outroAt) ? ' cur' : '') + '"><span class="num">' + (n + 1) + '</span><span class="src">' + (lines[n] ? '' : ' ') + body + '</span></div>';
     }
     codeEl.innerHTML = rows;
     codeEl.scrollTop = codeEl.scrollHeight;
@@ -336,21 +384,36 @@
     var pipsEl = by('pips');
     if (!pipsEl.children.length) for (var q2 = 0; q2 < events.length; q2++) pipsEl.appendChild(document.createElement('i'));
     for (var q3 = 0; q3 < events.length; q3++) pipsEl.children[q3].className = (t >= outroAt || q3 < idx) ? 'done' : (q3 === idx ? 'now' : '');
-    modeEl.textContent = typing ? 'EDITING' : 'SAVED';
+    modeEl.textContent = typing ? 'EDITING' : (idx >= 0 && t < events[idx].typedEnd && events[idx].paste ? 'PASTING' : 'SAVED');
     modeEl.className = 'mode' + (typing ? '' : ' off');
 
     var pIdx = -1;
     for (var p = 0; p < events.length; p++) {
       if (events[p].step.preview !== false && t >= events[p].previewAt) pIdx = p;
     }
-    var pcode = pIdx < 0 ? clip.base : codeAt[pIdx + 1];
+    var pcode = (pIdx < 0 ? clip.base : codeAt[pIdx + 1]) + (clip.suffix ? '\n' + clip.suffix : '');
     var pat = pIdx < 0 ? 0 : events[pIdx].previewAt;
     var changed = setPreview(pcode, pat);
 
     view.className = 'pane view' + (pat && t - pat < 800 ? ' flash' : '');
 
+    var popEl = by('pop'), shown = null;
+    for (var pe = 0; pe < events.length; pe++) if (events[pe].popAt != null && t >= events[pe].popAt && t <= events[pe].popEnd) shown = events[pe];
+    if (shown) {
+      var pp = shown.step.pop, key = shown.i;
+      if (popEl.getAttribute('data-k') !== String(key)) {
+        popEl.setAttribute('data-k', String(key));
+        popEl.className = 'pop ' + (pp.kind || 'tip') + ' ' + (pp.side || 'right');
+        var tags = { tip: 'TIP', warn: 'WATCH OUT', rule: 'RULE', why: 'WHY IT MATTERS', key: 'SHORTCUT' };
+        popEl.innerHTML = '<div class="ptag">' + (pp.tag || tags[pp.kind || 'tip']) + '</div>' + (pp.title ? '<div class="ptitle">' + pp.title + '</div>' : '') + '<div class="ptext">' + (pp.text || '') + '</div>';
+      }
+      var al = Math.max(0, Math.min(1, (t - shown.popAt) / 240, (shown.popEnd - t) / 240));
+      popEl.style.opacity = al.toFixed(3);
+      popEl.style.transform = 'translateY(' + ((1 - al) * 16).toFixed(1) + 'px) scale(' + (0.97 + 0.03 * al).toFixed(3) + ')';
+    } else { popEl.style.opacity = '0'; popEl.setAttribute('data-k', ''); }
+
     fill.style.width = Math.min(100, (t / duration) * 100).toFixed(2) + '%';
-    window.__poster = Math.round((events[Math.max(0, events.length - 2)].previewAt + 800));
+    window.__poster = Math.round(outroAt + 400);
     return changed;
   }
 
@@ -359,6 +422,7 @@
     try {
       var d = prev.contentDocument;
       if (!d || d.readyState !== 'complete') return false;
+      if (d.fonts && d.fonts.status === 'loading') return false;
       var imgs = d.images || [];
       for (var i = 0; i < imgs.length; i++) if (!imgs[i].complete) return false;
       return true;

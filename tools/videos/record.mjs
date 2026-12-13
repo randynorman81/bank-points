@@ -27,15 +27,6 @@ const SETS = {
       '5': '5-make-a-picture-a-link',
       '6': '6-link-text-that-works'
     }
-  },
-  text: {
-    out: 'ist/downloads/videos/html-text',
-    slugs: {
-      '1': '1-make-text-bigger',
-      '2': '2-move-text-across-the-page',
-      '3': '3-change-case-without-retyping',
-      '4': '4-all-three-on-one-poster'
-    }
   }
 };
 
@@ -76,16 +67,15 @@ function serve() {
   });
 }
 
+const slugify = (x) => x.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
 async function main() {
-  const setKey = process.argv[2];
-  const set = SETS[setKey];
-  if (!set) throw new Error('usage: node tools/videos/record.mjs <' + Object.keys(SETS).join('|') + '> [clip ...]');
-
-  const wanted = process.argv.slice(3).filter((a) => set.slugs[a]);
-  const clips = wanted.length ? wanted : Object.keys(set.slugs);
-  const OUT = path.join(ROOT, set.out);
-
-  await fs.mkdir(OUT, { recursive: true });
+  const flags = process.argv.slice(2).filter((a) => a.startsWith('--'));
+  const argv = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+  const CHECK = flags.includes('--check');
+  const META = flags.includes('--meta');
+  const setKey = argv[0];
+  if (!setKey && !META) throw new Error('usage: node tools/videos/record.mjs [--check|--meta] <set> [clip ...]');
   const server = await serve();
   const origin = `http://127.0.0.1:${server.address().port}`;
 
@@ -152,6 +142,28 @@ async function main() {
 
   const summary = [];
   try {
+    /* ask the stage which sets and clips exist (so new sets need no changes here) */
+    await send('Page.navigate', { url: `${origin}/tools/videos/stage.html?set=${setKey || 'links'}&clip=1` }, sessionId);
+    await waitFor('window.__ready === true');
+    const all = await evaluate('JSON.stringify(window.SETS)');
+    const ALLSETS = JSON.parse(all);
+    if (META) {
+      await fs.writeFile(path.join(HERE, 'sets.json'), JSON.stringify(ALLSETS, null, 1));
+      console.log('wrote sets.json (' + Object.keys(ALLSETS).length + ' sets)');
+      return;
+    }
+    let set = SETS[setKey];
+    if (!set) {
+      const d = ALLSETS[setKey];
+      if (!d) throw new Error('no such set ' + setKey);
+      set = { out: d.out, max: d.max || 20000, slugs: {} };
+      Object.keys(d.clips).forEach((k) => { set.slugs[k] = k + '-' + slugify(d.clips[k].title); });
+    }
+    const wanted = argv.slice(1).filter((a) => set.slugs[a]);
+    const clips = wanted.length ? wanted : Object.keys(set.slugs);
+    const OUT = path.join(ROOT, set.out);
+    if (!CHECK) await fs.mkdir(OUT, { recursive: true });
+    let over = 0;
     for (const id of clips) {
       const url = `${origin}/tools/videos/stage.html?set=${setKey}&clip=${id}`;
       await send('Page.navigate', { url }, sessionId);
@@ -160,6 +172,17 @@ async function main() {
       await sleep(250);
 
       const duration = await evaluate('window.__duration');
+      if (CHECK) {
+        const bad = set.max && duration > set.max;
+        if (bad) over++;
+        await evaluate('window.renderAt(' + (duration - 50) + ')');
+        const w = await evaluate(`(function () { var box = document.getElementById('code'), widest = 0;
+          Array.prototype.forEach.call(box.querySelectorAll('.src'), function (el) { widest = Math.max(widest, el.scrollWidth); });
+          return { widest: widest, room: box.clientWidth - 70 }; })()`);
+        if (w.widest > w.room) { console.log('WIDE  ' + setKey + ' clip ' + id + ': ' + w.widest + 'px in ' + w.room + 'px'); over++; }
+        console.log((bad ? 'OVER  ' : 'ok    ') + setKey + ' clip ' + id + ': ' + (duration / 1000).toFixed(1) + 's  ' + set.slugs[id]);
+        continue;
+      }
       const posterMs = await evaluate('window.__poster');
       const frames = Math.ceil((duration / 1000) * FPS);
       const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'qa-vid-'));
@@ -198,7 +221,7 @@ async function main() {
         Array.prototype.forEach.call(box.querySelectorAll('.src'), function (el) {
           widest = Math.max(widest, el.scrollWidth);
         });
-        return { widest: widest, room: box.clientWidth - 32 };
+        return { widest: widest, room: box.clientWidth - 70 };
       })()`);
       if (fit.widest > fit.room + 1) console.log('WARNING clip ' + id + ': code line ' + fit.widest + 'px in ' + fit.room + 'px');
 
@@ -214,7 +237,7 @@ async function main() {
       try { await fs.rm(profile, { recursive: true, force: true }); break; } catch { await sleep(200); }
     }
   }
-  console.log('recorded ' + summary.length + ' clip(s) into ' + set.out);
+  console.log(CHECK ? 'checked' : 'recorded ' + summary.length + ' clip(s)');
 }
 
 main().catch((e) => { console.error(e.message); process.exit(1); });
