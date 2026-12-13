@@ -54,7 +54,7 @@ body{background:var(--bg)}
 .rowh{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 12px}
 .rowh h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em}
 .rowh span{color:var(--mut);font-size:13px}
-.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
 .th{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:2px solid transparent;border-radius:16px;overflow:hidden;box-shadow:0 1px 8px #14202e14;display:flex;flex-direction:column;transition:.15s}
 .th:hover{transform:translateY(-3px);box-shadow:0 10px 24px #14202e22}
 .th:focus-visible{outline:3px solid var(--mar);outline-offset:2px}
@@ -117,10 +117,11 @@ renderHeader();
     mob.innerHTML = sets.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.label) + " (" + s.videos.length + " videos)</option>"; }).join("") || '<option>No videos yet</option>';
     mob.disabled = !sets.length;
   }
-  function url() { try { history.replaceState(null, "", "?course=" + cur + (curSet ? "&set=" + encodeURIComponent(curSet.id) + "&v=" + (curVid + 1) : "")); } catch (e) {} }
+  function url() { try { history.replaceState(null, "", "?course=" + cur + (curSet ? "&set=" + encodeURIComponent(curSet.id) + (curVid >= 0 ? "&v=" + (curVid + 1) : "") : "")); } catch (e) {} }
   function play(i, auto) {
     var v = curSet.videos[i]; if (!v) return;
     curVid = i;
+    document.getElementById("viewer").hidden = false;
     var el = document.getElementById("player");
     el.poster = v.poster; el.src = v.src; el.load();
     if (auto) { var p = el.play(); if (p && p.catch) p.catch(function () {}); }
@@ -142,14 +143,15 @@ renderHeader();
     mob.value = id;
     document.title = s.label + " videos | Social Circle High School Computer Science";
     out.innerHTML = '<div class="sethead"><div><h2>' + esc(s.label) + "</h2><p>" + esc(s.course) + " · " + esc(s.unit) + '</p></div><a href="' + esc(s.page) + '">Open the lesson notes</a></div>'
-      + '<div class="stage"><video id="player" controls playsinline preload="metadata"></video></div><div class="now" id="nowbox"></div>'
-      + '<div class="rowh"><h3>In this lesson</h3><span>' + s.videos.length + " videos</span></div><div class=\"thumbs\">"
+      + '<div id="viewer" hidden><div class="stage"><video id="player" controls playsinline preload="none"></video></div><div class="now" id="nowbox"></div></div>'
+      + '<div class="rowh"><h3>Choose a video to start</h3><span>' + s.videos.length + " videos</span></div><div class=\"thumbs\">"
       + s.videos.map(function (v, i) {
         return '<button type="button" class="th" data-i="' + i + '" aria-current="false"><span class="pic" style="background-image:url(' + esc(v.poster) + ')"><span class="num">' + (i + 1) + '</span><span class="play"></span><span class="dur">' + esc(v.secs) + '</span></span><span class="tt">' + esc(v.title) + "</span></button>";
       }).join("") + "</div>";
     var pl = document.getElementById("player");
     pl.addEventListener("ended", function () { if (curVid < curSet.videos.length - 1) play(curVid + 1, true); });
-    play(Math.min(Math.max(vi || 0, 0), s.videos.length - 1), false);
+    curVid = -1; url();
+    if (vi != null && vi >= 0 && vi < s.videos.length) play(vi, false);
   }
   function pickCourse(cid, setId, vi) {
     cur = cid;
@@ -165,7 +167,7 @@ renderHeader();
   var q = new URLSearchParams(location.search), wantSet = q.get("set"), wantCourse = q.get("course");
   var hit = ALL.filter(function (x) { return x.id === wantSet; })[0];
   if (hit) wantCourse = COURSES.filter(function (c) { return c[2] === hit.course; })[0][0];
-  pickCourse(COURSES.some(function (c) { return c[0] === wantCourse; }) ? wantCourse : "ist", wantSet, (+q.get("v") || 1) - 1);
+  pickCourse(COURSES.some(function (c) { return c[0] === wantCourse; }) ? wantCourse : "ist", wantSet, q.get("v") ? (+q.get("v") - 1) : null);
 })();
 </script>
 </body>
