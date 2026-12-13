@@ -29,6 +29,28 @@ async function updateJSON(key, fallback, updater) {
   throw new Error(`Too much contention writing "${key}" -- try again`);
 }
 
+const GOOGLE_CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com";
+const SCHOOL_EMAIL_DOMAIN = "socialcircleschools.org";
+
+async function verifyGoogleToken(credential) {
+  if (!credential) return null;
+  const res = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(credential));
+  if (!res.ok) return null;
+  const p = await res.json();
+  if (p.aud !== GOOGLE_CLIENT_ID) return null;
+  if (p.email_verified !== "true" && p.email_verified !== true) return null;
+  if ((p.hd || "").toLowerCase() !== SCHOOL_EMAIL_DOMAIN) return null;
+  return { email: (p.email || "").toLowerCase(), name: String(p.name || "").slice(0, 80) };
+}
+
+// Name and period come from the class roster (the bank's student list) so students cannot type someone else's.
+async function rosterFor(email) {
+  try {
+    const students = (await getStore({ name: "bank-points", consistency: "strong" }).get("students", { type: "json" })) || [];
+    return students.filter((s) => (s.email || "").toLowerCase() === email).map((s) => ({ name: s.name, period: s.period }));
+  } catch (e) { return []; }
+}
+
 function newId() {
   return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
 }
@@ -41,22 +63,31 @@ async function listEntries(course) {
   return { entries: forCourse };
 }
 
-async function addEntry(body) {
+async function myEntries(user) {
+  const all = await readJSON("entries", []);
+  const roster = await rosterFor(user.email);
+  return { ok: true, name: (roster[0] && roster[0].name) || user.name, period: roster[0] ? roster[0].period : "", periods: roster.map((r) => r.period), entries: all.filter((e) => e.studentEmail === user.email) };
+}
+
+async function addEntry(body, user) {
   const course = (body.course || "").trim();
-  const studentName = (body.studentName || "").trim();
-  const period = (body.period || "").trim();
-  const studentEmail = (body.studentEmail || "").trim().toLowerCase();
-  const assignmentTitle = (body.assignmentTitle || "").trim();
+  const roster = await rosterFor(user.email);
+  const studentName = ((roster[0] && roster[0].name) || user.name || "").trim();
+  const period = ((roster.find((r) => r.period === body.period) || roster[0] || {}).period || String(body.period || "")).trim().slice(0, 20);
+  const studentEmail = user.email;
+  const assignmentTitle = String(body.assignmentTitle || "").trim().slice(0, 120);
+  const dueDate = /^\d{4}-\d{2}-\d{2}$/.test(body.dueDate || "") ? body.dueDate : "";
+  const dupe = (await readJSON("entries", [])).some((e) => e.studentEmail === studentEmail && e.course === course && !e.graded && e.assignmentTitle.toLowerCase() === assignmentTitle.toLowerCase());
+  if (dupe) return { error: "That assignment is already on your list for this class." };
 
   if (!VALID_COURSES.includes(course)) return { error: "Invalid class" };
   if (!studentName) return { error: "Name is required" };
   if (!period) return { error: "Period is required" };
-  if (!studentEmail) return { error: "Email is required" };
   if (!assignmentTitle) return { error: "Assignment name is required" };
 
   const entry = {
     id: newId(), course, studentName, period, studentEmail, assignmentTitle,
-    submittedAt: new Date().toISOString(), graded: false, gradedAt: null
+    dueDate, submittedAt: new Date().toISOString(), graded: false, gradedAt: null
   };
   await updateJSON("entries", [], (list) => {
     list.push(entry);
@@ -70,8 +101,8 @@ async function addEntry(body) {
 // isn't real authentication, just enough to stop an easy typo/accident from
 // wiping out a classmate's row; nothing here is sensitive or grade-bearing
 // on its own, the teacher still checks Classroom before grading anything.
-async function deleteOwnEntry(body) {
-  const studentEmail = (body.studentEmail || "").trim().toLowerCase();
+async function deleteOwnEntry(body, user) {
+  const studentEmail = user.email;
   let result = "not_found";
   await updateJSON("entries", [], (list) => {
     const entry = list.find((e) => e.id === body.id);
@@ -136,7 +167,6 @@ export default async (req) => {
     if (req.method === "GET") {
       const url = new URL(req.url);
       const action = url.searchParams.get("action") || "list";
-      if (action === "list") return ok(await listEntries(url.searchParams.get("course") || ""));
       return ok({ error: "Unknown action" });
     }
 
@@ -151,9 +181,14 @@ export default async (req) => {
       const action = body.action;
 
       // Public, student-facing actions -- no PIN needed.
-      if (action === "list") return ok(await listEntries(body.course || ""));
-      if (action === "addEntry") return ok(await addEntry(body));
-      if (action === "deleteOwnEntry") return ok(await deleteOwnEntry(body));
+      // Student actions need a verified school Google sign-in.
+      if (action === "mine" || action === "addEntry" || action === "deleteOwnEntry") {
+        const user = await verifyGoogleToken(body.credential);
+        if (!user) return ok({ error: "Please sign in with your school Google account.", needLogin: true });
+        if (action === "mine") return ok(await myEntries(user));
+        if (action === "addEntry") return ok(await addEntry(body, user));
+        return ok(await deleteOwnEntry(body, user));
+      }
 
       // Everything past here is teacher-only.
       const adminPin = process.env.ADMIN_PIN || "1234";
@@ -162,6 +197,8 @@ export default async (req) => {
       }
 
       switch (action) {
+        case "list":
+          return ok(await listEntries(body.course || ""));
         case "verifyPin":
           return ok({ ok: true });
         case "markGraded":
