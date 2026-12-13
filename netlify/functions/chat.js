@@ -68,6 +68,64 @@ async function send(user, body) {
   return { ok: true, thread: view(t) };
 }
 
+
+/* ---------------- bank point requests ----------------
+   A signed-in student asks to spend bank points on one or more assignments. The balance is read from the bank here (never taken
+   from the page), the request lands in the student's Ask Mr. Norman conversation as a "bank" message (so it raises the same unread
+   badge as a question), and each assignment is also logged to the Admin page's Recent Requests list. */
+const bankStore = () => getStore({ name: "bank-points", consistency: "strong" });
+async function bankRequest(user, body) {
+  const students = (await bankStore().get("students", { type: "json" })) || [];
+  const mine = students.filter((s) => (s.email || "").toLowerCase() === user.email);
+  if (!mine.length) return { error: "No student record found for " + user.email + ". Ask Mr. Norman to add your school email to the roster." };
+  const stu = mine.find((s) => s.id === body.studentId) || mine[0];
+  const raw = Array.isArray(body.lines) ? body.lines.slice(0, 8) : [];
+  const lines = [], seen = {};
+  for (const l of raw) {
+    const a = String(l && l.assignment || "").toUpperCase().replace(/[^A-Z0-9_\- ]/g, "").trim().slice(0, 10);
+    const pts = Math.floor(Number(l && l.points));
+    if (!a || !(pts >= 1) || pts > 999) return { error: "Each line needs an assignment name and at least 1 point." };
+    if (seen[a]) return { error: "You listed " + a + " twice. Combine it into one line." };
+    seen[a] = 1; lines.push({ assignment: a, points: pts });
+  }
+  if (!lines.length) return { error: "Add at least one assignment." };
+  const tx = (await bankStore().get("transactions", { type: "json" })) || [];
+  let available = 0;
+  tx.forEach((t) => { if (t.studentId === stu.id) available += (t.type === "EARNED" ? 1 : -1) * (Number(t.amount) || 0); });
+  const total = lines.reduce((n, l) => n + l.points, 0);
+  if (total > available) return { error: "You asked for " + total + " points but only have " + available + ". Lower the amounts." };
+  const after = available - total;
+  const text = "BANK POINTS REQUEST\n" + lines.map((l) => l.assignment + ": " + l.points).join("\n") + "\nTotal " + total + ". Balance " + available + " to " + after + ".";
+  let problem = "";
+  const t = await update("t:" + enc(user.email), blankThread(user.email, user.name), (x) => {
+    problem = "";
+    const last = x.messages[x.messages.length - 1];
+    if (last && last.from === "s" && Date.now() - Date.parse(last.at) < MIN_GAP_MS) { problem = "Slow down a little."; return undefined; }
+    x.name = user.name || x.name;
+    x.messages.push({ from: "s", kind: "bank", text, at: nowIso(), req: { name: stu.name, period: stu.period, lines, total, available, after } });
+    if (x.messages.length > MAX_MESSAGES) x.messages = x.messages.slice(-MAX_MESSAGES);
+    x.unreadT = (x.unreadT || 0) + 1; x.updated = nowIso();
+    return x;
+  });
+  if (problem) return { error: problem };
+  try {
+    const reqs = (await bankStore().get("requests", { type: "json" })) || [];
+    const at = nowIso();
+    lines.forEach((l) => reqs.push({ timestamp: at, name: stu.name, period: stu.period, points: l.points, assignment: l.assignment }));
+    await bankStore().setJSON("requests", reqs);
+  } catch (e) { /* the message to Mr. Norman already went through */ }
+  return { ok: true, name: stu.name, period: stu.period, available, total, after, lines };
+}
+
+
+async function bankInfo(user) {
+  const students = (await bankStore().get("students", { type: "json" })) || [];
+  const mine = students.filter((s) => (s.email || "").toLowerCase() === user.email);
+  if (!mine.length) return { error: "No student record found for " + user.email + ". Ask Mr. Norman to add your school email to the roster." };
+  const tx = (await bankStore().get("transactions", { type: "json" })) || [];
+  return { ok: true, students: mine.map((s) => { let av = 0; tx.forEach((t) => { if (t.studentId === s.id) av += (t.type === "EARNED" ? 1 : -1) * (Number(t.amount) || 0); }); return { id: s.id, name: s.name, period: s.period, available: av }; }) };
+}
+
 /* ---------------- teacher ---------------- */
 async function inbox() {
   const res = await store().list({ prefix: "t:" });
@@ -104,6 +162,8 @@ export default async (req) => {
     if (a === "me") return ok(await me(user));
     if (a === "read") return ok(await read(user));
     if (a === "send") return ok(await send(user, body));
+    if (a === "bankInfo") return ok(await bankInfo(user));
+    if (a === "bankRequest") return ok(await bankRequest(user, body));
     if (/^t[A-Z]/.test(a || "")) {
       if (!isTeacher(user)) return ok({ error: "Teacher only." });
       if (a === "tInbox") return ok(await inbox());

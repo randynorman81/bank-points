@@ -74,6 +74,7 @@ select:disabled{background:#f1f3f6;color:#8b95a3}
 .go:hover{filter:brightness(1.1)}.go:disabled{opacity:.55;cursor:default;filter:none}
 .done{text-align:center;padding:30px 10px}.done h3{font-size:24px;margin:6px 0}.done .ck{width:64px;height:64px;border-radius:50%;background:var(--gain);color:#fff;display:grid;place-items:center;margin:0 auto 10px;font-size:32px}
 .done a,.done button{display:inline-block;margin:14px 6px 0;border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 18px;font-weight:700;cursor:pointer}
+  .meline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#f1f8f5;border:1px solid #cfe8dc;border-radius:14px;padding:12px 16px}.meline b{display:block;font-size:17px}.meline span{color:var(--soft);font-size:13.5px}.link{background:none;border:0;color:var(--soft);font-weight:700;font-size:13px;text-decoration:underline;cursor:pointer;padding:0}
 footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 30px}
 @media(max-width:860px){.layout{grid-template-columns:1fr}.calc{position:static;order:-1}.two{grid-template-columns:1fr}.row{grid-template-columns:1fr 100px 40px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -87,22 +88,19 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 30px}
 <div id="demobar" class="banner" hidden>Sample mode. Nothing you submit here is sent.</div>
 
 <main class="wrap">
-  <div class="head"><h2>Request to use bank points</h2><p>Pick your name, add every assignment you want points on, and watch the calculator to see how many points you will have left.</p></div>
+  <div class="head"><h2>Request to use bank points</h2><p>Sign in, add every assignment you want points on, and watch the calculator to see how many points you will have left. Your request goes straight to Mr. Norman's messages.</p></div>
 
   <div class="layout">
     <div>
       <div id="alert-slot"></div>
-      <form id="request-form" name="request" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
-        <input type="hidden" name="form-name" value="request">
-        <input type="hidden" name="subject" value="BANK POINTS REQUESTED">
-        <input type="hidden" name="points" id="f-points"><input type="hidden" name="assignment" id="f-assign">
-        <p style="display:none"><label>Leave this blank: <input name="bot-field"></label></p>
+      <form id="request-form" novalidate>
 
         <div class="panel" id="p1">
-          <h3><span class="step">1</span>Who are you?</h3><p class="sub">Choose your class period, then your name.</p>
-          <div class="two">
-            <div><label for="period">Class period</label><select id="period" required><option value="" disabled selected>Choose period&hellip;</option></select></div>
-            <div><label for="name">Your name</label><select id="name" required disabled><option value="" disabled selected>Choose period first&hellip;</option></select></div>
+          <h3><span class="step">1</span>Sign in</h3><p class="sub">Use your school Google account so your request comes from you.</p>
+          <div id="signin"><div id="gbtn"></div><p class="hint" id="gmsg"></p></div>
+          <div id="me" hidden>
+            <div class="meline"><div><b id="me-name"></b><span id="me-per"></span></div><button type="button" class="link" id="signout">Not you? Sign out</button></div>
+            <div id="pickwrap" hidden style="margin-top:12px"><label for="pick">Which account?</label><select id="pick"></select></div>
           </div>
         </div>
 
@@ -113,7 +111,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 30px}
           <button type="button" class="add" id="add">+ Add another assignment</button>
         </div>
 
-        <button type="submit" class="go" id="submit-btn">Submit request</button>
+        <button type="submit" class="go" id="submit-btn">Send request to Mr. Norman</button>
       </form>
       <div id="done" class="panel" hidden></div>
     </div>
@@ -126,28 +124,29 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 30px}
       <div class="meter"><i class="a" id="m-a" style="width:0"></i><i class="b" id="m-b" style="width:0"></i></div>
       <div class="mlab"><span>Using</span><span>Keeping</span></div>
       <div class="items" id="c-items"></div>
-      <div class="note">Mr. Norman approves requests and takes the points out of your bank. Submitting this form does not remove points by itself.</div>
+      <div class="note">Your request is sent to Mr. Norman's messages. He approves it and takes the points out of your bank. Sending it does not remove points by itself.</div>
     </aside>
   </div>
 </main>
-<footer>Submitting this form emails Mr. Norman. It does not use your points automatically.</footer>
+<footer>Your request goes to Mr. Norman's Ask Mr. Norman messages. It does not use your points automatically.</footer>
 
-<script src="assets/api.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 var $=function(i){return document.getElementById(i)};
 function esc(v){var d=document.createElement('div');d.textContent=v==null?'':String(v);return d.innerHTML}
 function lastNameKey(n){var w=String(n||'').trim().toLowerCase().split(/\s+/);while(w.length>1&&/^(jr|sr|ii|iii|iv)\.?$/.test(w[w.length-1]))w.pop();return w[w.length-1]+' '+w.join(' ')}
 function byLast(a,b){return lastNameKey(a).localeCompare(lastNameKey(b))}
-var DEMO=location.hash==='#sample',roster=[],MAXROWS=8;
+var DEMO=location.hash==='#sample',roster=[],account=null,MAXROWS=8,CLIENT_ID='735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com',cred='';
+try{cred=sessionStorage.getItem('ask_cred')||''}catch(e){}
 function alertBox(t,m){$('alert-slot').innerHTML=m?'<div class="alert '+t+'">'+m+'</div>':''}
-function enc(d){return Object.keys(d).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(d[k])}).join('&')}
+function chat(body){return fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({credential:cred},body))}).then(function(r){return r.json()})}
 
 /* ---------- rows ---------- */
 function rowHtml(i){return '<div class="row" data-r><div><label for="a'+i+'">Assignment</label><input id="a'+i+'" class="as" maxlength="10" placeholder="e.g. RDRFT" autocomplete="off" aria-label="Assignment name"></div><div><label for="p'+i+'">Points</label><input id="p'+i+'" class="pts" type="number" min="1" step="1" inputmode="numeric" placeholder="0" aria-label="Points"></div><button type="button" class="rm" aria-label="Remove this assignment">&times;</button><div class="chips">'+[1,2,3,5,10].map(function(n){return '<button type="button" data-q="'+n+'">'+n+'</button>'}).join('')+'<button type="button" data-q="max">Use the rest</button></div></div>'}
 var rid=0;
 function addRow(){if($('rows').children.length>=MAXROWS)return;$('rows').insertAdjacentHTML('beforeend',rowHtml(rid++));sync()}
 function lines(){return [].map.call($('rows').children,function(r){return {el:r,a:r.querySelector('.as').value.trim().toUpperCase(),p:Math.max(0,Math.floor(Number(r.querySelector('.pts').value)||0))}})}
-function cur(){return roster.filter(function(s){return s.id===$('name').value})[0]}
+function cur(){return account}
 
 /* ---------- calculator ---------- */
 function sync(){
@@ -156,7 +155,7 @@ function sync(){
   [].forEach.call($('rows').children,function(r){r.querySelector('.rm').disabled=$('rows').children.length===1});
   $('add').disabled=$('rows').children.length>=MAXROWS;$('add').textContent=$('rows').children.length>=MAXROWS?'Most assignments allowed in one request':'+ Add another assignment';
   var res=$('c-res');res.className='res';
-  if(av===null){$('c-av').textContent='–';$('c-left').textContent='–';$('c-msg').textContent='Choose your name to start.';$('m-a').style.width='0';$('m-b').style.width='0'}
+  if(av===null){$('c-av').textContent='–';$('c-left').textContent='–';$('c-msg').textContent='Sign in to start.';$('m-a').style.width='0';$('m-b').style.width='0'}
   else{
     var left=av-use;$('c-av').textContent=av;$('c-left').textContent=left;
     if(left<0){res.className='res bad';$('c-msg').textContent='That is '+(-left)+' more than you have. Lower the amounts.'}
@@ -171,62 +170,66 @@ function sync(){
   return {s:s,L:L,use:use,av:av,dup:dup};
 }
 
-/* ---------- roster ---------- */
-async function init(){
-  try{
-    var d=DEMO?{students:[{id:'1',name:'Alex Johnson',period:'Period 3',available:12},{id:'2',name:'Maria Garcia',period:'Period 3',available:5},{id:'3',name:'Sam Lee',period:'Period 5',available:0}]}:await apiGet('list');
-    roster=d.students||[];
-    Array.from(new Set(roster.map(function(s){return s.period}))).sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'})}).forEach(function(p){var o=document.createElement('option');o.value=p;o.textContent=p;$('period').appendChild(o)});
-  }catch(e){alertBox('error','Could not load the roster. Please try again in a moment.')}
+/* ---------- sign in ---------- */
+function setAccount(i){account=roster[i]||null;$('me-name').textContent=account?account.name:'';$('me-per').textContent=account?account.period+' \u00b7 '+account.available+' point'+(account.available===1?'':'s')+' available':'';sync()}
+function enter(list){
+  roster=list;$('signin').hidden=true;$('me').hidden=false;
+  $('pick').innerHTML=roster.map(function(s,i){return '<option value="'+i+'">'+esc(s.name)+' ('+esc(s.period)+')</option>'}).join('');
+  $('pickwrap').hidden=roster.length<2;setAccount(0);alertBox('','');
 }
-$('period').onchange=function(){
-  $('name').innerHTML='<option value="" disabled selected>Choose your name&hellip;</option>';
-  roster.filter(function(s){return s.period===$('period').value}).sort(function(a,b){return byLast(a.name,b.name)}).forEach(function(s){var o=document.createElement('option');o.value=s.id;o.textContent=s.name;$('name').appendChild(o)});
-  $('name').disabled=false;sync();
-};
-$('name').onchange=sync;
-$('rows').addEventListener('input',sync);
-$('rows').addEventListener('click',function(e){
-  var r=e.target.closest('[data-r]');if(!r)return;
-  if(e.target.closest('.rm')&&$('rows').children.length>1){r.remove();sync();return}
-  var q=e.target.closest('[data-q]');if(!q)return;
-  var inp=r.querySelector('.pts'),v=q.dataset.q;
-  if(v==='max'){var st=sync(),others=st.use-(Number(inp.value)||0);inp.value=Math.max(0,(st.av||0)-others)||''}
-  else inp.value=(Number(inp.value)||0)+Number(v);
-  sync();
-});
-$('add').onclick=function(){addRow();var l=$('rows').lastElementChild.querySelector('.as');l.focus()};
+function leave(msg){cred='';try{sessionStorage.removeItem('ask_cred')}catch(e){}roster=[];account=null;$('me').hidden=true;$('signin').hidden=false;$('gmsg').textContent=msg||'';sync();try{google.accounts.id.disableAutoSelect()}catch(e){}}
+function afterLogin(){
+  $('gmsg').textContent='Checking your account\u2026';
+  chat({action:'bankInfo'}).then(function(j){
+    if(j&&j.needLogin){leave('Please sign in again.');return}
+    if(!j||!j.ok){leave('');alertBox('error',esc((j&&j.error)||'Could not check your account.'));return}
+    try{sessionStorage.setItem('ask_cred',cred)}catch(e){}
+    enter(j.students);
+  }).catch(function(){leave('Could not reach the server. Try again.')});
+}
+$('pick').onchange=function(){setAccount(+$('pick').value)};
+$('signout').onclick=function(){leave('')};
+function startGoogle(){
+  var tries=0,w=setInterval(function(){
+    if(window.google&&google.accounts&&google.accounts.id){clearInterval(w);
+      google.accounts.id.initialize({client_id:CLIENT_ID,hd:'socialcircleschools.org',callback:function(r){cred=r.credential;afterLogin()}});
+      google.accounts.id.renderButton($('gbtn'),{theme:'filled_blue',size:'large',text:'signin_with',shape:'pill'});
+    }else if(++tries>100){clearInterval(w);$('gmsg').textContent='Google sign-in did not load. Reload the page.'}
+  },100);
+}
+function init(){
+  if(DEMO){enter([{id:'1',name:'Alex Johnson',period:'Period 3',available:12},{id:'2',name:'Alex Johnson (second class)',period:'Period 5',available:4}]);return}
+  startGoogle();if(cred)afterLogin();
+}
 
 /* ---------- submit ---------- */
 $('request-form').addEventListener('submit',async function(e){
   e.preventDefault();alertBox('','');
   var st=sync(),s=st.s;
-  if(!s){alertBox('error','Choose your period and name first.');$('period').focus();return}
+  if(!s){alertBox('error','Sign in first.');return}
   var bad=st.L.filter(function(l){return l.a&&!l.p}),miss=st.L.filter(function(l){return l.p&&!l.a}),use=st.L.filter(function(l){return l.a&&l.p});
   if(miss.length){alertBox('error','Type the assignment name on every line that has points.');return}
   if(bad.length){alertBox('error','Enter how many points to use on '+esc(bad[0].a)+', or remove that line.');return}
   if(!use.length){alertBox('error','Add at least one assignment with points.');return}
   if(st.dup){alertBox('error','You listed the same assignment twice. Combine them into one line.');return}
-  if(st.use>st.av&&!confirm('You are asking for '+st.use+' points but only have '+st.av+'. Submit anyway?'))return;
-  var btn=$('submit-btn');btn.disabled=true;btn.textContent='Submitting…';
-  var summary=use.map(function(l){return l.a+' ('+l.p+')'}).join(', ');
+  if(st.use>st.av){alertBox('error','That is '+(st.use-st.av)+' more points than you have. Lower the amounts.');return}
+  var btn=$('submit-btn');btn.disabled=true;btn.textContent='Sending\u2026';
   try{
+    var after=st.av-st.use;
     if(!DEMO){
-      // 1) one email for the whole request (Netlify Forms)
-      try{await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:enc({'form-name':'request',subject:'BANK POINTS REQUESTED',name:s.name,period:s.period,points:String(st.use),assignment:summary})})}catch(x){}
-      // 2) one log entry per assignment, so each shows in the Admin page's Recent Requests list
-      for(var i=0;i<use.length;i++){
-        var r=await apiPost({action:'requestPoints',name:s.name,period:s.period,points:use[i].p,assignment:use[i].a});
-        if(r.error)throw new Error(r.error);
-      }
+      var j=await chat({action:'bankRequest',studentId:s.id,lines:use.map(function(l){return {assignment:l.a,points:l.p}})});
+      if(j&&j.needLogin){leave('Please sign in again.');throw new Error('Your sign-in expired. Sign in again, then send the request.')}
+      if(!j||!j.ok)throw new Error((j&&j.error)||'Something went wrong. Please try again.');
+      after=j.after;
     }
     $('request-form').hidden=true;$('alert-slot').innerHTML='';
     var d=$('done');d.hidden=false;
-    d.innerHTML='<div class="done"><div class="ck">&#10003;</div><h3>Request sent</h3><p style="color:var(--soft)">Mr. Norman has been notified. If everything is approved you will have <b>'+(st.av-st.use)+'</b> point'+((st.av-st.use)===1?'':'s')+' left.</p><div class="items" style="color:var(--ink);max-width:340px;margin:14px auto 0;text-align:left">'+use.map(function(l){return '<div style="border-color:#e6eaef"><span>'+esc(l.a)+'</span><span>&minus;'+l.p+'</span></div>'}).join('')+'</div><button type="button" id="again">Make another request</button><a href="index.html">See my points</a></div>';
-    $('again').onclick=function(){d.hidden=true;$('request-form').hidden=false;$('rows').innerHTML='';addRow();$('period').value='';$('name').innerHTML='<option value="" disabled selected>Choose period first&hellip;</option>';$('name').disabled=true;sync()};
-  }catch(err){alertBox('error',esc(err.message||'Something went wrong submitting your request. Please try again.'))}
-  finally{btn.disabled=false;btn.textContent='Submit request'}
+    d.innerHTML='<div class="done"><div class="ck">&#10003;</div><h3>Request sent to Mr. Norman</h3><p style="color:var(--soft)">It showed up in his Ask Mr. Norman messages. If he approves everything you will have <b>'+after+'</b> point'+(after===1?'':'s')+' left.</p><div class="items" style="color:var(--ink);max-width:340px;margin:14px auto 0;text-align:left">'+use.map(function(l){return '<div style="border-color:#e6eaef"><span>'+esc(l.a)+'</span><span>&minus;'+l.p+'</span></div>'}).join('')+'</div><a href="../tools/ask/index.html">See your messages</a><button type="button" id="again">Make another request</button></div>';
+    $('again').onclick=function(){d.hidden=true;$('request-form').hidden=false;$('rows').innerHTML='';addRow();afterLoginRefresh()};
+  }catch(err){alertBox('error',esc(err.message||'Something went wrong. Please try again.'))}
+  finally{btn.disabled=false;btn.textContent='Send request to Mr. Norman'}
 });
+function afterLoginRefresh(){if(DEMO){sync();return}afterLogin()}
 
 if(DEMO)$('demobar').hidden=false;
 addRow();init();

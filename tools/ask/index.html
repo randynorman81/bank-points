@@ -24,6 +24,12 @@
   @keyframes pop { from { opacity: 0; transform: scale(.9) translateY(8px); } }
   .them { background: #e9e9eb; align-self: flex-start; border-bottom-left-radius: 5px; }
   .me { background: #007aff; color: #fff; align-self: flex-end; border-bottom-right-radius: 5px; }
+  .bankreq { background: #fff7e6 !important; color: #3a2a00 !important; border: 1.5px solid #f0c75e; max-width: 88%; white-space: normal; }
+  .bankreq .bh { font-weight: 800; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8a5a00; }
+  .bankreq .bw { font-size: 12.5px; margin-bottom: 4px; }
+  .bankreq .bl { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-top: 1px dashed #e8cf8c; font-size: 14px; }
+  .bankreq .bl b { font-family: ui-monospace, Menlo, monospace; color: #b3410c; }
+  .bankreq .bf { margin-top: 5px; font-size: 12.5px; font-weight: 700; }
   .ts { align-self: center; font-size: 11px; color: #8e8e93; margin: 6px 0 0; }
   .note { align-self: center; text-align: center; font-size: 12px; color: #8e8e93; background: #f2f2f7; border-radius: 12px; padding: 8px 12px; max-width: 90%; }
   .bar { display: flex; gap: 8px; align-items: flex-end; padding: 8px 12px 20px; border-top: 1px solid #eee; background: #fff; }
@@ -92,6 +98,13 @@
   function showLogin(msg) { $("login").hidden = false; $("th").hidden = true; $("bar").hidden = true; $("who").hidden = true; $("inbox").hidden = true; $("err").textContent = msg || ""; clearInterval(polling); }
 
   /* messages */
+  function fillBank(el, m) {
+    const r = m.req; el.classList.add("bankreq"); el.textContent = "";
+    const h = document.createElement("div"); h.className = "bh"; h.textContent = "Bank points request"; el.appendChild(h);
+    const who = document.createElement("div"); who.className = "bw"; who.textContent = r.name + " \u00b7 " + r.period; el.appendChild(who);
+    r.lines.forEach(l => { const d = document.createElement("div"); d.className = "bl"; const a = document.createElement("span"), p = document.createElement("b"); a.textContent = l.assignment; p.textContent = "\u2212" + l.points; d.append(a, p); el.appendChild(d); });
+    const f = document.createElement("div"); f.className = "bf"; f.textContent = "Total " + r.total + " \u00b7 balance " + r.available + " \u2192 " + r.after; el.appendChild(f);
+  }
   function drawThread(t, asTeacher) {
     const box = $("th"), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80, count = box.children.length;
     let html = "", prev = 0;
@@ -102,7 +115,7 @@
       html += '<div class="b ' + (mine ? "me" : "them") + '"></div>';
     });
     box.innerHTML = html;
-    let i = 0; box.querySelectorAll(".b").forEach(el => { el.textContent = t.messages[i++].text; });
+    let i = 0; box.querySelectorAll(".b").forEach(el => { const m = t.messages[i++]; if (m.kind === "bank" && m.req) fillBank(el, m); else el.textContent = m.text; });
     if (atEnd || count === 0) box.scrollTop = box.scrollHeight;
   }
   function enterChat() {
@@ -140,7 +153,7 @@
       j.threads.forEach(t => {
         const row = document.createElement("div"); row.className = "row" + (t.unreadT ? " unread" : "") + (t.email === current ? " on" : "");
         row.innerHTML = '<i class="dot"></i><div class="tx"><b></b><span></span></div>';
-        row.querySelector("b").textContent = t.name || t.email; row.querySelector("span").textContent = (t.last.from === "t" ? "You: " : "") + t.last.text;
+        row.querySelector("b").textContent = t.name || t.email; row.querySelector("span").textContent = t.last.kind === "bank" && t.last.req ? "Bank request: " + t.last.req.total + " points on " + t.last.req.lines.map(l => l.assignment).join(", ") : (t.last.from === "t" ? "You: " : "") + t.last.text;
         row.onclick = () => { current = t.email; openThreadFor(t.email); };
         $("list").appendChild(row);
       });
