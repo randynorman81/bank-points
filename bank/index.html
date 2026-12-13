@@ -6,108 +6,248 @@
 <title>Bank Points</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="icon" href="assets/logo.png">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--maroon:#6e1320;--maroon2:#9b1c2c;--ink:#14202e;--soft:#5a6675;--line:#dde2e8;--bg:#eef1f5;--card:#fff;--gain:#12805c;--gain2:#d8f3e8;--spend:#c2410c;--spend2:#ffe9dc;--gold:#d99a1b;--navy:#16304f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.5}
+a{color:inherit;text-decoration:none}h1,h2,h3,h4,p{margin:0}button,input{font:inherit}
+:focus-visible{outline:3px solid var(--maroon2);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.top{background:var(--maroon);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:16px;padding-block:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px;line-height:1.1}
+.brand img{height:38px;width:38px;background:#fff;border-radius:50%;padding:4px}
+.brand small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.75;font-weight:700}
+.top nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.top nav a{border:1px solid #ffffff66;border-radius:99px;padding:7px 16px;font-weight:700;font-size:14px}
+.top nav a:hover{background:#ffffff26}.top nav a.solid{background:#fff;color:var(--maroon);border-color:#fff}
+.banner{background:#fff4d6;border-bottom:1px solid #ecd48a;color:#6b4e00;font-weight:700;text-align:center;padding:8px 16px;font-size:14px}
+main{padding-block:28px 60px}
+
+/* sign in */
+.gate{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;margin-top:10px}
+.gate h2{font-size:clamp(32px,5vw,52px);line-height:1.02;letter-spacing:-.03em;font-weight:800}.gate h2 span{color:var(--maroon)}
+.gate p.lead{color:var(--soft);font-size:17px;margin-top:14px;max-width:46ch}
+.signin{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:0 12px 34px #14202e14}
+.signin h3{font-size:20px;font-weight:800;margin-bottom:6px}.signin p{color:var(--soft);font-size:14px;margin-bottom:18px}
+.perks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.perks div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:700;font-size:14px}
+.perks div small{display:block;color:var(--soft);font-weight:500;font-size:12.5px}
+.demo{display:inline-block;margin-top:16px;font-size:13px;font-weight:700;color:var(--soft);border-bottom:1px dashed var(--soft);cursor:pointer;background:none;border-top:0;border-left:0;border-right:0;padding:0}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+.bal{position:relative;overflow:hidden;border-radius:26px;padding:28px 30px;color:#fff;background:linear-gradient(135deg,#6e1320,#9b1c2c 55%,#c2410c);box-shadow:0 14px 34px #6e132040;min-height:250px;display:flex;flex-direction:column}
+.bal:before{content:"";position:absolute;right:-70px;top:-70px;width:260px;height:260px;border-radius:50%;background:#ffffff14}
+.bal:after{content:"";position:absolute;right:60px;bottom:-90px;width:200px;height:200px;border-radius:50%;background:#ffffff0f}
+.bal .who{position:relative;z-index:1;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.bal .who b{font-size:18px;font-weight:800}.chip{background:#ffffff2e;border-radius:99px;padding:3px 12px;font-size:12.5px;font-weight:700}
+.bal .lab{position:relative;z-index:1;margin-top:auto;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;opacity:.85}
+.bal .big{position:relative;z-index:1;font:700 clamp(64px,10vw,104px)/1 'JetBrains Mono',monospace;letter-spacing:-.04em;display:flex;align-items:baseline;gap:12px}
+.bal .big small{font:700 18px 'Plus Jakarta Sans';letter-spacing:0;opacity:.85}
+.bal .sub{position:relative;z-index:1;font-size:14px;opacity:.9;margin-top:6px}
+.ringcard{background:var(--card);border-radius:26px;padding:22px 26px;border:1px solid var(--line);display:flex;gap:22px;align-items:center;flex-wrap:wrap;justify-content:center}
+.ring{position:relative;width:150px;height:150px;flex:none}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.ring b{font:700 30px 'JetBrains Mono',monospace;letter-spacing:-.03em}.ring small{font-size:11.5px;color:var(--soft);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.legend{display:grid;gap:12px;min-width:140px}.legend div{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600}
+.legend i{width:12px;height:12px;border-radius:4px;flex:none}.legend span{color:var(--soft);font-weight:500;font-size:13px;display:block}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-top:20px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.tile small{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--soft);font-weight:700}
+.tile b{display:block;font:700 28px/1.2 'JetBrains Mono',monospace;letter-spacing:-.03em;margin-top:4px}
+.tile span{font-size:13px;color:var(--soft)}
+.tile.g b{color:var(--gain)}.tile.s b{color:var(--spend)}
+
+/* sections */
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;margin-top:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 24px;min-width:0}
+.panel h3{font-size:18px;font-weight:800;letter-spacing:-.01em}.panel .sub{color:var(--soft);font-size:13.5px;margin:2px 0 14px}
+.chart{width:100%;height:auto;display:block}
+.chart text{font:600 11px 'Plus Jakarta Sans',sans-serif;fill:#5a6675}
+.leg{display:flex;gap:16px;font-size:12.5px;font-weight:700;margin-bottom:6px;flex-wrap:wrap}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.bars{display:grid;gap:12px}
+.br{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px;font-weight:600}.br em{font-style:normal;font:700 14px 'JetBrains Mono',monospace}
+.br div{grid-column:1/-1;height:10px;background:#eef1f5;border-radius:99px;overflow:hidden}.br div i{display:block;height:100%;border-radius:99px}
+.empty{color:var(--soft);font-size:14px;padding:10px 0}
+.miles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.mile{border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center;background:#fafbfc}
+.mile .m{width:46px;height:46px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font:700 14px 'JetBrains Mono',monospace;background:#e6e9ee;color:#8b95a3}
+.mile b{display:block;font-size:14px}.mile small{font-size:12px;color:var(--soft)}
+.mile.on{background:#fff;border-color:#e7c46c;box-shadow:0 4px 12px #d99a1b22}.mile.on .m{background:linear-gradient(135deg,#f6c453,#d99a1b);color:#4a3200}
+.mile.off{opacity:.7}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.fact{background:#f6f8fa;border-radius:14px;padding:14px 16px;font-size:14px}.fact b{display:block;font-size:15px;margin-bottom:2px}.fact span{color:var(--soft)}
+
+/* activity */
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.pills button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 16px;font-weight:700;font-size:13.5px;cursor:pointer;color:var(--soft)}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pills button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tools input{margin-left:auto;border:1px solid var(--line);border-radius:99px;padding:7px 16px;min-width:200px;flex:1;max-width:300px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--soft);padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid #eef1f5;vertical-align:top}
+td.amt{font:700 15px 'JetBrains Mono',monospace;white-space:nowrap}td.amt.g{color:var(--gain)}td.amt.s{color:var(--spend)}
+td.bal2{font:500 14px 'JetBrains Mono',monospace;color:var(--soft)}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}.tag.g{background:var(--gain2);color:#0b5a40}.tag.s{background:var(--spend2);color:#8a2f05}
+.more{display:block;margin:14px auto 0;background:var(--ink);color:#fff;border:0;border-radius:99px;padding:9px 22px;font-weight:700;cursor:pointer}
+.more[hidden]{display:none}.alert{background:#fde8e8;border:1px solid #f5b5b5;color:#8a1c1c;border-radius:14px;padding:14px 18px;font-weight:600}
+.loading{color:var(--soft);font-weight:600;padding:30px;text-align:center}
+.who-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 30px}
+@media(max-width:860px){.gate,.hero,.grid2{grid-template-columns:1fr}.ringcard{justify-content:flex-start}.tools input{max-width:none;margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
+<div class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><img src="assets/logo.png" alt=""><span><small>SCHS Computer Science</small>The Bank</span></a>
+  <nav><a class="solid" href="index.html">My Points</a><a href="request.html">Request to Use Points</a><a href="../index.html">Back to site</a></nav>
+</div></div>
+<div id="demobar" class="banner" hidden>Sample data. These are not real points.</div>
 
-<div id="site-header-root"></div>
-
-<main>
-  <h2 style="margin-top:0;">My Points</h2>
-  <p class="hint" style="margin-top:-8px; margin-bottom:16px;">Sign in with your school Google account to see your own points.</p>
-
-  <div class="card" id="signin-card">
-    <div id="g_id_onload"
-         data-client_id="735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com"
-         data-callback="handleCredentialResponse"
-         data-hd="socialcircleschools.org"
-         data-auto_prompt="false">
+<main class="wrap" id="app">
+  <section class="gate" id="gate">
+    <div>
+      <h2>Your points,<br><span>all in one place.</span></h2>
+      <p class="lead">Sign in with your school Google account to see your balance, where your points came from, and everything you have earned and used this year.</p>
+      <div class="perks">
+        <div>Balance<small>Points available now</small></div>
+        <div>Charts<small>Your points over time</small></div>
+        <div>Sources<small>Where they came from</small></div>
+        <div>Milestones<small>Badges you have unlocked</small></div>
+      </div>
+      <button class="demo" id="demoBtn" type="button">See a sample account</button>
     </div>
-    <div class="g_id_signin"
-         data-type="standard"
-         data-size="large"
-         data-theme="outline"
-         data-text="signin_with"
-         data-shape="rectangular">
+    <div class="signin" id="signin-card">
+      <h3>Sign in</h3>
+      <p>Use your @socialcircleschools.org account.</p>
+      <div id="g_id_onload" data-client_id="735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com" data-callback="handleCredentialResponse" data-hd="socialcircleschools.org" data-auto_prompt="false"></div>
+      <div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline" data-text="signin_with" data-shape="rectangular"></div>
     </div>
-  </div>
-
+  </section>
   <div id="result"></div>
 </main>
-
-<footer class="site-footer">
-  Bank Points &middot; questions? see Mr. Norman
-</footer>
+<footer>Bank Points &middot; questions? see Mr. Norman</footer>
 
 <script src="assets/api.js"></script>
-<script src="assets/nav.js"></script>
 <script>
-renderHeader();
+var $=function(i){return document.getElementById(i)};
+function esc(v){var d=document.createElement('div');d.textContent=v==null?'':String(v);return d.innerHTML}
+var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fd(d,long){d=new Date(d);return long?MONTHS[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear():MONTHS[d.getMonth()]+' '+d.getDate()}
+function ago(d){var n=Math.floor((Date.now()-new Date(d))/864e5);return n<=0?'today':n===1?'yesterday':n+' days ago'}
 
-function escapeHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = str == null ? '' : String(str);
-  return div.innerHTML;
+/* Where did a deposit come from? (guessed from the description the teacher or game wrote) */
+var SRC=[['Extra credit',/extra credit/i,'#12805c'],['Daily Hunt',/hunt/i,'#d99a1b'],['Games',/game|storm|dash|sprint|arcade|quiz|arena|trivia|quest|tag/i,'#3d6a96'],['Class work',/assign|test|quiz|project|exit|ticket|unit|lesson|participation|bonus/i,'#7c3aed']];
+function source(t){if(t.type!=='EARNED')return 'Used';for(var i=0;i<SRC.length;i++)if(SRC[i][1].test(t.description||''))return SRC[i][0];return 'Other'}
+function srcColor(n){for(var i=0;i<SRC.length;i++)if(SRC[i][0]===n)return SRC[i][2];return n==='Used'?'#c2410c':'#8b95a3'}
+
+function countUp(el,to){if(matchMedia('(prefers-reduced-motion:reduce)').matches||to<=0){el.textContent=to;return}var t0=performance.now();(function f(t){var p=Math.min(1,(t-t0)/900),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e);if(p<1)requestAnimationFrame(f)})(t0)}
+
+function lineChart(tx){
+  if(!tx.length)return '<p class="empty">No activity yet.</p>';
+  var W=640,H=230,L=38,R=14,T=14,B=28,run=0,pts=[];
+  tx.forEach(function(t){run+=(t.type==='EARNED'?1:-1)*Number(t.amount||0);pts.push([new Date(t.timestamp).getTime(),run])});
+  var x0=pts[0][0],x1=Math.max(pts[pts.length-1][0],x0+864e5),mx=Math.max.apply(null,pts.map(function(p){return p[1]}).concat([1])),
+      nice=Math.ceil(mx/4)*4||4,X=function(v){return L+(v-x0)/(x1-x0)*(W-L-R)},Y=function(v){return T+(1-v/nice)*(H-T-B)};
+  var d='M'+X(x0).toFixed(1)+' '+Y(0).toFixed(1),prev=0;
+  pts.forEach(function(p){d+=' L'+X(p[0]).toFixed(1)+' '+Y(prev).toFixed(1)+' L'+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1);prev=p[1]});
+  d+=' L'+X(x1).toFixed(1)+' '+Y(prev).toFixed(1);
+  var area=d+' L'+X(x1).toFixed(1)+' '+Y(0).toFixed(1)+' L'+X(x0).toFixed(1)+' '+Y(0).toFixed(1)+' Z';
+  var g='';for(var i=0;i<=4;i++){var v=nice*i/4;g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#e6eaef"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+Math.round(v)+'</text>'}
+  var xl='';for(var k=0;k<=3;k++){var tv=x0+(x1-x0)*k/3;xl+='<text x="'+X(tv)+'" y="'+(H-8)+'" text-anchor="'+(k===0?'start':k===3?'end':'middle')+'">'+fd(tv)+'</text>'}
+  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Your balance over time">'+g+xl+'<path d="'+area+'" fill="#6e1320" fill-opacity=".1"/><path d="'+d+'" fill="none" stroke="#6e1320" stroke-width="2.5" stroke-linejoin="round"/><circle cx="'+X(x1)+'" cy="'+Y(prev)+'" r="5" fill="#6e1320" stroke="#fff" stroke-width="2"/></svg>';
 }
-
-async function handleCredentialResponse(response) {
-  const resultEl = document.getElementById('result');
-  resultEl.innerHTML = '<div class="loading">Checking your account&hellip;</div>';
-
-  try {
-    const res = await apiPost({ action: 'myPoints', credential: response.credential });
-    if (res.error) {
-      resultEl.innerHTML = `<div class="alert alert-error">${escapeHtml(res.error)}</div>`;
-      return;
-    }
-
-    document.getElementById('signin-card').style.display = 'none';
-
-    resultEl.innerHTML = res.students.map(s => `
-      <div class="card">
-        <h2 style="margin-top:0;">${escapeHtml(s.name)}</h2>
-        <p class="hint" style="margin-top:-8px;">${escapeHtml(s.period)}</p>
-        <table class="roster">
-          <thead>
-            <tr><th>Earned (year)</th><th>Used (year)</th><th>Available</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="num-earned">${s.earned}</td>
-              <td class="num-used">${s.used}</td>
-              <td class="num-available">${s.available}</td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="hint">Earned points ${s.earnedCount} time${s.earnedCount === 1 ? '' : 's'} &middot; Used points ${s.usedCount} time${s.usedCount === 1 ? '' : 's'} this year</p>
-        ${s.history.length ? `
-          <h3 style="margin-bottom:8px;">Activity</h3>
-          <div style="max-height:340px; overflow-y:auto;">
-            <table class="roster">
-              <thead><tr><th>Date</th><th>Type</th><th>Points</th><th>What For</th></tr></thead>
-              <tbody>
-                ${s.history.map(t => `
-                  <tr>
-                    <td>${escapeHtml(new Date(t.timestamp).toLocaleDateString())}</td>
-                    <td>${t.type === 'EARNED' ? 'Earned' : 'Used'}</td>
-                    <td class="${t.type === 'EARNED' ? 'num-earned' : 'num-used'}">${t.type === 'EARNED' ? '+' : '&minus;'}${t.amount}</td>
-                    <td>${t.description ? escapeHtml(t.description) : '<span class="hint" style="margin:0;">&mdash;</span>'}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        ` : ''}
-      </div>
-    `).join('');
-  } catch (err) {
-    resultEl.innerHTML = '<div class="alert alert-error">Something went wrong. Please try again.</div>';
-  }
+function monthChart(tx){
+  if(!tx.length)return '<p class="empty">No activity yet.</p>';
+  var m={},last=new Date(tx[tx.length-1].timestamp);
+  tx.forEach(function(t){var d=new Date(t.timestamp),k=d.getFullYear()*12+d.getMonth();m[k]=m[k]||[0,0];m[k][t.type==='EARNED'?0:1]+=Number(t.amount||0)});
+  var end=last.getFullYear()*12+last.getMonth(),keys=[];for(var i=Math.max(end-7,Math.min.apply(null,Object.keys(m).map(Number))),e=end;i<=e;i++)keys.push(i);
+  var W=640,H=230,L=38,R=10,T=14,B=28,mx=Math.max.apply(null,keys.map(function(k){return Math.max((m[k]||[0,0])[0],(m[k]||[0,0])[1])}).concat([1])),nice=Math.ceil(mx/4)*4||4,Y=function(v){return T+(1-v/nice)*(H-T-B)},bw=(W-L-R)/keys.length,g='';
+  for(var j=0;j<=4;j++){var v=nice*j/4;g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#e6eaef"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+Math.round(v)+'</text>'}
+  keys.forEach(function(k,i){var a=(m[k]||[0,0]),x=L+i*bw,w=Math.min(22,bw*.32);
+    [[a[0],'#12805c',x+bw/2-w-1],[a[1],'#c2410c',x+bw/2+1]].forEach(function(b){if(b[0]>0)g+='<rect x="'+b[2]+'" y="'+Y(b[0])+'" width="'+w+'" height="'+(Y(0)-Y(b[0]))+'" rx="3" fill="'+b[1]+'"/>'});
+    g+='<text x="'+(x+bw/2)+'" y="'+(H-8)+'" text-anchor="middle">'+MONTHS[k%12]+'</text>'});
+  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Points earned and used each month">'+g+'</svg>';
 }
-window.handleCredentialResponse = handleCredentialResponse;
+function ring(pct){var r=64,c=2*Math.PI*r;return '<svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="'+r+'" fill="none" stroke="#e8ebf0" stroke-width="16"/><circle cx="75" cy="75" r="'+r+'" fill="none" stroke="#c2410c" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+(c*pct/100).toFixed(1)+' '+c.toFixed(1)+'"/></svg>'}
+
+var MS=[['First deposit',function(s){return s.earnedCount>=1},'1'],['5 deposits',function(s){return s.earnedCount>=5},'5'],['10 deposits',function(s){return s.earnedCount>=10},'10'],['10 points earned',function(s){return s.earned>=10},'10'],['25 points earned',function(s){return s.earned>=25},'25'],['50 points earned',function(s){return s.earned>=50},'50'],['100 points earned',function(s){return s.earned>=100},'100'],['Spent points',function(s){return s.usedCount>=1},'✓'],['Kept a reserve',function(s){return s.available>=20},'20']];
+
+function render(s,idx){
+  var hist=(s.history||[]).slice().sort(function(a,b){return new Date(a.timestamp)-new Date(b.timestamp)}),run=0;
+  hist.forEach(function(t){run+=(t.type==='EARNED'?1:-1)*Number(t.amount||0);t.run=run;t.src=source(t)});
+  var earned=hist.filter(function(t){return t.type==='EARNED'}),used=hist.filter(function(t){return t.type!=='EARNED'});
+  var pct=s.earned?Math.round(s.used/s.earned*100):0,avg=earned.length?(s.earned/earned.length):0;
+  var big=earned.reduce(function(m,t){return Number(t.amount)>(m?Number(m.amount):0)?t:m},null);
+  var days={};hist.forEach(function(t){days[new Date(t.timestamp).toDateString()]=1});
+  var byMonth={};earned.forEach(function(t){var d=new Date(t.timestamp),k=d.getFullYear()+'-'+d.getMonth();byMonth[k]=(byMonth[k]||0)+Number(t.amount||0)});
+  var bestK=Object.keys(byMonth).sort(function(a,b){return byMonth[b]-byMonth[a]})[0];
+  var srcTot={};earned.forEach(function(t){srcTot[t.src]=(srcTot[t.src]||0)+Number(t.amount||0)});
+  var srcKeys=Object.keys(srcTot).sort(function(a,b){return srcTot[b]-srcTot[a]});
+  var lastT=hist.length?hist[hist.length-1]:null,firstT=hist[0];
+  var span=hist.length>1?Math.max(1,Math.round((new Date(lastT.timestamp)-new Date(firstT.timestamp))/6048e5)):0;
+  var usedTot={};used.forEach(function(t){var k=(t.description||'Points used').replace(/^used (for )?/i,'').slice(0,50)||'Points used';usedTot[k]=(usedTot[k]||0)+Number(t.amount||0)});
+  var usedKeys=Object.keys(usedTot).sort(function(a,b){return usedTot[b]-usedTot[a]}).slice(0,5);
+  var h='';
+  h+='<div class="hero"><div class="bal"><div class="who"><b>'+esc(s.name)+'</b><span class="chip">'+esc(s.period)+'</span></div><div class="lab">Available points</div><div class="big"><span id="cu'+idx+'">0</span><small>pts</small></div><div class="sub">'+(lastT?'Last activity '+ago(lastT.timestamp)+' ('+fd(lastT.timestamp,1)+')':'No activity yet. Earn points in class, in games and with extra credit.')+'</div></div>';
+  h+='<div class="ringcard"><div class="ring">'+ring(pct)+'<div><b>'+pct+'%</b><small>used</small></div></div><div class="legend"><div><i style="background:#12805c"></i><p>'+s.earned+' earned<span>this year</span></p></div><div><i style="background:#c2410c"></i><p>'+s.used+' used<span>'+s.usedCount+' time'+(s.usedCount===1?'':'s')+'</span></p></div><div><i style="background:#e8ebf0;border:1px solid #cfd6de"></i><p>'+s.available+' left<span>to spend</span></p></div></div></div></div>';
+  h+='<div class="tiles"><div class="tile g"><small>Total earned</small><b>+'+s.earned+'</b><span>this year</span></div><div class="tile s"><small>Total used</small><b>&minus;'+s.used+'</b><span>'+s.usedCount+' time'+(s.usedCount===1?'':'s')+'</span></div><div class="tile"><small>Deposits</small><b>'+s.earnedCount+'</b><span>times you earned</span></div><div class="tile"><small>Average deposit</small><b>'+(avg?avg.toFixed(1):'0')+'</b><span>points each time</span></div><div class="tile"><small>Biggest deposit</small><b>'+(big?'+'+big.amount:'0')+'</b><span>'+(big?fd(big.timestamp,1):'none yet')+'</span></div><div class="tile"><small>Active days</small><b>'+Object.keys(days).length+'</b><span>days with activity</span></div></div>';
+  h+='<div class="grid2"><div class="panel"><h3>Your balance over time</h3><p class="sub">Every deposit and every use, as it happened.</p>'+lineChart(hist)+'</div><div class="panel"><h3>Where your points came from</h3><p class="sub">Based on what each deposit was for.</p>'+(srcKeys.length?'<div class="bars">'+srcKeys.map(function(k){var p=Math.round(srcTot[k]/s.earned*100);return '<div class="br"><span>'+esc(k)+'</span><em>'+srcTot[k]+' &middot; '+p+'%</em><div><i style="width:'+Math.max(p,3)+'%;background:'+srcColor(k)+'"></i></div></div>'}).join('')+'</div>':'<p class="empty">Nothing earned yet.</p>')+'</div></div>';
+  h+='<div class="grid2"><div class="panel"><h3>Month by month</h3><p class="sub">Points earned and used each month.</p><div class="leg"><span><i style="background:#12805c"></i>Earned</span><span><i style="background:#c2410c"></i>Used</span></div>'+monthChart(hist)+'</div><div class="panel"><h3>Where your points went</h3><p class="sub">Your biggest uses.</p>'+(usedKeys.length?'<div class="bars">'+usedKeys.map(function(k){var p=Math.round(usedTot[k]/s.used*100);return '<div class="br"><span>'+esc(k)+'</span><em>'+usedTot[k]+'</em><div><i style="width:'+Math.max(p,4)+'%;background:#c2410c"></i></div></div>'}).join('')+'</div>':'<p class="empty">You have not used any points yet. Keep them for an assignment you need to fix, or request to use them.</p>')+'</div></div>';
+  h+='<div class="panel" style="margin-top:20px"><h3>Insights</h3><p class="sub">A few things your numbers say.</p><div class="facts">'
+   +'<div class="fact"><b>'+(s.earned?pct+'% spent':'No points yet')+'</b><span>'+(s.earned?'You have used '+s.used+' of the '+s.earned+' points you earned.':'Your first deposit will show up here.')+'</span></div>'
+   +(bestK?'<div class="fact"><b>Best month: '+MONTHS[+bestK.split('-')[1]]+'</b><span>'+byMonth[bestK]+' points earned in one month.</span></div>':'')
+   +(firstT?'<div class="fact"><b>Started '+fd(firstT.timestamp,1)+'</b><span>'+(span?'Active over '+span+' week'+(span===1?'':'s')+'.':'Your first activity.')+'</span></div>':'')
+   +(srcKeys.length?'<div class="fact"><b>Top source: '+esc(srcKeys[0])+'</b><span>'+srcTot[srcKeys[0]]+' of your '+s.earned+' points.</span></div>':'')
+   +(s.available>0?'<div class="fact"><b>'+s.available+' point'+(s.available===1?'':'s')+' ready</b><span>Use the Request to Use Points page to put them on an assignment.</span></div>':'')
+   +'</div></div>';
+  var done=MS.filter(function(m){return m[1](s)}).length;
+  h+='<div class="panel" style="margin-top:20px"><h3>Milestones <span style="color:var(--soft);font-weight:600;font-size:14px">'+done+' of '+MS.length+'</span></h3><p class="sub">Badges you unlock as you earn and use points.</p><div class="miles">'+MS.map(function(m){var on=m[1](s);return '<div class="mile '+(on?'on':'off')+'"><div class="m">'+m[2]+'</div><b>'+m[0]+'</b><small>'+(on?'Unlocked':'Locked')+'</small></div>'}).join('')+'</div></div>';
+  h+='<div class="panel" style="margin-top:20px" data-act="'+idx+'"><h3>All activity</h3><p class="sub">'+hist.length+' transaction'+(hist.length===1?'':'s')+', newest first.</p><div class="tools"><div class="pills"><button type="button" aria-pressed="true" data-f="all">All</button><button type="button" aria-pressed="false" data-f="EARNED">Earned</button><button type="button" aria-pressed="false" data-f="USED">Used</button></div><input type="search" placeholder="Search what it was for" aria-label="Search activity"></div><div class="tw"><table><thead><tr><th>Date</th><th>Type</th><th>Points</th><th>What for</th><th>Balance after</th></tr></thead><tbody></tbody></table></div><button type="button" class="more" hidden>Show more</button></div>';
+  return {html:h,hist:hist.slice().reverse(),total:s.available};
+}
+function wireActivity(root,hist){
+  var f='all',q='',n=15,tb=root.querySelector('tbody'),more=root.querySelector('.more');
+  function draw(){var l=hist.filter(function(t){return (f==='all'||t.type===f)&&(!q||(t.description||'').toLowerCase().indexOf(q)>-1||t.src.toLowerCase().indexOf(q)>-1)});
+    tb.innerHTML=l.slice(0,n).map(function(t){var g=t.type==='EARNED';return '<tr><td>'+fd(t.timestamp,1)+'</td><td><span class="tag '+(g?'g':'s')+'">'+(g?'Earned':'Used')+'</span></td><td class="amt '+(g?'g':'s')+'">'+(g?'+':'&minus;')+t.amount+'</td><td>'+(t.description?esc(t.description):'<span style="color:var(--soft)">&mdash;</span>')+'</td><td class="bal2">'+t.run+'</td></tr>'}).join('')||'<tr><td colspan="5" class="empty">Nothing matches.</td></tr>';
+    more.hidden=l.length<=n;more.textContent='Show more ('+(l.length-n)+' left)'}
+  root.querySelector('.pills').onclick=function(e){var b=e.target.closest('button');if(!b)return;f=b.dataset.f;n=15;[].forEach.call(root.querySelectorAll('.pills button'),function(x){x.setAttribute('aria-pressed',String(x===b))});draw()};
+  root.querySelector('input').oninput=function(e){q=e.target.value.trim().toLowerCase();n=15;draw()};
+  more.onclick=function(){n+=25;draw()};draw();
+}
+function show(students,demo){
+  $('gate').style.display='none';$('demobar').hidden=!demo;
+  var el=$('result'),out=students.map(render),cur=0;
+  function paint(){el.innerHTML=(students.length>1?'<div class="who-tabs pills">'+students.map(function(s,i){return '<button type="button" aria-pressed="'+(i===cur)+'" data-i="'+i+'">'+esc(s.name)+' &middot; '+esc(s.period)+'</button>'}).join('')+'</div>':'')+out[cur].html;
+    countUp(el.querySelector('#cu'+cur),out[cur].total);wireActivity(el.querySelector('[data-act]'),out[cur].hist);
+    var tabs=el.querySelector('.who-tabs');if(tabs)tabs.onclick=function(e){var b=e.target.closest('button');if(b){cur=+b.dataset.i;paint()}}}
+  paint();
+}
+async function handleCredentialResponse(response){
+  var el=$('result');el.innerHTML='<div class="loading">Checking your account&hellip;</div>';
+  try{var res=await apiPost({action:'myPoints',credential:response.credential});
+    if(res.error){el.innerHTML='<div class="alert">'+esc(res.error)+'</div>';return}
+    show(res.students,false)}
+  catch(err){el.innerHTML='<div class="alert">Something went wrong. Please try again.</div>'}
+}
+window.handleCredentialResponse=handleCredentialResponse;
+
+/* sample account so students (and teachers) can preview the page */
+function sample(){
+  var items=[[88,'E',3,'Daily Scavenger Hunt (IST)'],[80,'E',2,'Extra Credit: HTML Page Redesign'],[74,'E',1,'Tag Storm Level 3'],[66,'E',2,'Extra Credit: CSS Selectors Practice'],[60,'E',1,'Daily Scavenger Hunt (IST)'],[52,'E',5,'Extra Credit: Bootstrap Layout'],[46,'U',4,'Used on Unit 2 Assignment'],[40,'E',1,'Py Storm Level 2'],[33,'E',3,'Daily Scavenger Hunt (IST)'],[26,'E',2,'Exit ticket bonus'],[20,'E',4,'Extra Credit: Website Project'],[12,'U',3,'Used on Unit 3 Quiz'],[6,'E',1,'Daily Scavenger Hunt (IST)'],[2,'E',2,'Tag Storm Level 5']];
+  var h=[],e=0,u=0,ec=0,uc=0;items.forEach(function(x){var t={type:x[1]==='E'?'EARNED':'USED',amount:x[2],description:x[3],timestamp:new Date(Date.now()-x[0]*864e5).toISOString()};h.push(t);if(x[1]==='E'){e+=x[2];ec++}else{u+=x[2];uc++}});
+  return [{name:'Sample Student',period:'Period 3',earned:e,used:u,available:e-u,earnedCount:ec,usedCount:uc,history:h.reverse()}];
+}
+$('demoBtn').onclick=function(){show(sample(),true);history.replaceState(null,'','#sample')};
+if(location.hash==='#sample')show(sample(),true);
 </script>
 </body>
 </html>
