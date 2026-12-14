@@ -45,6 +45,14 @@ body{background:var(--bg)}
 .sethead a:hover{background:var(--mar)}
 .stage{background:#0a0d14;border-radius:20px;overflow:hidden;box-shadow:0 18px 50px #14202e30;margin-bottom:18px}
 .stage video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start;margin-bottom:18px}.vrow.nochap{grid-template-columns:minmax(0,1fr)}.vrow .stage{margin-bottom:0}
+.chaps{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:4px}
+.chaps .ch{font:800 11px 'Plus Jakarta Sans';letter-spacing:.09em;text-transform:uppercase;color:var(--mar);margin:4px 8px 6px}
+.chaps button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:10px;cursor:pointer;padding:11px 12px;border-radius:10px;border-left:4px solid transparent;font-weight:700;font-size:15px;line-height:1.3;color:#2f3a48}
+.chaps button:hover{background:#14202e0c}.chaps button:focus-visible{outline:3px solid var(--mar)}
+.chaps button.on{background:#fff1e6;border-left-color:var(--mar);color:#14202e;font-weight:800}
+.chaps button.done{color:#1f9d6b}
+.chaps small{font:600 12px 'Plus Jakarta Sans';color:#7b8794}
 .now{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 22px;margin-bottom:26px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px}
 .now .k{font:800 11px 'Plus Jakarta Sans';letter-spacing:.09em;text-transform:uppercase;color:var(--mar)}
 .now h3{margin:4px 0 6px;font-size:21px;letter-spacing:-.02em;font-weight:800}
@@ -70,7 +78,7 @@ body{background:var(--bg)}
 .tt{padding:11px 14px 14px;font-weight:800;font-size:14px;line-height:1.3;letter-spacing:-.005em}
 .empty{background:#fff;border:1px dashed #cfd6df;border-radius:18px;padding:40px;text-align:center;color:var(--mut)}
 .note{color:var(--mut);font-size:13px;margin-top:28px}
-@media(max-width:900px){.layout{grid-template-columns:1fr}.side{display:none}.mobpick{display:block}.now{grid-template-columns:1fr}.hero h1{font-size:30px}}
+@media(max-width:900px){.vrow{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.side{display:none}.mobpick{display:block}.now{grid-template-columns:1fr}.hero h1{font-size:30px}}
 @media(max-width:560px){.wrap{padding:0 16px}.hero{padding:26px 16px}.thumbs{grid-template-columns:1fr 1fr;gap:12px}}
 </style>
 </head>
@@ -128,7 +136,27 @@ renderHeader();
     document.getElementById("nowbox").innerHTML = '<div><div class="k">Video ' + (i + 1) + " of " + curSet.videos.length + " · " + esc(v.secs) + "</div><h3>" + esc(v.title) + "</h3><p>" + esc(v.desc) + '</p></div><dl class="facts">'
       + v.facts.map(function (f) { return "<dt>" + esc(f[0]) + "</dt><dd>" + esc(f[1]) + "</dd>"; }).join("") + "</dl>";
     [].forEach.call(out.querySelectorAll(".th"), function (b, k) { b.setAttribute("aria-current", k === i ? "true" : "false"); });
+    drawChaps(v);
     url();
+  }
+  function fmt(t) { t = Math.floor(t); return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2); }
+  var chList = [];
+  function drawChaps(v) {
+    var box = document.getElementById("chaps"), row = document.getElementById("vrow");
+    chList = v.chapters || [];
+    box.hidden = !chList.length; row.className = "vrow" + (chList.length ? "" : " nochap");
+    box.innerHTML = chList.length ? '<div class="ch">In this video</div>' + chList.map(function (c, k) { return '<button type="button" data-k="' + k + '"><span>' + esc(c.label) + "</span><small>" + fmt(c.t) + "</small></button>"; }).join("") : "";
+    markChaps();
+  }
+  function markChaps() {
+    var el = document.getElementById("player"), a = -1;
+    chList.forEach(function (c, k) { if (el.currentTime >= c.t - 0.05) a = k; });
+    [].forEach.call(document.querySelectorAll("#chaps button"), function (b, k) { b.className = k === a ? "on" : (k < a ? "done" : ""); });
+  }
+  function jump(t) {
+    var el = document.getElementById("player");
+    var go = function () { el.currentTime = t + 0.05; var p = el.play(); if (p && p.catch) p.catch(function () {}); };
+    if (el.readyState >= 1) go(); else { el.addEventListener("loadedmetadata", go, { once: true }); el.preload = "auto"; el.load(); }
   }
   function show(id, vi) {
     var s = ALL.filter(function (x) { return x.id === id; })[0];
@@ -143,12 +171,14 @@ renderHeader();
     mob.value = id;
     document.title = s.label + " videos | Social Circle High School Computer Science";
     out.innerHTML = '<div class="sethead"><div><h2>' + esc(s.label) + "</h2><p>" + esc(s.course) + " · " + esc(s.unit) + '</p></div><a href="' + esc(s.page) + '">Open the lesson notes</a></div>'
-      + '<div id="viewer" hidden><div class="stage"><video id="player" controls playsinline preload="none"></video></div><div class="now" id="nowbox"></div></div>'
+      + '<div id="viewer" hidden><div class="vrow nochap" id="vrow"><div class="stage"><video id="player" controls playsinline preload="none"></video></div><div class="chaps" id="chaps" hidden></div></div><div class="now" id="nowbox"></div></div>'
       + '<div class="rowh"><h3>Choose a video to start</h3><span>' + s.videos.length + " videos</span></div><div class=\"thumbs\">"
       + s.videos.map(function (v, i) {
         return '<button type="button" class="th" data-i="' + i + '" aria-current="false"><span class="pic" style="background-image:url(' + esc(v.poster) + ')"><span class="num">' + (i + 1) + '</span><span class="play"></span><span class="dur">' + esc(v.secs) + '</span></span><span class="tt">' + esc(v.title) + "</span></button>";
       }).join("") + "</div>";
     var pl = document.getElementById("player");
+    pl.addEventListener("timeupdate", markChaps); pl.addEventListener("seeked", markChaps);
+    document.getElementById("chaps").addEventListener("click", function (e) { var b = e.target.closest("button[data-k]"); if (b) jump(chList[+b.getAttribute("data-k")].t); });
     pl.addEventListener("ended", function () { if (curVid < curSet.videos.length - 1) play(curVid + 1, true); });
     curVid = -1; url();
     if (vi != null && vi >= 0 && vi < s.videos.length) play(vi, false);

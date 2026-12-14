@@ -493,9 +493,9 @@
         var lineRc = pt.target === 'view' ? null : root.getBoundingClientRect();
         var chipX = (pt.target === 'view' ? x + w : (lineRc.left - mr.left) + Math.min(lineRc.width, 560)) + 26, chipY = y + h / 2 - 26;
         var cw = pt.label.replace(/<[^>]+>/g, '').length * 14 + 100, flip = false;
-        if (pt.chipX != null) chipX = pt.chipX;
+        if (pt.chipX != null) chipX = pt.chipX; if (pt.chipY != null) chipY = pt.chipY;
         else if (chipX + cw > mr.width - 12) { if (pt.target === 'view') { chipX = Math.max(8, mr.width - cw - 20); chipY = y + h + 16; } else { chipX = x - cw - 26; flip = true; } }
-        ah += '<div class="abox" style="opacity:' + al2.toFixed(2) + ';left:' + (x - 6).toFixed(0) + 'px;top:' + (y - 4).toFixed(0) + 'px;width:' + (w + 12).toFixed(0) + 'px;height:' + (h + 8).toFixed(0) + 'px"></div>' +
+        ah += (h < 4 ? '' : '<div class="abox" style="opacity:' + al2.toFixed(2) + ';left:' + (x - 6).toFixed(0) + 'px;top:' + (y - 4).toFixed(0) + 'px;width:' + (w + 12).toFixed(0) + 'px;height:' + (h + 8).toFixed(0) + 'px"></div>') +
           '<div class="achip" style="opacity:' + al2.toFixed(2) + ';left:' + chipX.toFixed(0) + 'px;top:' + chipY.toFixed(0) + 'px;' + (flip ? 'flex-direction:row;padding:9px 8px 9px 16px;' : '') + 'transform:translateX(' + ((1 - al2) * 16).toFixed(0) + 'px)"><svg width="40" height="26" viewBox="0 0 40 26" style="' + (flip ? 'transform:scaleX(-1);order:2' : '') + '"><path d="M2 13 L15 1 V8 H38 V18 H15 V25 Z" fill="#0B0E14"/></svg>' + pt.label + '</div>';
       });
     }
