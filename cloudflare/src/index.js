@@ -91,6 +91,22 @@ export default {
     if (rootCode) {
       return new Response(null, { status: 302, headers: { Location: "/tools/quiz-arena/?code=" + rootCode[1] } });
     }
+    /* walkthrough videos (.mp4) come through here so the browser can jump to any spot in them: the static host ignores range requests, so the Worker answers them (the files are small) */
+    if (req.method === "GET" && /\.mp4$/i.test(path)) {
+      const whole = await env.ASSETS.fetch(new Request(req.url, { method: "GET" }));
+      if (whole.status !== 200) return whole;
+      const buf = await whole.arrayBuffer();
+      const size = buf.byteLength;
+      const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("Range") || "");
+      if (m && (m[1] !== "" || m[2] !== "")) {
+        let start = m[1] === "" ? Math.max(0, size - Number(m[2])) : Number(m[1]);
+        let end = m[1] === "" || m[2] === "" ? size - 1 : Number(m[2]);
+        end = Math.min(end, size - 1);
+        if (start > end || start >= size) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + size } });
+        return new Response(buf.slice(start, end + 1), { status: 206, headers: { "Content-Type": "video/mp4", "Accept-Ranges": "bytes", "Content-Range": "bytes " + start + "-" + end + "/" + size, "Content-Length": String(end - start + 1), "Cache-Control": "public, max-age=3600" } });
+      }
+      return new Response(buf, { status: 200, headers: { "Content-Type": "video/mp4", "Accept-Ranges": "bytes", "Content-Length": String(size), "Cache-Control": "public, max-age=3600" } });
+    }
     /* a link ending in /index.html is served straight from its folder: no redirect to the trailing-slash address (that was a whole extra trip before every unit page opened) */
     const idx = req.method === "GET" ? path.match(/^(.*\/)index\.html$/) : null;
     const res = await env.ASSETS.fetch(idx ? new Request(new URL(idx[1] + new URL(req.url).search, req.url), req) : req);
