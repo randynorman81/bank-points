@@ -5,9 +5,9 @@
   V.set('n31', {
     id: 'html-skeleton-v2', out: 'ist/downloads/videos/html-skeleton-v2', lesson: 'HTML · LESSON 3.1',
     label: '3.1 Intro to HTML and the HTML Skeleton', unit: 'Unit 3: Web Design, HTML', page: '/ist/unit-6/html-intro-notes.html',
-    max: 130000,
+    max: 150000,
     clips: [
-      { title: 'Open it, fill it, close it',
+      { slug: '1-open-it-fill-it-close-it', title: 'How to create an HTML tag',
         desc: 'Builds five elements for a Camp Crystal Lake page, then breaks one on purpose. Every element has an opening tag, content and a closing tag.',
         facts: [['Tags', '<h1> <h2> <p>'], ['Pattern', 'opening tag + content + closing tag'], ['Closing tag', 'starts with a slash']],
         intro: 'Everything on a web page is an element. Let us build some.',
@@ -141,9 +141,9 @@
             points: [{ at: 'Derry Library', sub: '</title>', label: 'Closing tag back', t: 300, d: 2600 }, { target: 'view', sel: 'h1', label: 'The page is back', t: 3000, d: 2600 }] }
         ] },
 
-      { title: 'Headings are an outline',
-        desc: 'Builds an outline with h1, h2 and h3 for the Camp Crystal Lake counselors, then skips a level on purpose and fixes it.',
-        facts: [['Tags', '<h1> <h2> <h3>'], ['Rule', 'one h1 per page'], ['Order', 'do not skip levels']],
+      { slug: '4-headings-are-an-outline', title: 'How to use headings (h1-h6)',
+        desc: 'Builds an outline with h1 through h6 for the Camp Crystal Lake counselors, skips a level on purpose, then fixes it.',
+        facts: [['Tags', '<h1> to <h6>'], ['Rule', 'one h1 per page'], ['Order', 'do not skip levels']],
         intro: 'Headings work like the outline you made in English class.',
         outro: 'h1 is the page, h2 is a section, h3 is a part of a section.',
         recap: ['<code>&lt;h1&gt;</code> = the whole page. Use it <b>once</b>',
@@ -174,10 +174,19 @@
           { concept: 'Fix it', erase: '\n  <h4>Freddy Krueger</h4>'.length, insert: '\n  <h3>Freddy Krueger</h3>', preview: true,
             caption: 'Use the next level down: <code>h3</code> under <code>h2</code>. The outline has no holes.',
             points: [{ at: 'Freddy', sub: '<h3>', label: 'The next level', t: 300, d: 2600 }],
-            pop: { kind: 'rule', side: 'left', title: 'Pick by meaning, not size', text: 'Do not choose an h4 because it looks small. Choose the <b>next level</b> in the outline.', delay: 3200 } }
+            pop: { kind: 'rule', side: 'left', title: 'Pick by meaning, not size', text: 'Do not choose an h4 because it looks small. Choose the <b>next level</b> in the outline.', delay: 3200 } },
+
+          { concept: 'Levels 4, 5 and 6', after: '<h3>Freddy Krueger</h3>', insert: '\n  <h4>Michael Myers</h4>\n  <h5>Haddonfield</h5>\n  <h6>Halloween night</h6>', preview: true,
+            caption: 'The outline goes deeper: <code>h4</code>, <code>h5</code> and <code>h6</code> each go one level down. Most pages stop at h3.',
+            points: [
+              { at: 'Michael', sub: '<h4>', label: 'Level 4', t: 300, d: 2200 },
+              { at: 'Haddonfield', sub: '<h5>', label: 'Level 5', t: 2600, d: 2200 },
+              { target: 'view', sel: 'h6', label: 'Level 6, the smallest', t: 4900, d: 2600 }
+            ],
+            pop: { kind: 'rule', side: 'left', title: 'Six levels, one biggest', text: '<b>h1</b> is the biggest and <b>h6</b> the smallest. Go down one level at a time, and do not skip any.', delay: 7600 } }
         ] },
 
-      { title: 'Break it: the missing closing tag',
+      { slug: '5-break-it-the-missing-closing-tag', title: 'What happens if you forget the closing tag',
         desc: 'Leaves the closing tag off a heading on purpose, twice, to show how one missing slash swallows the paragraph under it. Then fixes both.',
         facts: [['Tags', '<h2> <h3> <p>'], ['Bug', 'missing closing tag'], ['Fix', 'close the heading right after its words']],
         intro: 'The most common HTML bug: a closing tag that never got typed.',

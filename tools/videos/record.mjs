@@ -157,7 +157,7 @@ async function main() {
       const d = ALLSETS[setKey];
       if (!d) throw new Error('no such set ' + setKey);
       set = { out: d.out, max: d.max || 20000, slugs: {} };
-      Object.keys(d.clips).forEach((k) => { set.slugs[k] = k + '-' + slugify(d.clips[k].title); });
+      Object.keys(d.clips).forEach((k) => { set.slugs[k] = d.clips[k].slug || (k + '-' + slugify(d.clips[k].title)); });
     }
     const wanted = argv.slice(1).filter((a) => set.slugs[a]);
     const clips = wanted.length ? wanted : Object.keys(set.slugs);
