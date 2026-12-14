@@ -1,6 +1,6 @@
-/* Lesson 3.1 rebuild (long form, 1 to 2 minutes). Theme: Saved by the Bell. */
+/* Lesson 3.1 rebuild (long form, 1 to 2 minutes). Theme: horror movies (Friday the 13th, Halloween, Nightmare on Elm Street, The Texas Chain Saw Massacre, IT). */
 (function () {
-  var V = window.VID, P = V.page('Bayside High');
+  var V = window.VID, P = V.page('Camp Crystal Lake');
   var SLOW = { intro: 1800, lead: 700, pause: 800, hold: 1800, tail: 8500, scale: 0.9, typos: 1 };
   V.set('n31', {
     id: 'html-skeleton-v2', out: 'ist/downloads/videos/html-skeleton-v2', lesson: 'HTML · LESSON 3.1',
@@ -8,7 +8,7 @@
     max: 130000,
     clips: [
       { title: 'Open it, fill it, close it',
-        desc: 'Builds five elements for a Saved by the Bell page, then breaks one on purpose. Every element has an opening tag, content and a closing tag.',
+        desc: 'Builds five elements for a Camp Crystal Lake page, then breaks one on purpose. Every element has an opening tag, content and a closing tag.',
         facts: [['Tags', '<h1> <h2> <p>'], ['Pattern', 'opening tag + content + closing tag'], ['Closing tag', 'starts with a slash']],
         intro: 'Everything on a web page is an element. Let us build some.',
         outro: 'Open it, fill it, close it. Every single time.',
@@ -16,57 +16,57 @@
                 'The closing tag has a slash: <code>&lt;/h1&gt;</code>',
                 'Opening and closing names must <b>match</b>',
                 'Forget the slash and the page <b>swallows</b> what comes next'],
-        tryit: 'Type an <code>&lt;h1&gt;</code> with your favorite show, then a <code>&lt;p&gt;</code> with one sentence about it.',
+        tryit: 'Type an <code>&lt;h1&gt;</code> with your favorite horror movie, then a <code>&lt;p&gt;</code> with one sentence about it.',
         base: P, timing: SLOW,
         steps: [
-          { concept: 'The three parts', insert: '\n  <h1>Saved by the Bell</h1>', preview: true,
+          { concept: 'The three parts', insert: '\n  <h1>Camp Crystal Lake</h1>', preview: true,
             caption: 'One element, three parts: an <b>opening tag</b>, your <b>content</b>, and a <b>closing tag</b>.',
             points: [
               { at: '<h1>', sub: '<h1>', label: '1. Opening tag', t: 300, d: 2800 },
-              { at: '<h1>', sub: 'Saved by the Bell', label: '2. Your content', t: 3300, d: 2800 },
+              { at: '<h1>', sub: 'Camp Crystal Lake', label: '2. Your content', t: 3300, d: 2800 },
               { at: '<h1>', sub: '</h1>', label: '3. Closing tag', t: 6300, d: 2800 },
               { target: 'view', sel: 'h1', label: 'What visitors see', t: 9300, d: 3000 }
             ],
             pop: { kind: 'rule', side: 'left', title: 'The slash means stop', text: 'The opening tag says <b>start</b>. The closing tag has a <b>slash</b> and says <b>stop</b>. The tags themselves never show on the page.', delay: 12600 } },
 
-          { concept: 'Same pattern, new tag', insert: '\n  <p>Zack Morris runs Bayside High.</p>', preview: true,
+          { concept: 'Same pattern, new tag', insert: '\n  <p>Jason Voorhees guards Camp Crystal Lake.</p>', preview: true,
             caption: '<code>&lt;p&gt;</code> is a <b>paragraph</b>: regular text. A different tag, but the same three parts.',
             points: [
-              { at: '<p>Zack', sub: '<p>', label: 'Open', t: 300, d: 2200 },
-              { at: '<p>Zack', sub: '</p>', label: 'Close', t: 2800, d: 2200 },
+              { at: '<p>Jason', sub: '<p>', label: 'Open', t: 300, d: 2200 },
+              { at: '<p>Jason', sub: '</p>', label: 'Close', t: 2800, d: 2200 },
               { target: 'view', sel: 'p', label: 'A paragraph', t: 5300, d: 2600 }
             ] },
 
-          { concept: 'Two more examples', insert: '\n  <h2>The Gang</h2>', preview: true,
+          { concept: 'Two more examples', insert: '\n  <h2>The Counselors</h2>', preview: true,
             caption: '<code>&lt;h2&gt;</code> is a smaller heading, good for a section title.',
             points: [
               { at: '<h2>The', sub: '<h2>', label: 'Open h2', t: 300, d: 2200 },
               { at: '<h2>The', sub: '</h2>', label: 'Close h2', t: 2800, d: 2200 },
               { target: 'view', sel: 'h2', label: 'Smaller than the h1', t: 5300, d: 2600 }
             ] },
-          { insert: '\n  <p>Screech Powers is Zack\'s best friend.</p>', preview: true,
+          { insert: '\n  <p>Annie Brackett is babysitting tonight.</p>', preview: true,
             caption: 'Another paragraph under it. Every element gets its <b>own</b> opening and closing tag.',
             points: [
               { target: 'view', sel: 'p:nth-of-type(2)', label: 'A new paragraph', t: 400, d: 2600 }
             ],
             pop: { kind: 'tip', side: 'left', title: 'Names must match', text: 'Open with <code>&lt;h2&gt;</code>? Close with <code>&lt;/h2&gt;</code>. Not <code>&lt;/p&gt;</code>.', delay: 3600 } },
 
-          { concept: 'Break it: no slash', insert: '\n  <h2>Kelly Kapowski<h2>', preview: true,
+          { concept: 'Break it: no slash', insert: '\n  <h2>Laurie Strode<h2>', preview: true,
             caption: 'Now watch what happens when the slash goes missing from the closing tag.',
             points: [
-              { at: 'Kelly', sub: '<h2>', subFrom: 10, label: 'No slash!', t: 300, d: 3000 }
+              { at: 'Laurie', sub: '<h2>', subFrom: 10, label: 'No slash!', t: 300, d: 3000 }
             ] },
-          { insert: '\n  <p>Kelly is the cheerleader.</p>', preview: true,
+          { insert: '\n  <p>Laurie hears a noise outside.</p>', preview: true,
             caption: 'A normal paragraph, but it looks <b>big and bold</b>. The heading never ended, so the paragraph got swallowed.',
             points: [
               { target: 'view', sel: 'h2 p', label: 'Stuck inside the heading', t: 600, d: 3200 }
             ],
             pop: { kind: 'warn', side: 'left', title: 'The browser keeps going', text: 'No slash means the element <b>never stops</b>, so everything after it gets pulled in.', delay: 4200 } },
 
-          { concept: 'Fix it', after: 'Kapowski<', insert: '/', preview: true,
+          { concept: 'Fix it', after: 'Strode<', insert: '/', preview: true,
             caption: 'Add the slash back. The heading ends, and the paragraph is a paragraph again.',
             points: [
-              { at: 'Kelly', sub: '</h2>', label: 'Slash added', t: 400, d: 2800 },
+              { at: 'Laurie', sub: '</h2>', label: 'Slash added', t: 400, d: 2800 },
               { target: 'view', sel: 'p:nth-of-type(3)', label: 'Normal again', t: 3300, d: 2800 }
             ] }
         ] },
@@ -97,12 +97,12 @@
             caption: '<code>&lt;body&gt;</code> goes under the head, still inside html. This is the part people see.',
             points: [{ at: '<body>', sub: '<body>', label: 'Also inside html', t: 300, d: 2600 }],
             pop: { kind: 'why', side: 'left', title: 'Body = what you see', text: 'Headings, paragraphs and pictures all go in the body. Right now it is empty, so the page is blank.', delay: 3200 } },
-          { concept: 'What goes where', after: '<head>', insert: '\n    <title>The Max</title>', preview: true,
+          { concept: 'What goes where', after: '<head>', insert: '\n    <title>Camp Crystal Lake</title>', preview: true,
             caption: 'A title goes in the <b>head</b>. It shows on the browser tab, not on the page.',
-            points: [{ at: '<title>', sub: 'The Max', label: 'Shows on the tab', t: 300, d: 2800 }] },
-          { after: '<body>', insert: '\n    <h1>The Max</h1>', preview: true,
+            points: [{ at: '<title>', sub: 'Camp Crystal Lake', label: 'Shows on the tab', t: 300, d: 2800 }] },
+          { after: '<body>', insert: '\n    <h1>Camp Crystal Lake</h1>', preview: true,
             caption: 'A heading goes in the <b>body</b>. It shows on the page.',
-            points: [{ at: '<h1>', sub: 'The Max', label: 'Shows on the page', t: 300, d: 2600 }, { target: 'view', sel: 'h1', label: 'Visitors see this', t: 3000, d: 2600 }] },
+            points: [{ at: '<h1>', sub: 'Camp Crystal Lake', label: 'Shows on the page', t: 300, d: 2600 }, { target: 'view', sel: 'h1', label: 'Visitors see this', t: 3000, d: 2600 }] },
           { concept: 'Boxes in boxes', insert: '', preview: false, hold: 600,
             caption: 'Look at the shape: head and body sit <b>inside</b> html. Close them in reverse order.',
             points: [{ at: '<head>', sub: '<head>', label: 'Inside html', t: 200, d: 2600 }, { at: '<body>', sub: '<body>', label: 'Inside html too', t: 3000, d: 2600 }, { at: '</html>', sub: '</html>', label: 'Closes last', t: 5800, d: 2600 }],
@@ -110,7 +110,7 @@
         ] },
 
       { title: 'Name your browser tab',
-        desc: 'Adds a title to three different pages (Saved by the Bell, Zelda, Pennywise), then forgets the closing tag to show how it wrecks the page.',
+        desc: 'Adds a title to three different pages (Camp Crystal Lake, Haddonfield, Derry), then forgets the closing tag to show how it wrecks the page.',
         facts: [['Tag', '<title>'], ['Goes in', '<head>'], ['Shows up', 'on the browser tab']],
         intro: 'This page has a heading, but its browser tab has no name yet.',
         outro: 'One title per page, inside the head, with a closing tag.',
@@ -119,16 +119,16 @@
                 'Every page gets its own title',
                 'No <code>&lt;/title&gt;</code> and the whole page gets <b>swallowed</b>'],
         tryit: 'Give your page a title that tells a stranger exactly what the page is about.',
-        base: V.page('', {}).replace('  <title></title>\n', '') + '\n  <h1>Welcome to The Max</h1>', timing: SLOW,
+        base: V.page('', {}).replace('  <title></title>\n', '') + '\n  <h1>Welcome to Camp Crystal Lake</h1>', timing: SLOW,
         steps: [
-          { concept: 'Add a title', after: '<head>', insert: '\n  <title>The Max</title>', preview: true,
+          { concept: 'Add a title', after: '<head>', insert: '\n  <title>Camp Crystal Lake</title>', preview: true,
             caption: 'Inside <code>&lt;head&gt;</code>, add <code>&lt;title&gt;</code>, your words, and <code>&lt;/title&gt;</code>.',
-            points: [{ at: '<title>', sub: 'The Max', label: 'These words...', t: 300, d: 2800 }, { target: 'view', sel: 'h1', label: 'Not shown on the page', t: 3200, d: 2800 }],
+            points: [{ at: '<title>', sub: 'Camp Crystal Lake', label: 'These words...', t: 300, d: 2800 }, { target: 'view', sel: 'h1', label: 'Not shown on the page', t: 3200, d: 2800 }],
             pop: { kind: 'why', side: 'left', title: 'Look at the tab', text: 'The title appears on the <b>browser tab</b>, in search results, and when someone bookmarks the page.', delay: 6400 } },
-          { concept: 'A different page', after: '<title>The Max', erase: 7, insert: 'Hyrule Castle', preview: true,
-            caption: 'Every page gets its <b>own</b> title. Here is a Legend of Zelda page.',
-            points: [{ at: '<title>', sub: 'Hyrule Castle', label: 'New words, new tab name', t: 300, d: 2800 }] },
-          { after: '<title>Hyrule Castle', erase: 13, insert: 'Derry Library', preview: true,
+          { concept: 'A different page', after: '<title>Camp Crystal Lake', erase: 17, insert: 'Haddonfield', preview: true,
+            caption: 'Every page gets its <b>own</b> title. Here is a Halloween page.',
+            points: [{ at: '<title>', sub: 'Haddonfield', label: 'New words, new tab name', t: 300, d: 2800 }] },
+          { after: '<title>Haddonfield', erase: 11, insert: 'Derry Library', preview: true, lead: 0,
             caption: 'And a Pennywise page. Make the title say what the page is about.',
             points: [{ at: '<title>', sub: 'Derry Library', label: 'Short and clear', t: 300, d: 2800 }],
             pop: { kind: 'tip', side: 'left', title: 'Good titles are short', text: 'A few clear words. "Derry Library" is better than "my page".', delay: 3400 } },
@@ -142,7 +142,7 @@
         ] },
 
       { title: 'Headings are an outline',
-        desc: 'Builds an outline with h1, h2 and h3 for the Bayside High gang, then skips a level on purpose and fixes it.',
+        desc: 'Builds an outline with h1, h2 and h3 for the Camp Crystal Lake counselors, then skips a level on purpose and fixes it.',
         facts: [['Tags', '<h1> <h2> <h3>'], ['Rule', 'one h1 per page'], ['Order', 'do not skip levels']],
         intro: 'Headings work like the outline you made in English class.',
         outro: 'h1 is the page, h2 is a section, h3 is a part of a section.',
@@ -153,20 +153,20 @@
         tryit: 'Outline your favorite movie: an h1 title, two h2 sections (Characters, Best scenes), and an h3 under each.',
         base: P, timing: SLOW,
         steps: [
-          { concept: 'The h1', insert: '\n  <h1>Bayside High</h1>', preview: true,
+          { concept: 'The h1', insert: '\n  <h1>Camp Crystal Lake</h1>', preview: true,
             caption: '<code>h1</code> is the title of the <b>whole page</b>. Use it once.',
             points: [{ at: '<h1>', sub: '<h1>', label: 'Biggest heading', t: 300, d: 2600 }, { target: 'view', sel: 'h1', label: 'The page title', t: 3000, d: 2600 }],
             pop: { kind: 'rule', side: 'left', title: 'One h1 per page', text: 'Like the title of a book: there is only one.', delay: 5800 } },
-          { concept: 'h2 sections', insert: '\n  <h2>The Gang</h2>', preview: true,
+          { concept: 'h2 sections', insert: '\n  <h2>The Counselors</h2>', preview: true,
             caption: '<code>h2</code> is a <b>main section</b> of the page.',
             points: [{ at: '<h2>', sub: '<h2>', label: 'A section', t: 300, d: 2400 }, { target: 'view', sel: 'h2', label: 'Smaller than h1', t: 2800, d: 2400 }] },
-          { concept: 'h3 parts', insert: '\n  <h3>Screech Powers</h3>', preview: true,
+          { concept: 'h3 parts', insert: '\n  <h3>Annie Brackett</h3>', preview: true,
             caption: '<code>h3</code> is a smaller <b>part inside</b> that section.',
-            points: [{ at: '<h3>', sub: '<h3>', label: 'A part of The Gang', t: 300, d: 2400 }, { target: 'view', sel: 'h3', label: 'Smaller still', t: 2800, d: 2400 }] },
-          { concept: 'A second section', insert: '\n  <h2>The Rivals</h2>\n  <h3>Mr. Belding</h3>', preview: true,
+            points: [{ at: '<h3>', sub: '<h3>', label: 'A part of The Counselors', t: 300, d: 2400 }, { target: 'view', sel: 'h3', label: 'Smaller still', t: 2800, d: 2400 }] },
+          { concept: 'A second section', insert: '\n  <h2>The Killers</h2>\n  <h3>Jason Voorhees</h3>', preview: true,
             caption: 'A new <code>h2</code> starts a new section, and its own <code>h3</code> goes under it.',
-            points: [{ at: 'The Rivals', sub: 'The Rivals', label: 'New section', t: 300, d: 2400 }, { at: 'Belding', sub: 'Mr. Belding', label: 'Part of The Rivals', t: 2900, d: 2400 }],
-            pop: { kind: 'why', side: 'left', title: 'Headings are an outline', text: 'Read just the headings and you can see the whole page: <b>Bayside High</b>, then <b>The Gang</b>, then <b>Screech</b>.', delay: 5600 } },
+            points: [{ at: 'The Killers', sub: 'The Killers', label: 'New section', t: 300, d: 2400 }, { at: 'Jason', sub: 'Jason Voorhees', label: 'Part of The Killers', t: 2900, d: 2400 }],
+            pop: { kind: 'why', side: 'left', title: 'Headings are an outline', text: 'Read just the headings and you can see the whole page: <b>Camp Crystal Lake</b>, then <b>The Counselors</b>, then <b>Annie</b>.', delay: 5600 } },
           { concept: 'Break it: skip a level', insert: '\n  <h2>Elm Street</h2>\n  <h4>Freddy Krueger</h4>', preview: true,
             caption: 'Jump from an <code>h2</code> straight to an <code>h4</code>, skipping <code>h3</code>.',
             points: [{ at: 'Freddy', sub: '<h4>', label: 'Skipped h3!', t: 300, d: 2800 }],
@@ -205,9 +205,9 @@
           { concept: 'Fix it', after: 'Pennywise the Clown', insert: '</h2>', preview: true,
             caption: 'Add the closing tag right after the words. The paragraph shrinks back to normal.',
             points: [{ at: 'Pennywise', sub: '</h2>', label: 'Stop sign added', t: 300, d: 2600 }, { target: 'view', sel: 'p:nth-of-type(2)', label: 'Normal again', t: 3000, d: 2600 }] },
-          { concept: 'One more time', insert: '\n  <h3>Link in Hyrule\n  <p>He carries the Master Sword.</p>', preview: true,
+          { concept: 'One more time', insert: '\n  <h3>Leatherface in Texas\n  <p>He carries a chainsaw.</p>', preview: true,
             caption: 'Same mistake with an <code>h3</code>. Can you spot what is wrong before the video says?',
-            points: [{ at: 'Link', sub: 'Link in Hyrule', label: 'Missing closing tag', t: 4200, d: 2800 }, { target: 'view', sel: 'h3', label: 'Paragraph swallowed', t: 7200, d: 3000 }],
+            points: [{ at: 'Leatherface', sub: 'Leatherface in Texas', label: 'Missing closing tag', t: 4200, d: 2800 }, { target: 'view', sel: 'h3', label: 'Paragraph swallowed', t: 7200, d: 3000 }],
             pop: { kind: 'tip', side: 'left', title: 'Habit: type the pair together', text: 'Write <code>&lt;h3&gt;&lt;/h3&gt;</code> first, then type the words in the middle. You can never forget.', delay: 10400 } }
         ] },
 
@@ -223,21 +223,21 @@
         tryit: 'Type a paragraph with 10 spaces and 3 Enter presses. Predict what the page shows before you save.',
         base: P, timing: SLOW,
         steps: [
-          { concept: 'Extra spaces', insert: '\n  <p>The      gang      meets      at      The Max.</p>', preview: true,
+          { concept: 'Extra spaces', insert: '\n  <p>The      gang      meets      at      Camp Crystal Lake.</p>', preview: true,
             caption: 'Six spaces between every word. Predict what the page will show.',
             points: [{ at: 'The', sub: '      gang      ', label: 'Lots of spaces', t: 300, d: 2600 }, { target: 'view', sel: 'p', label: 'Only ONE space each', t: 3000, d: 2800 }],
             pop: { kind: 'rule', side: 'left', title: 'Extra spaces collapse', text: 'No matter how many spaces you type, the browser shows <b>one</b>.', delay: 6000 } },
-          { concept: 'The Enter key', insert: '\n  <p>Link\n  Zelda\n  Ganon</p>', preview: true,
+          { concept: 'The Enter key', insert: '\n  <p>Jason\n  Freddy\n  Michael</p>', preview: true,
             caption: 'Now press Enter between three names. They are on three lines of code.',
             points: [{ target: 'view', sel: 'p:nth-of-type(2)', label: 'Still ONE line', t: 600, d: 3000 }],
             pop: { kind: 'why', side: 'left', title: 'Code lines are not page lines', text: 'The Enter key only makes your <b>code</b> easier to read. The browser treats it like a space.', delay: 4000 } },
-          { concept: 'Blank lines', insert: '\n\n\n\n  <p>Zack and Kelly</p>', preview: true,
+          { concept: 'Blank lines', insert: '\n\n\n\n  <p>Laurie and Annie</p>', preview: true,
             caption: 'What about four blank lines in a row? Does the page leave a big gap?',
             points: [{ target: 'view', sel: 'p:nth-of-type(3)', label: 'No big gap', t: 600, d: 3000 }],
             pop: { kind: 'warn', side: 'left', title: 'Blank lines do nothing', text: 'The browser skips them. You cannot add space by pressing Enter.', delay: 4000 } },
-          { concept: 'The real way', insert: '\n  <p>Link</p>\n  <p>Zelda</p>\n  <p>Ganon</p>', preview: true,
+          { concept: 'The real way', insert: '\n  <p>Jason</p>\n  <p>Freddy</p>\n  <p>Michael</p>', preview: true,
             caption: 'Want each name on its own line? Give each name its <b>own</b> <code>&lt;p&gt;</code>.',
-            points: [{ target: 'view', sel: 'p:nth-of-type(4)', label: 'Link', t: 300, d: 2000 }, { target: 'view', sel: 'p:nth-of-type(5)', label: 'Zelda', t: 2400, d: 2000 }, { target: 'view', sel: 'p:nth-of-type(6)', label: 'Ganon', t: 4500, d: 2000 }],
+            points: [{ target: 'view', sel: 'p:nth-of-type(4)', label: 'Jason', t: 300, d: 2000 }, { target: 'view', sel: 'p:nth-of-type(5)', label: 'Freddy', t: 2400, d: 2000 }, { target: 'view', sel: 'p:nth-of-type(6)', label: 'Michael', t: 4500, d: 2000 }],
             pop: { kind: 'key', side: 'left', title: 'New line? New element', text: 'Each paragraph gets its own line and its own space, automatically.', delay: 6800 } }
         ] }
 
