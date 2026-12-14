@@ -51,6 +51,7 @@ td.tot{font-weight:700;background:#fafbfe}
     <div class="panel">
       <div class="row">
         <label class="f">Course<select id="course"></select></label>
+        <label class="f">Unit<select id="unit"><option value="">All lesson grades</option><option value="3">IST Unit 3</option></select></label>
         <label class="f">Class<select id="cls"></select></label>
         <button class="ghost" id="copyAll" type="button">Copy whole table</button>
         <span class="fine" id="status"></span>
@@ -162,6 +163,7 @@ td.tot{font-weight:700;background:#fafbfe}
     if (last && [...sel.options].some(function (o) { return o.value === last; })) sel.value = last;
     sel.onchange = function () { try { localStorage.setItem("gb:course", sel.value); } catch (e) {} fillClasses(); render(); };
     $("cls").onchange = render;
+    $("unit").onchange = render;
     fillClasses(); render();
   }
   function fillClasses() {
@@ -176,6 +178,16 @@ td.tot{font-weight:700;background:#fafbfe}
 
   /* ---------- the table ---------- */
   var SCOPE = [], ASG = [], ROWS = [];
+  /* Only lesson grades: the quiz points the bank records as "<score>% on quiz: <lesson>".
+     Exit tickets, Blooket, extra credit and other points are left out.
+     Unit 3 lessons are numbered 6.x in the site's lesson ids. */
+  function lessonGrade(name) {
+    var m = /quiz:\s*(\d+\.\d+)/i.exec(name);
+    if (!m) return false;
+    var unit = $("unit").value;
+    if (unit === "3") return m[1].indexOf("6.") === 0;
+    return true;
+  }
   function build() {
     var periods = periodsFor($("course").value);
     var cls = $("cls").value;
@@ -190,7 +202,7 @@ td.tot{font-weight:700;background:#fafbfe}
         if (first[name] === undefined || f < first[name]) first[name] = f;
       });
     });
-    ASG = Object.keys(first).sort(function (a, b) { return first[a] - first[b] || a.localeCompare(b); });
+    ASG = Object.keys(first).filter(lessonGrade).sort(function (a, b) { return first[a] - first[b] || a.localeCompare(b); });
 
     ROWS = SCOPE.map(function (s) {
       var cells = ASG.map(function (name) { var v = BY[s.id] && BY[s.id][name]; return v ? v.pts : null; });
