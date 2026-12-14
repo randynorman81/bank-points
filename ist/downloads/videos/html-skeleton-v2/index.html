@@ -176,7 +176,10 @@
       setTimeout(label, 150);
     }
     fb.addEventListener("click", toggle); v.addEventListener("dblclick", function (e) { e.preventDefault(); toggle(); });
-    document.addEventListener("fullscreenchange", label); document.addEventListener("webkitfullscreenchange", label);
+    document.addEventListener("fullscreenchange", function () {
+      if (document.fullscreenElement === v) col.requestFullscreen().catch(function () { document.exitFullscreen(); col.classList.add("fakefs"); });
+      label();
+    }); document.addEventListener("webkitfullscreenchange", label);
     var bs = box.querySelectorAll("button");
     function hl() { var a = -1; ch.forEach(function (c, k) { if (v.currentTime >= c.t - 0.05) a = k; }); [].forEach.call(bs, function (b, k) { b.className = k === a ? "on" : (k < a ? "done" : ""); }); }
     function go(t) { v.preload = "auto"; var f = function () { v.currentTime = t + 0.05; var p = v.play(); if (p && p.catch) p.catch(function () {}); }; if (v.readyState >= 1) f(); else { v.addEventListener("loadedmetadata", f, { once: true }); v.load(); } }

@@ -171,7 +171,11 @@ renderHeader();
     var on = document.fullscreenElement === box || document.webkitFullscreenElement === box || box.classList.contains("fakefs");
     b.innerHTML = on ? "&#x2715; Exit maximize" : "&#x26F6; Maximize";
   }
-  document.addEventListener("fullscreenchange", fsLabel); document.addEventListener("webkitfullscreenchange", fsLabel);
+  document.addEventListener("fullscreenchange", function () {
+    var fe = document.fullscreenElement;
+    if (fe && fe.id === "player") { var bx = document.getElementById("vrow"); bx.requestFullscreen().catch(function () { document.exitFullscreen(); bx.classList.add("fakefs"); }); }
+    fsLabel();
+  }); document.addEventListener("webkitfullscreenchange", fsLabel);
   function fmt(t) { t = Math.floor(t); return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2); }
   var chList = [];
   function drawChaps(v) {
