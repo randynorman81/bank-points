@@ -218,14 +218,28 @@
             caption: '<code>background-color</code> fills the space behind the letters, so they stand out.' }
         ] },
 
-      { slug: '11-two-properties-one-semicolon-between', title: 'Two properties, one semicolon between them',
-        desc: 'Puts two properties in one style attribute, with a semicolon after the first one so the browser can tell them apart.',
-        facts: [['Rule', 'a semicolon after every property'], ['Quotes', 'one pair for the whole style'], ['Result', 'both properties work']],
-        intro: 'Two properties, one style attribute. Here is how.', outro: 'One pair of quotes, a semicolon after each property.',
-        base: P + '\n  <h1>Springwood</h1>', timing: SLOW, codeSize: 14,
+      { slug: '11-two-properties-one-semicolon-between', title: 'One style attribute, many properties',
+        desc: 'Puts color, background-color, border and text-align on one paragraph, all inside one pair of quotes. A tag gets one style attribute. Every property goes inside it, with a semicolon after each one.',
+        facts: [['Attribute', 'one style="" per tag'], ['Properties', 'color, background-color, border, text-align'], ['Separator', 'a semicolon after each one']],
+        intro: 'You can change a lot about one tag. Every change goes in one style attribute.',
+        outro: 'One style attribute, one pair of quotes, a semicolon after every property.',
+        base: P + '\n  <h1>Springwood</h1>', timing: SLOW, codeSize: 11,
         steps: [
           { concept: 'Two properties', insert: '\n  <p style="color: white; background-color: black;">Lights out.</p>', preview: true,
-            caption: 'Both properties sit inside the same quotes. A semicolon separates them.' }
+            caption: 'Two properties, one style attribute. Both sit inside the same pair of quotes.',
+            points: [
+              { at: 'style="', sub: 'color', label: 'Property 1', t: 300, d: 2000 },
+              { at: 'style="', sub: 'background-color', label: 'Property 2', t: 2500, d: 2200 }
+            ] },
+          { concept: 'Add a border', after: 'background-color: black;', insert: ' border: 2px solid red;', preview: true,
+            caption: 'Add a third property. Do not open a second style. Just add a semicolon and keep typing inside the quotes.',
+            pop: { kind: 'rule', side: 'right', title: 'One style, many properties', text: 'One <code>style=""</code> per tag. Put every property inside it, with a semicolon after each one.', delay: 4200 } },
+          { concept: 'Add text-align', after: 'border: 2px solid red;', insert: ' text-align: center;', preview: true,
+            caption: 'A fourth property, still inside the same quotes. <code>text-align</code> centers the words.',
+            points: [{ at: 'style="', sub: 'text-align', label: 'Property 4', t: 300, d: 2200 }] },
+          { concept: 'The whole tag', insert: '', preview: true, hold: 2600,
+            caption: 'Four properties, one style attribute. This paragraph now has all four changes.',
+            pop: { kind: 'warn', side: 'right', title: 'Do not add a second style=""', text: 'A tag can have only one style attribute. Put every property inside it instead.', delay: 3600 } }
         ] },
 
       { slug: '12-color-names-are-one-lowercase-word', title: 'Color names are one lowercase word',
