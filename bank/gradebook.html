@@ -107,10 +107,14 @@ td.tot{font-weight:700;background:#fafbfe}
     var out = {};
     (list || []).forEach(function (t) {
       if (t.type !== "EARNED") return;
-      var name = (t.description || "").trim() || "(no description)";
+      var raw = (t.description || "").trim() || "(no description)";
       var when = Date.parse(t.timestamp) || 0;
+      var amount = Number(t.amount) || 0;
+      /* a quiz is one column per lesson ("Quiz 6.20"); a retake keeps the best points, not the sum */
+      var q = /quiz:\s*(\d+\.\d+)/i.exec(raw);
+      var name = q ? "Quiz " + q[1] : raw;
       if (!out[name]) out[name] = { pts: 0, first: when };
-      out[name].pts += Number(t.amount) || 0;
+      out[name].pts = q ? Math.max(out[name].pts, amount) : out[name].pts + amount;
       if (when && when < out[name].first) out[name].first = when;
     });
     return out;
@@ -182,7 +186,7 @@ td.tot{font-weight:700;background:#fafbfe}
      Exit tickets, Blooket, extra credit and other points are left out.
      Unit 3 lessons are numbered 6.x in the site's lesson ids. */
   function lessonGrade(name) {
-    var m = /quiz:\s*(\d+\.\d+)/i.exec(name);
+    var m = /^Quiz (\d+\.\d+)$/.exec(name);
     if (!m) return false;
     var unit = $("unit").value;
     if (unit === "3") return m[1].indexOf("6.") === 0;
