@@ -165,6 +165,18 @@
   [].forEach.call(document.querySelectorAll(".vt-chaps"), function (box) {
     var ch = JSON.parse(box.getAttribute("data-ch")), v = box.parentNode.querySelector("video");
     box.innerHTML = '<div class="vt-ch-h">IN THIS VIDEO</div>' + ch.map(function (c) { return '<button type="button"><span>' + c.label + "</span><small>" + fmt(c.t) + "</small></button>"; }).join("");
+    var col = box.parentNode, pl = col.querySelector(".vt-player"); v.setAttribute("controlsList", "nofullscreen");
+    var fb = document.createElement("button"); fb.type = "button"; fb.className = "vt-fsb"; fb.innerHTML = "&#x26F6; Maximize"; pl.appendChild(fb);
+    function isOn() { return document.fullscreenElement === col || document.webkitFullscreenElement === col || col.classList.contains("fakefs"); }
+    function label() { fb.innerHTML = isOn() ? "&#x2715; Exit maximize" : "&#x26F6; Maximize"; }
+    function toggle() {
+      if (isOn()) { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen(); col.classList.remove("fakefs"); }
+      else if (col.requestFullscreen) col.requestFullscreen().catch(function () { col.classList.add("fakefs"); });
+      else if (col.webkitRequestFullscreen) col.webkitRequestFullscreen(); else col.classList.add("fakefs");
+      setTimeout(label, 150);
+    }
+    fb.addEventListener("click", toggle); v.addEventListener("dblclick", function (e) { e.preventDefault(); toggle(); });
+    document.addEventListener("fullscreenchange", label); document.addEventListener("webkitfullscreenchange", label);
     var bs = box.querySelectorAll("button");
     function hl() { var a = -1; ch.forEach(function (c, k) { if (v.currentTime >= c.t - 0.05) a = k; }); [].forEach.call(bs, function (b, k) { b.className = k === a ? "on" : (k < a ? "done" : ""); }); }
     function go(t) { v.preload = "auto"; var f = function () { v.currentTime = t + 0.05; var p = v.play(); if (p && p.catch) p.catch(function () {}); }; if (v.readyState >= 1) f(); else { v.addEventListener("loadedmetadata", f, { once: true }); v.load(); } }
