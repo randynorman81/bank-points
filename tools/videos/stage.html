@@ -13,6 +13,14 @@
     font-family: Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   .stage { height: 100%; display: grid; grid-template-rows: 64px minmax(0, 1fr) 122px; padding: 0 28px; }
 
+  .stage.hasch { grid-template-rows: 64px 50px minmax(0, 1fr) 122px; }
+  .chaps { display: none; align-items: center; gap: 8px; border-bottom: 1px solid #26304A; overflow: hidden; }
+  .stage.hasch .chaps { display: flex; }
+  .chaps .lab { font: 800 10.5px/1 "JetBrains Mono", monospace; letter-spacing: .16em; color: #5B6A8C; margin-right: 4px; flex: none; }
+  .chaps .c { font: 700 13.5px/1 Manrope, sans-serif; color: #7C8AA8; border: 1px solid #26304A; border-radius: 99px; padding: 8px 14px; white-space: nowrap; transition: none; }
+  .chaps .c.done { color: #A6B3CC; background: #141B2A; }
+  .chaps .c.done::before { content: "\2713  "; color: #34D399; }
+  .chaps .c.on { color: #0B0E14; background: #FB923C; border-color: #FB923C; box-shadow: 0 0 18px rgba(251,146,60,.45); }
   header { display: flex; align-items: center; gap: 18px; border-bottom: 1px solid #26304A; min-width: 0; }
   .kicker { font: 700 12px/1 "JetBrains Mono", monospace; letter-spacing: 0.15em; color: #FB923C;
     background: rgba(251, 146, 60, 0.12); border: 1px solid rgba(251, 146, 60, 0.35);
@@ -102,12 +110,13 @@
 </style>
 </head>
 <body>
-<div class="stage">
+<div class="stage" id="stage">
   <header>
     <span class="kicker" id="kicker">HTML</span>
     <span class="film" id="film"></span>
     <span class="meta"><span class="pips" id="pips"></span><span class="count" id="count"></span><span class="clipno" id="clipno"></span></span>
   </header>
+  <div class="chaps" id="chaps"></div>
   <main>
     <section class="pane">
       <div class="head"><span class="file"><span class="dot"></span><span id="addr-left">index.html</span></span><span class="mode" id="mode">EDITING</span></div>
@@ -136,6 +145,7 @@
 <script src="clips-l36.js"></script>
 <script src="clips-l37.js"></script>
 <script src="clips-l38.js"></script>
+<script src="clips-p36.js"></script>
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
@@ -234,6 +244,13 @@
     prevCode = after; codeAt.push(after);
     t = end;
   });
+  var chapters = [];
+  events.forEach(function (e) { if (e.step.concept) chapters.push({ label: e.step.concept, start: e.start, idx: e.i }); });
+  if (chapters.length) {
+    by('stage').className = 'stage hasch';
+    by('chaps').innerHTML = '<span class="lab">IN THIS VIDEO</span>' + chapters.map(function (c) { return '<span class="c">' + c.label + '</span>'; }).join('');
+  }
+  window.__chapters = chapters.map(function (c) { return { label: c.label.replace(/<[^>]+>/g, ''), t: Math.round(Math.max(0, c.start - 300)) / 1000 }; });
   var outroAt = t;
   var duration = t + (clip.tail || TAIL);
   window.__duration = duration;
@@ -381,6 +398,13 @@
     codeEl.innerHTML = rows;
     codeEl.scrollTop = codeEl.scrollHeight;
 
+    if (chapters.length) {
+      var cur = -1;
+      for (var ci = 0; ci < chapters.length; ci++) if (idx >= chapters[ci].idx) cur = ci;
+      if (t >= outroAt) cur = chapters.length;
+      var chipEls = by('chaps').children;
+      for (var cj = 0; cj < chapters.length; cj++) chipEls[cj + 1].className = 'c' + (cj < cur ? ' done' : (cj === cur ? ' on' : ''));
+    }
     var pipsEl = by('pips');
     if (!pipsEl.children.length) for (var q2 = 0; q2 < events.length; q2++) pipsEl.appendChild(document.createElement('i'));
     for (var q3 = 0; q3 < events.length; q3++) pipsEl.children[q3].className = (t >= outroAt || q3 < idx) ? 'done' : (q3 === idx ? 'now' : '');

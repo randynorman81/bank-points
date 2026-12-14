@@ -225,6 +225,13 @@ async function main() {
       })()`);
       if (fit.widest > fit.room + 1) console.log('WARNING clip ' + id + ': code line ' + fit.widest + 'px in ' + fit.room + 'px');
 
+      const chap = await evaluate('JSON.stringify(window.__chapters || [])');
+      const cfile = path.join(OUT, 'chapters.json');
+      let cj = {};
+      try { cj = JSON.parse(await fs.readFile(cfile, 'utf8')); } catch { /* first clip of the set */ }
+      if (JSON.parse(chap).length) cj[slug] = JSON.parse(chap); else delete cj[slug];
+      await fs.writeFile(cfile, JSON.stringify(cj, null, 1));
+
       const { size } = await fs.stat(mp4);
       summary.push({ clip: id, file: slug + '.mp4', seconds: +(duration / 1000).toFixed(1), frames, mb: +(size / 1048576).toFixed(2) });
       console.log(JSON.stringify(summary[summary.length - 1]));
