@@ -28,16 +28,16 @@ th{position:sticky;top:0;background:#f3f5fa;color:var(--mute);font-weight:600;fo
 th.name,td.name{text-align:left;position:sticky;left:0;background:#fff;z-index:2}
 th.name{z-index:3;background:#f3f5fa}
 th.asg{cursor:pointer}th.asg:hover{background:#e6ebf6}
-td.miss{color:#b0b7c5}
-td.tot{font-weight:700;background:#fafbfe}
 .sub{font-size:.72rem;color:var(--mute);font-weight:400;display:block}
+td.miss{color:#b0b7c5}
+td.auto{font-style:italic;color:var(--mute)}
 #msg{margin-top:8px}
 </style>
 </head>
 <body>
 <header>
   <h1>Gradebook</h1>
-  <p>Points each student earned on each assignment, by course and by class. Copy a column or a whole class and paste it into Infinite Campus.</p>
+  <p>Unit 3 website assignments: each student's score on each lesson, with the day it was turned in. Copy a column or the whole table and paste it into Infinite Campus.</p>
 </header>
 <main>
   <div class="panel" id="gate">
@@ -51,12 +51,11 @@ td.tot{font-weight:700;background:#fafbfe}
     <div class="panel">
       <div class="row">
         <label class="f">Course<select id="course"></select></label>
-        <label class="f">Unit<select id="unit"><option value="">All lesson grades</option><option value="3">IST Unit 3</option></select></label>
         <label class="f">Class<select id="cls"></select></label>
         <button class="ghost" id="copyAll" type="button">Copy whole table</button>
         <span class="fine" id="status"></span>
       </div>
-      <p class="fine" style="margin:10px 0 0">Click an assignment name to copy just that column. Blank cells are students with no points for that assignment, so they are not copied as zeros.</p>
+      <p class="fine" style="margin:10px 0 0">The score is the teacher's grade when one is entered, otherwise the auto-check score (shown in italics). A dash means no submission yet, so it is not copied as a zero. Click a lesson name to copy just that column.</p>
     </div>
     <div class="panel" style="padding:0;">
       <div class="wrap"><table id="grid"></table></div>
@@ -68,15 +67,20 @@ td.tot{font-weight:700;background:#fafbfe}
 <script>
 (function () {
   "use strict";
-  /* EDIT THIS: each course and the class periods in it. Any period not listed here shows under "Other". */
+  /* EDIT THIS: each course and the class periods in it. Any period not listed here shows under "Other classes". */
   var COURSES = { "IST": ["3A", "3B", "4A"], "EC": ["4B"] };
+  /* Unit 3 lessons: the site's lesson id, and the name it has in Infinite Campus. */
+  var UNIT3 = [
+    ["6.1", "3.1"], ["6.2", "3.2"], ["6.20", "3.3"], ["6.21", "3.3 Part 2"], ["6.22", "3.3 Part 3"],
+    ["6.3", "3.4"], ["6.35", "3.5"], ["6.4", "3.6"], ["6.7", "3.7"], ["6.75", "3.8"], ["6.6", "3.9"], ["6.5", "3.10"]
+  ];
 
   var $ = function (id) { return document.getElementById(id); };
-  var PIN = "", ROSTER = [], BY = {}, ALL_PERIODS = [];
+  var PIN = "", ROSTER = [], SUBS = {}, ALL_PERIODS = [];
 
-  function api(action, body) {
-    return fetch("/api/data", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(Object.assign({ action: action, pin: PIN }, body || {})) })
+  function post(path, body) {
+    return fetch("/api/" + path, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Object.assign({ pin: PIN }, body || {})) })
       .then(function (r) { return r.json(); })
       .then(function (j) { if (j && j.error) throw new Error(j.error); return j; });
   }
@@ -92,52 +96,49 @@ td.tot{font-weight:700;background:#fafbfe}
   function unlock(pin) {
     $("pinMsg").textContent = "";
     PIN = pin;
-    return api("verifyPin").then(function () {
+    return post("data", { action: "verifyPin" }).then(function () {
       try { sessionStorage.setItem("gb:pin", pin); } catch (e) {}
       $("gate").hidden = true; $("controls").hidden = false;
       return loadAll();
-    }).catch(function () { PIN = ""; $("pinMsg").textContent = "That PIN didn't work."; });
+    }).catch(function (e) {
+      if (!$("gate").hidden) { PIN = ""; $("pinMsg").textContent = "That PIN didn't work."; }
+      else msg("Could not load the gradebook: " + e.message);
+    });
   }
   $("pinGo").onclick = function () { unlock($("pin").value.trim()); };
   $("pin").onkeydown = function (e) { if (e.key === "Enter") $("pinGo").click(); };
   (function auto() { var p = null; try { p = sessionStorage.getItem("gb:pin"); } catch (e) {} if (p) unlock(p); })();
 
-  /* ---------- load roster and every student's earned points ---------- */
-  function summarize(list) {
-    var out = {};
-    (list || []).forEach(function (t) {
-      if (t.type !== "EARNED") return;
-      var raw = (t.description || "").trim() || "(no description)";
-      var when = Date.parse(t.timestamp) || 0;
-      var amount = Number(t.amount) || 0;
-      /* a quiz is one column per lesson ("Quiz 6.20"); a retake keeps the best points, not the sum */
-      var q = /quiz:\s*(\d+\.\d+)/i.exec(raw);
-      var name = q ? "Quiz " + q[1] : raw;
-      if (!out[name]) out[name] = { pts: 0, first: when };
-      out[name].pts = q ? Math.max(out[name].pts, amount) : out[name].pts + amount;
-      if (when && when < out[name].first) out[name].first = when;
-    });
-    return out;
-  }
+  /* ---------- load the roster and every Unit 3 submission ---------- */
   function loadAll() {
     $("status").textContent = "Loading the roster...";
-    return api("adminRoster").then(function (j) {
+    return post("data", { action: "adminRoster" }).then(function (j) {
       ROSTER = (j.students || []).slice();
       var seen = {};
       ROSTER.forEach(function (s) { seen[s.period] = true; });
       ALL_PERIODS = Object.keys(seen).sort();
-      $("status").textContent = "Loading points for " + ROSTER.length + " students...";
+      $("status").textContent = "Loading Unit 3 submissions...";
       var done = 0;
-      var tasks = ROSTER.map(function (s) {
+      var tasks = UNIT3.map(function (l) {
         return function () {
-          return api("studentTransactions", { id: s.id }).then(function (r) {
-            BY[s.id] = summarize(r.transactions);
-          }).catch(function () { BY[s.id] = {}; }).then(function () {
-            done++; $("status").textContent = "Loading points... " + done + " of " + ROSTER.length;
+          return post("code", { action: "adminList", lesson: l[0] }).then(function (r) {
+            var map = {};
+            (r.students || []).forEach(function (x) {
+              var s = x.submission;
+              if (!s) return;
+              var score = s.teacher && s.teacher.score !== null && s.teacher.score !== undefined ? s.teacher.score : (s.auto ? s.auto.pct : null);
+              map[String(x.email || "").toLowerCase()] = {
+                score: score, graded: !!(s.teacher && s.teacher.score !== null && s.teacher.score !== undefined),
+                when: Date.parse(s.submittedAt) || 0
+              };
+            });
+            SUBS[l[0]] = map;
+          }).catch(function () { SUBS[l[0]] = {}; }).then(function () {
+            done++; $("status").textContent = "Loading Unit 3 submissions... " + done + " of " + UNIT3.length;
           });
         };
       });
-      return pool(tasks, 6).then(function () {
+      return pool(tasks, 4).then(function () {
         $("status").textContent = ROSTER.length + " students loaded.";
         fillCourses();
       });
@@ -145,87 +146,85 @@ td.tot{font-weight:700;background:#fafbfe}
   }
 
   /* ---------- course and class choices ---------- */
-  function otherPeriods() {
-    var listed = {};
-    Object.keys(COURSES).forEach(function (c) { COURSES[c].forEach(function (p) { listed[p] = true; }); });
-    return ALL_PERIODS.filter(function (p) { return !listed[p]; });
-  }
   function periodsFor(course) {
     if (course === "All") return ALL_PERIODS;
-    if (course === "Other") return otherPeriods();
+    if (course === "Other") {
+      var listed = {};
+      Object.keys(COURSES).forEach(function (c) { COURSES[c].forEach(function (p) { listed[p] = true; }); });
+      return ALL_PERIODS.filter(function (p) { return !listed[p]; });
+    }
     return COURSES[course] || [];
   }
   function fillCourses() {
-    var courses = Object.keys(COURSES).concat(otherPeriods().length ? ["Other"] : []);
     var sel = $("course"); sel.innerHTML = "";
-    ["All"].concat(courses).forEach(function (c) {
+    var list = ["All"].concat(Object.keys(COURSES));
+    if (periodsFor("Other").length) list.push("Other");
+    list.forEach(function (c) {
       var o = document.createElement("option"); o.value = c;
       o.textContent = c === "All" ? "All courses" : c === "Other" ? "Other classes" : "Course: " + c;
       sel.appendChild(o);
     });
-    var last = null; try { last = localStorage.getItem("gb:course"); } catch (e) {}
-    if (last && [...sel.options].some(function (o) { return o.value === last; })) sel.value = last;
-    sel.onchange = function () { try { localStorage.setItem("gb:course", sel.value); } catch (e) {} fillClasses(); render(); };
+    sel.value = list.indexOf("IST") > -1 ? "IST" : "All";
+    sel.onchange = function () { fillClasses(); render(); };
     $("cls").onchange = render;
-    $("unit").onchange = render;
     fillClasses(); render();
   }
   function fillClasses() {
-    var periods = periodsFor($("course").value);
     var sel = $("cls"); sel.innerHTML = "";
     var all = document.createElement("option"); all.value = ""; all.textContent = "All classes in this course";
     sel.appendChild(all);
-    periods.forEach(function (p) {
+    periodsFor($("course").value).forEach(function (p) {
       var o = document.createElement("option"); o.value = p; o.textContent = "Class " + p; sel.appendChild(o);
     });
   }
 
   /* ---------- the table ---------- */
-  var SCOPE = [], ASG = [], ROWS = [];
-  /* Only lesson grades: the quiz points the bank records as "<score>% on quiz: <lesson>".
-     Exit tickets, Blooket, extra credit and other points are left out.
-     Unit 3 lessons are numbered 6.x in the site's lesson ids. */
-  function lessonGrade(name) {
-    var m = /^Quiz (\d+\.\d+)$/.exec(name);
-    if (!m) return false;
-    var unit = $("unit").value;
-    if (unit === "3") return m[1].indexOf("6.") === 0;
-    return true;
+  var COLS = [], ROWS = [];
+  function dayText(when) {
+    if (!when) return "";
+    var d = new Date(when);
+    return (d.getMonth() + 1) + "/" + d.getDate();
   }
   function build() {
     var periods = periodsFor($("course").value);
     var cls = $("cls").value;
-    SCOPE = ROSTER.filter(function (s) {
+    var scope = ROSTER.filter(function (s) {
       return periods.indexOf(s.period) >= 0 && (!cls || s.period === cls);
     }).sort(function (a, b) { return a.period < b.period ? -1 : a.period > b.period ? 1 : a.name.localeCompare(b.name); });
 
-    var first = {};
-    SCOPE.forEach(function (s) {
-      Object.keys(BY[s.id] || {}).forEach(function (name) {
-        var f = BY[s.id][name].first;
-        if (first[name] === undefined || f < first[name]) first[name] = f;
+    COLS = UNIT3.map(function (l) { return { lesson: l[0], label: l[1] }; });
+    ROWS = scope.map(function (s) {
+      var email = String(s.email || "").toLowerCase();
+      var cells = COLS.map(function (c) {
+        var rec = SUBS[c.lesson] && SUBS[c.lesson][email];
+        if (!rec) return null;
+        return rec;
       });
-    });
-    ASG = Object.keys(first).filter(lessonGrade).sort(function (a, b) { return first[a] - first[b] || a.localeCompare(b); });
-
-    ROWS = SCOPE.map(function (s) {
-      var cells = ASG.map(function (name) { var v = BY[s.id] && BY[s.id][name]; return v ? v.pts : null; });
-      var total = cells.reduce(function (sum, v) { return sum + (v || 0); }, 0);
+      var total = cells.reduce(function (sum, rec) { return sum + (rec && rec.score !== null ? rec.score : 0); }, 0);
       return { student: s, cells: cells, total: total };
+    });
+    // a column's day: the day of the latest submission in that lesson for the students shown
+    COLS.forEach(function (c, i) {
+      var latest = 0;
+      ROWS.forEach(function (r) { var rec = r.cells[i]; if (rec && rec.when > latest) latest = rec.when; });
+      c.day = dayText(latest);
     });
   }
   function render() {
     build();
     var t = $("grid"); t.innerHTML = "";
     var thead = document.createElement("thead"), hr = document.createElement("tr");
-    function th(text, cls, title) {
+    function th(text, cls, sub) {
       var h = document.createElement("th"); if (cls) h.className = cls;
-      h.textContent = text; if (title) h.title = title; hr.appendChild(h); return h;
+      h.textContent = text;
+      if (sub) { var s = document.createElement("span"); s.className = "sub"; s.textContent = sub; h.appendChild(s); }
+      hr.appendChild(h); return h;
     }
     th("Student", "name");
     th("Class");
-    ASG.forEach(function (name, i) {
-      var h = th(name, "asg", "Click to copy this column");
+    COLS.forEach(function (c, i) {
+      var h = th(c.label, "asg", c.day ? "last turned in " + c.day : "none yet");
+      h.classList.add("asg"); h.title = "Click to copy this column";
       h.onclick = function () { copyColumn(i, h); };
     });
     th("Total");
@@ -236,34 +235,40 @@ td.tot{font-weight:700;background:#fafbfe}
       var tr = document.createElement("tr");
       var n = document.createElement("td"); n.className = "name"; n.textContent = r.student.name; tr.appendChild(n);
       var p = document.createElement("td"); p.textContent = r.student.period; tr.appendChild(p);
-      r.cells.forEach(function (v) {
+      r.cells.forEach(function (rec) {
         var td = document.createElement("td");
-        if (v === null) { td.textContent = "-"; td.className = "miss"; } else td.textContent = v;
+        if (!rec) { td.textContent = "-"; td.className = "miss"; }
+        else {
+          td.textContent = rec.score === null ? "-" : rec.score;
+          if (!rec.graded && rec.score !== null) td.className = "auto";
+          td.title = (rec.graded ? "Teacher grade" : "Auto-check score") + " · turned in " + dayText(rec.when);
+        }
         tr.appendChild(td);
       });
-      var tot = document.createElement("td"); tot.className = "tot"; tot.textContent = r.total; tr.appendChild(tot);
+      var tot = document.createElement("td"); tot.textContent = r.total; tot.style.fontWeight = "700"; tr.appendChild(tot);
       tb.appendChild(tr);
     });
     t.appendChild(tb);
-    $("status").textContent = ROWS.length + " students, " + ASG.length + " assignments.";
+    $("status").textContent = ROWS.length + " students, " + COLS.length + " lessons.";
     $("copyAll").disabled = !ROWS.length;
     msg(ROWS.length ? "" : "No students in that course yet.");
   }
 
   /* ---------- copy to the clipboard for Infinite Campus ---------- */
+  function cellValue(rec) { return rec && rec.score !== null ? rec.score : ""; }
   function copyText(text, btn) {
     var done = function () { if (btn) { var old = btn.textContent; btn.textContent = "Copied!"; setTimeout(function () { btn.textContent = old; }, 1400); } };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { msg("Could not copy. Select the table and copy it instead."); });
     else msg("Could not copy. Select the table and copy it instead.");
   }
   function copyColumn(i, h) {
-    var lines = ROWS.map(function (r) { var v = r.cells[i]; return r.student.name + "\t" + (v === null ? "" : v); });
+    var lines = ROWS.map(function (r) { return r.student.name + "\t" + cellValue(r.cells[i]); });
     copyText(lines.join("\n"), h);
   }
   $("copyAll").onclick = function () {
-    var head = ["Student", "Class"].concat(ASG, ["Total"]).join("\t");
+    var head = ["Student", "Class"].concat(COLS.map(function (c) { return c.label; }), ["Total"]).join("\t");
     var lines = ROWS.map(function (r) {
-      return [r.student.name, r.student.period].concat(r.cells.map(function (v) { return v === null ? "" : v; }), [r.total]).join("\t");
+      return [r.student.name, r.student.period].concat(r.cells.map(cellValue), [r.total]).join("\t");
     });
     copyText([head].concat(lines).join("\n"), $("copyAll"));
   };
