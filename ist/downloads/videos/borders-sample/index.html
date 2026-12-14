@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Borders sample</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#0f1220;color:#eef}
+.w{max-width:1200px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}p.s{color:#9ab;margin:0 0 14px}
+.row{display:grid;grid-template-columns:1fr 300px;gap:16px}
+.stage{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+.stage>div,.stage iframe{position:absolute;inset:0;width:100%;height:100%}
+.list{background:#171b34;border-radius:10px;padding:10px;align-self:start}
+.list h2{font-size:13px;letter-spacing:.08em;color:#9ab;margin:4px 6px 8px}
+.list button{display:block;width:100%;text-align:left;background:none;border:0;border-left:4px solid transparent;color:#cdd;padding:10px;border-radius:6px;cursor:pointer;font-size:15px}
+.list button:hover{background:#222850}
+.list button.on{background:#2b3570;border-left-color:#ffd24a;color:#fff;font-weight:600}
+.list button.done{color:#8fa}
+.list small{display:block;color:#89a;font-weight:400;margin-top:2px}
+.src{margin:10px 0 0;padding:12px 14px;background:#171b34;border-radius:10px;color:#cdd;font-size:15px;line-height:1.45}
+.src b{color:#ffd24a}
+.src a{color:#8cf}
+@media(max-width:800px){.row{grid-template-columns:1fr}}
+</style></head><body><div class="w">
+<h1>3.6 Borders (sample with real videos)</h1>
+<p class="s">Short clips cut from real tutorials. Click a concept to jump to it. Each clip stops where the concept ends.</p>
+<div class="row">
+<div><div class="stage"><div id="yt"></div></div><div class="src" id="note"></div></div>
+<div class="list"><h2>CONCEPTS</h2><div id="l"></div></div>
+</div>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+/* Each concept = one clip of a real video: v = YouTube id, a = start second, b = end second */
+var KP="trg925x5LdM", FC="ieTHC78giGQ";
+var C=[
+ {t:"What a border is", v:KP, a:18, b:78, who:"Kevin Powell", note:"A border is a line drawn around the edge of any box on the page. Watch how it sits between the padding and the margin."},
+ {t:"Width, style and color", v:KP, a:78, b:151, who:"Kevin Powell", note:"Three pieces: border-width (thickness), border-style (solid, dashed...) and border-color. Notice the line does not show until you give it a style."},
+ {t:"The one-line shortcut", v:KP, a:151, b:268, who:"Kevin Powell", note:"border: 3px solid red; sets all three at once. In our class, write them in this order: size, style, color."},
+ {t:"Borders in a real page", v:KP, a:370, b:433, who:"Kevin Powell", note:"See how a border is used on a real design, not just a demo box."},
+ {t:"Second explanation: Borders", v:FC, a:719, b:825, who:"freeCodeCamp.org", note:"The same idea explained a second way. If the first one did not click, this one might."}
+];
+var P,cur=-1,timer,ready=false,pending=null;
+function onYouTubeIframeAPIReady(){
+ P=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{rel:0,modestbranding:1,playsinline:1},
+  events:{onReady:function(){ready=true;if(pending!==null)go(pending,false)},onStateChange:function(e){if(e.data===1)startTimer()}}});
+}
+function build(){var l=document.getElementById('l');C.forEach(function(c,i){var b=document.createElement('button');
+ b.innerHTML=c.t+'<small>'+c.who+' · '+(c.b-c.a)+' sec</small>';b.onclick=function(){go(i,true)};l.appendChild(b)})}
+function mark(){document.querySelectorAll('#l button').forEach(function(b,k){b.className=k==cur?'on':(k<cur?'done':'')})}
+function go(i,play){
+ if(!ready){pending=i;cur=i;mark();show();return}
+ cur=i;var c=C[i];mark();show();
+ var o={videoId:c.v,startSeconds:c.a,endSeconds:c.b};
+ if(play)P.loadVideoById(o);else P.cueVideoById(o);
+}
+function show(){var c=C[cur];document.getElementById('note').innerHTML='<b>What to notice:</b> '+c.note+'<br>Video by '+c.who+' · <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+c.v+'&t='+c.a+'s">watch the full video on YouTube</a>'}
+function startTimer(){clearInterval(timer);timer=setInterval(function(){
+ if(!P||!P.getCurrentTime)return;var c=C[cur];if(!c)return;
+ if(P.getCurrentTime()>=c.b-0.3){P.pauseVideo();clearInterval(timer);if(cur<C.length-1&&cur>=0&&C[cur+1].v===c.v){go(cur+1,true)}}
+},250)}
+build();go(0,false);
+</script></div></body></html>
