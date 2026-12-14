@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Gradebook | SCHS Computer Science</title>
+<link rel="icon" href="assets/logo.png">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1c2230;--mute:#5d6678;--line:#e1e5ee;--acc:#2f5bd8;--bad:#c9503f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header,main{max-width:1200px;margin:0 auto;padding:0 16px}
+header{padding-top:22px}h1{margin:0 0 2px;font-size:1.5rem}header p{margin:0 0 14px;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--mute)}
+input,select,button{font:inherit}
+input,select{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;color:var(--ink)}
+button{border:0;border-radius:8px;padding:8px 14px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:#fff;color:var(--acc);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.fine{color:var(--mute);font-size:.84rem}.err{color:var(--bad);font-weight:600}
+.wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;font-size:.9rem;width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);border-right:1px solid #f0f2f7;text-align:center;white-space:nowrap}
+th{position:sticky;top:0;background:#f3f5fa;color:var(--mute);font-weight:600;font-size:.8rem;z-index:1}
+th.name,td.name{text-align:left;position:sticky;left:0;background:#fff;z-index:2}
+th.name{z-index:3;background:#f3f5fa}
+th.asg{cursor:pointer}th.asg:hover{background:#e6ebf6}
+td.miss{color:#b0b7c5}
+td.tot{font-weight:700;background:#fafbfe}
+.sub{font-size:.72rem;color:var(--mute);font-weight:400;display:block}
+#msg{margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Gradebook</h1>
+  <p>Points each student earned on each assignment, by course and by class. Copy a column or a whole class and paste it into Infinite Campus.</p>
+</header>
+<main>
+  <div class="panel" id="gate">
+    <div class="row">
+      <label class="f">Teacher PIN<input id="pin" type="password" autocomplete="off" style="width:130px"></label>
+      <button id="pinGo">Unlock</button><span id="pinMsg" class="err"></span>
+    </div>
+  </div>
+
+  <div id="controls" hidden>
+    <div class="panel">
+      <div class="row">
+        <label class="f">Course<select id="course"></select></label>
+        <label class="f">Class<select id="cls"></select></label>
+        <button class="ghost" id="copyAll" type="button">Copy whole table</button>
+        <span class="fine" id="status"></span>
+      </div>
+      <p class="fine" style="margin:10px 0 0">Click an assignment name to copy just that column. Blank cells are students with no points for that assignment, so they are not copied as zeros.</p>
+    </div>
+    <div class="panel" style="padding:0;">
+      <div class="wrap"><table id="grid"></table></div>
+    </div>
+  </div>
+  <p class="err" id="msg"></p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  /* EDIT THIS: each course and the class periods in it. Any period not listed here shows under "Other". */
+  var COURSES = { "IST": ["3A", "3B", "4A"], "EC": ["4B"] };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var PIN = "", ROSTER = [], BY = {}, ALL_PERIODS = [];
+
+  function api(action, body) {
+    return fetch("/api/data", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Object.assign({ action: action, pin: PIN }, body || {})) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.error) throw new Error(j.error); return j; });
+  }
+  function pool(tasks, n) {
+    var i = 0;
+    return Promise.all(Array.from({ length: n }, function () {
+      return (async function worker() { while (i < tasks.length) { var k = i++; await tasks[k](); } })();
+    }));
+  }
+  function msg(s) { $("msg").textContent = s || ""; }
+
+  /* ---------- sign in ---------- */
+  function unlock(pin) {
+    $("pinMsg").textContent = "";
+    PIN = pin;
+    return api("verifyPin").then(function () {
+      try { sessionStorage.setItem("gb:pin", pin); } catch (e) {}
+      $("gate").hidden = true; $("controls").hidden = false;
+      return loadAll();
+    }).catch(function () { PIN = ""; $("pinMsg").textContent = "That PIN didn't work."; });
+  }
+  $("pinGo").onclick = function () { unlock($("pin").value.trim()); };
+  $("pin").onkeydown = function (e) { if (e.key === "Enter") $("pinGo").click(); };
+  (function auto() { var p = null; try { p = sessionStorage.getItem("gb:pin"); } catch (e) {} if (p) unlock(p); })();
+
+  /* ---------- load roster and every student's earned points ---------- */
+  function summarize(list) {
+    var out = {};
+    (list || []).forEach(function (t) {
+      if (t.type !== "EARNED") return;
+      var name = (t.description || "").trim() || "(no description)";
+      var when = Date.parse(t.timestamp) || 0;
+      if (!out[name]) out[name] = { pts: 0, first: when };
+      out[name].pts += Number(t.amount) || 0;
+      if (when && when < out[name].first) out[name].first = when;
+    });
+    return out;
+  }
+  function loadAll() {
+    $("status").textContent = "Loading the roster...";
+    return api("adminRoster").then(function (j) {
+      ROSTER = (j.students || []).slice();
+      var seen = {};
+      ROSTER.forEach(function (s) { seen[s.period] = true; });
+      ALL_PERIODS = Object.keys(seen).sort();
+      $("status").textContent = "Loading points for " + ROSTER.length + " students...";
+      var done = 0;
+      var tasks = ROSTER.map(function (s) {
+        return function () {
+          return api("studentTransactions", { id: s.id }).then(function (r) {
+            BY[s.id] = summarize(r.transactions);
+          }).catch(function () { BY[s.id] = {}; }).then(function () {
+            done++; $("status").textContent = "Loading points... " + done + " of " + ROSTER.length;
+          });
+        };
+      });
+      return pool(tasks, 6).then(function () {
+        $("status").textContent = ROSTER.length + " students loaded.";
+        fillCourses();
+      });
+    });
+  }
+
+  /* ---------- course and class choices ---------- */
+  function otherPeriods() {
+    var listed = {};
+    Object.keys(COURSES).forEach(function (c) { COURSES[c].forEach(function (p) { listed[p] = true; }); });
+    return ALL_PERIODS.filter(function (p) { return !listed[p]; });
+  }
+  function periodsFor(course) {
+    if (course === "All") return ALL_PERIODS;
+    if (course === "Other") return otherPeriods();
+    return COURSES[course] || [];
+  }
+  function fillCourses() {
+    var courses = Object.keys(COURSES).concat(otherPeriods().length ? ["Other"] : []);
+    var sel = $("course"); sel.innerHTML = "";
+    ["All"].concat(courses).forEach(function (c) {
+      var o = document.createElement("option"); o.value = c;
+      o.textContent = c === "All" ? "All courses" : c === "Other" ? "Other classes" : "Course: " + c;
+      sel.appendChild(o);
+    });
+    var last = null; try { last = localStorage.getItem("gb:course"); } catch (e) {}
+    if (last && [...sel.options].some(function (o) { return o.value === last; })) sel.value = last;
+    sel.onchange = function () { try { localStorage.setItem("gb:course", sel.value); } catch (e) {} fillClasses(); render(); };
+    $("cls").onchange = render;
+    fillClasses(); render();
+  }
+  function fillClasses() {
+    var periods = periodsFor($("course").value);
+    var sel = $("cls"); sel.innerHTML = "";
+    var all = document.createElement("option"); all.value = ""; all.textContent = "All classes in this course";
+    sel.appendChild(all);
+    periods.forEach(function (p) {
+      var o = document.createElement("option"); o.value = p; o.textContent = "Class " + p; sel.appendChild(o);
+    });
+  }
+
+  /* ---------- the table ---------- */
+  var SCOPE = [], ASG = [], ROWS = [];
+  function build() {
+    var periods = periodsFor($("course").value);
+    var cls = $("cls").value;
+    SCOPE = ROSTER.filter(function (s) {
+      return periods.indexOf(s.period) >= 0 && (!cls || s.period === cls);
+    }).sort(function (a, b) { return a.period < b.period ? -1 : a.period > b.period ? 1 : a.name.localeCompare(b.name); });
+
+    var first = {};
+    SCOPE.forEach(function (s) {
+      Object.keys(BY[s.id] || {}).forEach(function (name) {
+        var f = BY[s.id][name].first;
+        if (first[name] === undefined || f < first[name]) first[name] = f;
+      });
+    });
+    ASG = Object.keys(first).sort(function (a, b) { return first[a] - first[b] || a.localeCompare(b); });
+
+    ROWS = SCOPE.map(function (s) {
+      var cells = ASG.map(function (name) { var v = BY[s.id] && BY[s.id][name]; return v ? v.pts : null; });
+      var total = cells.reduce(function (sum, v) { return sum + (v || 0); }, 0);
+      return { student: s, cells: cells, total: total };
+    });
+  }
+  function render() {
+    build();
+    var t = $("grid"); t.innerHTML = "";
+    var thead = document.createElement("thead"), hr = document.createElement("tr");
+    function th(text, cls, title) {
+      var h = document.createElement("th"); if (cls) h.className = cls;
+      h.textContent = text; if (title) h.title = title; hr.appendChild(h); return h;
+    }
+    th("Student", "name");
+    th("Class");
+    ASG.forEach(function (name, i) {
+      var h = th(name, "asg", "Click to copy this column");
+      h.onclick = function () { copyColumn(i, h); };
+    });
+    th("Total");
+    thead.appendChild(hr); t.appendChild(thead);
+
+    var tb = document.createElement("tbody");
+    ROWS.forEach(function (r) {
+      var tr = document.createElement("tr");
+      var n = document.createElement("td"); n.className = "name"; n.textContent = r.student.name; tr.appendChild(n);
+      var p = document.createElement("td"); p.textContent = r.student.period; tr.appendChild(p);
+      r.cells.forEach(function (v) {
+        var td = document.createElement("td");
+        if (v === null) { td.textContent = "-"; td.className = "miss"; } else td.textContent = v;
+        tr.appendChild(td);
+      });
+      var tot = document.createElement("td"); tot.className = "tot"; tot.textContent = r.total; tr.appendChild(tot);
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    $("status").textContent = ROWS.length + " students, " + ASG.length + " assignments.";
+    $("copyAll").disabled = !ROWS.length;
+    msg(ROWS.length ? "" : "No students in that course yet.");
+  }
+
+  /* ---------- copy to the clipboard for Infinite Campus ---------- */
+  function copyText(text, btn) {
+    var done = function () { if (btn) { var old = btn.textContent; btn.textContent = "Copied!"; setTimeout(function () { btn.textContent = old; }, 1400); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { msg("Could not copy. Select the table and copy it instead."); });
+    else msg("Could not copy. Select the table and copy it instead.");
+  }
+  function copyColumn(i, h) {
+    var lines = ROWS.map(function (r) { var v = r.cells[i]; return r.student.name + "\t" + (v === null ? "" : v); });
+    copyText(lines.join("\n"), h);
+  }
+  $("copyAll").onclick = function () {
+    var head = ["Student", "Class"].concat(ASG, ["Total"]).join("\t");
+    var lines = ROWS.map(function (r) {
+      return [r.student.name, r.student.period].concat(r.cells.map(function (v) { return v === null ? "" : v; }), [r.total]).join("\t");
+    });
+    copyText([head].concat(lines).join("\n"), $("copyAll"));
+  };
+})();
+</script>
+</body>
+</html>
