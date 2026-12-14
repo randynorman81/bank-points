@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3.1 video 1 sample</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#0f1220;color:#eef}
+.w{max-width:1200px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}p.s{color:#9ab;margin:0 0 14px}
+.row{display:grid;grid-template-columns:1fr 260px;gap:16px}
+video{width:100%;border-radius:10px;background:#000}
+.list{background:#171b34;border-radius:10px;padding:10px;align-self:start}
+.list h2{font-size:13px;letter-spacing:.08em;color:#9ab;margin:4px 6px 8px}
+.list button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:0;border-left:4px solid transparent;color:#cdd;padding:12px 10px;border-radius:6px;cursor:pointer;font-size:16px}
+.list button:hover{background:#222850}
+.list button.on{background:#2b3570;border-left-color:#ffd24a;color:#fff;font-weight:600}
+.list button.done{color:#8fa}
+.list small{color:#89a}
+@media(max-width:800px){.row{grid-template-columns:1fr}}
+</style></head><body><div class="w">
+<h1>3.1 Open it, fill it, close it (new long-form sample)</h1>
+<p class="s">Click a concept to jump to it. The highlight follows the video.</p>
+<div class="row"><video id="v" controls playsinline poster="1-open-it-fill-it-close-it.jpg" src="1-open-it-fill-it-close-it.mp4"></video><div class="list"><h2>IN THIS VIDEO</h2><div id="l"></div></div></div>
+<script>
+var C=[{"label": "The three parts", "t": 1.5}, {"label": "Same pattern, new tag", "t": 31.823}, {"label": "Two more examples", "t": 44.933}, {"label": "Break it: no slash", "t": 73.77}, {"label": "Fix it", "t": 100.261}],v=document.getElementById('v'),l=document.getElementById('l');
+function fmt(t){t=Math.floor(t);return Math.floor(t/60)+':'+('0'+(t%60)).slice(-2)}
+C.forEach(function(c){var b=document.createElement('button');b.innerHTML='<span>'+c.label+'</span><small>'+fmt(c.t)+'</small>';b.onclick=function(){v.currentTime=c.t+0.05;v.play()};l.appendChild(b)});
+function hl(){var a=-1;C.forEach(function(x,k){if(v.currentTime>=x.t-0.05)a=k});
+ [].forEach.call(l.children,function(b,k){b.className=k==a?'on':(k<a?'done':'')})}
+v.addEventListener('timeupdate',hl);v.addEventListener('seeked',hl);hl();
+</script></div></body></html>
