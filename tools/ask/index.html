@@ -87,15 +87,24 @@
 (function () {
   const $ = id => document.getElementById(id);
   const CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com";
-  let cred = "", pin = "", teacher = false, current = "", me = null, polling = 0;
-  try { cred = sessionStorage.getItem("ask_cred") || ""; pin = sessionStorage.getItem("ask_pin") || localStorage.getItem("schsAskPin") || ""; } catch (e) {}
+  let cred = "", pin = "", teacher = false, current = "", me = null, polling = 0, relogging = false;
+  try { cred = localStorage.getItem("schsAskCred") || ""; pin = sessionStorage.getItem("ask_pin") || localStorage.getItem("schsAskPin") || ""; } catch (e) {}
   const api = body => fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ credential: cred }, pin ? { pin } : {}, body)) }).then(r => r.json()).then(j => {
     if (j && j.badPin) { pin = ""; try { sessionStorage.removeItem("ask_pin"); localStorage.removeItem("schsAskPin"); } catch (e) {} showLogin("That PIN is not right."); return j; }
-    if (j && j.needLogin) { cred = ""; try { sessionStorage.removeItem("ask_cred"); } catch (e) {} showLogin("Please sign in again."); }
+    if (j && j.needLogin) { cred = ""; try { localStorage.removeItem("schsAskCred"); } catch (e) {} quietRelogin(); }
     return j;
   });
   const fmtTime = iso => { const d = new Date(iso), t = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); return d.toDateString() === new Date().toDateString() ? "Today " + t : d.toLocaleDateString([], { month: "short", day: "numeric" }) + " " + t; };
   function showLogin(msg) { $("login").hidden = false; $("th").hidden = true; $("bar").hidden = true; $("who").hidden = true; $("inbox").hidden = true; $("err").textContent = msg || ""; clearInterval(polling); }
+
+  /* renew an expired Google sign-in in the background; show the sign-in box only if Google cannot do it */
+  function quietRelogin() {
+    if (relogging) return;
+    relogging = true;
+    const fail = () => { relogging = false; showLogin("Please sign in again."); };
+    if (!(window.google && google.accounts && google.accounts.id)) return fail();
+    try { google.accounts.id.prompt(n => { if (n.isNotDisplayed() || n.isSkippedMoment() || n.isDismissedMoment()) fail(); }); } catch (e) { fail(); }
+  }
 
   /* messages */
   function fillBank(el, m) {
@@ -169,8 +178,9 @@
 
   /* sign in */
   function afterLogin() {
-    try { if (cred) sessionStorage.setItem("ask_cred", cred); if (pin) { sessionStorage.setItem("ask_pin", pin); } } catch (e) {}
+    try { if (cred) localStorage.setItem("schsAskCred", cred); if (pin) { sessionStorage.setItem("ask_pin", pin); } } catch (e) {}
     api({ action: "me" }).then(j => {
+      if (j && j.needLogin) return;
       if (!j || !j.ok) { showLogin((j && j.error) || "Could not sign in."); return; }
       me = j; teacher = j.teacher; enterChat(); $("whoName").textContent = j.name;
       if (teacher) { $("inbox").hidden = false; $("title").textContent = "Student messages"; $("subtitle").textContent = "Pick a conversation on the left"; $("th").innerHTML = '<div class="note">Choose a student to read and reply.</div>'; $("msg").placeholder = "Reply"; loadInbox(); }
@@ -179,11 +189,11 @@
   }
   $("pinGo").onclick = () => { pin = $("pin").value.trim(); if (pin) { try { if ($("pinKeep").checked) localStorage.setItem("schsAskPin", pin); } catch (e) {} afterLogin(); } };
   $("pin").addEventListener("keydown", e => { if (e.key === "Enter") $("pinGo").click(); });
-  $("signOut").onclick = () => { cred = ""; pin = ""; try { sessionStorage.removeItem("ask_pin"); localStorage.removeItem("schsAskPin"); } catch (e) {}; teacher = false; current = ""; try { sessionStorage.removeItem("ask_cred"); } catch (e) {} try { google.accounts.id.disableAutoSelect(); } catch (e) {} $("title").textContent = "Mr. Norman"; $("subtitle").textContent = "Ask a question about class"; showLogin(""); };
+  $("signOut").onclick = () => { cred = ""; pin = ""; try { sessionStorage.removeItem("ask_pin"); localStorage.removeItem("schsAskPin"); } catch (e) {}; teacher = false; current = ""; try { localStorage.removeItem("schsAskCred"); } catch (e) {} try { google.accounts.id.disableAutoSelect(); } catch (e) {} $("title").textContent = "Mr. Norman"; $("subtitle").textContent = "Ask a question about class"; showLogin(""); };
   let tries = 0; const wait = setInterval(() => {
     if (window.google && google.accounts && google.accounts.id) {
       clearInterval(wait);
-      google.accounts.id.initialize({ client_id: CLIENT_ID, hd: "socialcircleschools.org", callback: r => { cred = r.credential; afterLogin(); } });
+      google.accounts.id.initialize({ client_id: CLIENT_ID, hd: "socialcircleschools.org", auto_select: true, callback: r => { relogging = false; cred = r.credential; try { localStorage.setItem("schsAskCred", cred); } catch (e) {} afterLogin(); } });
       google.accounts.id.renderButton($("gbtn"), { theme: "filled_blue", size: "large", text: "signin_with", shape: "pill" });
     } else if (++tries > 100) { clearInterval(wait); $("gbtn").textContent = "Google sign-in did not load. Reload the page."; }
   }, 100);
