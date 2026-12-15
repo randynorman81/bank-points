@@ -23,21 +23,6 @@ body{background:var(--bg)}
 .stat b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em}
 .stat span{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:#aebace;font-weight:700}
 .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
-.courses{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 18px}
-.courses button{font:inherit;font-weight:800;font-size:14.5px;padding:10px 20px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:.15s}
-.courses button:hover{border-color:var(--ink)}
-.courses button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-.courses small{font-weight:600;opacity:.65;margin-left:6px}
-.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:26px;align-items:start}
-.side{position:sticky;top:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;max-height:calc(100vh - 40px);overflow:auto}
-.side h4{margin:12px 10px 6px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);font-weight:800}
-.side h4:first-child{margin-top:4px}
-.side button{display:flex;width:100%;text-align:left;gap:10px;align-items:center;font:inherit;font-weight:700;font-size:14px;background:none;border:0;padding:10px 10px;border-radius:11px;cursor:pointer;color:var(--ink)}
-.side button:hover{background:#f0f2f6}
-.side button[aria-current=true]{background:#fbeaed;color:var(--mar2)}
-.side button i{font-style:normal;margin-left:auto;font-size:12px;font-weight:700;color:var(--mut);background:#eef1f5;border-radius:99px;padding:2px 9px;white-space:nowrap}
-.side button[aria-current=true] i{background:#fff;color:var(--mar2)}
-.mobpick{display:none;width:100%;font:inherit;font-weight:700;font-size:15px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);margin-bottom:16px}
 .sethead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .sethead h2{font-size:26px;letter-spacing:-.025em;font-weight:800;margin:0}
 .sethead p{margin:3px 0 0;color:var(--mut);font-size:14px}
@@ -97,27 +82,68 @@ body{background:var(--bg)}
 .tt{padding:11px 14px 14px;font-weight:800;font-size:14px;line-height:1.3;letter-spacing:-.005em}
 .empty{background:#fff;border:1px dashed #cfd6df;border-radius:18px;padding:40px;text-align:center;color:var(--mut)}
 .note{color:var(--mut);font-size:13px;margin-top:28px}
-@media(max-width:900px){.vrow{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.side{display:none}.mobpick{display:block}.now{grid-template-columns:1fr}.hero h1{font-size:30px}}
+@media(max-width:900px){.vrow{grid-template-columns:1fr}.now{grid-template-columns:1fr}.hero h1{font-size:30px}}
 @media(max-width:560px){.wrap{padding:0 16px}.hero{padding:26px 16px}.thumbs{grid-template-columns:1fr 1fr;gap:12px}}
+
+/* ---- hub: breadcrumb, search, course / unit / lesson cards ---- */
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:20px 0 6px;font-size:14px;font-weight:700}
+.crumbs a{color:var(--mut);text-decoration:none;padding:5px 10px;border-radius:99px;background:#fff;border:1px solid var(--line)}
+.crumbs a:hover{color:var(--ink);border-color:var(--ink)}
+.crumbs .sep{color:#9aa6b6}
+.crumbs .here{padding:5px 10px;border-radius:99px;background:var(--ink);color:#fff}
+.find{position:relative;margin:18px 0 6px;max-width:560px}
+.find input{width:100%;font:inherit;font-weight:600;font-size:15.5px;padding:13px 16px 13px 44px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+.find input:focus{outline:3px solid #9b1c2c33;border-color:var(--mar)}
+.find::before{content:"";position:absolute;left:16px;top:50%;width:13px;height:13px;margin-top:-9px;border:2.5px solid #8a96a8;border-radius:50%}
+.find::after{content:"";position:absolute;left:29px;top:50%;width:7px;height:2.5px;margin-top:7px;background:#8a96a8;border-radius:2px;transform:rotate(45deg)}
+.step h2{font-size:26px;letter-spacing:-.025em;font-weight:800;margin:14px 0 4px}
+.step .sub{margin:0 0 18px;color:var(--mut);font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 1px 8px #14202e12;transition:.15s;color:var(--ink)}
+a.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px #14202e24;border-color:#c4ccd8}
+a.card:focus-visible{outline:3px solid var(--mar);outline-offset:2px}
+.card .top{position:relative;min-height:130px;padding:18px 20px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;background:#14202e center/cover no-repeat}
+.card .top::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a0d1400 20%,#0a0d14e6)}
+.card .top>*{position:relative}
+.card .big{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.card .kick{font:800 11px 'Plus Jakarta Sans';letter-spacing:.1em;text-transform:uppercase;color:#ffd7dd;margin-bottom:6px}
+.card .body{padding:14px 18px 16px}
+.card .body b{display:block;font-size:16.5px;font-weight:800;letter-spacing:-.01em;margin-bottom:4px}
+.card .body p{margin:0 0 10px;color:var(--mut);font-size:13.5px;line-height:1.45}
+.pills{display:flex;gap:7px;flex-wrap:wrap}
+.pills span{font:700 12px 'Plus Jakarta Sans';background:#eef1f5;color:#344256;border-radius:99px;padding:4px 10px}
+.card.soon{cursor:default;opacity:.62}
+.card.soon .top{background:linear-gradient(135deg,#3b4658,#262e3c)}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.lessons .card .top{min-height:112px}
+.lessons .card .big{font-size:24px}
+.lnav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.lnav a{font-weight:700;font-size:13.5px;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:99px;padding:8px 15px}
+.lnav a:hover{border-color:var(--ink)}
+.lnav a.off{opacity:.4;pointer-events:none}
+.sethead a.nb{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.hits{display:grid;gap:8px;margin-top:6px}
+.hit{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.hit:hover{border-color:var(--ink)}
+.hit img{width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#0a0d14;flex:none}
+.hit b{display:block;font-size:15px;font-weight:800}
+.hit span{color:var(--mut);font-size:13px}
+.hit mark{background:#ffe9a8;border-radius:3px;padding:0 1px}
+@media(max-width:560px){.cards,.lessons{grid-template-columns:1fr}.card .top{min-height:104px}.hit img{width:84px}}
 </style>
 </head>
 <body>
 <div id="site-header-root"></div>
 <main class="vp">
   <section class="hero"><div class="hero-in">
-    <div><h1>Video Lessons</h1><p>Watch the code get typed one step at a time, with the finished page beside it. Pick a course, pick a lesson, press play.</p></div>
+    <div><h1>Video Lessons</h1><p>Watch the code get typed one step at a time, with the finished page beside it. Pick a course, then a unit, then a lesson, and press play.</p></div>
     <div class="stats" id="stats"></div>
   </div></section>
   <div class="wrap">
-    <div class="courses" id="courses" role="group" aria-label="Choose a course"></div>
-    <div class="layout">
-      <nav class="side" id="side" aria-label="Lessons"></nav>
-      <div>
-        <select class="mobpick" id="mobpick" aria-label="Choose a lesson"></select>
-        <section id="out" aria-live="polite"></section>
-        <p class="note">No sound. Each video explains itself with a caption under the code while it is typed. Pause on any step to copy it.</p>
-      </div>
-    </div>
+    <div id="crumbs" class="crumbs" aria-label="You are here"></div>
+    <div class="find"><input id="q" type="search" placeholder="Search every video, like borders, link, span, font" aria-label="Search all videos" autocomplete="off"></div>
+    <section id="out" aria-live="polite"></section>
+    <p class="note">No sound. Each video explains itself with a caption under the code while it is typed. Pause on any step to copy it.</p>
   </div>
 </main>
 <script src="../assets/nav.js"></script>
@@ -125,26 +151,90 @@ body{background:var(--bg)}
 <script>
 renderHeader();
 (function () {
-  var ALL = window.VIDEO_SETS || [], out = document.getElementById("out"), cbar = document.getElementById("courses"), side = document.getElementById("side"), mob = document.getElementById("mobpick");
-  var COURSES = [["ist", "IST", "IST"], ["apcsp", "AP CSP", "AP CSP"], ["ec", "Embedded", "Embedded"]];
-  var cur = "ist", curSet = null, curVid = 0;
+  var ALL = window.VIDEO_SETS || [], out = document.getElementById("out"), crumbs = document.getElementById("crumbs"), qbox = document.getElementById("q");
+  var COURSES = [
+    { id: "ist", name: "IST", title: "Intro to Software Technology", blurb: "HTML, CSS and building real web pages, one tag at a time." },
+    { id: "apcsp", name: "AP CSP", title: "AP Computer Science Principles", blurb: "Programming, data and the internet for the AP exam." },
+    { id: "ec", name: "Embedded", title: "Embedded Computing", blurb: "Circuits, sensors and code that runs on a tiny computer." }
+  ];
+  var S = { course: null, unit: null, set: null, v: -1 }, curSet = null, curVid = -1, chList = [];
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function setsOf(cid) { var n = COURSES.filter(function (c) { return c[0] === cid; })[0][2]; return ALL.filter(function (x) { return x.course === n; }); }
-  function nVids(sets) { return sets.reduce(function (n, x) { return n + x.videos.length; }, 0); }
-  document.getElementById("stats").innerHTML = '<div class="stat"><b>' + nVids(ALL) + '</b><span>Videos</span></div><div class="stat"><b>' + ALL.length + '</b><span>Lessons</span></div>';
-  cbar.innerHTML = COURSES.map(function (c) { return '<button type="button" data-c="' + c[0] + '" aria-pressed="false">' + c[1] + "<small>" + nVids(setsOf(c[0])) + "</small></button>"; }).join("");
-
-  function fillList(cid) {
-    var sets = setsOf(cid), html = "", last = "";
-    sets.forEach(function (s) {
-      if (s.unit !== last) { html += "<h4>" + esc(s.unit) + "</h4>"; last = s.unit; }
-      html += '<button type="button" data-s="' + esc(s.id) + '" aria-current="false">' + esc(s.label) + "<i>" + s.videos.length + " videos</i></button>";
-    });
-    side.innerHTML = html || '<h4>Nothing here yet</h4>';
-    mob.innerHTML = sets.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.label) + " (" + s.videos.length + " videos)</option>"; }).join("") || '<option>No videos yet</option>';
-    mob.disabled = !sets.length;
+  function slug(x) { return String(x).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  function toS(x) { var m = /^(\d+):(\d+)/.exec(x); return m ? (+m[1]) * 60 + (+m[2]) : parseInt(x, 10) || 0; }
+  function mins(sec) { var m = Math.round(sec / 60); return m < 1 ? "under 1 min" : m + " min"; }
+  function setSecs(s) { return s.videos.reduce(function (n, v) { return n + toS(v.secs); }, 0); }
+  function courseOf(id) { return COURSES.filter(function (c) { return c.id === id; })[0]; }
+  function setsOf(cid) { var c = courseOf(cid); return ALL.filter(function (x) { return x.course === c.name; }); }
+  function unitsOf(cid) {
+    var seen = {}, list = [];
+    setsOf(cid).forEach(function (s) { var k = slug(s.unit); if (!seen[k]) { seen[k] = { key: k, name: s.unit, sets: [] }; list.push(seen[k]); } seen[k].sets.push(s); });
+    return list;
   }
-  function url() { try { history.replaceState(null, "", "?course=" + cur + (curSet ? "&set=" + encodeURIComponent(curSet.id) + (curVid >= 0 ? "&v=" + (curVid + 1) : "") : "")); } catch (e) {} }
+  function unitParts(n) { var i = n.indexOf(":"); return i < 0 ? [n, ""] : [n.slice(0, i).trim(), n.slice(i + 1).trim()]; }
+  function lessonParts(l) { var i = l.indexOf(" "); return [l.slice(0, i), l.slice(i + 1)]; }
+  function nVids(sets) { return sets.reduce(function (n, x) { return n + x.videos.length; }, 0); }
+  function href(st) {
+    var p = [];
+    if (st.course) p.push("course=" + st.course);
+    if (st.unit) p.push("unit=" + encodeURIComponent(st.unit));
+    if (st.set) p.push("set=" + encodeURIComponent(st.set));
+    if (st.set && st.v >= 0) p.push("v=" + (st.v + 1));
+    return "?" + p.join("&");
+  }
+  function link(st, cls, inner, extra) { return '<a class="' + cls + '" href="' + href(st) + '" data-nav="1"' + (extra || "") + ">" + inner + "</a>"; }
+
+  document.getElementById("stats").innerHTML = '<div class="stat"><b>' + nVids(ALL) + '</b><span>Videos</span></div><div class="stat"><b>' + ALL.length + '</b><span>Lessons</span></div>';
+
+  /* ---------- breadcrumb ---------- */
+  function drawCrumbs() {
+    var parts = [], c = S.course && courseOf(S.course);
+    var unit = S.unit && unitsOf(S.course).filter(function (u) { return u.key === S.unit; })[0];
+    function item(label, st, last) { return last ? '<span class="here">' + esc(label) + "</span>" : link(st, "", esc(label)); }
+    parts.push(item("All videos", {}, !c));
+    if (c) parts.push(item(c.name, { course: c.id }, !unit));
+    if (unit) parts.push(item(unitParts(unit.name)[0], { course: c.id, unit: unit.key }, !curSet));
+    if (curSet) parts.push(item(lessonParts(curSet.label)[0] + " " + lessonParts(curSet.label)[1], {}, true));
+    crumbs.innerHTML = parts.join('<span class="sep">&rsaquo;</span>');
+  }
+
+  /* ---------- level 0: courses ---------- */
+  function drawCourses() {
+    curSet = null; document.title = "Videos | Social Circle High School Computer Science";
+    out.innerHTML = '<div class="step"><h2>Choose a course</h2><p class="sub">Every walkthrough video, sorted by course, unit and lesson.</p></div><div class="cards">'
+      + COURSES.map(function (c) {
+        var sets = setsOf(c.id), n = nVids(sets), units = unitsOf(c.id).length;
+        var inner = '<span class="top"><span class="kick">' + esc(c.name) + '</span><span class="big">' + esc(c.title) + '</span></span><span class="body"><p>' + esc(c.blurb) + '</p><span class="pills">'
+          + (n ? "<span>" + units + (units === 1 ? " unit" : " units") + "</span><span>" + sets.length + " lessons</span><span>" + n + " videos</span>" : "<span>Coming soon</span>") + "</span></span>";
+        return n ? link({ course: c.id }, "card", inner) : '<div class="card soon">' + inner + "</div>";
+      }).join("") + "</div>";
+  }
+
+  /* ---------- level 1: units ---------- */
+  function drawUnits() {
+    var c = courseOf(S.course); curSet = null; document.title = c.name + " videos | Social Circle High School Computer Science";
+    var units = unitsOf(c.id);
+    out.innerHTML = '<div class="step"><h2>' + esc(c.title) + '</h2><p class="sub">Choose a unit.</p></div><div class="cards">'
+      + units.map(function (u) {
+        var p = unitParts(u.name), n = nVids(u.sets), sec = u.sets.reduce(function (t, x) { return t + setSecs(x); }, 0), pic = u.sets[0].videos[0].poster;
+        var inner = '<span class="top" style="background-image:url(' + esc(pic) + ')"><span class="kick">' + esc(p[0]) + '</span><span class="big">' + esc(p[1] || p[0]) + '</span></span><span class="body"><span class="pills"><span>' + u.sets.length + ' lessons</span><span>' + n + ' videos</span><span>' + mins(sec) + '</span></span></span>';
+        return link({ course: c.id, unit: u.key }, "card", inner);
+      }).join("") + "</div>";
+  }
+
+  /* ---------- level 2: lessons ---------- */
+  function drawLessons() {
+    var c = courseOf(S.course), u = unitsOf(c.id).filter(function (x) { return x.key === S.unit; })[0]; curSet = null;
+    if (!u) { go({ course: c.id }, false); return; }
+    var p = unitParts(u.name); document.title = p[0] + " videos | Social Circle High School Computer Science";
+    out.innerHTML = '<div class="step"><h2>' + esc(p[0]) + (p[1] ? ": " + esc(p[1]) : "") + '</h2><p class="sub">Choose a lesson to see its videos.</p></div><div class="lessons cards">'
+      + u.sets.map(function (s) {
+        var lp = lessonParts(s.label), n = s.videos.length;
+        var inner = '<span class="top" style="background-image:url(' + esc(s.videos[0].poster) + ')"><span class="kick">Lesson</span><span class="big">' + esc(lp[0]) + '</span></span><span class="body"><b>' + esc(lp[1]) + '</b><span class="pills"><span>' + n + ' videos</span><span>' + mins(setSecs(s)) + '</span></span></span>';
+        return link({ course: c.id, unit: u.key, set: s.id }, "card", inner);
+      }).join("") + "</div>";
+  }
+
+  /* ---------- level 3: a lesson and its videos ---------- */
   function play(i, auto) {
     var v = curSet.videos[i]; if (!v) return;
     curVid = i;
@@ -156,7 +246,7 @@ renderHeader();
       + v.facts.map(function (f) { return "<dt>" + esc(f[0]) + "</dt><dd>" + esc(f[1]) + "</dd>"; }).join("") + "</dl>";
     [].forEach.call(out.querySelectorAll(".th"), function (b, k) { b.setAttribute("aria-current", k === i ? "true" : "false"); });
     drawChaps(v);
-    url();
+    S.v = i; try { history.replaceState(null, "", href(S)); } catch (e) {}
   }
   function toggleFs(box) {
     var on = document.fullscreenElement === box || document.webkitFullscreenElement === box || box.classList.contains("fakefs");
@@ -177,7 +267,6 @@ renderHeader();
     fsLabel();
   }); document.addEventListener("webkitfullscreenchange", fsLabel);
   function fmt(t) { t = Math.floor(t); return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2); }
-  var chList = [];
   function drawChaps(v) {
     var box = document.getElementById("chaps"), row = document.getElementById("vrow");
     chList = v.chapters || [];
@@ -186,28 +275,25 @@ renderHeader();
     markChaps();
   }
   function markChaps() {
-    var el = document.getElementById("player"), a = -1;
+    var el = document.getElementById("player"), a = -1; if (!el) return;
     chList.forEach(function (c, k) { if (el.currentTime >= c.t - 0.05) a = k; });
     [].forEach.call(document.querySelectorAll("#chaps button"), function (b, k) { b.className = k === a ? "on" : (k < a ? "done" : ""); });
   }
   function jump(t) {
     var el = document.getElementById("player");
-    var go = function () { el.currentTime = t + 0.05; var p = el.play(); if (p && p.catch) p.catch(function () {}); };
-    if (el.readyState >= 1) go(); else { el.addEventListener("loadedmetadata", go, { once: true }); el.preload = "auto"; el.load(); }
+    var go2 = function () { el.currentTime = t + 0.05; var p = el.play(); if (p && p.catch) p.catch(function () {}); };
+    if (el.readyState >= 1) go2(); else { el.addEventListener("loadedmetadata", go2, { once: true }); el.preload = "auto"; el.load(); }
   }
-  function show(id, vi) {
-    var s = ALL.filter(function (x) { return x.id === id; })[0];
-    if (!s) {
-      var nm = COURSES.filter(function (c) { return c[0] === cur; })[0][1];
-      curSet = null;
-      out.innerHTML = '<div class="empty"><b>' + esc(nm) + ' videos are coming soon.</b><br>Check back as new lessons get their walkthroughs.</div>';
-      document.title = "Videos | Social Circle High School Computer Science"; url(); return;
-    }
-    curSet = s;
-    [].forEach.call(side.querySelectorAll("button"), function (b) { b.setAttribute("aria-current", b.getAttribute("data-s") === id ? "true" : "false"); });
-    mob.value = id;
+  function drawLesson() {
+    var s = curSet, c = courseOf(S.course), u = unitsOf(c.id).filter(function (x) { return x.key === S.unit; })[0];
+    var idx = u.sets.indexOf(s), prev = u.sets[idx - 1], next = u.sets[idx + 1];
     document.title = s.label + " videos | Social Circle High School Computer Science";
-    out.innerHTML = '<div class="sethead"><div><h2>' + esc(s.label) + "</h2><p>" + esc(s.course) + " · " + esc(s.unit) + '</p></div><a href="' + esc(s.page) + '">Open the lesson notes</a></div>'
+    function ln(t, st, cls) { return st ? link(st, cls || "", t) : '<a class="off" aria-disabled="true">' + t + "</a>"; }
+    out.innerHTML = '<div class="lnav">'
+      + ln("&larr; " + (prev ? esc(lessonParts(prev.label)[0]) : "Previous"), prev && { course: c.id, unit: u.key, set: prev.id })
+      + link({ course: c.id, unit: u.key }, "", "All " + esc(unitParts(u.name)[0]) + " lessons")
+      + ln((next ? esc(lessonParts(next.label)[0]) : "Next") + " &rarr;", next && { course: c.id, unit: u.key, set: next.id }) + "</div>"
+      + '<div class="sethead"><div><h2>' + esc(s.label) + "</h2><p>" + esc(s.course) + " · " + esc(s.unit) + " · " + s.videos.length + " videos · " + mins(setSecs(s)) + '</p></div><a href="' + esc(s.page) + '">Open the lesson notes</a></div>'
       + '<div id="viewer" hidden><div class="vrow nochap" id="vrow"><div class="stage"><video id="player" controls controlsList="nofullscreen" playsinline preload="none"></video><button type="button" class="fsb" id="fsb">&#x26F6; Maximize</button></div><div class="chaps" id="chaps" hidden></div></div><div class="now" id="nowbox"></div></div>'
       + '<div class="rowh"><h3>Choose a video to start</h3><span>' + s.videos.length + " videos</span></div><div class=\"thumbs\">"
       + s.videos.map(function (v, i) {
@@ -219,24 +305,65 @@ renderHeader();
     pl.addEventListener("timeupdate", markChaps); pl.addEventListener("seeked", markChaps);
     document.getElementById("chaps").addEventListener("click", function (e) { var b = e.target.closest("button[data-k]"); if (b) jump(chList[+b.getAttribute("data-k")].t); });
     pl.addEventListener("ended", function () { if (curVid < curSet.videos.length - 1) play(curVid + 1, true); });
-    curVid = -1; url();
-    if (vi != null && vi >= 0 && vi < s.videos.length) play(vi, false);
+    curVid = -1;
+    if (S.v >= 0 && S.v < s.videos.length) play(S.v, false);
   }
-  function pickCourse(cid, setId, vi) {
-    cur = cid;
-    [].forEach.call(cbar.children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-c") === cid ? "true" : "false"); });
-    fillList(cid);
-    var sets = setsOf(cid);
-    show(sets.some(function (x) { return x.id === setId; }) ? setId : (sets[0] || {}).id, vi);
+
+  /* ---------- search ---------- */
+  function drawSearch(q) {
+    var words = q.toLowerCase().split(/\s+/).filter(Boolean), res = [];
+    ALL.forEach(function (s) {
+      s.videos.forEach(function (v, i) {
+        var hay = (v.title + " " + v.desc + " " + s.label + " " + v.facts.map(function (f) { return f[0] + " " + f[1]; }).join(" ")).toLowerCase();
+        var score = 0; for (var k = 0; k < words.length; k++) { if (hay.indexOf(words[k]) < 0) { score = -1; break; } score += v.title.toLowerCase().indexOf(words[k]) >= 0 ? 3 : 1; }
+        if (score > 0) res.push({ s: s, v: v, i: i, score: score });
+      });
+    });
+    res.sort(function (a, b) { return b.score - a.score; });
+    function mark(t) { var o = esc(t); words.forEach(function (w) { o = o.replace(new RegExp("(" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig"), "<mark>$1</mark>"); }); return o; }
+    crumbs.innerHTML = '<a href="' + href({}) + '" data-nav="1">All videos</a><span class="sep">&rsaquo;</span><span class="here">Search</span>';
+    out.innerHTML = '<div class="step"><h2>' + res.length + (res.length === 1 ? " video" : " videos") + ' for &ldquo;' + esc(q) + '&rdquo;</h2></div><div class="hits">'
+      + (res.length ? res.slice(0, 60).map(function (r) {
+        var c = COURSES.filter(function (x) { return x.name === r.s.course; })[0], u = slug(r.s.unit);
+        return link({ course: c.id, unit: u, set: r.s.id, v: r.i }, "hit", '<img src="' + esc(r.v.poster) + '" alt="" loading="lazy"><span><b>' + mark(r.v.title) + "</b><span>" + esc(r.s.label) + " · " + esc(r.v.secs) + "</span></span>");
+      }).join("") : '<div class="empty">No videos match. Try a shorter word, like <b>link</b> or <b>border</b>.</div>') + "</div>";
   }
-  cbar.addEventListener("click", function (e) { var b = e.target.closest("button[data-c]"); if (b) pickCourse(b.getAttribute("data-c")); });
-  side.addEventListener("click", function (e) { var b = e.target.closest("button[data-s]"); if (b) show(b.getAttribute("data-s")); });
-  mob.addEventListener("change", function () { show(mob.value); });
+
+  /* ---------- router ---------- */
+  function render() {
+    if (qbox.value.trim().length >= 2) { drawSearch(qbox.value.trim()); return; }
+    curSet = null;
+    if (S.set) {
+      var f = ALL.filter(function (x) { return x.id === S.set; })[0];
+      if (f) { curSet = f; S.course = COURSES.filter(function (c) { return c.name === f.course; })[0].id; S.unit = slug(f.unit); drawCrumbs(); drawLesson(); return; }
+      S.set = null;
+    }
+    if (S.course && !courseOf(S.course)) S.course = null;
+    if (!S.course) { S.unit = null; drawCrumbs(); drawCourses(); return; }
+    if (!nVids(setsOf(S.course))) { drawCrumbs(); out.innerHTML = '<div class="empty"><b>' + esc(courseOf(S.course).name) + ' videos are coming soon.</b><br>Check back as new lessons get their walkthroughs.</div>'; return; }
+    if (S.unit) { drawCrumbs(); drawLessons(); return; }
+    drawCrumbs(); drawUnits();
+  }
+  function go(st, push) {
+    S = { course: st.course || null, unit: st.unit || null, set: st.set || null, v: st.v == null ? -1 : st.v };
+    qbox.value = "";
+    if (push !== false) { try { history.pushState(null, "", href(S)); } catch (e) {} }
+    render(); window.scrollTo({ top: 0, behavior: "auto" });
+  }
+  function readUrl() {
+    var q = new URLSearchParams(location.search);
+    S = { course: q.get("course"), unit: q.get("unit"), set: q.get("set"), v: q.get("v") ? (+q.get("v") - 1) : -1 };
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("a[data-nav]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    var q = new URLSearchParams(a.getAttribute("href").slice(1));
+    go({ course: q.get("course"), unit: q.get("unit"), set: q.get("set"), v: q.get("v") ? (+q.get("v") - 1) : -1 });
+  });
   out.addEventListener("click", function (e) { var b = e.target.closest(".th"); if (b) { play(+b.getAttribute("data-i"), true); document.getElementById("player").scrollIntoView({ behavior: "smooth", block: "center" }); } });
-  var q = new URLSearchParams(location.search), wantSet = q.get("set"), wantCourse = q.get("course");
-  var hit = ALL.filter(function (x) { return x.id === wantSet; })[0];
-  if (hit) wantCourse = COURSES.filter(function (c) { return c[2] === hit.course; })[0][0];
-  pickCourse(COURSES.some(function (c) { return c[0] === wantCourse; }) ? wantCourse : "ist", wantSet, q.get("v") ? (+q.get("v") - 1) : null);
+  qbox.addEventListener("input", function () { render(); });
+  window.addEventListener("popstate", function () { readUrl(); qbox.value = ""; render(); });
+  readUrl(); render();
 })();
 </script>
 </body>
