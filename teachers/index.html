@@ -156,9 +156,9 @@ var start=location.hash.slice(1);showGames(SUBS.some(function(x){return x[0]===s
 $('tl').innerHTML=m(TOOLS.filter(function(t){return !t.game&&t.url}),function(t,i){return card(t,i+2)});
 var PRES=[['Presentations','presentations/index.html'],['Raspberry Pi in the CS Classroom','presentations/raspberry-pi-retropie.html'],['Claude Code in the Classroom','presentations/claude-code-classroom.html']];
 $('mr').innerHTML=m(COURSES,function(c){return '<a class="chip solid" href="'+url('announcements.html?course='+c.id)+'">'+E(c.shortName)+' announcements</a>'})+m(PRES,function(p){return '<a class="chip" href="'+url(p[1])+'">'+p[0]+'</a>'});
-var groups={};TEACHER_TOOLS.forEach(function(t){var g=t.inGames?'Game progress and hosting':(t.group||'General');(groups[g]=groups[g]||[]).push(t)});
+var groups={};TEACHER_TOOLS.filter(function(t){return t.id!=='class-data'&&!t.inGames}).forEach(function(t){var g=t.inGames?'Game progress and hosting':(t.group||'General');(groups[g]=groups[g]||[]).push(t)});
 var PLAN='<h3>Course planning</h3><div class="plan">'+m([['IST','ist','pacing-guide.html','Pacing guide'],['AP CSP','apcsp','calendar.html','Pacing calendar'],['Embedded Computing','ec','pacing-guide.html','Pacing guide']],function(c){var b=c[1]+'/';return '<div class="planrow"><b>'+c[0]+'</b>'+m([['Previous week','previous-week.html'],['This week','this-week.html'],['Next two weeks','next-two-weeks.html'],['Class docs','class-docs.html'],[c[3],c[2]]],function(l){return '<a class="chip" href="'+url(b+l[1])+'">'+l[0]+'</a>'})+'</div>'})+'</div>';
-$('tt').innerHTML=PLAN+m(Object.keys(groups),function(g){return '<h3>'+E(g)+'</h3><div class="cards">'+m(groups[g],function(t){return '<a class="row" href="'+url(t.url)+'"><b>'+E(t.name)+'</b><p>'+E(t.description)+'</p></a>'})+'</div>'});
+$('tt').innerHTML=m(Object.keys(groups),function(g){return '<h3>'+E(g)+'</h3><div class="cards">'+m(groups[g],function(t){return '<a class="row" href="'+url(t.url)+'"><b>'+E(t.name)+'</b><p>'+E(t.description)+'</p></a>'})+'</div>'});
 /* unit pop-up */
 var dlg=$('dlg');
 document.addEventListener('click',function(e){var b=e.target.closest('button[data-u]');if(!b)return;var u=links(b.dataset.c,b.dataset.u);
