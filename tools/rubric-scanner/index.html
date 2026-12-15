@@ -262,8 +262,11 @@ tbody tr:hover td{background:#fafbfe}
 .cchip.cnew{border-style:dashed;color:#2a4a7f}
 
 /* home: rubric form on the left, a sheet preview button on the right, saved rubrics below */
-.home-grid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px;align-items:start;margin-bottom:22px}
-.home-main{min-width:0}
+.home-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;margin-bottom:22px;border:1px solid var(--line,#e1e5eb);border-radius:14px;background:var(--card,#fff);overflow:hidden}
+.home-main{min-width:0;padding:22px 26px;border-right:1px solid var(--line,#e1e5eb)}
+.home-side{min-width:0;padding:22px 26px;background:#f7f9fc}
+.home-side .alist{grid-template-columns:minmax(0,1fr)}
+.home-side .welcome{margin:0}
 .side-col{min-width:0}
 .cur-card{padding:16px}
 .cur-card h2{margin:0 0 6px;font-size:18px}
@@ -272,7 +275,7 @@ tbody tr:hover td{background:#fafbfe}
 .home-form .bhead .crumb,.home-form .bhead>button,.home-form [data-act="bback"]{display:none}
 .home-form .bfoot{position:static}
 .saved-title{margin:6px 0 10px}
-@media(max-width:900px){.home-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.home-grid{grid-template-columns:minmax(0,1fr)}.home-main{border-right:0}}
 </style>
 </head>
 <body>
@@ -881,7 +884,7 @@ function homeHTML(){
   const saved=rubs.length
     ? `<h2 class="saved-title">Saved rubrics</h2>${tools}<div class="alist">${rubs.map(card).join('')}</div>`
     : `<div class="card welcome"><p class="small mut" style="margin:0">No rubrics yet. Build your first one in the form above. Once you have a rubric, you can print its score sheets, grade by hand, then take photos or scan the stack. The app reads every bubble <b>on this device</b>. Photos are never uploaded, and it's free.</p></div>`;
-  return storageBanner()+hero+`<div class="home-grid"><div class="home-main">${form}</div>${sheetCard}</div>`+saved;
+  return storageBanner()+hero+`<div class="home-grid"><div class="home-main">${form}</div><div class="home-side">${sheetCard}${saved}</div></div>`;
 }
 
 /* ----------------------------- BUILDER ----------------------------- */
