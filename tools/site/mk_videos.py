@@ -6,7 +6,8 @@ import json, html, subprocess, re
 from bs4 import BeautifulSoup
 
 ROOT = "ist/downloads/videos"
-SETKEYS = ["n31", "n32", "n33", "n34", "n35", "n36", "n37", "n38", "n39"]
+SETKEYS = ["n31", "n32", "n33", "n34", "n35", "n36", "n37", "n38", "n39", "n41", "n42", "n43", "n44", "n45"]
+UNIT_LABEL = {"Unit 3": "Unit 3: HTML", "Unit 4": "Unit 4: Advanced HTML"}
 LESSON_PAGES = {  # lesson number -> notes page, title
 }
 meta = json.load(open("tools/videos/sets.json"))
@@ -67,7 +68,8 @@ for k in SETKEYS:
         h = re.search(r'<h1 class="vt-h1">(.*?)</h1>', old)
         if h: d["label"] = f"{num} " + html.unescape(h.group(1))
     except Exception: pass
-    sets.append({"id": d["id"], "folder": d["id"], "num": num, "label": d["label"], "page": d["page"], "unit": d["unit"], "videos": vids})
+    uk = re.match(r"Unit \d+", d["unit"]).group(0); udir = re.search(r"/ist/(unit-\d+)/", d["page"]).group(1)
+    sets.append({"id": d["id"], "folder": d["id"], "num": num, "label": d["label"], "page": d["page"], "unit": d["unit"], "uk": uk, "udir": udir, "videos": vids})
 
 # ---- videos/data.js (the Videos tab) ----
 out = []
@@ -125,12 +127,13 @@ HEAD = '''<!DOCTYPE html>
 for idx, st in enumerate(sets):
     n = len(st["videos"]); total = sum(v["secs"] for v in st["videos"])
     num, name = st["label"].split(" ", 1)
-    nxt = sets[idx + 1] if idx + 1 < len(sets) else {"folder": "../../unit-6", "label": "the Unit 3 lessons"}
+    ukey = st["uk"]; unum = ukey.split()[1]; udir = st["udir"]
+    nxt = sets[idx + 1] if idx + 1 < len(sets) and sets[idx + 1]["uk"] == ukey else {"folder": f"../../{udir}", "label": f"the {ukey} lessons"}
     notes = "../../../" + st["page"].split("/ist/")[1]
     pg = HEAD.format(title=esc(name), css="../videos.css", icon="../../../../assets/logo.png") + f'''  <nav class="vt-nav">
     <a href="../../../../index.html">CS Home</a><span class="sep">/</span>
     <a href="../../../index.html">Intro to Software Technology</a><span class="sep">/</span>
-    <a href="../../../unit-6/index.html">Unit 3: HTML</a><span class="sep">/</span>
+    <a href="../../../{udir}/index.html">{UNIT_LABEL[ukey]}</a><span class="sep">/</span>
     <a href="{notes}">Lesson {num}: {esc(name)}</a>
   </nav>
 
@@ -149,7 +152,7 @@ for idx, st in enumerate(sets):
 
   <div class="vt-next">
     <a href="{notes}"><b>The {num} notes</b><span>Every idea in this lesson, with the mistakes to avoid.</span></a>
-    <a href="../unit-3.html"><b>All Unit 3 videos</b><span>Every walkthrough for this unit, in one place.</span></a>
+    <a href="../unit-{unum}.html"><b>All {ukey} videos</b><span>Every walkthrough for this unit, in one place.</span></a>
     <a href="../{nxt["folder"]}/index.html" ><b>Next: {esc(nxt["label"])}</b><span>The next set of videos.</span></a>
   </div>
 
@@ -160,45 +163,48 @@ for idx, st in enumerate(sets):
 '''
     open(f"{ROOT}/{st['folder']}/index.html", "w").write(pg)
 
-# ---- the all-in-one Unit 3 page ----
-allsets = sets
-tot = sum(len(s["videos"]) for s in allsets); secs_all = sum(v["secs"] for s in allsets for v in s["videos"])
-pg = HEAD.format(title="Every Unit 3 walkthrough", css="videos.css", icon="../../../assets/logo.png") + f'''  <nav class="vt-nav">
-    <a href="../../../index.html">CS Home</a><span class="sep">/</span>
-    <a href="../../index.html">Intro to Software Technology</a><span class="sep">/</span>
-    <a href="../../unit-6/index.html">Unit 3: HTML</a>
-  </nav>
+# ---- one all-in-one page per unit ----
+tot_all = 0; secs_total = 0
+for ukey in sorted(set(x['uk'] for x in sets)):
+  allsets = [x for x in sets if x['uk'] == ukey]; unum = ukey.split()[1]; udir = allsets[0]['udir']
+  tot = sum(len(s["videos"]) for s in allsets); secs_all = sum(v["secs"] for s in allsets for v in s["videos"])
+  pg = HEAD.format(title=f"Every {ukey} walkthrough", css="videos.css", icon="../../../assets/logo.png") + f'''  <nav class="vt-nav">
+      <a href="../../../index.html">CS Home</a><span class="sep">/</span>
+      <a href="../../index.html">Intro to Software Technology</a><span class="sep">/</span>
+      <a href="../../{udir}/index.html">{UNIT_LABEL[ukey]}</a>
+    </nav>
 
-  <header class="vt-hero">
-    <span class="vt-kick">UNIT 3 &middot; HTML &middot; ALL WALKTHROUGH VIDEOS</span>
-    <h1 class="vt-h1">Every Unit 3 walkthrough, in one place</h1>
-    <p class="vt-lede">{tot} short clips that show the code being typed in the Web Editor and the page it makes, side by side, with pop-ups that explain the why. Each clip teaches one idea from its lesson.</p>
-    <p class="vt-stats"><b>{tot} videos</b> &middot; {len(allsets)} lessons so far &middot; {mmss(secs_all)} total &middot; no sound, captions on screen</p>
-    <div class="vt-note"><span><b>More clips come with each new lesson.</b> Every lesson also lists its own videos in the Unit 3 lesson card.</span></div>
-  </header>
-'''
-for st in allsets:
-    num, name = st["label"].split(" ", 1)
-    pg += f'''
-  <div class="vt-section">
-    <h2>Lesson {num} &mdash; {esc(name)}</h2>
-    <p>{len(st["videos"])} clips &middot; <a class="vt-dl" href="{st["folder"]}/index.html">Open this set on its own page</a></p>
+    <header class="vt-hero">
+      <span class="vt-kick">{ukey.upper()} &middot; ALL WALKTHROUGH VIDEOS</span>
+      <h1 class="vt-h1">Every {ukey} walkthrough, in one place</h1>
+      <p class="vt-lede">{tot} short clips that show the code being typed in the Web Editor and the page it makes, side by side, with pop-ups that explain the why. Each clip teaches one idea from its lesson.</p>
+      <p class="vt-stats"><b>{tot} videos</b> &middot; {len(allsets)} lessons so far &middot; {mmss(secs_all)} total &middot; no sound, captions on screen</p>
+      <div class="vt-note"><span><b>More clips come with each new lesson.</b> Every lesson also lists its own videos in the {ukey} lesson card.</span></div>
+    </header>
+  '''
+  for st in allsets:
+      num, name = st["label"].split(" ", 1)
+      pg += f'''
+    <div class="vt-section">
+      <h2>Lesson {num} &mdash; {esc(name)}</h2>
+      <p>{len(st["videos"])} clips &middot; <a class="vt-dl" href="{st["folder"]}/index.html">Open this set on its own page</a></p>
+    </div>
+
+    <main class="vt-list">
+
+  ''' + "\n".join(article(v, i + 1, st, num + " &middot; ", st["folder"] + "/") for i, v in enumerate(st["videos"])) + "\n  </main>\n"
+  pg += '''
+    <div class="vt-next">
+      <a href="../../{udir}/index.html"><b>{ukey} lessons</b><span>Notes, interactives and assignments for every lesson.</span></a>
+    </div>
+
+    <footer class="vt-footer">Each lesson also lists its own clips in the {ukey} lesson card.</footer>
   </div>
-
-  <main class="vt-list">
-
-''' + "\n".join(article(v, i + 1, st, num + " &middot; ", st["folder"] + "/") for i, v in enumerate(st["videos"])) + "\n  </main>\n"
-pg += '''
-  <div class="vt-next">
-    <a href="../../unit-6/index.html"><b>Unit 3 lessons</b><span>Notes, interactives and assignments for every lesson.</span></a>
-  </div>
-
-  <footer class="vt-footer">Each lesson also lists its own clips in the Unit 3 lesson card.</footer>
-</div>
-'''
-pg += SC
-pg += '''</body>
-</html>
-'''
-open(f"{ROOT}/unit-3.html", "w").write(pg)
-print(tot, "videos in", len(allsets), "sets;", mmss(secs_all))
+  '''
+  pg += SC
+  pg += '''</body>
+  </html>
+  '''
+  open(f"{ROOT}/unit-{unum}.html", "w").write(pg)
+  tot_all += tot; secs_total += secs_all
+print(tot_all, "videos in", len(sets), "sets;", mmss(secs_total))

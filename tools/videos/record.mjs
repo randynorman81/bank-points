@@ -143,7 +143,7 @@ async function main() {
   const summary = [];
   try {
     /* ask the stage which sets and clips exist (so new sets need no changes here) */
-    await send('Page.navigate', { url: `${origin}/tools/videos/stage.html?set=${setKey || 'links'}&clip=1` }, sessionId);
+    await send('Page.navigate', { url: `${origin}/tools/videos/stage.html?set=${setKey || 'n31'}&clip=1` }, sessionId);
     await waitFor('window.__ready === true');
     const all = await evaluate('JSON.stringify(window.SETS)');
     const ALLSETS = JSON.parse(all);
