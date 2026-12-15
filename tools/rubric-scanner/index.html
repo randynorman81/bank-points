@@ -999,7 +999,7 @@ function builderHTML(){
   const levelsCard=isFpz(a)?`<div class="card"><h2>Column names</h2><div class="row">${a.levels.map((l,j)=>`<label class="f" style="flex:1;min-width:110px">${['Full','Partial','None'][j]}<input value="${esc(l.label)}" data-bind="level" data-j="${j}" data-k="label" maxlength="24"></label>`).join('')}</div></div>`
     :`<div class="card"><h2>Score levels (columns, left → right)</h2>
     <div class="row" style="margin-bottom:8px"><span class="small mut">Number of levels</span><select data-bind="nlevels" ${lk?'disabled':''}>${[2,3,4,5,6,7,8].map(n=>`<option ${n===a.levels.length?'selected':''}>${n}</option>`).join('')}</select></div>${lv}</div>`;
-  return`<div class="bhead"><div class="crumb">Rubrics / ${getA(a.id)?'Edit':'New'}</div><h1>${getA(a.id)?'Edit rubric':'New rubric'}</h1><p class="bsub">Set up the criteria and score levels, then save. The sheet preview on the right updates as you type.</p></div>
+  return`<div class="bhead"><button class="b sm" data-act="bback" style="margin-bottom:12px">← Back to rubric options</button><div class="crumb">Rubrics / ${getA(a.id)?'Edit':'New'}</div><h1>${getA(a.id)?'Edit rubric':'New rubric'}</h1><p class="bsub">Set up the criteria and score levels, then save. The sheet preview on the right updates as you type.</p></div>
   ${lk?`<div class="banner warn">This rubric already has scored sheets, so its <b>layout is locked</b> (number of rows, columns, ID digits, period). You can still rename things and change points. Totals update automatically. To change the layout, use <b>Duplicate</b> on the Rubrics page.</div>`:''}
   <div class="grid2"><div>
   <div class="card"><h2>Basics</h2><div class="row" style="align-items:stretch">
@@ -1014,7 +1014,7 @@ function builderHTML(){
   ${styleCard}${levelsCard}
   <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Criteria (rows)</h2><span class="small mut">${a.criteria.length} / ${G.RUB.maxRows}</span></div>${cr}
     <button class="b sm" style="margin-top:10px" data-act="cadd" ${lk||a.criteria.length>=G.RUB.maxRows?'disabled':''}>+ Add criterion</button></div>
-  <div class="bfoot"><div class="row"><button class="b" data-act="bcancel">Cancel</button><button class="b p" data-act="bsave">Save rubric</button></div><span id="bmsg" class="small" style="color:var(--bad)"></span></div>
+  <div class="bfoot"><div class="row"><button class="b" data-act="bback">← Back</button><button class="b p" data-act="bsave">Save rubric</button></div><span id="bmsg" class="small" style="color:var(--bad)"></span></div>
   </div><div><div class="card" style="position:sticky;top:70px"><h2>Sheet preview</h2><canvas id="bprev" class="preview"></canvas>
   <p class="small mut">Max score: <b>${maxTotal(a)}</b> pts · Sheet code #${a.code}</p></div></div></div>`;
 }
@@ -1724,6 +1724,7 @@ document.addEventListener('click',async e=>{
     case'cdel':builder.criteria.splice(+t.dataset.i,1);render();break;
     case'cup':case'cdown':{if(locked(builder))break;const i=+t.dataset.i,j=act==='cup'?i-1:i+1;const c=builder.criteria;[c[i],c[j]]=[c[j],c[i]];render();break}
     case'bsave':saveBuilder();break;
+    case'bback':{const id=builder.id;if(!getA(id))pdfCleanup(id,null).catch(()=>{});builder=null;go('home');break}
     case'bcancel':{const id=builder.id,saved=getA(id);pdfCleanup(id,saved&&saved.testPdf?saved.testPdf.key:null).catch(()=>{});builder=null;saved?go('assign',{aid:id,tab:'print'}):go('home');break}
     case'pdfRoster':doPdf('roster');break;
     case'pdfBlank':doPdf('blank');break;
