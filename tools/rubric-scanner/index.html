@@ -1184,10 +1184,10 @@ function rosterHTML(){
   if(rPer!==null&&!periods.some(p=>String(p)===rPer))rPer=null;
   const shown=periods.filter(p=>rPer===null||String(p)===rPer);
   const rows=shown.map(p=>{const L=periodList(p);return`<tr><td colspan="4" style="background:var(--acc2)"><div class="row" style="justify-content:space-between"><b>${p?'Period '+esc(p):'No period'} <span class="mut small">(${L.length})</span></b><button class="b sm" data-act="rsort" data-p="${esc(p)}">Sort A–Z by last name</button></div></td></tr>`+
-    L.map((s,i)=>`<tr draggable="true" data-sid="${esc(s.id)}"><td><b>${esc(s.id)}</b></td><td>${esc(s.name)}</td><td>${esc(s.period||'')}</td><td><div class="ract">
-    <button class="b sm" data-act="rup" data-sid="${esc(s.id)}" title="Move up" ${i===0?'disabled':''}>↑</button><button class="b sm" data-act="rdown" data-sid="${esc(s.id)}" title="Move down" ${i===L.length-1?'disabled':''}>↓</button>
-    <button class="b sm" data-act="rins" data-sid="${esc(s.id)}" title="Insert a new student above this one">+ Above</button><button class="b sm" data-act="redit" data-sid="${esc(s.id)}">Edit</button>
-    <button class="b sm d" data-act="rdel" data-sid="${esc(s.id)}" title="Remove">✕</button></div></td></tr>`).join('')}).join('');
+    L.map((s,i)=>`<tr draggable="true" data-key="${esc(rkey(s))}"><td><b>${esc(s.id)}</b></td><td>${esc(s.name)}</td><td>${esc(s.period||'')}</td><td><div class="ract">
+    <button class="b sm" data-act="rup" data-key="${esc(rkey(s))}" title="Move up" ${i===0?'disabled':''}>↑</button><button class="b sm" data-act="rdown" data-key="${esc(rkey(s))}" title="Move down" ${i===L.length-1?'disabled':''}>↓</button>
+    <button class="b sm" data-act="rins" data-key="${esc(rkey(s))}" title="Insert a new student above this one">+ Above</button><button class="b sm" data-act="redit" data-key="${esc(rkey(s))}">Edit</button>
+    <button class="b sm d" data-act="rdel" data-key="${esc(rkey(s))}" title="Remove">✕</button></div></td></tr>`).join('')}).join('');
   const noPer=R.filter(s=>!s.period).length;
   const fix=noPer?`<div class="banner warn small"><b>${noPer} student(s) have no class period.</b> Every roster needs one. <span class="row" style="display:inline-flex;gap:6px;margin-left:6px"><input id="rfixper" list="classlist" maxlength="16" placeholder="e.g. 1A" style="width:100px"><button class="b sm p" data-act="rfix">Put them in this period</button></span></div>`:'';
   return`<h1>Roster</h1>${fix}<div class="grid2 ros"><div class="card"><h2>Add students</h2>
@@ -1242,129 +1242,166 @@ function movedBanner(){
   <div style="margin-top:6px"><button class="b sm" data-act="rvmoved">Use ID ${esc(m.now)}</button></div></div>`;
 }
 
-/* Work out a change to the roster before making it.
-   map: old number -> new number. Saved scores in every rubric move with their students. */
-function planScores(map){
-  const moves=[];
-  for(const a of DB.assignments){
-    const list=Object.keys(a.results||{}).filter(k=>map[normId(k)]!==undefined).map(k=>({from:k,to:String(map[normId(k)]).padStart(a.idDigits,'0')}));
-    if(!list.length)continue;
-    const leaving=new Set(list.map(m=>m.from));
-    for(const m of list){const clash=Object.keys(a.results).find(k=>!leaving.has(k)&&normId(k)===normId(m.to));
-      if(clash)return{error:`"${a.name}" has a saved score under ID ${clash} that doesn't belong to anyone being moved. Edit or delete that score first.`}}
-    moves.push({a,list});
+/* Numbers are each student's place in their period: 1, 2, 3... Adding, removing or moving a student renumbers
+   the students after them in that period automatically. Only the periods a change touches are renumbered. */
+const studentByKey=k=>DB.roster.find(s=>rkey(s)===k);
+/* Work out a roster change. leaving: the student removed or moved away (or null).
+   arriving: {name, period, pos, from}: a new student, or a moved one (from = their old record); pos = the spot they take (1 = first).
+   override: {period, list}: put that period's students in this order (used for sorting).
+   Returns the new roster and the moves {from, period, to, toPeriod, name}. to null means the student is removed. */
+function layoutRoster(leaving,arriving,override){
+  const base=DB.roster.filter(s=>s!==leaving);
+  const involved=new Set();
+  if(leaving)involved.add(String(leaving.period||''));
+  if(arriving)involved.add(String(arriving.period||''));
+  if(override)involved.add(String(override.period||''));
+  const pers=new Set(DB.roster.map(s=>String(s.period||'')));
+  if(arriving)pers.add(String(arriving.period||''));
+  const roster=[],moves=[];
+  for(const p of pers){
+    if(!involved.has(p)){base.filter(s=>String(s.period||'')===p).forEach(s=>roster.push(s));continue}
+    const L=override&&String(override.period||'')===p?override.list.slice():base.filter(s=>String(s.period||'')===p).sort((x,y)=>(+x.id)-(+y.id));
+    let made=null;
+    if(arriving&&String(arriving.period||'')===p){
+      made={name:arriving.name,period:arriving.period||null};
+      L.splice(Math.min(Math.max(arriving.pos,1),L.length+1)-1,0,made);
+    }
+    L.forEach((s,i)=>{const to=String(i+1);
+      if(s===made){
+        roster.push({id:to,name:s.name,period:s.period});
+        const f=arriving.from;
+        if(f&&(String(f.id)!==to||String(f.period||'')!==p))moves.push({from:String(f.id),period:f.period||'',to,toPeriod:s.period||'',name:s.name});
+        return}
+      roster.push(Object.assign({},s,{id:to}));
+      if(String(s.id)!==to)moves.push({from:String(s.id),period:s.period||'',to,toPeriod:s.period||'',name:s.name});
+    });
   }
-  return{moves};
+  if(leaving&&!(arriving&&arriving.from===leaving))moves.push({from:String(leaving.id),period:leaving.period||'',to:null,toPeriod:null,name:leaving.name});
+  return{roster,moves};
 }
-function changeRoster(roster,map){
-  map=Object.assign({},map);for(const k in map)if(String(map[k])===k)delete map[k];
-  const plan=planScores(map);if(plan.error){toast(plan.error,true);return false}
+/* Work out a change to the roster before making it. moves: see layoutRoster.
+   Saved scores move with their students, but only scores from the same period. */
+function planScores(moves){
+  const out=[];
+  for(const a of DB.assignments){
+    const res=a.results||{},list=[];
+    for(const m of moves){
+      for(const k of Object.keys(res)){
+        if(normId(k)!==normId(m.from)||String(res[k].period||'')!==String(m.period||''))continue;
+        list.push({from:k,to:m.to==null?null:String(m.to).padStart(a.idDigits,'0'),toPeriod:m.toPeriod,name:m.name||''});
+      }
+    }
+    if(!list.length)continue;
+    const removed=list.find(x=>x.to==null);
+    if(removed)return{error:`${removed.name||'This student'} has saved scores on "${a.name}". Delete those scores first, then remove the student.`};
+    const leaving=new Set(list.map(m=>m.from));
+    for(const m of list){const clash=Object.keys(res).find(k=>!leaving.has(k)&&normId(k)===normId(m.to));
+      if(clash)return{error:`"${a.name}" has a saved score under ID ${clash} that doesn't belong to anyone being moved. Edit or delete that score first.`}}
+    out.push({a,list});
+  }
+  return{moves:out};
+}
+function changeRoster(roster,moves){
+  moves=moves||[];
+  const plan=planScores(moves);if(plan.error){toast(plan.error,true);return false}
   const now=Date.now();
   for(const{a,list}of plan.moves){
     const taken=list.map(m=>({m,r:a.results[m.from]}));
     for(const{m}of taken)dropResult(a,m.from);
-    for(const{m,r}of taken){a.results[m.to]=Object.assign({},r,{sid:m.to,mod:now+1});delete a.gone[m.to]}
+    for(const{m,r}of taken){a.results[m.to]=Object.assign({},r,{sid:m.to,period:m.toPeriod||null,mod:now+1});delete a.gone[m.to]}
   }
-  /* a changed class period follows the student's scores too */
-  const before=rosterById(),back=new Map(Object.keys(map).map(k=>[String(map[k]),k]));
-  for(const s of roster){const was=before.get(back.get(s.id)||s.id);if(!was||(was.period||null)===(s.period||null))continue;
-    for(const a of DB.assignments)for(const k in a.results)if(normId(k)===s.id&&a.results[k].period)Object.assign(a.results[k],{period:s.period||null,mod:now+1})}
   commitRoster(roster);
-  if(Object.keys(map).length){(DB.renumbers=DB.renumbers||[]).push({at:now,map});DB.renumbers=DB.renumbers.slice(-100);
+  const moved=moves.filter(m=>m.to!=null);
+  if(moved.length){(DB.renumbers=DB.renumbers||[]).push({at:now,map:Object.fromEntries(moved.map(m=>[m.from,m.to]))});DB.renumbers=DB.renumbers.slice(-100);
     QUEUE=QUEUE.filter(q=>q.status!=='saved');
     for(const q of QUEUE)if(q.status==='review'&&q.read&&q.read.id.ok){const a=getA(q.aid);if(a)q.moved=movedFrom(a,q.read.id.value)}}
   saveDB();return true;
 }
-/* put these students (all one period) in this order, handing out the same numbers lowest first */
-function reorder(ordered){
-  const ids=ordered.map(s=>s.id).sort((x,y)=>x-y),map={},next=new Map();
-  ordered.forEach((s,i)=>{map[s.id]=ids[i];next.set(s,Object.assign({},s,{id:ids[i]}))});
-  return{roster:DB.roster.map(s=>next.get(s)||s),map};
-}
-function moveStudent(sid,toIndex){
-  const s=DB.roster.find(x=>x.id===sid);if(!s)return;const L=periodList(s.period),i=L.indexOf(s);
-  if(toIndex<0||toIndex>=L.length||toIndex===i)return;L.splice(i,1);L.splice(toIndex,0,s);
-  const{roster,map}=reorder(L);const box=$('#rtable'),y=box?box.scrollTop:0,wy=window.scrollY;
-  if(changeRoster(roster,map)){render();const b=$('#rtable');if(b)b.scrollTop=y;window.scrollTo(0,wy);toast(`${s.name} is now number ${map[sid]}`)}
+function moveStudent(key,toIndex){
+  const s=studentByKey(key);if(!s)return;const L=periodList(s.period),i=L.indexOf(s);
+  if(toIndex<0||toIndex>=L.length||toIndex===i)return;
+  const{roster,moves}=layoutRoster(s,{name:s.name,period:s.period,pos:toIndex+1,from:s});
+  const box=$('#rtable'),y=box?box.scrollTop:0,wy=window.scrollY;
+  if(changeRoster(roster,moves)){render();const b=$('#rtable');if(b)b.scrollTop=y;window.scrollTo(0,wy);toast(`${s.name} is now number ${toIndex+1}`)}
 }
 function bindRosterDrag(){
   const box=$('#rtable');if(!box)return;let from=null;
-  box.ondragstart=e=>{const tr=e.target.closest('tr[data-sid]');from=tr?tr.dataset.sid:null;if(from)e.dataTransfer.setData('text/plain',from)};
-  box.ondragover=e=>{if(from&&e.target.closest('tr[data-sid]'))e.preventDefault()};
-  box.ondrop=e=>{e.preventDefault();const tr=e.target.closest('tr[data-sid]');if(!tr||!from)return;
-    const a=DB.roster.find(s=>s.id===from),b=DB.roster.find(s=>s.id===tr.dataset.sid);from=null;if(!a||!b)return;
+  box.ondragstart=e=>{const tr=e.target.closest('tr[data-key]');from=tr?tr.dataset.key:null;if(from)e.dataTransfer.setData('text/plain',from)};
+  box.ondragover=e=>{if(from&&e.target.closest('tr[data-key]'))e.preventDefault()};
+  box.ondrop=e=>{e.preventDefault();const tr=e.target.closest('tr[data-key]');if(!tr||!from)return;
+    const a=studentByKey(from),b=studentByKey(tr.dataset.key);from=null;if(!a||!b)return;
     if((a.period||'')!==(b.period||'')){toast('Drag within the same period. To change a period, use Edit.',true);return}
-    moveStudent(a.id,periodList(b.period).indexOf(b))};
+    moveStudent(rkey(a),periodList(b.period).indexOf(b))};
 }
 function sortPeriod(p){
-  const L=periodList(p),{roster,map}=reorder(L.slice().sort(byName));
-  const changed=L.filter(s=>map[s.id]!==s.id);if(!changed.length){toast('Already in A–Z order.');return}
-  confirmRoster(`Sort ${p?'Period '+esc(p):'these students'} A–Z by last name?`,changed.map(s=>({name:s.name,from:s.id,to:map[s.id]})),roster,map,'Sort');
+  const L=periodList(p),ordered=L.slice().sort(byName);
+  if(ordered.every((s,i)=>s===L[i])){toast('Already in A–Z order.');return}
+  const{roster,moves}=layoutRoster(null,null,{period:p,list:ordered});
+  confirmRoster(`Sort ${p?'Period '+esc(p):'these students'} A–Z by last name?`,moves,roster,'Sort');
 }
-function confirmRoster(title,changes,roster,map,okLabel){
-  const plan=planScores(Object.fromEntries(Object.entries(map).filter(([k,v])=>k!==v)));
+/* Show what will change, then make the change. added: {name, to} for a new student. */
+function confirmRoster(title,moves,roster,okLabel,added){
+  const plan=planScores(moves);
   if(plan.error){closeModal();toast(plan.error,true);return}
   const scores=plan.moves.reduce((t,m)=>t+m.list.length,0);
-  const long=DB.assignments.filter(a=>roster.some(s=>s.id.length>a.idDigits));
+  const rows=(added?[{name:added.name,from:null,to:added.to}]:[]).concat(moves.map(m=>({name:m.name,from:m.from,to:m.to})));
+  const long=DB.assignments.filter(a=>roster.some(s=>String(s.id).length>a.idDigits));
   showModal(`<div style="font-size:15px;margin-bottom:8px"><b>${title}</b></div>
-  <div class="tw" style="max-height:40vh"><table><thead><tr><th>Student</th><th>Old number</th><th>New number</th></tr></thead><tbody>${changes.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.from?esc(c.from):'<span class="pill info">new</span>'}</td><td><b>${esc(c.to)}</b></td></tr>`).join('')}</tbody></table></div>
+  <div class="tw" style="max-height:40vh"><table><thead><tr><th>Student</th><th>Old number</th><th>New number</th></tr></thead><tbody>${rows.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.from?esc(c.from):'<span class="pill info">new</span>'}</td><td>${c.to==null?'<span class="pill bad">removed</span>':`<b>${esc(c.to)}</b>`}</td></tr>`).join('')}</tbody></table></div>
   <ul class="small" style="padding-left:18px">${scores?`<li><b>${scores} saved score(s)</b> will move with their students.</li>`:''}
-  ${changes.some(c=>c.from)&&DB.assignments.length?'<li><b>Sheets already printed show the old numbers.</b> Print new ones for anything not graded yet. If you scan an old sheet, it will be held for you to check.</li>':''}
+  ${rows.some(c=>c.from)&&DB.assignments.length?'<li><b>Sheets already printed show the old numbers.</b> Print new ones for anything not graded yet. If you scan an old sheet, it will be held for you to check.</li>':''}
   ${long.length?`<li style="color:var(--bad)">A new number is too long for ${esc(long.map(a=>a.name).join(', '))}. Edit the ID digits before printing.</li>`:''}</ul>
   <div class="row" style="justify-content:flex-end"><button class="b" id="cr0">Cancel</button><button class="b p" id="cr1">${esc(okLabel)}</button></div>`,'sm');
   $('#cr0').onclick=closeModal;
-  $('#cr1').onclick=()=>{closeModal();if(changeRoster(roster,map)){render();toast('Roster updated')}};
+  $('#cr1').onclick=()=>{closeModal();if(changeRoster(roster,moves)){render();toast('Roster updated')}};
 }
-/* a new student takes a number; whoever had it, and everyone numbered right after, moves down one */
-function planInsert(name,period,beforeId){
-  const L=periodList(period);let at;
-  if(beforeId==='az'){const t=L.find(s=>nameKey(s.name).localeCompare(nameKey(name))>0);beforeId=t?t.id:'end'}
-  if(beforeId==='end')at=L.length?+L[L.length-1].id+1:DB.roster.reduce((m,s)=>Math.max(m,+s.id),0)+1;
-  else at=+beforeId;
-  const used=new Set(DB.roster.map(s=>s.id)),map={};
-  for(let n=at;used.has(String(n));n++)map[String(n)]=String(n+1);
-  const roster=DB.roster.map(s=>map[s.id]?Object.assign({},s,{id:map[s.id]}):s).concat({id:String(at),name,period:period||null});
-  const changes=[{name,from:null,to:String(at)}].concat(DB.roster.filter(s=>map[s.id]).sort((x,y)=>x.id-y.id).map(s=>({name:s.name,from:s.id,to:map[s.id]})));
-  return{roster,map,changes};
+/* a new student's spot: before the chosen student, alphabetically, or at the end */
+function insertPos(name,period,where){
+  const L=periodList(period);
+  if(where==='end')return L.length+1;
+  if(where==='az'){const i=L.findIndex(s=>nameKey(s.name).localeCompare(nameKey(name))>0);return i<0?L.length+1:i+1}
+  const i=L.findIndex(s=>String(s.id)===String(where));return i<0?L.length+1:i+1;
 }
-function insertDialog(beforeId){
-  const t=beforeId?DB.roster.find(s=>s.id===beforeId):null;
+function insertDialog(beforeKey){
+  const t=beforeKey?studentByKey(beforeKey):null;
   const period=t?t.period:(rPer!==null?rPer:(DB.roster[0]&&DB.roster[0].period)||'');
   showModal(`<div style="font-size:15px;margin-bottom:10px"><b>New student</b></div>
   <label class="f">Name<input id="ni_name" maxlength="60" placeholder="Jordan Adams"></label>
   <label class="f" style="margin-top:8px">Class period<input id="ni_per" list="classlist" maxlength="16" placeholder="e.g. 1A" value="${esc(period||'')}">${classDatalist()}</label>
   <label class="f" style="margin-top:8px">Where do they go?<select id="ni_pos"></select></label>
-  <p class="tiny mut">The new student takes that spot's number, and the students after it move down one.</p>
+  <p class="tiny mut">Everyone after them in the period moves down one number automatically.</p>
   <div id="ni_msg" class="small" style="color:var(--bad)"></div>
   <div class="row" style="justify-content:flex-end"><button class="b" id="ni0">Cancel</button><button class="b p" id="ni1">Next</button></div>`,'sm');
   const fill=sel=>{$('#ni_pos').innerHTML=`<option value="az">Alphabetically by last name</option>${periodList(classPer($('#ni_per').value)).map(s=>`<option value="${esc(s.id)}">Above ${esc(s.name)} (number ${esc(s.id)})</option>`).join('')}<option value="end">At the end</option>`;if(sel)$('#ni_pos').value=sel};
-  fill(beforeId);$('#ni_per').oninput=()=>fill();$('#ni_name').focus();
+  fill(t?String(t.id):undefined);$('#ni_per').oninput=()=>fill();$('#ni_name').focus();
   $('#ni0').onclick=closeModal;
   const next=()=>{const name=$('#ni_name').value.trim();if(!name){$('#ni_msg').textContent='Type the student\'s name.';return}
     if(!$('#ni_per').value.trim()){$('#ni_msg').textContent='Type the class period.';return}
-    const per=classPer($('#ni_per').value),p=planInsert(name,per,$('#ni_pos').value);
-    confirmRoster(`Add ${esc(name)}?`,p.changes,p.roster,p.map,'Add student')};
+    const per=classPer($('#ni_per').value),pos=insertPos(name,per,$('#ni_pos').value);
+    const{roster,moves}=layoutRoster(null,{name,period:per,pos});
+    confirmRoster(`Add ${esc(name)}?`,moves,roster,'Add student',{name,to:String(pos)})};
   $('#ni1').onclick=next;$('#ni_name').onkeydown=e=>{if(e.key==='Enter')next()};
 }
-function editDialog(sid){
-  const s=DB.roster.find(x=>x.id===sid);if(!s)return;
+function editDialog(key){
+  const s=studentByKey(key);if(!s)return;
   showModal(`<div style="font-size:15px;margin-bottom:10px"><b>Edit student</b></div>
   <label class="f">Name<input id="ed_name" maxlength="60" value="${esc(s.name)}"></label>
-  <label class="f" style="margin-top:8px">ID number<input id="ed_id" inputmode="numeric" maxlength="10" value="${esc(s.id)}"></label>
+  <label class="f" style="margin-top:8px">Number in the period<input id="ed_id" inputmode="numeric" maxlength="10" value="${esc(s.id)}"></label>
   <label class="f" style="margin-top:8px">Class period<input id="ed_per" list="classlist" maxlength="16" placeholder="e.g. 1A" value="${esc(s.period||'')}">${classDatalist()}</label>
+  <p class="tiny mut">Typing a new number moves them to that spot. Everyone else in the period renumbers automatically.</p>
   <div id="ed_msg" class="small" style="color:var(--bad);margin-top:6px"></div>
   <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="b" id="ed0">Cancel</button><button class="b p" id="ed1">Save</button></div>`,'sm');
   $('#ed0').onclick=closeModal;
-  $('#ed1').onclick=()=>{const name=$('#ed_name').value.trim(),raw=$('#ed_id').value.trim(),id=normId(raw),msg=$('#ed_msg');
+  $('#ed1').onclick=()=>{const name=$('#ed_name').value.trim(),raw=$('#ed_id').value.trim(),msg=$('#ed_msg');
     if(!name){msg.textContent='Type the student\'s name.';return}
-    if(!/^\d{1,10}$/.test(raw)){msg.textContent='The ID must be 1 to 10 digits.';return}
-    if(!$('#ed_per').value.trim()){msg.textContent='Type the class period.';return}
+    if(!/^\d{1,10}$/.test(raw)){msg.textContent='The number must be 1 or more digits.';return}
     const per=classPer($('#ed_per').value);
-    const other=DB.roster.find(x=>x!==s&&x.id===id&&String(x.period||'')===String(per||''));
-    if(other){msg.textContent=`Number ${id} is already used by ${other.name} in ${per?'Period '+per:'this period'}. Pick another number, or use the arrows or "+ Above" to shift students.`;return}
-    const roster=DB.roster.map(x=>x===s?{id,name,period:per}:x),map=id!==s.id?{[s.id]:id}:{};
-    if(id!==s.id){confirmRoster(`Change ${esc(name)}'s number?`,[{name,from:s.id,to:id}],roster,map,'Save');return}
-    closeModal();if(changeRoster(roster,map)){render();toast('Saved')}};
+    if(!per){msg.textContent='Type the class period.';return}
+    const others=periodList(per).filter(x=>x!==s),pos=+raw;
+    if(pos<1||pos>others.length+1){msg.textContent=`Period ${per} has ${others.length} other student(s), so the number must be from 1 to ${others.length+1}.`;return}
+    const{roster,moves}=layoutRoster(s,{name,period:per,pos,from:s});
+    if(!moves.length){closeModal();if(changeRoster(roster,moves)){render();toast('Saved')}return}
+    confirmRoster(`Save ${esc(name)}?`,moves,roster,'Save')};
 }
 
 /* ------------------------------- HELP ------------------------------- */
@@ -1456,14 +1493,17 @@ document.addEventListener('click',async e=>{
     case'csv':exportCSV(a);break;
     case'xlsx':exportXLSX(a);break;
     case'radd':addRoster($('#rtext').value);break;
-    case'rfix':{const p=classPer($('#rfixper').value);if(!p){toast('Type the class period first.',true);break}if(changeRoster(DB.roster.map(s=>s.period?s:Object.assign({},s,{period:p})),{})){render();toast('Moved into Period '+p)}break}
+    case'rfix':{const p=classPer($('#rfixper').value);if(!p){toast('Type the class period first.',true);break}
+      const L=periodList(p),start=Math.max(0,...L.map(s=>+s.id)),movers=DB.roster.filter(s=>!s.period).sort((x,y)=>(+x.id)-(+y.id));
+      const moves=[],next=new Map();movers.forEach((s,i)=>{const to=String(start+i+1);next.set(s,Object.assign({},s,{id:to,period:p}));moves.push({from:String(s.id),period:'',to,toPeriod:p,name:s.name})});
+      if(changeRoster(DB.roster.map(s=>next.get(s)||s),moves)){render();toast('Moved into Period '+p)}break}
     case'rclear':if(await ask('Remove all students from the roster? (Saved grades are kept.)','Clear',true)){commitRoster([]);saveDB();render()}break;
-    case'rdel':commitRoster(DB.roster.filter(s=>normId(s.id)!==normId(t.dataset.sid)));saveDB();render();break;
+    case'rdel':{const s=studentByKey(t.dataset.key);if(!s)break;const{roster,moves}=layoutRoster(s,null,null);confirmRoster(`Remove ${esc(s.name)}?`,moves,roster,'Remove');break}
     case'backup':doBackup();break;
     case'syncnow':syncNow();break;
-    case'rup':case'rdown':{const s=DB.roster.find(x=>x.id===t.dataset.sid);if(s)moveStudent(s.id,periodList(s.period).indexOf(s)+(act==='rup'?-1:1));break}
-    case'rins':insertDialog(t.dataset.sid);break;
-    case'redit':editDialog(t.dataset.sid);break;
+    case'rup':case'rdown':{const s=studentByKey(t.dataset.key);if(s)moveStudent(rkey(s),periodList(s.period).indexOf(s)+(act==='rup'?-1:1));break}
+    case'rins':insertDialog(t.dataset.key);break;
+    case'redit':editDialog(t.dataset.key);break;
     case'rsort':sortPeriod(t.dataset.p);break;
     case'rvmoved':{RV.id=RV.q.moved.now.padStart(RV.a.idDigits,'0');RV.idConfirmed=true;RV.ack={};const el=$('#rvid');el.value=RV.id;const st=rosterById().get(RV.q.moved.now);if(st&&st.period&&$('#rvper')){RV.period=st.period;$('#rvper').value=st.period}updateReview();break}
     case'signout':signOut();break;
