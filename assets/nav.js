@@ -134,6 +134,7 @@ const EXTRA_GAMES = [
 // on every page. To add one: add one object here.
 const TEACHER_TOOLS = [
   { id: "class-data", name: "Class Data", url: NAV_ROOT + "data-powerpoint.html", description: "Unit blueprints, test data and team links. Opens with the teacher PIN." },
+  { id: "assessment-creator", group: "Test Resources", name: "Assessment Creator", url: NAV_ROOT + "tools/assessment-creator/index.html", description: "Build quizzes and tests with multiple choice, true or false, ordering, matching, sorting, picture hotspots, predict-the-output and alpha boxes. Print a student copy and an answer key." },
   { id: "rubric-scanner", group: "Test Resources", name: "Rubric Scanner", url: NAV_ROOT + "tools/rubric-scanner/index.html", description: "Print bubble-sheet rubrics, grade by hand, then photograph or scan the stack to get scores and class analytics. Everything stays in your browser." },
   { id: "google-converter", group: "Converters", name: "Google Doc Converter", url: NAV_ROOT + "tools/google-converter/index.html", description: "Turn a Google Docs, Sheets, Slides or Drive link into a student view, forced copy, slideshow or PDF link." },
   { id: "dok-analyzer", group: "Test Resources", name: "DOK Test Analyzer", url: NAV_ROOT + "tools/dok/index.html", description: "Upload a test (PDF, Word, CSV or text) or paste a Google Doc link to see each question's Depth of Knowledge level, why, and the DOK percentages for the whole test. Your file stays on your computer." },
