@@ -209,6 +209,14 @@ tbody tr:hover td{background:#fafbfe}
 .rstats b{color:var(--ink)}
 .rcard-actions{margin-top:auto;padding-top:6px;border-top:1px solid var(--line);gap:8px}
 .welcome{max-width:760px}
+/* rubric builder rows: roomier cards */
+.crit{display:grid;grid-template-columns:36px 1fr auto;gap:16px;align-items:start;padding:18px;margin-bottom:12px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px rgba(20,33,61,.06)}
+.crit .num{width:34px;height:34px;border-radius:50%;background:#e8f0fe;color:#2a4a7f;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.crit input[data-bind=crit]{font-size:15px;padding:10px 12px}
+.crit details{margin-top:10px}.crit details summary{padding:2px 0}
+.crit .ptsrow{gap:10px;margin-top:10px}
+.crit > .row{flex-direction:column;align-items:stretch;gap:6px!important}
+.crit > .row .b{min-width:40px}
 </style>
 </head>
 <body>
@@ -415,14 +423,16 @@ const G={W:8.5,H:11,MK:0.42,SPLIT:5.0,
   RUB:{y0:5.55,dy:0.42,r:0.13,x0:4.55,dx:0.8,maxRows:10,maxLevels:5}};
 const idPos=(c,d)=>[G.ID.x0+c*G.ID.dx,G.ID.y0+d*G.ID.dy];
 const perPos=p=>[G.PER.x,G.PER.y0+(p-1)*G.PER.dy];
-const rubPos=(i,j)=>[G.RUB.x0+j*G.RUB.dx,G.RUB.y0+i*G.RUB.dy];
+/* rubric sheets: rgv 2 = up to 8 score columns (new rubrics, and any rubric saved with 6+ levels). Older rubrics keep the original grid so printed sheets still scan. */
+const rubGeom=a=>a&&a.rgv===2?{x0:3.9,dx:0.5,lw:0.5,fs:6.5,cw:2.6}:{x0:G.RUB.x0,dx:G.RUB.dx,lw:0.76,fs:7,cw:3.25};
+const rubPos=(i,j,a)=>{const g=rubGeom(a);return[g.x0+j*g.dx,G.RUB.y0+i*G.RUB.dy]};
 /* test sheets: up to 75 questions in 1-3 columns of up to 25 rows */
 const TG={y0:5.55,dy:0.19,r:0.082,x0:1.05,colW:2.3,bx:0.55,dx:0.32,perCol:25,max:75};
 /* newer tests fit up to 10 bubbles (A to J) per row. Older tests keep TG so their printed sheets still read. */
 const TG2={y0:5.55,dy:0.19,r:0.082,x0:0.55,colW:2.55,bx:0.85,dx:0.2,perCol:25,max:75};
 const tg=a=>isTest(a)&&a.tgv===2?TG2:TG;
 const testPer=a=>Math.ceil(a.criteria.length/Math.max(1,Math.ceil(a.criteria.length/TG.perCol)));
-function bpos(a,i,j){if(!isTest(a))return rubPos(i,j);const T=tg(a),per=testPer(a),c=Math.floor(i/per),r=i%per;return[T.x0+c*T.colW+T.bx+j*T.dx,T.y0+r*T.dy]}
+function bpos(a,i,j){if(!isTest(a))return rubPos(i,j,a);const T=tg(a),per=testPer(a),c=Math.floor(i/per),r=i%per;return[T.x0+c*T.colW+T.bx+j*T.dx,T.y0+r*T.dy]}
 const brad=a=>isTest(a)?tg(a).r:G.RUB.r;
 function codeBits(code){const b=[1,1,0];for(let k=9;k>=0;k--)b.push((code>>k)&1);const cs=(code*5+3)&7;b.push((cs>>2)&1,(cs>>1)&1,cs&1);return b}
 function bitsToCode(b){if(b[0]!==1||b[1]!==1||b[2]!==0)return -1;let c=0;for(let k=3;k<13;k++)c=c*2+b[k];const cs=b[13]*4+b[14]*2+b[15];if(c<1||((c*5+3)&7)!==cs)return -1;return c}
@@ -496,14 +506,14 @@ function drawSheet(d,a,opt){
   if(isTest(a)){drawTestGrid(d,a);return}
   // rubric grid
   d.text('CRITERIA',1.05,5.3,{size:8,bold:true});
-  for(let j=0;j<a.levels.length;j++){const[x]=rubPos(0,j);const L=wrap(d,a.levels[j].label||('Level '+(j+1)),7,true,0.76,2);
-    L.forEach((ln,k)=>d.text(ln,x,5.3-(L.length-1-k)*0.1,{size:7,bold:true,align:'center'}))}
+  const g=rubGeom(a);for(let j=0;j<a.levels.length;j++){const[x]=rubPos(0,j,a);const L=wrap(d,a.levels[j].label||('Level '+(j+1)),g.fs,true,g.lw,2);
+    L.forEach((ln,k)=>d.text(ln,x,5.3-(L.length-1-k)*0.1,{size:g.fs,bold:true,align:'center'}))}
   for(let i=0;i<a.criteria.length;i++){
-    const[,y]=rubPos(i,0);
+    const[,y]=rubPos(i,0,a);
     d.line(1.0,y+0.21,7.95,y+0.21,{stroke:0.82,lw:0.5});
-    const L=wrap(d,critLabel(a,i),9,true,3.25,2);
+    const L=wrap(d,critLabel(a,i),9,true,rubGeom(a).cw,2);
     if(L.length===1)d.text(L[0],1.05,y+0.035,{size:9,bold:true});else{d.text(L[0],1.05,y-0.035,{size:9,bold:true});d.text(L[1],1.05,y+0.105,{size:9,bold:true})}
-    for(let j=0;j<a.levels.length;j++){const[x]=rubPos(i,j);
+    for(let j=0;j<a.levels.length;j++){const[x]=rubPos(i,j,a);
       if(!hasLevel(a,i,j)){d.text('no partial',x,y+0.03,{size:6.5,color:0.6,align:'center'});continue}
       d.circle(x,y,G.RUB.r,{stroke:0.3,lw:0.9});d.text(String(pts(a,i,j)),x,y+0.035,{size:7.5,color:0.6,align:'center'})}
   }
@@ -673,7 +683,7 @@ function classify(adj){
 }
 /** Read every bubble for assignment a */
 function readSheet(L,a){
-  const rows=a.criteria.map((_,i)=>isTest(a)?Array.from({length:nOpts(a,i)},(_,j)=>bubbleFill(L,...bpos(a,i,j),brad(a))):a.levels.map((_,j)=>hasLevel(a,i,j)?bubbleFill(L,...rubPos(i,j),G.RUB.r):0));
+  const rows=a.criteria.map((_,i)=>isTest(a)?Array.from({length:nOpts(a,i)},(_,j)=>bubbleFill(L,...bpos(a,i,j),brad(a))):a.levels.map((_,j)=>hasLevel(a,i,j)?bubbleFill(L,...rubPos(i,j,a),G.RUB.r):0));
   const idc=[];for(let c=0;c<a.idDigits;c++){const col=[];for(let d=0;d<10;d++)col.push(bubbleFill(L,...idPos(c,d),G.ID.r));idc.push(col)}
   const per=a.usePeriod?[1,2,3,4,5,6,7,8].map(p=>bubbleFill(L,...perPos(p),G.PER.r)):null;
   const all=rows.flat().concat(idc.flat(),per||[]).filter(v=>v===v).sort((x,y)=>x-y);
@@ -814,9 +824,9 @@ function homeHTML(){
 }
 
 /* ----------------------------- BUILDER ----------------------------- */
-function blankRubric(){return{id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),code:newCode(),name:'',course:'',teacher:DB.settings.teacher||'',
+function blankRubric(){return{rgv:2,id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),code:newCode(),name:'',course:'',teacher:DB.settings.teacher||'',
   levels:[{label:'Exemplary',points:4},{label:'Proficient',points:3},{label:'Developing',points:2},{label:'Beginning',points:1}],
-  criteria:[{name:''},{name:''},{name:''}],idDigits:6,usePeriod:false,results:{},created:Date.now()}}
+  criteria:[{name:''},{name:''},{name:''}],idDigits:2,usePeriod:false,results:{},created:Date.now()}}
 function locked(a){return Object.keys((getA(a.id)||{}).results||{}).length>0}
 function blankTest(){return Object.assign(blankRubric(),{kind:'test',tgv:2,levels:CHOICES.split('').map(l=>({label:l,points:0})),criteria:[]})}
 const testName=(c,i)=>'Q'+(i+1)+(c.topic&&c.topic.trim()?' '+c.topic.trim():'');
@@ -940,6 +950,7 @@ async function pdfCleanup(id,keepKey){const db=await pdfDB();return new Promise(
 function builderHTML(){
   const a=builder,lk=locked(a);
   if(isTest(a))return testBuilderHTML();
+  if(!lk)a.idDigits=2;
   const lv=a.levels.map((l,j)=>`<div class="row" style="margin-bottom:6px"><span class="mut small" style="width:52px">Col ${j+1}</span>
     <input value="${esc(l.label)}" placeholder="Label" data-bind="level" data-j="${j}" data-k="label" maxlength="24" style="flex:1;min-width:120px">
     <input type="number" step="0.5" value="${esc(l.points)}" data-bind="level" data-j="${j}" data-k="points" style="width:80px" title="Points"><span class="small mut">pts</span></div>`).join('');
@@ -966,7 +977,7 @@ function builderHTML(){
     <p class="tiny mut" style="margin:8px 0 0">With full / partial / no credit you type the points for each row once. Partial credit defaults to half, and you can change it. A row that does not allow partial credit prints only the Full and No credit bubbles.</p></div>`;
   const levelsCard=isFpz(a)?`<div class="card"><h2>Column names</h2><div class="row">${a.levels.map((l,j)=>`<label class="f" style="flex:1;min-width:110px">${['Full','Partial','None'][j]}<input value="${esc(l.label)}" data-bind="level" data-j="${j}" data-k="label" maxlength="24"></label>`).join('')}</div></div>`
     :`<div class="card"><h2>Score levels (columns, left → right)</h2>
-    <div class="row" style="margin-bottom:8px"><span class="small mut">Number of levels</span><select data-bind="nlevels" ${lk?'disabled':''}>${[2,3,4,5].map(n=>`<option ${n===a.levels.length?'selected':''}>${n}</option>`).join('')}</select></div>${lv}</div>`;
+    <div class="row" style="margin-bottom:8px"><span class="small mut">Number of levels</span><select data-bind="nlevels" ${lk?'disabled':''}>${[2,3,4,5,6,7,8].map(n=>`<option ${n===a.levels.length?'selected':''}>${n}</option>`).join('')}</select></div>${lv}</div>`;
   return`<h1>${getA(a.id)?'Edit rubric':'New rubric'}</h1>
   ${lk?`<div class="banner warn">This rubric already has scored sheets, so its <b>layout is locked</b> (number of rows, columns, ID digits, period). You can still rename things and change points. Totals update automatically. To change the layout, use <b>Duplicate</b> on the Rubrics page.</div>`:''}
   <div class="grid2"><div>
@@ -975,9 +986,9 @@ function builderHTML(){
     <label class="f" style="flex:1;min-width:140px">Course<input value="${esc(a.course)}" data-bind="course" maxlength="40" placeholder="e.g. IST"></label>
     <label class="f" style="flex:1;min-width:140px">Teacher<input value="${esc(a.teacher)}" data-bind="teacher" maxlength="40"></label></div>
     <div class="row" style="margin-top:10px;align-items:stretch">
-    <label class="f">Student ID digits<select data-bind="idDigits" ${lk?'disabled':''}>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option ${n===a.idDigits?'selected':''}>${n}</option>`).join('')}</select></label></div>
+    <label class="f">Student ID digits (automatic)<input value="${a.idDigits}" disabled style="width:90px"></label></div>
     <label class="f" style="margin-top:10px">Grading note (printed small under the title, optional)<input value="${esc(a.note||'')}" data-bind="note" maxlength="220" placeholder="e.g. Safety-critical skills are graded correct or incorrect."></label>
-    <p class="tiny mut" style="margin:8px 0 0">Tip: use the same ID numbers that are in your Roster (school ID or roster number). Pick enough digits for the longest ID. Shorter IDs get leading zeros.</p></div>
+    <p class="tiny mut" style="margin:8px 0 0">Tip: use the same ID numbers that are in your Roster (school ID or roster number). Student IDs print as 2 digits. Shorter IDs get a leading zero.</p></div>
   ${styleCard}${levelsCard}
   <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Criteria (rows)</h2><span class="small mut">${a.criteria.length} / ${G.RUB.maxRows}</span></div>${cr}
     <button class="b sm" style="margin-top:10px" data-act="cadd" ${lk||a.criteria.length>=G.RUB.maxRows?'disabled':''}>+ Add criterion</button></div>
@@ -1009,7 +1020,7 @@ function onBind(el){
   else if(k==='cpartpts'){const c=a.criteria[+el.dataset.i];if(el.value==='')delete c.partialPts;else c.partialPts=+el.value}
   else if(k==='idDigits')a.idDigits=+el.value;
   else if(k==='usePeriod')a.usePeriod=el.value==='1';
-  else if(k==='nlevels'){const n=+el.value;while(a.levels.length<n)a.levels.push({label:'Level '+(a.levels.length+1),points:Math.max(0,(+a.levels[a.levels.length-1].points||1)-1)});a.levels.length=n;a.criteria.forEach(c=>{if(c.points)c.points.length=n});render();return}
+  else if(k==='nlevels'){const n=+el.value;if(n>5)a.rgv=2;while(a.levels.length<n)a.levels.push({label:'Level '+(a.levels.length+1),points:Math.max(0,(+a.levels[a.levels.length-1].points||1)-1)});a.levels.length=n;a.criteria.forEach(c=>{if(c.points)c.points.length=n});render();return}
   else if(k==='level'){const j=+el.dataset.j;a.levels[j][el.dataset.k]=el.dataset.k==='points'?(el.value===''?0:+el.value):el.value}
   else if(k==='crit')a.criteria[+el.dataset.i].name=el.value;
   else if(k==='cpts'){const c=a.criteria[+el.dataset.i];c.points=c.points||[];c.points[+el.dataset.j]=el.value===''?null:+el.value;if(c.points.every(v=>v==null))delete c.points}
