@@ -261,15 +261,17 @@ tbody tr:hover td{background:#fafbfe}
 .cchip.on .cn{background:rgba(255,255,255,.22);color:#fff}
 .cchip.cnew{border-style:dashed;color:#2a4a7f}
 
-/* home: your rubrics on the left, a current-rubric card on the right; the builder opens in a popup */
-.home-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+/* home: rubric form on the left, a sheet preview button on the right, saved rubrics below */
+.home-grid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px;align-items:start;margin-bottom:22px}
 .home-main{min-width:0}
-.create-panel{min-width:0}
+.side-col{min-width:0}
 .cur-card{padding:16px}
 .cur-card h2{margin:0 0 6px;font-size:18px}
 .cur-card .b{width:100%}
-#modal .bhead .crumb,#modal .bhead>button,#modal [data-act="bback"]{display:none}
-#modal .bfoot{position:static}
+.home-form .grid2{grid-template-columns:minmax(0,1fr)}
+.home-form .bhead .crumb,.home-form .bhead>button,.home-form [data-act="bback"]{display:none}
+.home-form .bfoot{position:static}
+.saved-title{margin:6px 0 10px}
 @media(max-width:900px){.home-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -859,6 +861,7 @@ function storageBanner(){
 function homeHTML(){
   /* this program creates and scores rubrics only. Tests saved before are kept but not listed. */
   const rubs=DB.assignments.filter(a=>!isTest(a)).sort((a,b)=>(b.created||0)-(a.created||0));
+  if(!builder||isTest(builder)||getA(builder.id))builder=blankRubric();
   const card=a=>{const res=Object.values(a.results||{});const avg=res.length?r1(res.reduce((s,r)=>s+pctOf(a,r),0)/res.length):null;
     return`<div class="acard rcard"><div class="rcard-top"><h3>${esc(a.name||'Untitled')}</h3><span class="pill info">#${a.code}</span></div>
       <div class="small mut">${esc(a.course||'')}${a.course&&a.teacher?' · ':''}${esc(a.teacher||'')}</div>
@@ -868,18 +871,17 @@ function homeHTML(){
       <button class="b sm" data-act="dup" data-id="${a.id}">Duplicate</button>
       <button class="b sm d" data-act="del" data-id="${a.id}">Delete</button></div></div>`};
   const importBtn=`<label class="b sm">Import rubric<input type="file" accept=".json,application/json" class="hide" data-chg="importRubric"></label>`;
-  const hero=`<section class="hero"><div><h1>Your rubrics</h1><p>Print score sheets, grade by hand, then take photos or scan the stack to get scores and class analytics.</p></div></section>`;
-  if(!builder||isTest(builder)||getA(builder.id))builder=blankRubric();
-  const shown=builder;
-  const create=`<aside class="create-panel"><div class="card cur-card"><h2>Current rubric</h2>
-    <p class="small mut">${esc(shown.name||'Not named yet')} · ${shown.criteria.length} ${shown.criteria.length===1?'criterion':'criteria'} · ${maxTotal(shown)} pts</p>
-    <button class="b p" data-act="viewCur">View current rubric</button>
-    <p class="tiny mut" style="margin:10px 0 0">Opens the rubric builder in a popup. Save from there, and it goes to your rubric list.</p></div></aside>`;
+  const hero=`<section class="hero"><div><h1>Your rubrics</h1><p>Build a rubric below, then print score sheets and scan the graded stack to get scores and class analytics.</p></div></section>`;
+  const sheetCard=`<aside class="side-col"><div class="card cur-card"><h2>Sheet preview</h2>
+    <p class="small mut">Sheet code #${builder.code} · ${maxTotal(builder)} pts</p>
+    <button class="b p" data-act="viewSheet">View sheet preview</button>
+    <p class="tiny mut" style="margin:10px 0 0">Opens the printed sheet as it is being built.</p></div></aside>`;
+  const form=`<div class="home-form">${builderHTML(false)}</div>`;
   const tools=`<div class="tools-bar">${importBtn}${rubs.length?'<button class="b sm" data-act="exportAll">Export all grades (Excel)</button>':''}<span class="small mut count">${rubs.length} rubric${rubs.length===1?'':'s'}</span></div>`;
-  const list=rubs.length
-    ? `${tools}<div class="alist">${rubs.map(card).join('')}</div>`
-    : `<div class="card welcome"><p class="small mut" style="margin:0">No rubrics yet. Build your first one in the panel on the right. Once you have a rubric, you can print its score sheets, grade by hand, then take photos or scan the stack. The app reads every bubble <b>on this device</b>. Photos are never uploaded, and it's free.</p></div>`;
-  return storageBanner()+hero+`<div class="home-grid"><div class="home-main">${list}</div>${create}</div>`;
+  const saved=rubs.length
+    ? `<h2 class="saved-title">Saved rubrics</h2>${tools}<div class="alist">${rubs.map(card).join('')}</div>`
+    : `<div class="card welcome"><p class="small mut" style="margin:0">No rubrics yet. Build your first one in the form above. Once you have a rubric, you can print its score sheets, grade by hand, then take photos or scan the stack. The app reads every bubble <b>on this device</b>. Photos are never uploaded, and it's free.</p></div>`;
+  return storageBanner()+hero+`<div class="home-grid"><div class="home-main">${form}</div>${sheetCard}</div>`+saved;
 }
 
 /* ----------------------------- BUILDER ----------------------------- */
@@ -1006,8 +1008,8 @@ async function pdfGet(key){const db=await pdfDB();return new Promise((res,rej)=>
 async function pdfCleanup(id,keepKey){const db=await pdfDB();return new Promise((res,rej)=>{const t=db.transaction('pdf','readwrite');const s=t.objectStore('pdf');const q=s.getAllKeys();
   q.onsuccess=()=>{for(const k of q.result)if(String(k).startsWith('pdf-'+id+'-')&&k!==keepKey)s.delete(k)};t.oncomplete=()=>{db.close();res()};t.onerror=()=>rej(t.error)})}
 
-function curModalHTML(){return `<div class="row" style="justify-content:flex-end;margin-bottom:6px"><button class="b sm" data-act="closeCur">Close</button></div>${builderHTML()}`}
-function builderHTML(){
+function curModalHTML(){return `<div class="row" style="justify-content:flex-end;margin-bottom:6px"><button class="b sm" data-act="closeCur">Close</button></div><div class="card"><h2>Sheet preview</h2><canvas id="bprev" class="preview"></canvas><p class="small mut">Max score: <b>${maxTotal(builder)}</b> pts · Sheet code #${builder.code}</p></div>`}
+function builderHTML(withPreview){const showPrev=withPreview!==false;
   const a=builder,lk=locked(a);
   if(isTest(a))return testBuilderHTML();
   if(!lk)a.idDigits=2;
@@ -1038,7 +1040,7 @@ function builderHTML(){
   const levelsCard=isFpz(a)?`<div class="card"><h2>Column names</h2><div class="row">${a.levels.map((l,j)=>`<label class="f" style="flex:1;min-width:110px">${['Full','Partial','None'][j]}<input value="${esc(l.label)}" data-bind="level" data-j="${j}" data-k="label" maxlength="24"></label>`).join('')}</div></div>`
     :`<div class="card"><h2>Score levels (columns, left → right)</h2>
     <div class="row" style="margin-bottom:8px"><span class="small mut">Number of levels</span><select data-bind="nlevels" ${lk?'disabled':''}>${[2,3,4,5,6,7,8].map(n=>`<option ${n===a.levels.length?'selected':''}>${n}</option>`).join('')}</select></div>${lv}</div>`;
-  return`<div class="bhead"><button class="b sm" data-act="bback" style="margin-bottom:12px">← Back to rubrics</button><div class="crumb">Rubrics / ${getA(a.id)?'Edit':'New'}</div><h1>${getA(a.id)?'Edit rubric':'New rubric'}</h1><p class="bsub">Set up the criteria and score levels, then save. The sheet preview on the right updates as you type.</p></div>
+  return`<div class="bhead"><button class="b sm" data-act="bback" style="margin-bottom:12px">← Back to rubrics</button><div class="crumb">Rubrics / ${getA(a.id)?'Edit':'New'}</div><h1>${getA(a.id)?'Edit rubric':'New rubric'}</h1><p class="bsub">Set up the criteria and score levels, then save. Press View sheet preview to see the printed sheet.</p></div>
   ${lk?`<div class="banner warn">This rubric already has scored sheets, so its <b>layout is locked</b> (number of rows, columns, ID digits, period). You can still rename things and change points. Totals update automatically. To change the layout, use <b>Duplicate</b> on the Rubrics page.</div>`:''}
   <div class="grid2"><div>
   <div class="card"><h2>Basics</h2><div class="row" style="align-items:stretch">
@@ -1053,8 +1055,8 @@ function builderHTML(){
   <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Criteria (rows)</h2><span class="small mut">${a.criteria.length} / ${G.RUB.maxRows}</span></div>${cr}
     <button class="b sm" style="margin-top:10px" data-act="cadd" ${lk||a.criteria.length>=G.RUB.maxRows?'disabled':''}>+ Add criterion</button></div>
   <div class="bfoot"><div class="row"><button class="b" data-act="bback">← Back</button><button class="b p" data-act="bsave">Save rubric</button></div><span id="bmsg" class="small" style="color:var(--bad)"></span></div>
-  </div><div><div class="card" style="position:sticky;top:70px"><h2>Sheet preview</h2><canvas id="bprev" class="preview"></canvas>
-  <p class="small mut">Max score: <b>${maxTotal(a)}</b> pts · Sheet code #${a.code}</p></div></div></div>`;
+  </div>${showPrev?'<div><div class="card" style="position:sticky;top:70px"><h2>Sheet preview</h2><canvas id="bprev" class="preview"></canvas>':'</div>'}
+  ${showPrev?`<p class="small mut">Max score: <b>${maxTotal(a)}</b> pts · Sheet code #${a.code}</p></div></div></div>`:''}`;
 }
 function drawBuilderPreview(){const cv=$('#bprev');if(!cv)return;drawSheetPreview(cv,builder,null)}
 function drawSheetPreview(cv,a,st){const ppi=80;cv.width=G.W*ppi;cv.height=G.H*ppi;const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);drawSheet(canvasDrawer(ctx,ppi),a,{student:st})}
@@ -1765,7 +1767,7 @@ document.addEventListener('click',async e=>{
     case'cdel':builder.criteria.splice(+t.dataset.i,1);render();break;
     case'cup':case'cdown':{if(locked(builder))break;const i=+t.dataset.i,j=act==='cup'?i-1:i+1;const c=builder.criteria;[c[i],c[j]]=[c[j],c[i]];render();break}
     case'bsave':saveBuilder();break;
-    case'viewCur':if(!builder)builder=blankRubric();showModal(curModalHTML());drawBuilderPreview();break;
+    case'viewSheet':if(!builder)builder=blankRubric();showModal(curModalHTML());drawBuilderPreview();break;
     case'closeCur':closeModal();break;
     case'bback':{const id=builder.id;if(!getA(id))pdfCleanup(id,null).catch(()=>{});builder=null;go('home');break}
     case'bcancel':{const id=builder.id,saved=getA(id);pdfCleanup(id,saved&&saved.testPdf?saved.testPdf.key:null).catch(()=>{});builder=null;saved?go('assign',{aid:id,tab:'print'}):go('home');break}
