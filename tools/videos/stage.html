@@ -101,6 +101,7 @@
   .ptext b { color: #fff; }
   kbd { font: 700 0.85em "JetBrains Mono", monospace; background: #232C42; border: 1px solid #3A4766; border-bottom-width: 3px; border-radius: 6px; padding: 2px 8px; color: #fff; }
   .line.hl { background: rgba(251, 191, 36, 0.14); border-left-color: #FBBF24; }
+  .mcursor { position: absolute; z-index: 7; pointer-events: none; filter: drop-shadow(0 3px 5px #0009); }
   .abox { position: absolute; z-index: 6; border: 3px solid #FBBF24; border-radius: 7px; box-shadow: 0 0 0 4px rgba(251,191,36,.18), 0 0 22px rgba(251,191,36,.45); pointer-events: none; }
   .achip { position: absolute; z-index: 6; display: flex; align-items: center; gap: 10px; background: #FBBF24; color: #0B0E14; font: 800 24px/1 Manrope, sans-serif; padding: 9px 16px 9px 8px; border-radius: 10px; box-shadow: 0 8px 26px rgba(0,0,0,.5); white-space: nowrap; pointer-events: none; }
   .achip svg { flex: none; }
@@ -389,12 +390,39 @@
   }
 
   var shownPreview = null, lastPreviewAt = -1;
+  /* :hover, :focus and :active cannot happen on a screen recording, so the preview swaps them for classes the stage can switch on */
+  function forcePseudo(css) { return css.replace(/:hover/g, '.__h').replace(/:focus/g, '.__f').replace(/:active/g, '.__a'); }
+  function composePage(code) {
+    if (clip.mode === 'css') {
+      var pg = clip.page || '', css = forcePseudo(code).replace(/<\/style/gi, '<\\/style');
+      return /<\/head>/i.test(pg) ? pg.replace(/<\/head>/i, '<style>' + css + '</style></head>') : '<style>' + css + '</style>' + pg;
+    }
+    var out = code;
+    if (clip.hiddenCss && /<link[^>]*href=["']style\.css["']/i.test(code) && /<link[^>]*rel=["']stylesheet["']/i.test(code)) out = out.replace(/<\/head>/i, '<style>' + forcePseudo(clip.hiddenCss) + '</style></head>');
+    return out.replace(/<style>([\s\S]*?)<\/style>/gi, function (m, css) { return '<style>' + forcePseudo(css) + '</style>'; });
+  }
+  var hvDoc = null, hvOn = false, hvSince = 0, hvMem = null;
+  function applyHv() {
+    var cfg = window.__hv; if (!cfg) return;
+    try {
+      var d = prev.contentDocument; if (!d || !d.body || d.readyState !== 'complete') return;
+      if (hvDoc !== d) { hvDoc = d; hvOn = false; hvSince = cfg.t - 1e6; }
+      if (cfg.on !== hvOn) {
+        [].forEach.call(d.querySelectorAll(cfg.sel), function (el) { el.classList[cfg.on ? 'add' : 'remove'](cfg.cls); });
+        hvOn = cfg.on; hvSince = cfg.since;
+      }
+      var an = d.getAnimations ? d.getAnimations() : [];
+      an.forEach(function (a) { try { a.pause(); a.currentTime = Math.max(0, cfg.t - hvSince); } catch (e) {} });
+    } catch (e) {}
+  }
   function setPreview(code, at) {
     if (code === shownPreview) return false;
     shownPreview = code;
     lastPreviewAt = at;
     var base = '<base href="' + location.origin + '/tools/videos/pics/">';
-    prev.srcdoc = /<head>/i.test(code) ? code.replace(/<head>/i, '<head>' + base) : base + code;
+    var full = composePage(code);
+    prev.srcdoc = /<head>/i.test(full) ? full.replace(/<head>/i, '<head>' + base) : base + full;
+    code = full;
     var tm = /<title>([^<]*)/i.exec(code), fv = /<link[^>]*rel=["']icon["'][^>]*href=["']([^"']+)["']/i.exec(code);
     by('tabt').textContent = tm ? tm[1] : clip.file;
     by('fav').style.backgroundImage = fv ? 'url(' + location.origin + '/tools/videos/pics/' + fv[1] + ')' : 'none';
@@ -445,6 +473,7 @@
     codeEl.style.paddingBottom = reserve + 'px';
     var rowEls = codeEl.children, ln = caretLine >= 0 ? caretLine : rowEls.length - 1;
     var need = 0;
+    codeEl.scrollTop = 0; /* measure from the top so the result never depends on where it was scrolled last frame */
     if (rowEls[ln]) { var cr = codeEl.getBoundingClientRect(), rr = rowEls[ln].getBoundingClientRect(); need = (rr.bottom - cr.top) + reserve - codeEl.clientHeight; }
     codeEl.scrollTop = Math.max(0, need);
 
@@ -468,6 +497,14 @@
     var pcode = (pIdx < 0 ? clip.base : codeAt[pIdx + 1]) + (clip.suffix ? '\n' + clip.suffix : '');
     var pat = pIdx < 0 ? 0 : events[pIdx].previewAt;
     var changed = setPreview(pcode, pat);
+    var hs = (idx >= 0 && t < outroAt) ? events[idx].step.hover : null;
+    if (hs) {
+      var h0 = events[idx].typedEnd + (hs.from != null ? hs.from : 600), h1 = h0 + (hs.dur || 3200);
+      hvMem = { sel: hs.sel, cls: '__' + (hs.state || 'h'), h1: h1, kind: hs.state || 'h' };
+      window.__hv = { sel: hs.sel, cls: hvMem.cls, on: t >= h0 && t < h1, since: t >= h1 ? h1 : h0, t: t, kind: hvMem.kind };
+    } else if (hvMem) window.__hv = { sel: hvMem.sel, cls: hvMem.cls, on: false, since: hvMem.h1, t: t, kind: hvMem.kind };
+    else window.__hv = null;
+    applyHv();
 
     view.className = 'pane view' + (pat && t - pat < 800 ? ' flash' : '');
 
@@ -527,6 +564,15 @@
           '<div class="achip" style="opacity:' + al2.toFixed(2) + ';left:' + chipX.toFixed(0) + 'px;top:' + chipY.toFixed(0) + 'px;' + (flip ? 'flex-direction:row;padding:9px 8px 9px 16px;' : '') + 'transform:translateX(' + ((1 - al2) * 16).toFixed(0) + 'px)"><svg width="40" height="26" viewBox="0 0 40 26" style="' + (flip ? 'transform:scaleX(-1);order:2' : '') + '"><path d="M2 13 L15 1 V8 H38 V18 H15 V25 Z" fill="#0B0E14"/></svg>' + pt.label + '</div>';
       });
     }
+    if (window.__hv && window.__hv.on && window.__hv.kind !== 'f') {
+      try {
+        var he = prev.contentDocument.querySelector(window.__hv.sel);
+        if (he) {
+          var hr = he.getBoundingClientRect(), fr2 = prev.getBoundingClientRect();
+          ah += '<svg class="mcursor" width="30" height="30" viewBox="0 0 24 24" style="left:' + (hr.left + fr2.left - mr.left + hr.width * 0.55).toFixed(0) + 'px;top:' + (hr.top + fr2.top - mr.top + hr.height * 0.55).toFixed(0) + 'px"><path d="M4 2 L4 19 L8.5 15 L11.5 22 L14 21 L11 14.2 L17 14 Z" fill="#fff" stroke="#0B0E14" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+        }
+      } catch (e) {}
+    }
     arEl.innerHTML = ah;
     var rcEl = by('recap');
     if (clip.recap && t >= outroAt) {
@@ -559,6 +605,7 @@
       }
       var imgs = d.images || [];
       for (var i = 0; i < imgs.length; i++) if (!imgs[i].complete) return false;
+      applyHv();
       return true;
     } catch (e) { return true; }
   };
