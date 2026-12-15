@@ -171,6 +171,26 @@ tbody tr:hover td{background:#fafbfe}
 .panel.rub .acard{border-left-color:#167a4b}
 .panel .acard:hover{box-shadow:0 6px 18px rgba(20,33,61,.12);transform:translateY(-1px)}
 .pempty{margin:auto 0;padding:34px 18px;text-align:center;color:var(--mut);font-size:14px;border:2px dashed #d3d9e4;border-radius:12px;background:#fbfcfe}
+
+/* test builder: steps, question types, answer key rows */
+.wsteps{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 18px}
+.wstep{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px 6px 6px;font:inherit;font-weight:600;font-size:14px;color:var(--mut);cursor:pointer}
+.wstep span{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#e9edf4;color:var(--mut);font-size:12px;font-weight:700}
+.wstep:hover{border-color:#aeb9cb;color:var(--ink)}
+.wstep.on{border-color:var(--acc);color:var(--acc);background:var(--acc2)}
+.wstep.on span{background:var(--acc);color:#fff}
+.wstep.done span{background:#167a4b;color:#fff}
+.wnav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.wfoot{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.qtype{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.qtype:last-child{border-bottom:0}
+.qtype h3{margin:0 0 3px;font-size:15px;display:flex;align-items:center;gap:8px}
+.qtype .tip{font-size:13px;color:var(--mut)}
+.qtype .ctl{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.qtype .ctl select{min-width:84px}
+.tqk{flex-wrap:wrap;min-width:0;display:flex;gap:4px}
+.tqtype{font-size:11px;white-space:nowrap}
+.tq{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -353,9 +373,9 @@ const rosterById=()=>{const m=new Map();for(const s of DB.roster)m.set(normId(s.
 const isFpz=a=>a.style==='fpz';
 /* Tests and quizzes ("scantron" answer sheets): each question is a row, the answer choices are the columns, and only the keyed bubble earns the question's points. */
 const isTest=a=>a.kind==='test';
-const nOpts=(a,i)=>a.criteria[i].tf?2:a.levels.length;
-const optLetter=(a,i,j)=>a.criteria[i].tf?['T','F'][j]:'ABCDE'[j];
-const optName=(a,i,j)=>!isTest(a)?(j>=0&&a.levels[j]?a.levels[j].label:'Not scored'):(j>=0?(a.criteria[i].tf?['True','False'][j]:'ABCDE'[j])+(j===a.criteria[i].key?' ✓':''):'No answer');
+const nOpts=(a,i)=>{const c=a.criteria[i];return c.tf?2:(isTest(a)&&c.n?c.n:a.levels.length)};
+const optLetter=(a,i,j)=>choiceLabel(a,i,j);
+const optName=(a,i,j)=>!isTest(a)?(j>=0&&a.levels[j]?a.levels[j].label:'Not scored'):(j>=0?choiceLabel(a,i,j)+(j===a.criteria[i].key?' ✓':''):'No answer');
 function hasLevel(a,i,j){if(isTest(a))return j<nOpts(a,i);return !(isFpz(a)&&j===1&&a.criteria[i].partial===false)}
 function critLabel(a,i){const nm=a.criteria[i].name||('Criterion '+(i+1));return isFpz(a)?nm+' ('+rowMax(a,i)+' pts)':nm}
 function pts(a,i,j){const c=a.criteria[i];
@@ -380,9 +400,12 @@ const perPos=p=>[G.PER.x,G.PER.y0+(p-1)*G.PER.dy];
 const rubPos=(i,j)=>[G.RUB.x0+j*G.RUB.dx,G.RUB.y0+i*G.RUB.dy];
 /* test sheets: up to 75 questions in 1-3 columns of up to 25 rows */
 const TG={y0:5.55,dy:0.19,r:0.082,x0:1.05,colW:2.3,bx:0.55,dx:0.32,perCol:25,max:75};
+/* newer tests fit up to 10 bubbles (A to J) per row. Older tests keep TG so their printed sheets still read. */
+const TG2={y0:5.55,dy:0.19,r:0.082,x0:0.55,colW:2.55,bx:0.85,dx:0.2,perCol:25,max:75};
+const tg=a=>isTest(a)&&a.tgv===2?TG2:TG;
 const testPer=a=>Math.ceil(a.criteria.length/Math.max(1,Math.ceil(a.criteria.length/TG.perCol)));
-function bpos(a,i,j){if(!isTest(a))return rubPos(i,j);const per=testPer(a),c=Math.floor(i/per),r=i%per;return[TG.x0+c*TG.colW+TG.bx+j*TG.dx,TG.y0+r*TG.dy]}
-const brad=a=>isTest(a)?TG.r:G.RUB.r;
+function bpos(a,i,j){if(!isTest(a))return rubPos(i,j);const T=tg(a),per=testPer(a),c=Math.floor(i/per),r=i%per;return[T.x0+c*T.colW+T.bx+j*T.dx,T.y0+r*T.dy]}
+const brad=a=>isTest(a)?tg(a).r:G.RUB.r;
 function codeBits(code){const b=[1,1,0];for(let k=9;k>=0;k--)b.push((code>>k)&1);const cs=(code*5+3)&7;b.push((cs>>2)&1,(cs>>1)&1,cs&1);return b}
 function bitsToCode(b){if(b[0]!==1||b[1]!==1||b[2]!==0)return -1;let c=0;for(let k=3;k<13;k++)c=c*2+b[k];const cs=b[13]*4+b[14]*2+b[15];if(c<1||((c*5+3)&7)!==cs)return -1;return c}
 
@@ -471,13 +494,14 @@ function drawSheet(d,a,opt){
   d.text('Keep all 6 black squares in the photo.  Fill bubbles completely.  Max score: '+maxTotal(a)+' pts',4.25,10.5,{size:7,align:'center',color:0.45});
 }
 function drawTestGrid(d,a){
+  const T=tg(a),maxN=Math.max(1,...a.criteria.map((_,i)=>nOpts(a,i)));
   d.text('ANSWERS',1.05,5.3,{size:8,bold:true});
-  d.text(a.criteria.length+' questions - fill one bubble for each',7.45,5.3,{size:7,align:'right',color:0.45});
+  d.text(a.criteria.length+(a.tgv===2?' rows':' questions')+' - fill one bubble on every row',7.45,5.3,{size:7,align:'right',color:0.45});
   a.criteria.forEach((c,i)=>{
     const[x0,y]=bpos(a,i,0);
-    if(i%5===4&&(i+1)%testPer(a)!==0)d.line(x0-0.5,y+TG.dy/2,x0+(a.levels.length-1)*TG.dx+0.16,y+TG.dy/2,{stroke:0.8,lw:0.5});
+    if(i%5===4&&(i+1)%testPer(a)!==0)d.line(x0-0.5,y+T.dy/2,x0+(maxN-1)*T.dx+0.16,y+T.dy/2,{stroke:0.8,lw:0.5});
     d.text((i+1)+'.',x0-0.2,y+0.035,{size:8.5,bold:true,align:'right'});
-    for(let j=0;j<nOpts(a,i);j++){const[x]=bpos(a,i,j);d.circle(x,y,TG.r,{stroke:0.3,lw:0.8});d.text(optLetter(a,i,j),x,y+0.027,{size:6.5,color:0.55,align:'center'})}
+    for(let j=0;j<nOpts(a,i);j++){const[x]=bpos(a,i,j);d.circle(x,y,T.r,{stroke:0.3,lw:0.8});d.text(choiceLabel(a,i,j),x,y+0.027,{size:6.5,color:0.55,align:'center'})}
   });
   d.text('Keep all 6 black squares in the photo.  Fill bubbles completely.  Do not write near the bubbles.',4.25,10.5,{size:7,align:'center',color:0.45});
 }
@@ -708,7 +732,12 @@ async function buildSheetsPdf(a,students,copies){
   const fonts={r:await doc.embedFont(StandardFonts.Helvetica),b:await doc.embedFont(StandardFonts.HelveticaBold)};
   doc.setTitle('Rubric sheets - '+(a.name||''));
   const list=students&&students.length?students:Array.from({length:copies||1},()=>null);
-  for(const st of list){const page=doc.addPage([612,792]);drawSheet(pdfDrawer(page,fonts),a,{student:st})}
+  /* a test with an uploaded paper: each printout is the test pages, then that student's answer sheet */
+  const testBytes=a.testPdf&&a.testPdf.key?await pdfGet(a.testPdf.key).catch(()=>null):null;
+  const testDoc=testBytes?await PDFDocument.load(testBytes,{ignoreEncryption:true}):null;
+  for(const st of list){
+    if(testDoc){const pages=await doc.copyPages(testDoc,testDoc.getPageIndices());pages.forEach(p=>doc.addPage(p))}
+    const page=doc.addPage([612,792]);drawSheet(pdfDrawer(page,fonts),a,{student:st})}
   return doc.save();
 }
 
@@ -782,46 +811,127 @@ function blankRubric(){return{id:'a'+Date.now().toString(36)+Math.random().toStr
   levels:[{label:'Exemplary',points:4},{label:'Proficient',points:3},{label:'Developing',points:2},{label:'Beginning',points:1}],
   criteria:[{name:''},{name:''},{name:''}],idDigits:6,usePeriod:false,results:{},created:Date.now()}}
 function locked(a){return Object.keys((getA(a.id)||{}).results||{}).length>0}
-function blankTest(){return Object.assign(blankRubric(),{kind:'test',levels:['A','B','C','D'].map(l=>({label:l,points:0})),criteria:Array.from({length:20},(_,i)=>({name:'Q'+(i+1),key:-1,pts:1}))})}
+function blankTest(){return Object.assign(blankRubric(),{kind:'test',tgv:2,levels:CHOICES.split('').map(l=>({label:l,points:0})),criteria:[]})}
 const testName=(c,i)=>'Q'+(i+1)+(c.topic&&c.topic.trim()?' '+c.topic.trim():'');
+/* ---------- tests: question types. Every scored row is one bubble row on the sheet ---------- */
+const CHOICES='ABCDEFGHIJ';
+const MAX_ROWS=75;
+const QTYPES=[
+  {id:'mc',label:'Multiple choice',unit:'questions',tip:'One answer from letters A to J. You choose how many letters.',count:4,choices:4},
+  {id:'tf',label:'True / False',unit:'statements',tip:'Each statement is true or false.',count:5,fixed:2},
+  {id:'match',label:'Matching',unit:'items',tip:'Each item is matched to one letter from a bank of choices (A to J). Each item is scored on its own row.',count:4,choices:5},
+  {id:'parsons',label:'Parsons problem',unit:'lines',tip:'Code lines are shuffled. Each row is one position in the correct code. Bubble the letter of the line that goes there.',count:4,autoChoices:true},
+  {id:'multi',label:'Multiple response',unit:'options',tip:'Select all that apply. Each option is its own Yes / No row (T = Yes, F = No).',count:4,fixed:2},
+  {id:'order',label:'Ordering',unit:'steps',tip:'Put the steps in order. Each row is one position. Bubble the letter of the step that goes there.',count:4,autoChoices:true},
+  {id:'num',label:'Numeric answer',unit:'digit places',tip:'Each row is one digit of the answer (0 to 9). For 42, use two rows: 4, then 2.',count:2,fixed:10},
+  {id:'err',label:'Error spotting',unit:'questions',tip:'The student bubbles the letter of the line that has the bug (A to F).',count:3,choices:6},
+];
+const typeOf=c=>c.type||(c.tf?'tf':'mc');
+const qt=id=>QTYPES.find(t=>t.id===id);
+const choiceCap=a=>a.tgv===2?10:5;
+/* a row's choice label: T/F for true-false rows, digits for numeric rows, letters otherwise */
+function choiceLabel(a,i,j){const c=a.criteria[i];if(c.tf)return['T','F'][j];if(typeOf(c)==='num')return String(j);return CHOICES[j]}
+const TOPIC={match:'item ',parsons:'position ',order:'position ',multi:'option ',num:'digit '};
+const topicFor=(id,k)=>TOPIC[id]?TOPIC[id]+(k+1):'';
+const DEFAULT_TOPIC=/^(item|position|option|digit) \d+$/;
+/* Make a test's rows of one type: keep existing rows (and their answers), add or drop at the end */
+function setType(a,id,count,choices){
+  const t=qt(id);
+  a.criteria.forEach(c=>{c.type=typeOf(c)});
+  const n=t.fixed||(t.autoChoices?Math.max(2,count):Math.min(choiceCap(a),Math.max(2,choices||t.choices||4)));
+  const rows=a.criteria.filter(c=>c.type===id).slice(0,count);
+  for(let k=rows.length;k<count;k++)rows.push({type:id,key:-1,pts:1,topic:''});
+  rows.forEach((c,k)=>{c.type=id;c.n=n;if(t.id==='tf'||t.id==='multi')c.tf=true;else delete c.tf;
+    if(!(c.key>=0&&c.key<n))c.key=-1;
+    if(!c.topic||DEFAULT_TOPIC.test(c.topic))c.topic=topicFor(id,k)});
+  a.criteria=QTYPES.flatMap(q=>q.id===id?rows:a.criteria.filter(c=>c.type===q.id));
+}
+/* how the teacher sets each type: a count, and letters where it applies */
+function typesHTML(a,lk){
+  const cap=choiceCap(a);
+  const rowsOf=id=>a.criteria.filter(c=>c.type===id);
+  const total=a.criteria.length;
+  return`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:4px"><h2 style="margin:0">Question types</h2><span class="small ${total>MAX_ROWS?'':'mut'}">Scored rows: <b>${total}</b> of ${MAX_ROWS}</span></div>
+    <p class="small mut" style="margin:6px 0 4px">Choose how many of each type this test has. Answers you already typed in the key stay put when you change a count.</p>
+    ${QTYPES.map(t=>{const rows=rowsOf(t.id),count=rows.length,n=rows[0]?rows[0].n:(t.choices||t.fixed||4);
+      let ctl=`<label class="f">How many ${t.unit}?<select data-bind="qcount" data-t="${t.id}" ${lk?'disabled':''}>${Array.from({length:MAX_ROWS+1},(_,k)=>`<option value="${k}" ${k===count?'selected':''}>${k}</option>`).join('')}</select></label>`;
+      if(t.choices)ctl+=`<label class="f">Letters<select data-bind="qchoices" data-t="${t.id}" ${lk||!count?'disabled':''}>${Array.from({length:cap-1},(_,k)=>k+2).map(k=>`<option value="${k}" ${k===n?'selected':''}>A to ${CHOICES[k-1]}</option>`).join('')}</select></label>`;
+      else if(t.id==='num')ctl+=`<span class="small mut">Digits 0 to 9</span>`;
+      else if(t.autoChoices)ctl+=`<span class="small mut">One choice per ${t.id==='parsons'?'line':'step'}</span>`;
+      else ctl+=`<span class="small mut">True / False</span>`;
+      return`<div class="qtype"><div><h3>${t.label}${count?` <span class="pill info">${count}</span>`:''}</h3><div class="tip">${t.tip}</div></div><div class="ctl">${ctl}</div></div>`}).join('')}
+    ${total>MAX_ROWS?`<div class="banner warn small" style="margin-top:10px">That is more than ${MAX_ROWS} scored rows. Lower one of the counts.</div>`:''}
+  </div>`;
+}
+/* the uploaded test paper: stored in this browser, printed in front of each answer sheet */
+function uploadHTML(a){
+  const f=a.testPdf;
+  return`<div class="card"><h2>Test paper (PDF)</h2>
+    <p class="small mut" style="margin:6px 0 14px">Upload the test you made in Word, Google Docs, or as a PDF. When you print, each student gets the test pages followed by their answer sheet.</p>
+    ${f?`<div class="row" style="justify-content:space-between;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fbfcfe">
+      <div><b>${esc(f.name)}</b><div class="small mut">${(f.size/1024).toFixed(0)} KB</div></div>
+      <div class="row"><label class="b sm">Replace<input type="file" accept="application/pdf,.pdf" class="hide" data-chg="testPdf"></label><button class="b sm d" data-act="pdfRemove">Remove</button></div></div>`
+    :`<div class="drop"><div style="font-weight:700;margin-bottom:6px">No test paper yet</div><div class="small mut" style="margin-bottom:12px">This step is optional. Skip it if you print the test yourself.</div>
+      <label class="b p">Choose a PDF<input type="file" accept="application/pdf,.pdf" class="hide" data-chg="testPdf"></label></div>`}
+    <p class="tiny mut" style="margin-top:12px">The PDF is stored in this browser only. It is not uploaded to your account, so print from this same computer.</p></div>`;
+}
+/* the four-step test builder */
+const STEPS=[['1','Basics'],['2','Question types'],['3','Test PDF'],['4','Answer key']];
+let BSTEP=1;
+function rerenderKeep(){const y=window.scrollY;render();window.scrollTo(0,y)}
 function testBuilderHTML(){
-  const a=builder,lk=locked(a),n=a.criteria.length,missing=a.criteria.filter(c=>!(c.key>=0)).length;
-  const opt=(v,cur,l)=>`<option value="${v}" ${v===cur?'selected':''}>${l==null?v:l}</option>`;
-  const qs=a.criteria.map((c,i)=>`<div class="tq${c.key>=0?'':' nokey'}"><b class="tqn">${i+1}.</b>
-    <div class="tqk">${Array.from({length:nOpts(a,i)},(_,j)=>`<button type="button" class="kb${c.key===j?' on':''}" data-act="tkey" data-i="${i}" data-j="${j}">${optLetter(a,i,j)}</button>`).join('')}</div>
-    <label class="tiny tqtf"><input type="checkbox" data-bind="ttf" data-i="${i}" ${c.tf?'checked':''} ${lk?'disabled':''}> T/F</label>
-    <label class="tiny">pts <input type="number" min="0" step="0.5" value="${esc(c.pts)}" data-bind="tpts" data-i="${i}" class="tqp"></label>
-    <input value="${esc(c.topic||'')}" placeholder="Topic (optional)" data-bind="ttopic" data-i="${i}" maxlength="40" class="tqt"></div>`).join('');
-  return`<h1>${getA(a.id)?'Edit test / quiz':'New test / quiz'}</h1>
-  ${lk?`<div class="banner warn">This test already has scored sheets, so its <b>layout is locked</b> (number of questions, choices, T/F, ID digits, period). You can still change the <b>answer key</b> and points, and every saved score updates automatically.</div>`:''}
-  <div class="grid2"><div>
-  <div class="card"><h2>Basics</h2><div class="row" style="align-items:stretch">
+  const a=builder,lk=locked(a);
+  const bar=`<div class="wsteps">${STEPS.map(([n,l])=>`<button class="wstep${+n===BSTEP?' on':''}${+n<BSTEP?' done':''}" data-act="bstep" data-v="${n}"><span>${n}</span>${l}</button>`).join('')}</div>`;
+  const basics=`<div class="card"><h2>Basics</h2><div class="row" style="align-items:stretch">
     <label class="f" style="flex:2;min-width:220px">Test / quiz name<input value="${esc(a.name)}" data-bind="name" maxlength="60" placeholder="e.g. Unit 4 Quiz"></label>
     <label class="f" style="flex:1;min-width:140px">Course<input value="${esc(a.course)}" data-bind="course" maxlength="40" placeholder="e.g. AP CSP"></label>
     <label class="f" style="flex:1;min-width:140px">Teacher<input value="${esc(a.teacher)}" data-bind="teacher" maxlength="40"></label></div>
     <div class="row" style="margin-top:10px;align-items:stretch">
-    <label class="f">Number of questions<select data-bind="tn" ${lk?'disabled':''}>${Array.from({length:TG.max},(_,i)=>opt(i+1,n)).join('')}</select></label>
-    <label class="f">Multiple choice letters<select data-bind="tchoices" ${lk?'disabled':''}>${[2,3,4,5].map(k=>opt(k,a.levels.length,'A to '+'ABCDE'[k-1])).join('')}</select></label>
-    <label class="f">Student ID digits<select data-bind="idDigits" ${lk?'disabled':''}>${[1,2,3,4,5,6,7,8,9,10].map(k=>opt(k,a.idDigits)).join('')}</select></label></div>
-    <label class="f" style="margin-top:10px">Note to students (printed small under the title, optional)<input value="${esc(a.note||'')}" data-bind="note" maxlength="220" placeholder="e.g. Written answers go on the test paper."></label></div>
-  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Answer key</h2><span class="small ${missing?'':'mut'}" ${missing?'style="color:var(--bad)"':''}>${missing?missing+' question(s) still need an answer':'Every question has an answer'}</span></div>
-    <div class="row" style="margin:8px 0;align-items:flex-end"><label class="f" style="flex:1;min-width:200px">Type or paste the whole key (for example ABDCA TF…)<input id="tkeys" maxlength="200" placeholder="ABCDABCD…" autocapitalize="characters" spellcheck="false"></label><button class="b" data-act="tfill">Fill key</button>
-    <label class="f">Points for every question<input type="number" id="tallp" min="0" step="0.5" placeholder="1" style="width:90px"></label><button class="b" data-act="tallpts">Apply</button></div>
-    <div class="tqs">${qs}</div></div>
-  <div class="row"><button class="b p" data-act="bsave">Save test</button><button class="b" data-act="bcancel">Cancel</button><span id="bmsg" class="small" style="color:var(--bad)"></span></div>
-  </div><div><div class="card" style="position:sticky;top:70px"><h2>Answer sheet preview</h2><canvas id="bprev" class="preview"></canvas>
-  <p class="small mut">Max score: <b>${maxTotal(a)}</b> pts · Sheet code #${a.code} · The answer key is never printed.</p></div></div></div>`;
+    <label class="f">Student ID digits<select data-bind="idDigits" ${lk?'disabled':''}>${[1,2,3,4,5,6,7,8,9,10].map(k=>`<option value="${k}" ${k===a.idDigits?'selected':''}>${k}</option>`).join('')}</select></label></div>
+    <label class="f" style="margin-top:10px">Note to students (printed small under the title, optional)<input value="${esc(a.note||'')}" data-bind="note" maxlength="220" placeholder="e.g. Written answers go on the test paper."></label></div>`;
+  let body;
+  if(BSTEP===1)body=basics;
+  else if(BSTEP===2)body=typesHTML(a,lk);
+  else if(BSTEP===3)body=uploadHTML(a);
+  else{
+    const qs=a.criteria.map((c,i)=>`<div class="tq${c.key>=0?'':' nokey'}"><b class="tqn">${i+1}.</b>
+      <span class="pill info tqtype">${esc(qt(typeOf(c)).label)}</span>
+      <div class="tqk">${Array.from({length:nOpts(a,i)},(_,j)=>`<button type="button" class="kb${c.key===j?' on':''}" data-act="tkey" data-i="${i}" data-j="${j}">${choiceLabel(a,i,j)}</button>`).join('')}</div>
+      <label class="tiny tqp-wrap">pts <input type="number" min="0" step="0.5" value="${esc(c.pts)}" data-bind="tpts" data-i="${i}" class="tqp"></label>
+      <input value="${esc(c.topic||'')}" placeholder="Topic (optional)" data-bind="ttopic" data-i="${i}" maxlength="40" class="tqt"></div>`).join('');
+    const missing=a.criteria.filter(c=>!(c.key>=0)).length;
+    body=`<div class="grid2"><div>
+      <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Answer key</h2><span class="small ${missing?'':'mut'}" ${missing?'style="color:var(--bad)"':''}>${missing?missing+' row(s) still need an answer':'Every row has an answer'}</span></div>
+      <div class="row" style="margin:8px 0;align-items:flex-end"><label class="f" style="flex:1;min-width:200px">Type or paste the whole key (for example ABDCA TF…)<input id="tkeys" maxlength="200" placeholder="ABCDABCD…" autocapitalize="characters" spellcheck="false"></label><button class="b" data-act="tfill">Fill key</button>
+      <label class="f">Points for every row<input type="number" id="tallp" min="0" step="0.5" placeholder="1" style="width:90px"></label><button class="b" data-act="tallpts">Apply</button></div>
+      <div class="tqs">${qs||'<p class="small mut">Add question types on step 2 first.</p>'}</div></div>
+    </div><div><div class="card" style="position:sticky;top:70px"><h2>Answer sheet preview</h2><canvas id="bprev" class="preview"></canvas>
+      <p class="small mut">Max score: <b>${maxTotal(a)}</b> pts · Sheet code #${a.code} · The answer key is never printed.</p></div></div></div>`;
+  }
+  const nav=`<div class="wnav">${BSTEP>1?'<button class="b" data-act="bprev">← Back</button>':'<span></span>'}${BSTEP<4?`<button class="b p" data-act="bnext">Next: ${STEPS[BSTEP][1]} →</button>`:'<span></span>'}</div>`;
+  return`<h1>${getA(a.id)?'Edit test / quiz':'New test / quiz'}</h1>
+  ${lk?`<div class="banner warn">This test already has scored sheets, so its <b>layout is locked</b> (number of rows, choices, ID digits, period). You can still change the <b>answer key</b>, points and the test name, and every saved score updates automatically.</div>`:''}
+  ${bar}${body}
+  <div class="card wfoot">${nav}<div class="row"><button class="b p" data-act="bsave">Save test</button><button class="b" data-act="bcancel">Cancel</button><span id="bmsg" class="small" style="color:var(--bad)"></span></div></div>`;
 }
-function rerenderKeep(){const y=window.scrollY;render();window.scrollTo(0,y)}
-/* typing a whole key: letters in order, one per question; T and F answer true/false questions */
+/* typing a whole key: letters (or digits) in order, one per row. T and F answer true/false rows. */
 function fillKey(text){
-  const a=builder,s=String(text||'').toUpperCase().replace(/[^A-F T]/g,'').replace(/\s+/g,'');let i=0,bad=[];
-  for(const ch of s){if(i>=a.criteria.length)break;const c=a.criteria[i];
-    const j=c.tf?['T','F'].indexOf(ch):'ABCDE'.slice(0,a.levels.length).indexOf(ch);
-    if(j>=0)c.key=j;else bad.push(i+1);i++}
+  const a=builder,s=String(text||'').toUpperCase().replace(/[^A-Z0-9]/g,'');let i=0,bad=[];
+  for(const ch of s){if(i>=a.criteria.length)break;const n=nOpts(a,i);let j=-1;
+    for(let k=0;k<n;k++)if(choiceLabel(a,i,k)===ch){j=k;break}
+    if(j>=0)a.criteria[i].key=j;else bad.push(i+1);i++}
   rerenderKeep();
-  if(!i)toast('Type the answers first, for example ABCDA.',true);else if(bad.length)toast('Filled '+(i-bad.length)+'. These letters did not fit question(s) '+bad.slice(0,10).join(', '),true);else toast('Filled '+i+' answer(s)'+(s.length>a.criteria.length?' (extra letters ignored)':''));
+  if(!i)toast('Type the answers first, for example ABCDA.',true);else if(bad.length)toast('Filled '+(i-bad.length)+'. These letters did not fit row(s) '+bad.slice(0,10).join(', '),true);else toast('Filled '+i+' answer(s)'+(s.length>a.criteria.length?' (extra letters ignored)':''));
 }
+/* uploaded test PDFs, kept in this browser (IndexedDB) so they are not sent to the account */
+const PDFDB_NAME='assessment-pdfs';
+function pdfDB(){return new Promise((res,rej)=>{if(!self.indexedDB)return rej(new Error('no storage'));const r=indexedDB.open(PDFDB_NAME,1);r.onupgradeneeded=()=>r.result.createObjectStore('pdf');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function pdfPut(key,bytes){const db=await pdfDB();return new Promise((res,rej)=>{const t=db.transaction('pdf','readwrite');t.objectStore('pdf').put(bytes,key);t.oncomplete=()=>{db.close();res()};t.onerror=()=>rej(t.error)})}
+async function pdfGet(key){const db=await pdfDB();return new Promise((res,rej)=>{const t=db.transaction('pdf','readonly');const q=t.objectStore('pdf').get(key);q.onsuccess=()=>{db.close();res(q.result||null)};q.onerror=()=>rej(q.error)})}
+/* delete this test's stored PDFs except keepKey (null = delete them all) */
+async function pdfCleanup(id,keepKey){const db=await pdfDB();return new Promise((res,rej)=>{const t=db.transaction('pdf','readwrite');const s=t.objectStore('pdf');const q=s.getAllKeys();
+  q.onsuccess=()=>{for(const k of q.result)if(String(k).startsWith('pdf-'+id+'-')&&k!==keepKey)s.delete(k)};t.oncomplete=()=>{db.close();res()};t.onerror=()=>rej(t.error)})}
+
 function builderHTML(){
   const a=builder,lk=locked(a);
   if(isTest(a))return testBuilderHTML();
@@ -874,6 +984,11 @@ function drawBuilderPreview(){const cv=$('#bprev');if(!cv)return;drawSheetPrevie
 function drawSheetPreview(cv,a,st){const ppi=80;cv.width=G.W*ppi;cv.height=G.H*ppi;const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);drawSheet(canvasDrawer(ctx,ppi),a,{student:st})}
 function onBind(el){
   const a=builder;if(!a)return;const k=el.dataset.bind;
+  if(k==='qcount'){const t=el.dataset.t,cur=a.criteria.filter(c=>typeOf(c)===t).length,v=Math.max(0,Math.min(MAX_ROWS,+el.value||0));
+    if(v===cur)return;
+    if(a.criteria.length-cur+v>MAX_ROWS){toast(`A test can have at most ${MAX_ROWS} scored rows. Lower another type first.`,true);el.value=cur;return}
+    const sample=a.criteria.find(c=>typeOf(c)===t);setType(a,t,v,sample?sample.n:undefined);rerenderKeep();return}
+  if(k==='qchoices'){const t=el.dataset.t,cnt=a.criteria.filter(c=>typeOf(c)===t).length;setType(a,t,cnt,+el.value);rerenderKeep();return}
   if(k==='tn'){const n=+el.value;while(a.criteria.length<n)a.criteria.push({name:'Q'+(a.criteria.length+1),key:-1,pts:+(a.criteria[a.criteria.length-1]||{}).pts||1});a.criteria.length=n;rerenderKeep();return}
   if(k==='tchoices'){const n=+el.value;a.levels='ABCDE'.slice(0,n).split('').map(l=>({label:l,points:0}));a.criteria.forEach(c=>{if(!c.tf&&c.key>=n)c.key=-1});rerenderKeep();return}
   if(k==='ttf'){const c=a.criteria[+el.dataset.i];if(!!c.tf===el.checked)return;if(el.checked)c.tf=true;else delete c.tf;c.key=-1;rerenderKeep();return}
@@ -898,6 +1013,7 @@ function onBind(el){
 function saveBuilder(){
   const a=builder,msg=$('#bmsg');
   if(!a.name.trim()){msg.textContent=isTest(a)?'Give the test a name.':'Give the rubric a name.';return}
+  if(isTest(a)&&!a.criteria.length){msg.textContent='Add at least one question type on step 2.';BSTEP=2;rerenderKeep();return}
   if(isTest(a)){a.criteria.forEach((c,i)=>{c.name=testName(c,i)});const miss=a.criteria.map((c,i)=>c.key>=0&&c.key<nOpts(a,i)?0:i+1).filter(Boolean);
     if(miss.length){msg.textContent='Pick the correct answer for question(s) '+miss.slice(0,12).join(', ')+(miss.length>12?'…':'');return}
     if(!(maxTotal(a)>0)){msg.textContent='Give the questions points (more than 0).';return}}
@@ -908,7 +1024,8 @@ function saveBuilder(){
   if(DB.settings.teacher!==a.teacher){DB.settings.teacher=a.teacher;settingsChanged()}
   const i=DB.assignments.findIndex(x=>x.id===a.id);const copy=JSON.parse(JSON.stringify(a));copy.updated=Date.now();
   if(i>=0){copy.results=DB.assignments[i].results;copy.gone=DB.assignments[i].gone;DB.assignments[i]=copy}else DB.assignments.push(copy);
-  saveDB();builder=null;toast(isTest(copy)?'Test saved':'Rubric saved');go('assign',{aid:a.id,tab:'print'});
+  saveDB();if(isTest(copy))pdfCleanup(copy.id,copy.testPdf?copy.testPdf.key:null).catch(()=>{});
+  builder=null;toast(isTest(copy)?'Test saved':'Rubric saved');go('assign',{aid:a.id,tab:'print'});
 }
 
 /* ---------------------------- ASSIGNMENT ---------------------------- */
@@ -1115,7 +1232,7 @@ function drawReview(){
   cv.width=im.width;cv.height=im.height;const ctx=cv.getContext('2d');ctx.drawImage(im,0,0);
   const ring=(x,y,r,color,w)=>{ctx.beginPath();ctx.arc(x*ppi,y*ppi,r*ppi,0,7);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()};
   a.criteria.forEach((c,i)=>{const fl=RV.flags[i]!=='ok'&&RV.flags[i]!=='manual'&&!RV.confirmed[i];const[x0,y]=bpos(a,i,0);
-    if(fl){ctx.fillStyle='rgba(245,158,11,.22)';if(isTest(a))ctx.fillRect((x0-0.48)*ppi,(y-TG.dy/2)*ppi,((nOpts(a,i)-1)*TG.dx+0.66)*ppi,TG.dy*ppi);else ctx.fillRect(0.95*ppi,(y-0.2)*ppi,7.1*ppi,0.4*ppi)}
+    if(fl){ctx.fillStyle='rgba(245,158,11,.22)';if(isTest(a))ctx.fillRect((x0-0.48)*ppi,(y-tg(a).dy/2)*ppi,((nOpts(a,i)-1)*tg(a).dx+0.66)*ppi,tg(a).dy*ppi);else ctx.fillRect(0.95*ppi,(y-0.2)*ppi,7.1*ppi,0.4*ppi)}
     a.levels.forEach((_,j)=>{const[x]=bpos(a,i,j);if(RV.choices[i]===j&&hasLevel(a,i,j))ring(x,y,brad(a)+(isTest(a)?0.015:0.035),!RV.confirmed[i]?'#d97706':isTest(a)&&j!==c.key?'#c62828':'#16794a',isTest(a)?2.5:3)})});
   const ids=RV.id.padStart(a.idDigits,' ');
   for(let c=0;c<a.idDigits;c++){const d=+ids[c];if(ids[c]>='0'&&ids[c]<='9'){const[x,y]=idPos(c,d);ring(x,y,G.ID.r+0.03,'#16794a',2.5)}
@@ -1547,21 +1664,28 @@ document.addEventListener('click',async e=>{
   switch(act){
     case'nav':closeModal();go(t.dataset.v);break;
     case'new':builder=blankRubric();go('build');break;
-    case'newtest':builder=blankTest();go('build');break;
+    case'newtest':builder=blankTest();BSTEP=1;go('build');break;
+    case'bstep':BSTEP=+t.dataset.v;rerenderKeep();break;
+    case'bprev':BSTEP=Math.max(1,BSTEP-1);rerenderKeep();break;
+    case'bnext':{const a=builder;
+      if(BSTEP===1&&!String(a.name||'').trim()){toast('Give the test a name first.',true);break}
+      if(BSTEP===2&&!a.criteria.length){toast('Add at least one question type first.',true);break}
+      BSTEP=Math.min(4,BSTEP+1);rerenderKeep();break}
+    case'pdfRemove':if(builder){builder.testPdf=null;rerenderKeep();toast('Test PDF removed. Save the test to keep this change.')}break;
     case'tkey':{const c=builder.criteria[+t.dataset.i];c.key=+t.dataset.j;rerenderKeep();break}
     case'tfill':fillKey($('#tkeys').value);break;
     case'tallpts':{const v=$('#tallp').value;if(v===''||!(+v>0)){toast('Type the points first.',true);break}builder.criteria.forEach(c=>c.pts=+v);rerenderKeep();break}
-    case'edit':builder=JSON.parse(JSON.stringify(getA(t.dataset.id)));go('build');break;
+    case'edit':builder=JSON.parse(JSON.stringify(getA(t.dataset.id)));BSTEP=1;go('build');break;
     case'open':go('assign',{aid:t.dataset.id,tab:Object.keys(getA(t.dataset.id).results||{}).length?'grades':'print'});break;
     case'dup':{const s=getA(t.dataset.id);const c=JSON.parse(JSON.stringify(s));c.id='a'+Date.now().toString(36);c.code=newCode();c.name=s.name+' (copy)';c.results={};delete c.gone;delete c.rosterPrintedAt;c.created=c.updated=Date.now();DB.assignments.push(c);saveDB();toast('Duplicated. It has its own new code, so print new sheets for it.');render();break}
-    case'del':{const s=getA(t.dataset.id);const n=Object.keys(s.results||{}).length;if(await ask(`Delete <b>${esc(s.name)}</b>${n?` and its <b>${n} saved score(s)</b>`:''}? This can't be undone.`,'Delete',true)){dropAssignment(s);saveDB();render()}break}
+    case'del':{const s=getA(t.dataset.id);const n=Object.keys(s.results||{}).length;if(await ask(`Delete <b>${esc(s.name)}</b>${n?` and its <b>${n} saved score(s)</b>`:''}? This can't be undone.`,'Delete',true)){dropAssignment(s);saveDB();pdfCleanup(s.id,null).catch(()=>{});render()}break}
     case'exportAll':exportAllXLSX();break;
     case'tab':V.tab=t.dataset.v;render();break;
     case'cadd':builder.criteria.push(isFpz(builder)?{name:'',full:10,partial:true}:{name:''});render();break;
     case'cdel':builder.criteria.splice(+t.dataset.i,1);render();break;
     case'cup':case'cdown':{if(locked(builder))break;const i=+t.dataset.i,j=act==='cup'?i-1:i+1;const c=builder.criteria;[c[i],c[j]]=[c[j],c[i]];render();break}
     case'bsave':saveBuilder();break;
-    case'bcancel':{const id=builder.id;builder=null;getA(id)?go('assign',{aid:id,tab:'print'}):go('home');break}
+    case'bcancel':{const id=builder.id,saved=getA(id);pdfCleanup(id,saved&&saved.testPdf?saved.testPdf.key:null).catch(()=>{});builder=null;saved?go('assign',{aid:id,tab:'print'}):go('home');break}
     case'pdfRoster':doPdf('roster');break;
     case'pdfBlank':doPdf('blank');break;
     case'shareRubric':{const c=JSON.parse(JSON.stringify(a));delete c.results;await saveFile(`${fileSafe(a.name)}_rubric.json`,JSON.stringify({rubricScannerRubric:1,rubric:c}),'application/json');break}
@@ -1617,6 +1741,12 @@ document.addEventListener('change',async e=>{const el=e.target;
   else if(k==='restore'){const f=el.files[0];el.value='';if(!f)return;const d=await readJSONFile(f);if(!d)return;
     if(!Array.isArray(d.assignments)){toast('That isn\'t a Rubric Scanner backup.',true);return}
     if(await ask(`Replace everything in this browser with the backup (${d.assignments.length} rubric(s), ${(d.roster||[]).length} students)?`,'Replace',true)){restoreDB(d);saveDB();toast('Backup restored');go('home')}}
+  else if(k==='testPdf'){const f=el.files[0];el.value='';if(!f||!builder)return;
+    if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){toast('Choose a PDF file.',true);return}
+    if(f.size>25*1024*1024){toast('That PDF is over 25 MB. Make it smaller first.',true);return}
+    const key='pdf-'+builder.id+'-'+Date.now().toString(36);
+    try{await pdfPut(key,new Uint8Array(await f.arrayBuffer()))}catch(e){toast('Could not store the PDF in this browser.',true);return}
+    builder.testPdf={name:f.name,size:f.size,key};rerenderKeep();toast('Test PDF added. Save the test to keep it.')}
   else if(k==='importRubric'){const f=el.files[0];el.value='';if(!f)return;const d=await readJSONFile(f);if(!d)return;const r=d.rubric||d;
     if(!r||!Array.isArray(r.criteria)||!Array.isArray(r.levels)||!r.code){toast('That isn\'t a Rubric Scanner rubric file.',true);return}
     const ex=getAByCode(r.code);r.results={};delete r.gone;r.created=r.updated=Date.now();r.id='a'+Date.now().toString(36);
