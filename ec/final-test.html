@@ -74,24 +74,26 @@
 (function(){
   var Q = window.EC_FINAL || [];
   var L = ['A','B','C','D'];
-  var cur = 0;           // index of the question on screen
-  var picked = [];       // per question: -1 not answered, 0-3 chosen, 4 = free answer (not scored)
-  var freeUsed = false;  // the one free answer for the whole test
+  var PER = 100 / Q.length;   // points per correct answer (out of 100)
+  var FREE = 4;               // picked value for a free answer
+  var cur = 0;                // question on screen
+  var picked = [];            // per question: -1 not answered, 0-3 own choice, 4 = free answer
+  var streak = 0;             // own correct answers in a row
+  var earned = 0;             // free answers earned from streaks of 10
+  var used = 0;               // free answers used
   var finished = false;
 
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
-  function scored(){ var n=0; picked.forEach(function(p){ if(p>=0) n++; }); return n; }
-  function correct(){ var n=0; picked.forEach(function(p,i){ if(p===4 || (p>=0 && p<4 && p===Q[i].ans)) n++; }); return n; }
-  function answered(){ return picked.filter(function(p){ return p>=0; }).length; }
-
-  var PER = 100 / Q.length;
+  // a free answer counts as a right answer; wrong and unanswered add nothing
+  function correct(){ var n=0; picked.forEach(function(p,i){ if(p===FREE || (p>=0 && p<4 && p===Q[i].ans)) n++; }); return n; }
   function pts(){ return correct() * PER; }
+  function answered(){ return picked.filter(function(p){ return p>=0; }).length; }
+  function freeLeft(){ return 1 + earned - used; }
 
   function updateBar(){
-    var possible = Q.length - (freeUsed ? 1 : 0);
     document.getElementById('score').textContent = 'Score ' + pts().toFixed(1) + ' / 100';
-    document.getElementById('meta').textContent = answered() + ' of ' + Q.length + ' answered' + (freeUsed ? ' · free answer used' : ' · free answer ready');
+    document.getElementById('meta').textContent = answered() + ' of ' + Q.length + ' answered · streak ' + streak + ' · free answers left: ' + freeLeft();
     var pos = finished ? Q.length : cur;
     document.getElementById('fill').style.width = (100 * pos / Q.length) + '%';
   }
@@ -109,20 +111,21 @@
     }).join('');
 
     var fb = '';
-    if (answeredNow && p === 4) {
+    if (answeredNow && p === FREE) {
       fb = '<div class="feedback free">Free answer: the correct answer is <b>' + L[it.ans] + '</b>. This counts as a right answer: +' + PER.toFixed(1) + ' points.<div class="sec">Study guide section ' + esc(it.s) + '</div></div>';
     } else if (answeredNow && p === it.ans) {
-      fb = '<div class="feedback ok"><b>Correct!</b> +' + PER.toFixed(1) + ' points. Your score is now ' + pts().toFixed(1) + ' / 100.<div class="sec">Study guide section ' + esc(it.s) + '</div></div>';
+      var extra = freeAwardedAt[cur] ? ' <b>10 in a row! You earned a free answer.</b>' : '';
+      fb = '<div class="feedback ok"><b>Correct!</b> +' + PER.toFixed(1) + ' points. Your score is now ' + pts().toFixed(1) + ' / 100. Streak: ' + (streakAt[cur]) + ' in a row.' + extra + '<div class="sec">Study guide section ' + esc(it.s) + '</div></div>';
     } else if (answeredNow) {
-      fb = '<div class="feedback no"><b>Wrong.</b> No points for this one. The correct answer is <b>' + L[it.ans] + '. ' + esc(it.opts[it.ans]) + '</b>.<div class="sec">Study guide section ' + esc(it.s) + '</div></div>';
+      fb = '<div class="feedback no"><b>Wrong.</b> No points for this one, and your streak starts over. The correct answer is <b>' + L[it.ans] + '. ' + esc(it.opts[it.ans]) + '</b>.<div class="sec">Study guide section ' + esc(it.s) + '</div></div>';
     }
 
-    var freeBtn = !answeredNow && !freeUsed ? '<button type="button" id="free">Free answer (one per test)</button>' : '';
-    var freeNote = answeredNow ? '' : (freeUsed ? '<span class="freeinfo">Free answer already used.</span>' : '<span class="freeinfo">Stuck? Use your one free answer. It counts as a right answer.</span>');
+    var canFree = !answeredNow && freeLeft() > 0;
+    var freeBtn = canFree ? '<button type="button" id="free">Free answer (' + freeLeft() + ' left)</button>' : '';
+    var freeNote = answeredNow ? '' : (canFree ? '<span class="freeinfo">Stuck? A free answer reveals this one and counts as a right answer.</span>' : '<span class="freeinfo">No free answers left. Earn one with 10 correct in a row.</span>');
 
     var last = cur === Q.length - 1;
-    var nextLabel = last ? 'See my final score' : 'Next question';
-    var nextBtn = answeredNow ? '<button type="button" class="primary" id="next">' + nextLabel + '</button>' : '';
+    var nextBtn = answeredNow ? '<button type="button" class="primary" id="next">' + (last ? 'See my final score' : 'Next question') + '</button>' : '';
 
     return '<div class="qnum">Question ' + it.n + ' of ' + Q.length + '</div>' +
       '<p class="qtext">' + esc(it.q) + '</p>' +
@@ -131,14 +134,14 @@
   }
 
   function resultsCard(){
-    var right = correct(), sc = scored(), total = pts();
+    var right = correct(), sc = answered(), total = pts();
     var pct = Math.round(total);
     var u = {1:[0,0],2:[0,0],3:[0,0]}, missed = [];
     Q.forEach(function(it, i){
       var unit = parseInt(String(it.s).charAt(0), 10);
       if (picked[i] >= 0) {
         if (u[unit]) u[unit][1]++;
-        if (picked[i] === 4 || picked[i] === it.ans) { if (u[unit]) u[unit][0]++; }
+        if (picked[i] === FREE || picked[i] === it.ans) { if (u[unit]) u[unit][0]++; }
         else missed.push(it);
       }
     });
@@ -147,7 +150,7 @@
       missed.map(function(it){ return '<li>' + esc(it.q) + ' <br><span>Answer: ' + L[it.ans] + '. ' + esc(it.opts[it.ans]) + ' · Section ' + esc(it.s) + '</span></li>'; }).join('') +
       '</ol></div>' : '';
     return '<div class="done"><div class="big">' + total.toFixed(1) + ' / 100</div>' +
-      '<div class="pct">' + right + ' of ' + sc + ' scored questions correct' + (freeUsed ? ' (includes the free answer)' : '') + '</div>' +
+      '<div class="pct">' + right + ' of ' + sc + ' answered questions correct' + (used ? ' (includes ' + used + ' free answer' + (used > 1 ? 's' : '') + ')' : '') + '</div>' +
       '<div class="units">' +
         '<div><b>' + u[1][0] + ' / ' + u[1][1] + '</b><span>Unit 1: What Is an Embedded System?</span></div>' +
         '<div><b>' + u[2][0] + ' / ' + u[2][1] + '</b><span>Unit 2: Arduino Foundations</span></div>' +
@@ -156,22 +159,32 @@
       '<div class="actions"><button type="button" class="primary" id="restart">Start over</button></div></div>';
   }
 
+  // what the streak was, and whether a free answer was earned, when each question was answered
+  var streakAt = {}, freeAwardedAt = {};
+
   function render(){
-    var stage = document.getElementById('stage');
-    stage.innerHTML = finished ? resultsCard() : questionCard();
+    document.getElementById('stage').innerHTML = finished ? resultsCard() : questionCard();
     updateBar();
   }
 
   function pick(k){
     if (picked[cur] >= 0 || finished) return;
+    var it = Q[cur];
     picked[cur] = k;
+    if (k === it.ans) {
+      streak++;
+      streakAt[cur] = streak;
+      if (streak % 10 === 0) { earned++; freeAwardedAt[cur] = true; }
+    } else {
+      streak = 0;
+    }
     render();
   }
 
   function useFree(){
-    if (freeUsed || picked[cur] >= 0 || finished) return;
-    freeUsed = true;
-    picked[cur] = 4;
+    if (picked[cur] >= 0 || finished || freeLeft() <= 0) return;
+    used++;
+    picked[cur] = FREE;   // counts as a right answer; does not change the streak
     render();
   }
 
@@ -181,7 +194,9 @@
   }
 
   function restart(){
-    cur = 0; picked = new Array(Q.length).fill(-1); freeUsed = false; finished = false; render();
+    cur = 0; picked = new Array(Q.length).fill(-1); streak = 0; earned = 0; used = 0; finished = false;
+    streakAt = {}; freeAwardedAt = {};
+    render();
   }
 
   document.getElementById('stage').addEventListener('click', function(e){
