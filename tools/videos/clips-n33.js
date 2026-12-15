@@ -22,7 +22,7 @@
                 'The biggest text should be the most important text',
                 'Every new property goes inside the <b>same</b> quotes'],
         tryit: 'Make a heading 60px tall and a paragraph 18px. Put the paragraph in a style with one more property.',
-        base: P + H1, timing: SLOW, codeSize: 14,
+        base: P + H1, timing: SLOW,
         steps: [
           { concept: 'font-size', after: 'color: navy;', insert: ' font-size: 48px;', preview: true,
             caption: 'Add <code>font-size</code> inside the same quotes, after the color. Size is measured in pixels.',
@@ -50,7 +50,7 @@
                 '<b>left</b> is the default, so you only need it to change something',
                 'Only the position changes, the words stay the same'],
         tryit: 'Make a paragraph centered and a paragraph right-aligned. Add a font-size to the centered one, in the same style.',
-        base: P, timing: SLOW, codeSize: 14,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Center it', insert: H1.replace('color: navy;', 'color: navy; text-align: center;'), preview: true,
             caption: '<code>text-align</code> sets where the words sit. <code>center</code> puts them in the middle.',
@@ -74,7 +74,7 @@
                 '<code>lowercase</code> makes every letter small',
                 '<code>capitalize</code> makes the first letter of each word a capital'],
         tryit: 'Write a sentence in small letters, then make it uppercase with text-transform. Then try capitalize.',
-        base: P + H1, timing: SLOW, codeSize: 14,
+        base: P + H1, timing: SLOW,
         steps: [
           { concept: 'Uppercase', insert: '\n  <p style="text-transform: uppercase;">Who is the killer?</p>', preview: true,
             caption: '<code>text-transform</code> changes the letter case. The page shows capitals.',
@@ -98,16 +98,16 @@
                 'Each tag has its <b>own</b> style',
                 'Check the page after each property you add'],
         tryit: 'Make an h2 that is 40px, centered and uppercase. Add a paragraph that is right-aligned with its own font-size.',
-        base: P, timing: SLOW, codeSize: 11,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Size first', insert: '\n  <h2 style="font-size: 40px;">Camp Crystal Lake</h2>', preview: true,
             caption: 'Start with the size. The property, the colon, the value and the semicolon.' },
-          { concept: 'Add alignment', after: 'font-size: 40px;', insert: ' text-align: center;', preview: true,
-            caption: 'Alignment next, still inside the same quotes.' },
-          { concept: 'Add case', after: 'text-align: center;', insert: ' text-transform: uppercase;', preview: true,
+          { concept: 'Add alignment', after: 'font-size: 40px;', insert: '\n             text-align: center;', preview: true,
+            caption: 'Alignment next, still inside the same quotes. Each new property goes on its own line so you can count them.' },
+          { concept: 'Add case', after: 'text-align: center;', insert: '\n             text-transform: uppercase;', preview: true,
             caption: 'Three properties, one style attribute, one pair of quotes.',
             points: [{ at: 'style="', sub: 'text-transform', label: 'Property 3', t: 300, d: 2200 }] },
-          { concept: 'Add color', after: 'text-transform: uppercase;', insert: ' color: darkred;', preview: true,
+          { concept: 'Add color', after: 'text-transform: uppercase;', insert: '\n             color: darkred;', preview: true,
             caption: 'A fourth property. Each one gets its own semicolon.',
             pop: { kind: 'rule', side: 'right', title: 'One style, many properties', text: 'Every property sits inside one pair of quotes, with a semicolon after each one.', delay: 4400 } },
           { concept: 'Its own style', insert: '\n  <p style="text-align: right; font-size: 18px;">Signed, the reporter</p>', preview: true, hold: 2200,
@@ -124,7 +124,7 @@
                 'Look at the page after each change',
                 'The Web Editor problems list shows the line with the mistake'],
         tryit: 'Write a heading with two properties. Take out one semicolon and watch the page. Then put it back.',
-        base: P + '\n  <h2 style="font-size: 40px', timing: SLOW, codeSize: 14,
+        base: P + '\n  <h2 style="font-size: 40px', timing: SLOW,
         steps: [
           { concept: 'Forget the semicolon', insert: ' text-align: center;">Camp Crystal Lake</h2>', preview: true,
             caption: 'No semicolon after <code>40px</code>. Look at the page. Nothing is centered.',
@@ -143,7 +143,7 @@
                 'The Web Editor problems list catches most misspellings',
                 'Check the page after every new property'],
         tryit: 'Write a paragraph with a misspelled property, then fix it so the text changes the way you wanted.',
-        base: P, timing: SLOW, codeSize: 14,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Misspelled', insert: '\n  <h2 style="colour: red;">Camp Crystal Lake</h2>', preview: true, hold: 2000,
             caption: '<code>colour</code> is not a property the browser knows. The heading stays black.',
@@ -158,7 +158,7 @@
         desc: 'Writes a font-size with the number and px together, then leaves off px to show the size is ignored.',
         facts: [['Right', '28px'], ['Wrong', '28, or 28 px with a space'], ['Rule', 'number and px together']],
         intro: 'Font sizes need their unit.', outro: 'Write the number and px together, with no space.',
-        base: P, timing: SLOW, codeSize: 14,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Right', insert: '\n  <p style="font-size: 28px;">28px works.</p>', preview: true,
             caption: 'Write the number and <code>px</code> together, with no space.' },
@@ -171,7 +171,7 @@
         desc: 'Shows a paragraph with no alignment, which sits on the left, next to a right-aligned paragraph.',
         facts: [['Default', 'left'], ['Other values', 'center, right'], ['Rule', 'add text-align only to change it']],
         intro: 'Where does text start on a page? On the left.', outro: 'You only need text-align when you want something else.',
-        base: P, timing: SLOW, codeSize: 14,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'The default', insert: '\n  <p>Left is the starting point.</p>', preview: true, hold: 1600,
             caption: 'Nothing added, so the text starts on the left.' },
@@ -183,7 +183,7 @@
         desc: 'Writes a sentence in lowercase letters, then shows it in capitals with text-transform. The code still holds the small letters.',
         facts: [['Property', 'text-transform'], ['Value', 'uppercase'], ['Rule', 'the code keeps the words']],
         intro: 'Capitals without retyping.', outro: 'The look changes. The words in the code do not.',
-        base: P, timing: SLOW, codeSize: 14,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'In the code', insert: '\n  <p style="text-transform: uppercase;">who is the killer?</p>', preview: true,
             caption: 'The code has small letters. The page shows capitals.',
@@ -196,7 +196,7 @@
         desc: 'Uses capitalize to put a capital on the first letter of each word, then uses none to turn the change off.',
         facts: [['Property', 'text-transform'], ['Value', 'capitalize'], ['Off switch', 'none']],
         intro: 'capitalize makes the first letter of each word a capital.', outro: 'capitalize for titles. none to turn it off.',
-        base: P, timing: SLOW, codeSize: 14,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Capitalize', insert: '\n  <p style="text-transform: capitalize;">camp crystal lake</p>', preview: true,
             caption: 'Every word now starts with a capital.' },
@@ -208,7 +208,7 @@
         desc: 'Sets three sizes in order, a big title, a smaller heading and regular text, so the most important words stand out first.',
         facts: [['Idea', 'visual hierarchy'], ['Order', 'biggest is the most important'], ['Regular text', 'about 16px']],
         intro: 'Which words should stand out? Give them the biggest size.', outro: 'Biggest for the title, smaller for each level below it.',
-        base: P, timing: SLOW, codeSize: 14,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Title', insert: '\n  <h1 style="font-size: 48px;">Camp Crystal Lake</h1>', preview: true,
             caption: 'The title gets the biggest size.' },
@@ -223,7 +223,7 @@
         desc: 'Shows the same paragraph in capitals with text-transform, then switches it back to normal by changing one word in the style.',
         facts: [['Benefit', 'one word to change'], ['Property', 'text-transform'], ['Switch back', 'none']],
         intro: 'Why not just type in capitals?', outro: 'One word in the style beats retyping every word.',
-        base: P + H1, timing: SLOW, codeSize: 14,
+        base: P + H1, timing: SLOW,
         steps: [
           { concept: 'Capitals', insert: '\n  <p style="text-transform: uppercase;">Read every word.</p>', preview: true,
             caption: 'The look is in capitals.' },

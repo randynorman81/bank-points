@@ -27,7 +27,7 @@
           { concept: 'Paste it', insert: '\n  <h2>Pumpkin Night 🎃</h2>', preview: true,
             caption: 'Paste the pumpkin between the tags. It is a character, like the letters next to it.',
             pop: { kind: 'rule', side: 'right', title: 'Text, not a file', text: 'An emoji is text. An image is a file that needs src and alt.', delay: 5000 } },
-          { concept: 'Not an image', insert: '\n  <img src="balloon.png" alt="A pumpkin">', preview: true,
+          { concept: 'Not an image', insert: '\n  <img src="balloon.png" alt="A red balloon">', preview: true,
             caption: 'An image is a different thing. It needs a file, a src and an alt. An emoji does not.' },
           { concept: 'Text rules', insert: '\n  <p>Emojis follow the same rules as the letters.</p>', preview: true, hold: 1800,
             caption: 'You can put an emoji in a heading, a paragraph or a list item. The text rules apply.' }
@@ -49,7 +49,7 @@
             caption: 'The ghost sits between the opening and closing tags, with the other words.' },
           { concept: 'A symbol', insert: '\n  <p>Camp Crystal Lake © 1980 ♥</p>', preview: true,
             caption: 'The copyright sign and the heart are characters too. Paste them the same way.',
-            pop: { kind: 'warn', side: 'right', title: 'Not inside a tag', text: 'Never paste an emoji inside the angle brackets of a tag. It breaks the tag.', delay: 4800 } }
+            pop: { kind: 'warn', side: 'right', title: 'Not inside a tag', text: 'Never paste an emoji inside the angle brackets of a tag. It becomes part of the tag, so nothing shows on the page.', delay: 4800 } }
         ] },
 
       { slug: '3-make-an-emoji-bigger', title: 'Make an emoji bigger',
@@ -97,7 +97,7 @@
                 'Symbols go between the tags, with the other text',
                 'No file, no src, no upload'],
         tryit: 'Write a footer line with a copyright sign, your name and a heart. Use an arrow to point to a link.',
-        base: P, timing: SLOW, codeSize: 11,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Copyright', insert: '\n  <p>Camp Crystal Lake © 1980</p>', preview: true,
             caption: 'The copyright sign is a symbol. Paste it, no file needed.' },
@@ -138,7 +138,7 @@
         steps: [
           { concept: 'Emoji', insert: '\n  <p>A ghost 👻</p>', preview: true,
             caption: 'An emoji is text. It loads instantly and never breaks.' },
-          { concept: 'Image', insert: '\n  <img src="bell.png" alt="A ghost">', preview: true,
+          { concept: 'Image', insert: '\n  <img src="bell.png" alt="A school bell">', preview: true,
             caption: 'An image is a file. It needs src and alt.' }
         ] },
 
@@ -149,8 +149,8 @@
         base: P, timing: SLOW,
         steps: [
           { concept: 'Inside the brackets', insert: '\n  <p 👻>Boo</p>', preview: true,
-            caption: 'The ghost is inside the angle brackets. The tag breaks.',
-            pop: { kind: 'warn', side: 'right', title: 'It breaks the tag', text: 'Emojis never go inside the angle brackets of a tag.', delay: 3800 } },
+            caption: 'The ghost is inside the angle brackets, so it becomes part of the tag. Look at the page: nothing shows.',
+            pop: { kind: 'warn', side: 'right', title: 'Nothing shows', text: 'Emojis never go inside the angle brackets of a tag.', delay: 3800 } },
           { concept: 'Between the tags', insert: '\n  <p>Boo 👻</p>', preview: true,
             caption: 'Between the tags it works.' }
         ] },
@@ -193,7 +193,7 @@
         steps: [
           { concept: 'Text', insert: '\n  <p>Tonight 🎃</p>', preview: true,
             caption: 'The pumpkin is text. It loads instantly.' },
-          { concept: 'Image', insert: '\n  <img src="balloon.png" alt="A pumpkin">', preview: true,
+          { concept: 'Image', insert: '\n  <img src="balloon.png" alt="A red balloon">', preview: true,
             caption: 'The image needs a file. If the file is missing, the picture breaks.' }
         ] }
     ]

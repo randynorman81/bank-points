@@ -180,6 +180,7 @@ async function main() {
           Array.prototype.forEach.call(box.querySelectorAll('.src'), function (el) { widest = Math.max(widest, el.scrollWidth); });
           return { widest: widest, room: box.clientWidth - 70 }; })()`);
         if (w.widest > w.room) { console.log('WIDE  ' + setKey + ' clip ' + id + ': ' + w.widest + 'px in ' + w.room + 'px'); over++; }
+        if (await evaluate("document.getElementById('code').classList.contains('wrapcode')")) console.log('WRAP  ' + setKey + ' ' + id);
         console.log((bad ? 'OVER  ' : 'ok    ') + setKey + ' clip ' + id + ': ' + (duration / 1000).toFixed(1) + 's  ' + set.slugs[id]);
         continue;
       }

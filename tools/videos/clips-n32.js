@@ -57,7 +57,7 @@
                 'Put both in <b>one</b> style attribute, separated by a semicolon',
                 'Every tag gets its own style'],
         tryit: 'Make a paragraph with white letters on a dark green background. Then make a second paragraph with a color name you pick.',
-        base: P + '\n  <h1>Springwood</h1>', timing: SLOW, codeSize: 14,
+        base: P + '\n  <h1>Springwood</h1>', timing: SLOW,
         steps: [
           { concept: 'Color the letters', insert: '\n  <p style="color: green;">Welcome to Springwood.</p>', preview: true,
             caption: 'Same shell, new property. The paragraph letters are green.',
@@ -177,7 +177,7 @@
         desc: 'Puts a style attribute inside an opening tag and shows where the closing tag goes.',
         facts: [['Where', 'inside the opening tag'], ['Attribute', 'style'], ['Closing tag', 'stays as it is']],
         intro: 'Where does the style go? Inside the opening tag.', outro: 'Inside the opening tag, before the closing angle bracket.',
-        base: P, timing: SLOW, codeSize: 14,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Inside the tag', insert: '\n  <h1 style="color: red;">Springwood</h1>', preview: true,
             caption: 'The style sits <b>inside</b> the opening tag, before its closing angle bracket.',
@@ -188,7 +188,7 @@
         desc: 'Writes the style formula with a colon in the middle and a semicolon at the end, then leaves each piece out once to show what breaks.',
         facts: [['Formula', 'property: value;'], ['Colon', 'between property and value'], ['Semicolon', 'after the value']],
         intro: 'Three punctuation marks. Each one matters.', outro: 'Colon in the middle, semicolon at the end.',
-        base: P, timing: SLOW, codeSize: 14,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'The formula', insert: '\n  <h1 style="color: red;">Springwood</h1>', preview: true,
             caption: 'The formula is <code>property: value;</code>. Colon between, semicolon at the end.',
@@ -202,7 +202,7 @@
         desc: 'Sets the color property on a paragraph so the letters turn green. The page background stays the same.',
         facts: [['Property', 'color'], ['Changes', 'the letters only'], ['Value', 'a color name']],
         intro: 'The color property paints the letters.', outro: 'color changes the letters. Nothing else.',
-        base: P + '\n  <h1>Springwood</h1>', timing: SLOW, codeSize: 14,
+        base: P + '\n  <h1>Springwood</h1>', timing: SLOW,
         steps: [
           { concept: 'Letters', insert: '\n  <p style="color: green;">Welcome to Springwood.</p>', preview: true,
             caption: '<code>color</code> makes the letters green. The background is not touched.' }
@@ -212,7 +212,7 @@
         desc: 'Adds background-color to a paragraph that already has a color, so the space behind the letters turns dark red.',
         facts: [['Property', 'background-color'], ['Changes', 'the space behind the letters'], ['Pair', 'often used with color']],
         intro: 'Something else can change what is behind the letters.', outro: 'background-color is the space behind the letters.',
-        base: P + '\n  <h1>Springwood</h1>', timing: SLOW, codeSize: 14,
+        base: P + '\n  <h1>Springwood</h1>', timing: SLOW,
         steps: [
           { concept: 'Behind', insert: '\n  <p style="color: white; background-color: darkred;">Sweet dreams.</p>', preview: true,
             caption: '<code>background-color</code> fills the space behind the letters, so they stand out.' }
@@ -223,7 +223,7 @@
         facts: [['Attribute', 'one style="" per tag'], ['Properties', 'color, background-color, border, text-align'], ['Separator', 'a semicolon after each one']],
         intro: 'You can change a lot about one tag. Every change goes in one style attribute.',
         outro: 'One style attribute, one pair of quotes, a semicolon after every property.',
-        base: P + '\n  <h1>Springwood</h1>', timing: SLOW, codeSize: 11,
+        base: P + '\n  <h1>Springwood</h1>', timing: SLOW,
         steps: [
           { concept: 'Two properties', insert: '\n  <p style="color: white; background-color: black;">Lights out.</p>', preview: true,
             caption: 'Two properties, one style attribute. Both sit inside the same pair of quotes.',
@@ -246,7 +246,7 @@
         desc: 'Writes a color name in lowercase, then in a misspelled form, to show that the browser only knows the correct spelling.',
         facts: [['Format', 'one word, all lowercase'], ['Example', 'tomato'], ['Mistake', 'a misspelled name is ignored']],
         intro: 'Color names have one rule. Spelling counts.', outro: 'One word, all lowercase.',
-        base: P + '\n  <h1>Springwood</h1>', timing: SLOW, codeSize: 14,
+        base: P + '\n  <h1>Springwood</h1>', timing: SLOW,
         steps: [
           { concept: 'Correct', insert: '\n  <p style="color: tomato;">The lights flicker.</p>', preview: true,
             caption: '<code>tomato</code> is one word, all lowercase. The browser knows it.' },
@@ -259,7 +259,7 @@
         desc: 'Leaves off the closing quote of a style attribute and watches the rest of the page break, then adds the quote back.',
         facts: [['Bug', 'missing closing quote'], ['Result', 'the rest of the tag breaks'], ['Fix', 'pair every opening quote']],
         intro: 'Quotes must come in pairs. Leave one off.', outro: 'Every opening quote needs a closing quote.',
-        base: P + '\n  <h1 style="color: red;', timing: SLOW, codeSize: 14,
+        base: P + '\n  <h1 style="color: red;', timing: SLOW,
         steps: [
           { concept: 'No closing quote', insert: '>Springwood</h1>', preview: true,
             caption: 'The closing quote is missing, so the browser reads the rest of the tag as style.',

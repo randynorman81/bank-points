@@ -21,7 +21,7 @@
                 'The words between the tags are what people click',
                 'Always close it with <code>&lt;/a&gt;</code>'],
         tryit: 'Make a link to a real site you like. Say where it goes in the link text, not click here.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Open the anchor', insert: '\n  <a', preview: false,
             caption: 'Open the anchor tag with the letter a. Leave a space before the next part.' },
@@ -49,7 +49,7 @@
                 'Add <code>target="_blank"</code> inside the opening tag',
                 'Keep the alt and link text clear'],
         tryit: 'Make one link that stays in the tab and one that opens a new tab. Click each in the preview.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Same tab', insert: '\n  <a href="https://www.wikipedia.org">Same tab</a>', preview: true,
             caption: 'No target: the link opens in the same tab.' },
@@ -69,7 +69,7 @@
                 'Type the name <b>exactly</b>, including .html',
                 'Check that the file is in the same folder'],
         tryit: 'Make a page called haunted.html and link to it from your home page.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'File name', insert: '\n  <a href="haunted.html">Enter the haunted house</a>', preview: true,
             caption: 'The address is just the file name, exactly as it is saved.',
@@ -87,15 +87,21 @@
                 'The whole wrapped thing becomes clickable',
                 'Wrapping does not change how the text looks'],
         tryit: 'Make a heading a link, and make one bold word in a paragraph a link too.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
-          { concept: 'Bold word', insert: '\n  <p>Read about <a href="https://www.wikipedia.org"><strong>Camp Crystal Lake</strong></a>.</p>', preview: true,
-            caption: 'A bold word wrapped in a link. Close the strong first, then the link.',
+          { concept: 'Bold word', insert: '\n  <p>\n    Read about\n    <a href="https://www.wikipedia.org">\n      <strong>\n        Camp Crystal Lake\n      </strong>\n    </a>\n  </p>', preview: true,
+            caption: 'A bold word wrapped in a link, each tag on its own indented line. Close the strong first, then the link.',
+            points: [{ at: '<a href', sub: '<a href', label: 'Outer: the link', t: 400, d: 2400 },
+                     { at: '<strong>', sub: '<strong>', label: 'Inside it, indented', t: 3000, d: 2400 },
+                     { at: '</strong>', sub: '</strong>', label: 'Inner closes first', t: 5600, d: 2400 },
+                     { at: '</a>', sub: '</a>', label: 'Then the link', t: 8200, d: 2400 }],
             pop: { kind: 'warn', side: 'right', title: 'Close the inside first', text: 'Close strong before a, the same order as the nested tags in 3.4.', delay: 4600 } },
-          { concept: 'Heading', insert: '\n  <a href="https://www.wikipedia.org"><h2>Haddonfield</h2></a>', preview: true,
-            caption: 'A whole heading can be a link too.' },
-          { concept: 'Paragraph', insert: '\n  <a href="https://www.wikipedia.org"><p>The whole paragraph is clickable.</p></a>', preview: true,
-            caption: 'Even a whole paragraph can be wrapped in a link.' }
+          { concept: 'Heading', insert: '\n  <a href="https://www.wikipedia.org">\n    <h2>Haddonfield</h2>\n  </a>', preview: true,
+            caption: 'A whole heading can be a link too. The heading sits inside the link, on its own indented line.',
+            points: [{ at: '<h2>', sub: '<h2>Haddonfield</h2>', label: 'The heading, inside the link', t: 400, d: 3000 }] },
+          { concept: 'Paragraph', insert: '\n  <a href="https://www.wikipedia.org">\n    <p>The whole paragraph is clickable.</p>\n  </a>', preview: true,
+            caption: 'Even a whole paragraph can be wrapped in a link, on its own indented line.',
+            points: [{ at: '<p>The whole', sub: '<p>', label: 'The paragraph, inside the link', t: 400, d: 3000 }] }
         ] },
 
       { slug: '5-make-a-picture-a-link', title: 'Make a picture a link',
@@ -108,13 +114,16 @@
                 'Every picture in this course is a link',
                 'Test the link by clicking the picture in the preview'],
         tryit: 'Wrap a picture in a link to a real site. Make sure the alt text describes the picture.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'The picture', insert: '\n  <img src="balloon.png" alt="A red balloon">', preview: true,
             caption: 'A plain picture. Clicking it does nothing yet.' },
-          { concept: 'Wrapped', insert: '\n  <a href="https://www.wikipedia.org"><img src="bell.png" alt="An old school bell"></a>', preview: true,
-            caption: 'The whole img sits inside the link. Clicking the picture opens the address.',
-            points: [{ at: '<a href', sub: '<img', label: 'The picture is inside', t: 300, d: 2400 }] }
+          { concept: 'Wrapped', insert: '\n  <a href="https://www.wikipedia.org">\n    <img src="bell.png" alt="An old school bell">\n  </a>', preview: true,
+            caption: 'The whole img sits inside the link: link opens, picture indented, link closes. Clicking the picture opens the address.',
+            points: [{ at: '<a href', sub: '<a href', label: 'Line 1: the link opens', t: 300, d: 2400 },
+                     { at: 'bell.png', sub: '<img', label: 'Line 2: the picture, inside', t: 3000, d: 2600 },
+                     { at: '</a>', sub: '</a>', label: 'Line 3: the link closes', t: 5800, d: 2400 }],
+            pop: { kind: 'rule', side: 'left', tag: 'NESTING', title: 'Indent what is inside', text: 'The <code>&lt;img&gt;</code> is on its own line, indented one step. That indent is how you <b>see</b> it sits inside the link.', delay: 8600 } }
         ] },
 
       { slug: '6-link-text-that-works', title: 'Link text that works',
@@ -127,7 +136,7 @@
                 'People scan links, so the words must stand alone',
                 'Use the name of the place or page'],
         tryit: 'Write two links to the same site. Make one say click here and the other say what it is.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Click here', insert: '\n  <p>Learn more <a href="https://www.wikipedia.org">click here</a></p>', preview: true,
             caption: 'click here tells nobody where the link goes.',
@@ -142,7 +151,7 @@
         desc: 'Shows the a tag, the anchor, as the tag that makes a link. It has an opening tag and a closing tag.',
         facts: [['Tag', 'a'], ['Name', 'anchor'], ['Closing tag', 'yes']],
         intro: 'The anchor tag makes a link.', outro: 'a is the anchor. Always close it.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'The anchor', insert: '\n  <a href="https://www.wikipedia.org">Wikipedia</a>', preview: true,
             caption: 'The a tag is the anchor. It wraps the words people click.' }
@@ -152,7 +161,7 @@
         desc: 'Shows that href is an attribute in the opening tag, holding the address of the link.',
         facts: [['Attribute', 'href'], ['Holds', 'the address'], ['Where', 'inside the opening tag']],
         intro: 'href holds the address the link opens.', outro: 'href is the address, inside the opening tag.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'href', insert: '\n  <a href="https://www.wikipedia.org">Wikipedia</a>', preview: true,
             caption: 'href stands for hypertext reference. It holds the address.',
@@ -163,7 +172,7 @@
         desc: 'Writes a link with no closing tag, so everything after it becomes part of the link. Then closes it.',
         facts: [['Mistake', 'no closing a'], ['Result', 'the rest of the page is a link'], ['Fix', 'add /a']],
         intro: 'What happens if the link is never closed?', outro: 'Close every a you open.',
-        base: P + '\n  <a href="https://www.wikipedia.org">Wikipedia', timing: SLOW, codeSize: 10,
+        base: P + '\n  <a href="https://www.wikipedia.org">Wikipedia', timing: SLOW,
         steps: [
           { concept: 'No close', insert: '\n  <p>Everything after this is part of the link.</p>', preview: true,
             caption: 'No closing a. The browser keeps the link open.',
@@ -176,7 +185,7 @@
         desc: 'Compares click here with a link that names its destination. The name tells people where they are going.',
         facts: [['Avoid', 'click here'], ['Use', 'the name of the place'], ['Why', 'people scan links']],
         intro: 'Click here tells nobody anything.', outro: 'Name the place in the link.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Avoid', insert: '\n  <a href="https://www.wikipedia.org">click here</a>', preview: true,
             caption: 'click here says nothing about where the link goes.' },
@@ -188,7 +197,7 @@
         desc: 'Adds target="_blank" to a link, so it opens in a new tab.',
         facts: [['Attribute', 'target="_blank"'], ['Opens', 'a new tab'], ['Use', 'for other sites']],
         intro: 'target="_blank" opens a link in a new tab.', outro: 'target="_blank" for a new tab.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'New tab', insert: '\n  <a href="https://www.wikipedia.org" target="_blank">Open in a new tab</a>', preview: true,
             caption: 'target="_blank" tells the browser to open a new tab.' }
@@ -198,10 +207,11 @@
         desc: 'Wraps a heading in an anchor, so the whole heading is clickable.',
         facts: [['Wrap', 'a heading'], ['Result', 'the heading is clickable'], ['Rule', 'close the heading first']],
         intro: 'A heading can be a link too.', outro: 'Close the heading, then close the link.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
-          { concept: 'Heading link', insert: '\n  <a href="https://www.wikipedia.org"><h2>Derry</h2></a>', preview: true,
-            caption: 'The whole heading is clickable.' }
+          { concept: 'Heading link', insert: '\n  <a href="https://www.wikipedia.org">\n    <h2>Derry</h2>\n  </a>', preview: true,
+            caption: 'The whole heading is clickable. It sits inside the link, indented.',
+            points: [{ at: '<h2>Derry', sub: '<h2>Derry</h2>', label: 'The heading, inside the link', t: 400, d: 3000 }] }
         ] }
     ]
   });

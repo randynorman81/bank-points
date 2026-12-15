@@ -23,7 +23,7 @@
                 'Click <b>Get font</b>, then <b>Get embed code</b>',
                 'Choose the <b>link</b> version, not @import'],
         tryit: 'Find a Google font for a horror title and a second one for paragraphs. Type your own title in the preview to test them.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Sample text', insert: '\n  <h1>Springwood</h1>', preview: true,
             caption: 'Type your own sample text into the preview box, so every font shows your words.',
@@ -50,7 +50,7 @@
                 'The font name is the part after <code>family=</code>',
                 'Click Copy code to copy all three lines at once'],
         tryit: 'Get the embed code for your own font, paste it in the head, and check that the link has your font name.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Line one', after: 'Springwood</title>', insert: '\n  <link rel="preconnect" href="https://fonts.googleapis.com">', preview: false,
             caption: 'The first line is a preconnect to the font servers. It starts the connection early.',
@@ -75,7 +75,7 @@
                 'Always add a backup family after the font name, like <code>cursive</code>',
                 'The font name must match the name in the link'],
         tryit: 'Use your font on an h1. Then write a paragraph that does not use it, and compare the two.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Load it', after: 'Springwood</title>', insert: CREEP.replace(/^\n/, '\n  '), preview: false, hold: 1400,
             caption: 'First, load the font. Three lines in the head.' },
@@ -100,7 +100,7 @@
                 'Use one font for titles and another for paragraphs',
                 'Each element picks its own font with font-family'],
         tryit: 'Pick a horror title font and a readable paragraph font. Load both and use them on one page.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'First font', after: 'Springwood</title>', insert: CREEP, preview: false,
             caption: 'The first font, loaded with its three lines in the head.' },
@@ -119,7 +119,7 @@
         desc: 'Shows the four big font families built into every browser, and what each one feels like.',
         facts: [['Serif', 'little feet, formal'], ['Sans-serif', 'no feet, modern'], ['Monospace', 'same width letters']],
         intro: 'Every font belongs to a family. Here are the four big ones.', outro: 'Pick the feel first, then the family.',
-        base: P + '\n  <h1>Springwood</h1>', timing: SLOW, codeSize: 10,
+        base: P + '\n  <h1>Springwood</h1>', timing: SLOW,
         steps: [
           { concept: 'Serif', insert: '\n  <p style="font-family: serif;">Little feet on the letters.</p>', preview: true,
             caption: 'serif has little feet on the letters. Classic and formal.' },
@@ -135,7 +135,7 @@
         desc: 'Puts the Google Fonts link in the head, where the browser needs it before it shows the page.',
         facts: [['Where', 'the head'], ['Tag', 'link'], ['Never', 'the body']],
         intro: 'Where does the font link go? In the head.', outro: 'Head, never body.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'In the head', after: 'Springwood</title>', insert: '\n  <link href="https://fonts.googleapis.com/css2?family=Creepster&display=swap" rel="stylesheet">', preview: true, hold: 2400,
             caption: 'The link sits in the head, between the title and the body.',
@@ -146,7 +146,7 @@
         desc: 'Loads a font and shows a heading that does not use it, then adds font-family so the heading changes.',
         facts: [['Loaded', 'downloads the font'], ['Used', 'font-family in a style'], ['Both needed', 'yes']],
         intro: 'A loaded font does nothing on its own.', outro: 'Load it, then name it with font-family.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Loaded only', insert: '\n  <h1>Springwood</h1>', preview: true,
             caption: 'The font is loaded, but this heading does not name it. It stays in the normal font.' },
@@ -158,7 +158,7 @@
         desc: 'Lists a Google font with a backup family after it, so the page still looks right if the font does not load.',
         facts: [['List', 'font name, then a backup'], ['Backups', 'serif, sans-serif, monospace, cursive'], ['Why', 'the page still looks right']],
         intro: 'What if the font does not load? Add a backup.', outro: 'Font name first, backup family last.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Font and backup', insert: '\n  <p style="font-family: Creepster, cursive;">If the font fails, cursive takes over.</p>', preview: true,
             caption: 'The browser tries Creepster first. If that fails, it uses cursive.',

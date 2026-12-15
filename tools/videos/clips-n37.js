@@ -22,7 +22,7 @@
                 '<code>alt</code> describes the picture for screen readers',
                 'img has <b>no closing tag</b>, like br and hr'],
         tryit: 'Show one picture from your own folder. Give it an alt text that says what it shows.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'The img tag', insert: '\n  <img src="balloon.png" alt="A red balloon">', preview: true,
             caption: 'The img tag points at the picture. There is nothing to wrap, so no closing tag.',
@@ -47,7 +47,7 @@
                 'Good alt text says <b>what is in the picture</b>',
                 '<code>image1</code> and <code>picture</code> tell nobody anything'],
         tryit: 'Write alt text for a picture of your choice: say the thing it shows, in a full sentence.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Vague alt', insert: '\n  <img src="bell.png" alt="image1">', preview: true,
             caption: 'alt="image1" tells a screen reader nothing about the picture.',
@@ -66,7 +66,7 @@
                 'Setting both can squish the picture',
                 'Use px, like <code>300px</code>'],
         tryit: 'Make a picture 250px wide. Then try a height instead, and compare.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Set the width', insert: '\n  <img src="sweater.png" alt="A striped sweater" style="width: 300px;">', preview: true,
             caption: 'width: 300px sizes the picture. The height follows, so it does not squish.',
@@ -86,17 +86,18 @@
                 'Keep the <b>alt</b> text on the picture',
                 'From now on, every picture on your page is a link'],
         tryit: 'Wrap a picture in a link to a real https address. Click it in the preview, then check the alt text is still there.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'The picture', insert: '\n  <img src="balloon.png" alt="A red balloon">', preview: true,
             caption: 'A plain picture first. Clicking it does nothing yet.' },
-          { concept: 'Wrap it', insert: '\n  <a href="https://www.wikipedia.org" target="_blank"><img src="bell.png" alt="An old school bell on a wooden post"></a>', preview: true,
-            caption: 'The whole img tag sits inside an a tag. Now the picture is a link.',
+          { concept: 'Wrap it', insert: '\n  <a href="https://www.wikipedia.org" target="_blank">\n    <img src="bell.png" alt="An old school bell on a wooden post">\n  </a>', preview: true,
+            caption: 'The whole img tag sits inside an a tag. Three lines: the link opens, the picture sits inside it, indented, then the link closes.',
             points: [
-              { at: '<a href', sub: 'href', label: 'Where it goes', t: 300, d: 2200 },
-              { at: '<a href', sub: '<img', label: 'The picture', t: 2800, d: 2200 }
+              { at: '<a href', sub: 'href', label: 'Line 1: where it goes', t: 300, d: 2400 },
+              { at: 'bell.png', sub: '<img', label: 'Line 2: the picture, indented', t: 3000, d: 2600 },
+              { at: '</a>', sub: '</a>', label: 'Line 3: the link closes', t: 5800, d: 2600 }
             ],
-            pop: { kind: 'rule', side: 'right', title: 'Every picture is a link', text: 'In this course, every img sits inside an a link, like real websites.', delay: 5600 } }
+            pop: { kind: 'rule', side: 'left', tag: 'NESTING', title: 'The picture goes inside the link', text: 'Stack the tags on three lines: <code>&lt;a&gt;</code>, then <code>&lt;img&gt;</code> indented under it, then <code>&lt;/a&gt;</code>. The <b>indent</b> shows the picture is inside.', delay: 8800 } }
         ] },
 
       { slug: '5-save-the-picture-first', title: 'Save the picture, then upload it',
@@ -109,7 +110,7 @@
                 '<b>Copy image address</b> copies the web address, which can break later',
                 'The file name must end in .png, .jpg or .jpeg'],
         tryit: 'Save a picture from a site that allows reuse, then check its file name ends in .png or .jpg.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Save image as', insert: '\n  <img src="balloon.png" alt="A red balloon">', preview: true,
             caption: 'Right-click the picture and choose Save image as. That gives you a file.',
@@ -122,7 +123,7 @@
         desc: 'Puts a link tag with rel="icon" in the head, so the tab in the browser shows a small picture.',
         facts: [['Tag', 'link'], ['Attribute', 'rel="icon"'], ['Where', 'in the head']],
         intro: 'A favicon is the small picture in the browser tab.', outro: 'A favicon is a link in the head with rel="icon".',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'The favicon', after: 'Springwood</title>', insert: '\n  <link rel="icon" href="balloon.png">', preview: true,
             caption: 'The link goes in the head, with rel="icon" and the picture address.',
@@ -134,7 +135,7 @@
         desc: 'Writes an img tag with no src, so there is no picture to show. Then adds the src and the picture appears.',
         facts: [['Bug', 'no src'], ['Result', 'no picture'], ['Fix', 'add src with the file name']],
         intro: 'An img tag with no src has nothing to show.', outro: 'No src, no picture. Always give src the file.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'No src', insert: '\n  <img alt="A bell">', preview: true,
             caption: 'No src, so the browser has nothing to show.',
@@ -149,7 +150,7 @@
         desc: 'Shows an img tag by itself, then a paragraph after it. The img never needs a closing tag.',
         facts: [['Tag', 'img'], ['Closing tag', 'none'], ['Like', 'br and hr']],
         intro: 'Some tags stand alone.', outro: 'img stands alone, no closing tag.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Alone', insert: '\n  <img src="bell.png" alt="A bell">', preview: true,
             caption: 'img stands alone. There is nothing to wrap.' },
@@ -161,7 +162,7 @@
         desc: 'Explains that alt text is read aloud by screen readers and shows when a picture cannot load.',
         facts: [['Read by', 'screen readers'], ['Shows when', 'the picture cannot load'], ['Write', 'what the picture shows']],
         intro: 'Alt text helps people who cannot see the picture.', outro: 'Describe the picture in a full sentence.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Describe it', insert: '\n  <img src="balloon.png" alt="A red balloon tied to a sewer grate">', preview: true,
             caption: 'Say what the picture shows, in a full sentence.' }
@@ -171,7 +172,7 @@
         desc: 'Sets only the width of a picture, so the height follows and the picture is not squished.',
         facts: [['Set', 'width or height'], ['Not', 'both'], ['Example', 'width: 300px']],
         intro: 'Choose one size. The other one follows.', outro: 'One of width or height. Never both.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Width only', insert: '\n  <img src="sweater.png" alt="A striped sweater" style="width: 300px;">', preview: true,
             caption: 'Only width. The height follows, so the picture keeps its shape.' }
@@ -181,17 +182,22 @@
         desc: 'Wraps one picture in an anchor tag, so clicking it opens a web address in a new tab.',
         facts: [['Wrap', 'the img in an a tag'], ['Opens', 'a new tab with target="_blank"'], ['Rule', 'every picture is a link']],
         intro: 'Wrap the picture in a link and it becomes clickable.', outro: 'Wrap it, keep the alt, open it in a new tab.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
-          { concept: 'Linked picture', insert: '\n  <a href="https://www.wikipedia.org" target="_blank"><img src="balloon.png" alt="A red balloon"></a>', preview: true,
-            caption: 'The picture is inside the link. Clicking it opens the address in a new tab.' }
+          { concept: 'Linked picture', insert: '\n  <a href="https://www.wikipedia.org" target="_blank">\n    <img src="balloon.png" alt="A red balloon">\n  </a>', preview: true,
+            caption: 'The picture is inside the link, on its own indented line. Clicking it opens the address in a new tab.',
+            points: [
+              { at: '<a href', sub: 'target="_blank"', label: 'Opens a new tab', t: 300, d: 2400 },
+              { at: '<img', sub: '<img', label: 'Inside the link, indented', t: 3000, d: 2600 },
+              { at: '</a>', sub: '</a>', label: 'The link closes', t: 5800, d: 2400 }
+            ] }
         ] },
 
       { slug: '12-favicon-in-the-head', title: 'The favicon goes in the head',
         desc: 'Puts the favicon link in the head, next to the title, so the browser tab shows a small picture.',
         facts: [['Where', 'the head'], ['Tag', 'link rel="icon"'], ['Shows', 'in the browser tab']],
         intro: 'The favicon sits with the title, in the head.', outro: 'The favicon is a link in the head, not a picture in the body.',
-        base: P, timing: SLOW, codeSize: 10,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Head', after: 'Springwood</title>', insert: '\n  <link rel="icon" href="bell.png">', preview: true,
             caption: 'The favicon link goes in the head, under the title.' }

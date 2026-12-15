@@ -6,7 +6,7 @@ import json, html, subprocess, re
 from bs4 import BeautifulSoup
 
 ROOT = "ist/downloads/videos"
-SETKEYS = ["n31", "l32", "l33", "l34", "l35", "l36", "l37", "l38"]
+SETKEYS = ["n31", "n32", "n33", "n34", "n35", "n36", "n37", "n38", "n39"]
 LESSON_PAGES = {  # lesson number -> notes page, title
 }
 meta = json.load(open("tools/videos/sets.json"))
@@ -58,25 +58,20 @@ for k in SETKEYS:
     try: chap = json.load(open(f"{d['out']}/chapters.json"))
     except Exception: chap = {}
     for n in sorted(d["clips"], key=int):
-        c = d["clips"][n]; slug = f"{n}-{slugify(c['title'])}"
+        c = d["clips"][n]; slug = c.get("slug") or f"{n}-{slugify(c['title'])}"
         mp4 = f"{d['out']}/{slug}.mp4"
         vids.append({"title": c["title"], "desc": c["desc"], "facts": c["facts"], "secs": secs(mp4), "slug": slug, "chapters": chap.get(slug, [])})
     num = d["label"].split(" ")[0]
+    try:  # keep the lesson title the live page already uses
+        old = subprocess.check_output(["git", "show", f"HEAD:{ROOT}/{d['id']}/index.html"], stderr=subprocess.DEVNULL).decode()
+        h = re.search(r'<h1 class="vt-h1">(.*?)</h1>', old)
+        if h: d["label"] = f"{num} " + html.unescape(h.group(1))
+    except Exception: pass
     sets.append({"id": d["id"], "folder": d["id"], "num": num, "label": d["label"], "page": d["page"], "unit": d["unit"], "videos": vids})
-
-# 3.9 links stays as it was: read its existing page
-s = BeautifulSoup(open(f"{ROOT}/html-links/index.html").read(), "html.parser")
-lv = []
-for a in s.select("article.vt-watch"):
-    v = a.select_one("video"); slug = v["src"].replace(".mp4", "")
-    lv.append({"title": a.select_one("h3").get_text(" ", strip=True), "desc": " ".join(a.select_one(".vt-desc").get_text(" ", strip=True).split()),
-               "facts": [[x.select_one("dt").get_text(strip=True), " ".join(x.select_one("dd").get_text(" ", strip=True).split())] for x in a.select(".vt-facts > div")],
-               "secs": int(a.select_one(".vt-foot span").get_text(strip=True).rstrip("s")), "slug": slug})
-links_set = {"id": "html-links", "folder": "html-links", "num": "3.9", "label": "3.9 Links", "page": "/ist/unit-6/links-notes.html", "unit": "Unit 3: Web Design, HTML", "videos": lv, "keep_page": True}
 
 # ---- videos/data.js (the Videos tab) ----
 out = []
-for st in sets + [links_set]:
+for st in sets:
     out.append({"id": st["id"], "course": "IST", "unit": st["unit"], "label": st["label"], "page": st["page"], "videos": [
         {"title": v["title"], "desc": v["desc"], "facts": v["facts"], "secs": clock(v["secs"]), **({"chapters": v["chapters"]} if v.get("chapters") else {}),
          "src": f"/ist/downloads/videos/{st['folder']}/{v['slug']}.mp4", "poster": f"/ist/downloads/videos/{st['folder']}/{v['slug']}.jpg"} for v in st["videos"]]})
@@ -130,7 +125,7 @@ HEAD = '''<!DOCTYPE html>
 for idx, st in enumerate(sets):
     n = len(st["videos"]); total = sum(v["secs"] for v in st["videos"])
     num, name = st["label"].split(" ", 1)
-    nxt = (sets[idx + 1] if idx + 1 < len(sets) else links_set)
+    nxt = sets[idx + 1] if idx + 1 < len(sets) else {"folder": "../../unit-6", "label": "the Unit 3 lessons"}
     notes = "../../../" + st["page"].split("/ist/")[1]
     pg = HEAD.format(title=esc(name), css="../videos.css", icon="../../../../assets/logo.png") + f'''  <nav class="vt-nav">
     <a href="../../../../index.html">CS Home</a><span class="sep">/</span>
@@ -155,7 +150,7 @@ for idx, st in enumerate(sets):
   <div class="vt-next">
     <a href="{notes}"><b>The {num} notes</b><span>Every idea in this lesson, with the mistakes to avoid.</span></a>
     <a href="../unit-3.html"><b>All Unit 3 videos</b><span>Every walkthrough for this unit, in one place.</span></a>
-    <a href="../{nxt["folder"]}/index.html"><b>Next: {esc(nxt["label"])}</b><span>The next set of videos.</span></a>
+    <a href="../{nxt["folder"]}/index.html" ><b>Next: {esc(nxt["label"])}</b><span>The next set of videos.</span></a>
   </div>
 
   <footer class="vt-footer">Built with the Web Editor: type the code, watch the page.</footer>
@@ -166,7 +161,7 @@ for idx, st in enumerate(sets):
     open(f"{ROOT}/{st['folder']}/index.html", "w").write(pg)
 
 # ---- the all-in-one Unit 3 page ----
-allsets = sets + [links_set]
+allsets = sets
 tot = sum(len(s["videos"]) for s in allsets); secs_all = sum(v["secs"] for s in allsets for v in s["videos"])
 pg = HEAD.format(title="Every Unit 3 walkthrough", css="videos.css", icon="../../../assets/logo.png") + f'''  <nav class="vt-nav">
     <a href="../../../index.html">CS Home</a><span class="sep">/</span>
@@ -200,21 +195,9 @@ pg += '''
 
   <footer class="vt-footer">Each lesson also lists its own clips in the Unit 3 lesson card.</footer>
 </div>
-<script>
-(function () {
-  function fmt(t) { t = Math.floor(t); return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2); }
-  [].forEach.call(document.querySelectorAll(".vt-chaps"), function (box) {
-    var ch = JSON.parse(box.getAttribute("data-ch")), v = box.parentNode.querySelector("video");
-    box.innerHTML = '<div class="vt-ch-h">IN THIS VIDEO</div>' + ch.map(function (c) { return '<button type="button"><span>' + c.label + "</span><small>" + fmt(c.t) + "</small></button>"; }).join("");
-    var bs = box.querySelectorAll("button");
-    function hl() { var a = -1; ch.forEach(function (c, k) { if (v.currentTime >= c.t - 0.05) a = k; }); [].forEach.call(bs, function (b, k) { b.className = k === a ? "on" : (k < a ? "done" : ""); }); }
-    function go(t) { v.preload = "auto"; var f = function () { v.currentTime = t + 0.05; var p = v.play(); if (p && p.catch) p.catch(function () {}); }; if (v.readyState >= 1) f(); else { v.addEventListener("loadedmetadata", f, { once: true }); v.load(); } }
-    [].forEach.call(bs, function (b, k) { b.addEventListener("click", function () { go(ch[k].t); }); });
-    v.addEventListener("timeupdate", hl); v.addEventListener("seeked", hl);
-  });
-})();
-</script>
-</body>
+'''
+pg += SC
+pg += '''</body>
 </html>
 '''
 open(f"{ROOT}/unit-3.html", "w").write(pg)

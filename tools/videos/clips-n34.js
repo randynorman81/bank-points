@@ -32,8 +32,12 @@
             pop: { kind: 'rule', side: 'right', title: 'Strong means important', text: 'It also helps screen readers. Use it for words that matter.', delay: 5400 } },
           { concept: 'Em', insert: '\n  <p>I <em>love</em> this song.</p>', preview: true,
             caption: '<code>em</code> means emphasis, like stressing a word when you say it. It shows as italic.' },
-          { concept: 'Both at once', insert: '\n  <p><strong><em>Both at once.</em></strong></p>', preview: true,
-            caption: 'Tags can wrap other tags. Close them in the reverse order you opened them.',
+          { concept: 'Both at once', insert: '\n  <p>\n    <strong>\n      <em>Both at once.</em>\n    </strong>\n  </p>', preview: true,
+            caption: 'Tags can wrap other tags. Each inside tag goes on its own indented line. Close them in the reverse order you opened them.',
+            points: [{ at: '<strong>', sub: '<strong>', label: 'Outer tag', t: 400, d: 2400 },
+                     { at: '<em>Both', sub: '<em>', label: 'Inside it, indented', t: 3000, d: 2400 },
+                     { at: '</em>', sub: '</em>', label: 'Inner closes first', t: 5600, d: 2400 },
+                     { at: '</strong>', sub: '</strong>', label: 'Then the outer one', t: 8200, d: 2400 }],
             pop: { kind: 'warn', side: 'right', title: 'Order matters', text: 'Open strong, open em, close em, close strong. The inner tag closes first.', delay: 4200 } },
           { concept: 'Plain again', insert: '\n  <p>Plain text, no tags.</p>', preview: true, hold: 1800,
             caption: 'Take the tags away and the words go back to plain text.' }
@@ -92,7 +96,7 @@
                 'A span sits inside a line. It does not start a new one',
                 'Wrap it, style it, close it'],
         tryit: 'Write a sentence and wrap one word in a span with a color of your choice.',
-        base: P + '\n  <p>My favorite color is <span>tomato</span>.</p>', timing: SLOW, codeSize: 11,
+        base: P + '\n  <p>My favorite color is <span>tomato</span>.</p>', timing: SLOW,
         steps: [
           { concept: 'Blank span', insert: '', preview: true, hold: 2400,
             caption: 'A span with no style. The page looks exactly the same. It is a blank highlighter pen.' },
@@ -112,7 +116,7 @@
                 'A span is <b>inline</b>: it stays inside the sentence',
                 'Pick the tag for the job: paragraph for all, span for part'],
         tryit: 'Make a paragraph green, then put a span inside it that is red. Check that only the span changes.',
-        base: P, timing: SLOW, codeSize: 11,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Whole paragraph', insert: '\n  <p style="color: green;">The whole paragraph is green.</p>', preview: true,
             caption: 'A style on the paragraph changes every word in it.' },
@@ -212,7 +216,7 @@
         desc: 'Shows that a span sits inside a sentence and does not start a new line, while a paragraph always starts a new line.',
         facts: [['Span', 'inline, stays in the line'], ['Paragraph', 'starts a new line'], ['Why it matters', 'you can style one word']],
         intro: 'A span stays inside the sentence.', outro: 'A paragraph starts a new line. A span does not.',
-        base: P, timing: SLOW, codeSize: 11,
+        base: P, timing: SLOW,
         steps: [
           { concept: 'Inside', insert: '\n  <p>The span <span style="color: gold;">stays</span> inside the sentence.</p>', preview: true,
             caption: 'A span does not start a new line. It sits inside the sentence.' },

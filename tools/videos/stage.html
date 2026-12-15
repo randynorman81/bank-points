@@ -45,6 +45,7 @@
 
   #code { flex: 1; margin: 0; padding: 14px 0; overflow: hidden;
     font: 400 18.5px/1.62 "JetBrains Mono", monospace; white-space: pre; tab-size: 2; }
+  #code.wrapcode .src { white-space: pre-wrap; overflow-wrap: anywhere; }
   .line { display: flex; gap: 16px; padding: 0 16px; border-left: 3px solid transparent; }
   .line.cur { background: rgba(251, 146, 60, 0.075); border-left-color: #FB923C; }
   .line.cur .num { color: #FB923C; }
@@ -161,6 +162,7 @@
 <script src="clips-n38.js"></script>
 <script src="clips-n36.js"></script>
 <script src="clips-n31.js"></script>
+<script src="clips-autopoints.js"></script>
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
@@ -276,6 +278,23 @@
   window.__duration = duration;
 
   var fullCode = prevCode;
+  /* code size: if the clip does not set one, shrink from 18.5px only as far as the widest final line needs */
+  if (!clip.codeSize) {
+    var allLines = (fullCode + (clip.suffix ? '\n' + clip.suffix : '')).split('\n'), widestLine = '';
+    allLines.forEach(function (l) { if (l.length > widestLine.length) widestLine = l; });
+    codeEl.style.fontSize = '18.5px';
+    var probe = document.createElement('div'); probe.className = 'line'; probe.style.visibility = 'hidden';
+    probe.innerHTML = '<span class="num">00</span><span class="src"></span>';
+    codeEl.appendChild(probe);
+    var srcP = probe.querySelector('.src'); srcP.textContent = widestLine;
+    var roomPx = srcP.clientWidth; srcP.style.flex = 'none'; var naturalPx = srcP.offsetWidth;
+    codeEl.removeChild(probe);
+    if (naturalPx > roomPx) {
+      var fitPx = 18.5 * roomPx / naturalPx * 0.97;
+      if (fitPx >= 13.5) codeEl.style.fontSize = fitPx.toFixed(2) + 'px';
+      else { codeEl.style.fontSize = '13.5px'; codeEl.className += ' wrapcode'; }
+    }
+  }
 
   function esc(s) {
     return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -416,7 +435,13 @@
       rows += '<div class="line' + (n === caretLine && !(t >= outroAt) ? ' cur' : '') + '"><span class="num">' + (n + 1) + '</span><span class="src">' + (lines[n] ? '' : ' ') + body + '</span></div>';
     }
     codeEl.innerHTML = rows;
-    codeEl.scrollTop = codeEl.scrollHeight;
+    /* steady scroll: only move when the active line would fall under the bottom edge (or the popup band) */
+    var reserve = (clip.steps || []).some(function (s) { return s.pop; }) ? 300 : 14;
+    codeEl.style.paddingBottom = reserve + 'px';
+    var rowEls = codeEl.children, ln = caretLine >= 0 ? caretLine : rowEls.length - 1;
+    var need = 0;
+    if (rowEls[ln]) { var cr = codeEl.getBoundingClientRect(), rr = rowEls[ln].getBoundingClientRect(); need = (rr.bottom - cr.top) + reserve - codeEl.clientHeight; }
+    codeEl.scrollTop = Math.max(0, need);
 
     if (chapters.length) {
       var cur = -1;
@@ -453,10 +478,8 @@
       }
       var al = Math.max(0, Math.min(1, (t - shown.popAt) / 240, (shown.popEnd - t) / 240));
       popEl.style.opacity = al.toFixed(3);
-      codeEl.style.paddingBottom = (14 + al * (popEl.offsetHeight + 4)).toFixed(0) + 'px';
-      codeEl.scrollTop = codeEl.scrollHeight;
       popEl.style.transform = 'translateY(' + ((1 - al) * 16).toFixed(1) + 'px) scale(' + (0.97 + 0.03 * al).toFixed(3) + ')';
-    } else { popEl.style.opacity = '0'; popEl.setAttribute('data-k', ''); codeEl.style.paddingBottom = '14px'; codeEl.scrollTop = codeEl.scrollHeight; }
+    } else { popEl.style.opacity = '0'; popEl.setAttribute('data-k', ''); }
 
     var arEl = by('arrows'), ah = '';
     var mb = document.getElementById('mainbox') || document.querySelector('main'), mr = mb.getBoundingClientRect();
@@ -518,6 +541,17 @@
       var d = prev.contentDocument;
       if (!d || d.readyState !== 'complete') return false;
       if (d.fonts && d.fonts.status === 'loading') return false;
+      if (d.fonts && d.fonts.size) {
+        var names = {}, any = false;
+        d.fonts.forEach(function (f) { names[String(f.family).replace(/["']/g, '')] = 1; any = true; });
+        if (any && d.body) {
+          var els = d.body.querySelectorAll('*');
+          for (var e = 0; e < els.length; e++) {
+            var fam = (d.defaultView.getComputedStyle(els[e]).fontFamily || '').split(',')[0].replace(/["'\s]+$|^["'\s]+/g, '');
+            if (names[fam] && !d.fonts.check('16px "' + fam + '"')) return false;
+          }
+        }
+      }
       var imgs = d.images || [];
       for (var i = 0; i < imgs.length; i++) if (!imgs[i].complete) return false;
       return true;
