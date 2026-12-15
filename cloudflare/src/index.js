@@ -28,7 +28,7 @@ import gdoc from "./gdoc.js";
 import { runAwards } from "./awards.js";
 
 /* The site header, built here so it is in the page from the first byte (no script has to fetch scripts and styles before it shows). Same markup as renderHeader() in assets/nav.js. */
-const HDR_PAGES = [["home", "Home", "index.html", "\u{1F3E0}"], ["games", "Games", "games/index.html", "\u{1F3AE}"], ["tools", "Tools", "class-tools/index.html", "\u{1F9F0}"], ["videos", "Videos", "videos/index.html", "\u{1F3AC}"], ["news", "News", "news/index.html", "\u{1F4F0}"], ["norman", "Norman", "norman/index.html", "\u{1F9D1}\u200D\u{1F3EB}"], ["studentres", "Student Resources", "student-resources/index.html", "\u{1F4DA}"], ["teachers", "Teachers", "teachers/index.html", "\u{1F6E1}\uFE0F"]];
+const HDR_PAGES = [["home", "Home", "index.html", "\u{1F3E0}"], ["games", "Games", "games/index.html", "\u{1F3AE}"], ["tools", "Tools", "class-tools/index.html", "\u{1F9F0}"], ["videos", "Videos", "videos/index.html", "\u{1F3AC}"], ["news", "News", "news/index.html", "\u{1F4F0}"], ["studentres", "Student Resources", "student-resources/index.html", "\u{1F4DA}"], ["teachers", "Teachers", "teachers/index.html", "\u{1F6E1}\uFE0F"],["norman", "Norman", "norman/index.html", "\u{1F9D1}\u200D\u{1F3EB}"]];
 function siteHeader(path) {
   const pth = path.replace(/\/index\.html$/, "/");
   const sect = /^\/ist(\/|$)/.test(pth) ? "ist" : /^\/apcsp(\/|$)/.test(pth) ? "apcsp" : /^\/ec(\/|$)/.test(pth) ? "ec" : /^\/games(\/|$)/.test(pth) ? "games"
