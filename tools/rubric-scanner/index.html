@@ -233,7 +233,7 @@ tbody tr:hover td{background:#fafbfe}
 .bfoot #bmsg{flex:1 1 100%}
 .card .f input,.card .f select{border-radius:8px}
 /* home: method choice cards */
-.methods{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
+.methods{display:grid;grid-template-columns:minmax(0,560px);gap:16px;margin-bottom:22px}
 .method{display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
 .method h3{margin:0;font-size:18px}
 .method p{margin:0;color:var(--mut);font-size:14px;line-height:1.55;flex:1}
@@ -244,8 +244,8 @@ tbody tr:hover td{background:#fafbfe}
 <header>
   <div class="brand" data-act="nav" data-v="home"><span class="dot"></span>Rubric Scanner</div>
   <nav id="nav">
-    <button data-act="nav" data-v="home">Rubrics</button>
     <button data-act="nav" data-v="roster">Roster</button>
+    <button data-act="nav" data-v="home">Rubrics</button>
     <button data-act="nav" data-v="help">Help &amp; Backup</button>
   </nav>
   <div id="account"><span id="gbtn"></span><span id="acctinfo"></span></div>
@@ -827,20 +827,19 @@ function homeHTML(){
   const rubs=DB.assignments.filter(a=>!isTest(a)).sort((a,b)=>(b.created||0)-(a.created||0));
   const card=a=>{const res=Object.values(a.results||{});const avg=res.length?r1(res.reduce((s,r)=>s+pctOf(a,r),0)/res.length):null;
     return`<div class="acard rcard"><div class="rcard-top"><h3>${esc(a.name||'Untitled')}</h3><span class="pill info">#${a.code}</span></div>
-      <div class="small mut">${esc(a.course||'')}${a.course&&a.teacher?' · ':''}${esc(a.teacher||'')}${a.needsPdf?' · with PDF assessment':''}</div>
+      <div class="small mut">${esc(a.course||'')}${a.course&&a.teacher?' · ':''}${esc(a.teacher||'')}</div>
       <div class="rstats"><span><b>${a.criteria.length}</b> criteria</span><span><b>${maxTotal(a)}</b> pts</span><span><b>${res.length}</b> scored</span>${avg!=null?`<span><b>${avg}%</b> avg</span>`:''}</div>
       <div class="row rcard-actions"><button class="b p sm" data-act="open" data-id="${a.id}">Open</button>
       <button class="b sm" data-act="edit" data-id="${a.id}">Edit</button>
       <button class="b sm" data-act="dup" data-id="${a.id}">Duplicate</button>
       <button class="b sm d" data-act="del" data-id="${a.id}">Delete</button></div></div>`};
   const importBtn=`<label class="b sm">Import rubric<input type="file" accept=".json,application/json" class="hide" data-chg="importRubric"></label>`;
-  const hero=`<section class="hero"><div><h1>Your rubrics</h1><p>Choose how you want to build the rubric. Then print score sheets and scan the graded stack to get scores and class analytics.</p></div></section>`;
+  const hero=`<section class="hero"><div><h1>Your rubrics</h1><p>Create a rubric for work you grade live. Then print score sheets and scan the graded stack to get scores and class analytics.</p></div></section>`;
   const methods=`<div class="methods">
-    <div class="method"><h3>Rubric only</h3><p>For work you grade live: a presentation, a skill performed in front of you, or an oral quiz. Nothing else is printed with it.</p><div><button class="b p" data-act="new">Create a rubric only</button></div></div>
-    <div class="method"><h3>Rubric with an accompanying test</h3><p>For work that goes with a written test. Upload the test as a PDF first. Each printout is the test pages, followed by that student's rubric sheet.</p><div><button class="b p" data-act="newpdf">Create a rubric with a test</button></div></div>
+    <div class="method"><h3>Rubric only</h3><p>For work you grade live, such as a live presentation, a skill performed in front of you, or an oral quiz. Nothing else is printed with it.</p><div><button class="b p" data-act="new">Create a rubric only</button></div></div>
     </div>`;
   const tools=`<div class="tools-bar">${importBtn}${rubs.length?'<button class="b sm" data-act="exportAll">Export all grades (Excel)</button>':''}<span class="small mut count">${rubs.length} rubric${rubs.length===1?'':'s'}</span></div>`;
-  if(!rubs.length)return storageBanner()+hero+methods+`<div class="card welcome"><p class="small mut" style="margin:0">No rubrics yet. Pick one of the two options above to get started. Once you have a rubric, you can print its score sheets, grade by hand, then take photos or scan the stack. The app reads every bubble <b>on this device</b>. Photos are never uploaded, and it's free.</p></div>`;
+  if(!rubs.length)return storageBanner()+hero+methods+`<div class="card welcome"><p class="small mut" style="margin:0">No rubrics yet. Use the button above to create one. Once you have a rubric, you can print its score sheets, grade by hand, then take photos or scan the stack. The app reads every bubble <b>on this device</b>. Photos are never uploaded, and it's free.</p></div>`;
   return storageBanner()+hero+methods+tools+`<div class="alist">${rubs.map(card).join('')}</div>`;
 }
 
@@ -999,7 +998,7 @@ function builderHTML(){
   const levelsCard=isFpz(a)?`<div class="card"><h2>Column names</h2><div class="row">${a.levels.map((l,j)=>`<label class="f" style="flex:1;min-width:110px">${['Full','Partial','None'][j]}<input value="${esc(l.label)}" data-bind="level" data-j="${j}" data-k="label" maxlength="24"></label>`).join('')}</div></div>`
     :`<div class="card"><h2>Score levels (columns, left → right)</h2>
     <div class="row" style="margin-bottom:8px"><span class="small mut">Number of levels</span><select data-bind="nlevels" ${lk?'disabled':''}>${[2,3,4,5,6,7,8].map(n=>`<option ${n===a.levels.length?'selected':''}>${n}</option>`).join('')}</select></div>${lv}</div>`;
-  return`<div class="bhead"><button class="b sm" data-act="bback" style="margin-bottom:12px">← Back to rubric options</button><div class="crumb">Rubrics / ${getA(a.id)?'Edit':'New'}</div><h1>${getA(a.id)?'Edit rubric':'New rubric'}</h1><p class="bsub">Set up the criteria and score levels, then save. The sheet preview on the right updates as you type.</p></div>
+  return`<div class="bhead"><button class="b sm" data-act="bback" style="margin-bottom:12px">← Back to rubrics</button><div class="crumb">Rubrics / ${getA(a.id)?'Edit':'New'}</div><h1>${getA(a.id)?'Edit rubric':'New rubric'}</h1><p class="bsub">Set up the criteria and score levels, then save. The sheet preview on the right updates as you type.</p></div>
   ${lk?`<div class="banner warn">This rubric already has scored sheets, so its <b>layout is locked</b> (number of rows, columns, ID digits, period). You can still rename things and change points. Totals update automatically. To change the layout, use <b>Duplicate</b> on the Rubrics page.</div>`:''}
   <div class="grid2"><div>
   <div class="card"><h2>Basics</h2><div class="row" style="align-items:stretch">
@@ -1010,7 +1009,6 @@ function builderHTML(){
     <label class="f">Student ID digits (automatic)<input value="${a.idDigits}" disabled style="width:90px"></label></div>
     <label class="f" style="margin-top:10px">Grading note (printed small under the title, optional)<input value="${esc(a.note||'')}" data-bind="note" maxlength="220" placeholder="e.g. Safety-critical skills are graded correct or incorrect."></label>
     <p class="tiny mut" style="margin:8px 0 0">Tip: use the same ID numbers that are in your Roster (school ID or roster number). Student IDs print as 2 digits. Shorter IDs get a leading zero.</p></div>
-  ${a.needsPdf?uploadHTML(a):''}
   ${styleCard}${levelsCard}
   <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Criteria (rows)</h2><span class="small mut">${a.criteria.length} / ${G.RUB.maxRows}</span></div>${cr}
     <button class="b sm" style="margin-top:10px" data-act="cadd" ${lk||a.criteria.length>=G.RUB.maxRows?'disabled':''}>+ Add criterion</button></div>
@@ -1051,7 +1049,6 @@ function onBind(el){
 function saveBuilder(){
   const a=builder,msg=$('#bmsg');
   if(!a.name.trim()){msg.textContent=isTest(a)?'Give the test a name.':'Give the rubric a name.';return}
-  if(!isTest(a)&&a.needsPdf&&!a.testPdf){msg.textContent='Upload the accompanying test (PDF) first.';return}
   if(isTest(a)&&!a.criteria.length){msg.textContent='Add at least one question type on step 2.';BSTEP=2;rerenderKeep();return}
   if(isTest(a)){a.criteria.forEach((c,i)=>{c.name=testName(c,i)});const miss=a.criteria.map((c,i)=>c.key>=0&&c.key<nOpts(a,i)?0:i+1).filter(Boolean);
     if(miss.length){msg.textContent='Pick the correct answer for question(s) '+miss.slice(0,12).join(', ')+(miss.length>12?'…':'');return}
@@ -1702,7 +1699,6 @@ document.addEventListener('click',async e=>{
   switch(act){
     case'nav':closeModal();go(t.dataset.v);break;
     case'new':builder=blankRubric();go('build');break;
-    case'newpdf':builder=Object.assign(blankRubric(),{needsPdf:true});go('build');break;
     case'newtest':builder=blankTest();BSTEP=1;go('build');break;
     case'bstep':BSTEP=+t.dataset.v;rerenderKeep();break;
     case'bprev':BSTEP=Math.max(1,BSTEP-1);rerenderKeep();break;
