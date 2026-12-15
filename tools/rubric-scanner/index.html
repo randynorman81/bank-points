@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rubric Scanner</title>
+<title>Assessment Creator</title>
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--ink:#1c2333;--mut:#5d6677;--line:#e1e5eb;--acc:#2456c6;--acc2:#e8eefc;--ok:#167a4b;--okbg:#e5f5ec;--warn:#a15c00;--warnbg:#fff3df;--bad:#bf2f28;--badbg:#fde9e7}
 *{box-sizing:border-box}
@@ -101,7 +101,7 @@ g[data-act]{cursor:pointer}g[data-act]:hover,g[data-act]:focus-visible{opacity:.
 </head>
 <body>
 <header>
-  <div class="brand" data-act="nav" data-v="home"><span class="dot"></span>Rubric Scanner</div>
+  <div class="brand" data-act="nav" data-v="home"><span class="dot"></span>Assessment Creator</div>
   <nav id="nav">
     <button data-act="nav" data-v="home">Rubrics</button>
     <button data-act="nav" data-v="roster">Roster</button>
@@ -671,24 +671,31 @@ function storageBanner(){
 
 /* ------------------------------ HOME ------------------------------ */
 function homeHTML(){
-  const cards=DB.assignments.slice().sort((a,b)=>(b.created||0)-(a.created||0)).map(a=>{
-    const res=Object.values(a.results||{});const avg=res.length?r1(res.reduce((s,r)=>s+pctOf(a,r),0)/res.length):null;
+  const sorted=DB.assignments.slice().sort((a,b)=>(b.created||0)-(a.created||0));
+  const card=a=>{const res=Object.values(a.results||{});const avg=res.length?r1(res.reduce((s,r)=>s+pctOf(a,r),0)/res.length):null;
     return`<div class="acard"><div class="row" style="justify-content:space-between"><h3>${esc(a.name||'Untitled')}</h3><span class="pill info">#${a.code}</span></div>
       <div class="small mut">${esc(a.course||'')}${a.course&&a.teacher?' · ':''}${esc(a.teacher||'')}</div>
       <div class="small">${isTest(a)?'<span class="pill info">Test / quiz</span> ':''}${a.criteria.length} ${isTest(a)?'questions':'criteria'} · ${maxTotal(a)} pts max · <b>${res.length}</b> scored${avg!=null?` · avg <b>${avg}%</b>`:''}</div>
       <div class="row"><button class="b p sm" data-act="open" data-id="${a.id}">Open</button>
       <button class="b sm" data-act="edit" data-id="${a.id}">${isTest(a)?'Edit test':'Edit rubric'}</button>
       <button class="b sm" data-act="dup" data-id="${a.id}">Duplicate</button>
-      <button class="b sm d" data-act="del" data-id="${a.id}">Delete</button></div></div>`}).join('');
-  return`${storageBanner()}<div class="row" style="justify-content:space-between;margin-bottom:8px"><h1>Your rubrics</h1>
+      <button class="b sm d" data-act="del" data-id="${a.id}">Delete</button></div></div>`};
+  const head=`${storageBanner()}<div class="row" style="justify-content:space-between;margin-bottom:8px"><h1>${AUTH?'Your assessments':'Your rubrics'}</h1>
     <div class="row"><label class="b sm">Import rubric<input type="file" accept=".json,application/json" class="hide" data-chg="importRubric"></label>
     ${DB.assignments.length?'<button class="b sm" data-act="exportAll">Export all grades (Excel)</button>':''}
-    ${DB.assignments.length?'<button class="b p" data-act="new">+ New rubric</button><button class="b p" data-act="newtest">+ New test / quiz</button>':''}</div></div>
-    ${DB.assignments.length?`<div class="alist">${cards}</div>`:`<div class="card"><h2>Welcome! Here's how it works</h2>
+    ${DB.assignments.length?'<button class="b p" data-act="new">+ New rubric</button><button class="b p" data-act="newtest">+ New test / quiz</button>':''}</div></div>`;
+  if(!DB.assignments.length)return head+`<div class="card"><h2>Welcome! Here's how it works</h2>
     <ol class="steps"><li><b>Build a rubric</b>: criteria, score levels, and points.</li><li><b>Print bubble sheets</b>: blank, or with each student's ID already filled in from your roster.</li>
     <li><b>Grade by hand</b>: fill one bubble per row.</li><li><b>Take photos or scan</b> the stack and upload them. The app reads every bubble <b>on this device</b>. Photos are never uploaded, and it's free.</li>
     <li><b>Review only what's flagged</b>, then see class analytics and download an Excel gradebook.</li></ol>
-    <div class="row"><button class="b p" data-act="new">+ Create your first rubric</button><button class="b p" data-act="newtest">+ Make a test / quiz answer sheet</button></div></div>`}`;
+    <div class="row"><button class="b p" data-act="new">+ Create your first rubric</button><button class="b p" data-act="newtest">+ Make a test / quiz answer sheet</button></div></div>`;
+  /* signed in: tests on the left, rubrics (no paper test) on the right */
+  if(AUTH){
+    const tests=sorted.filter(isTest),rubs=sorted.filter(a=>!isTest(a));
+    const col=(title,list,empty)=>`<section><h2 style="margin:0 0 8px">${title} <span class="mut small">(${list.length})</span></h2>${list.length?`<div class="alist">${list.map(card).join('')}</div>`:`<div class="card small mut">${empty}</div>`}</section>`;
+    return head+`<div class="grid2">${col('Tests and quizzes',tests,'No tests yet. Use <b>+ New test / quiz</b> to make an answer sheet.')}${col('Rubrics',rubs,'No rubrics yet. Use <b>+ New rubric</b> for hands-on work that needs no paper test.')}</div>`;
+  }
+  return head+`<div class="alist">${sorted.map(card).join('')}</div>`;
 }
 
 /* ----------------------------- BUILDER ----------------------------- */
