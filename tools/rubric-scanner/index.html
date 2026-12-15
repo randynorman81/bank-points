@@ -836,8 +836,8 @@ function homeHTML(){
   const importBtn=`<label class="b sm">Import rubric<input type="file" accept=".json,application/json" class="hide" data-chg="importRubric"></label>`;
   const hero=`<section class="hero"><div><h1>Your rubrics</h1><p>Choose how you want to build the rubric. Then print score sheets and scan the graded stack to get scores and class analytics.</p></div></section>`;
   const methods=`<div class="methods">
-    <div class="method"><h3>Rubric only</h3><p>A score sheet for hands-on work, projects, labs, or performance tasks. Nothing else is printed with it.</p><div><button class="b p" data-act="new">Create a rubric only</button></div></div>
-    <div class="method"><h3>Rubric with a PDF assessment</h3><p>Upload a PDF test or handout first. Each printout is the PDF pages, followed by that student's score sheet.</p><div><button class="b p" data-act="newpdf">Create a rubric with a PDF</button></div></div>
+    <div class="method"><h3>Rubric only</h3><p>For work you grade live: a presentation, a skill performed in front of you, or an oral quiz. Nothing else is printed with it.</p><div><button class="b p" data-act="new">Create a rubric only</button></div></div>
+    <div class="method"><h3>Rubric with an accompanying test</h3><p>For work that goes with a written test. Upload the test as a PDF first. Each printout is the test pages, followed by that student's rubric sheet.</p><div><button class="b p" data-act="newpdf">Create a rubric with a test</button></div></div>
     </div>`;
   const tools=`<div class="tools-bar">${importBtn}${rubs.length?'<button class="b sm" data-act="exportAll">Export all grades (Excel)</button>':''}<span class="small mut count">${rubs.length} rubric${rubs.length===1?'':'s'}</span></div>`;
   if(!rubs.length)return storageBanner()+hero+methods+`<div class="card welcome"><p class="small mut" style="margin:0">No rubrics yet. Pick one of the two options above to get started. Once you have a rubric, you can print its score sheets, grade by hand, then take photos or scan the stack. The app reads every bubble <b>on this device</b>. Photos are never uploaded, and it's free.</p></div>`;
@@ -904,7 +904,7 @@ function typesHTML(a,lk){
 /* the uploaded test paper: stored in this browser, printed in front of each answer sheet */
 function uploadHTML(a){
   const f=a.testPdf;
-  return`<div class="card"><h2>${isTest(a)?'Test paper (PDF)':'Assessment PDF'}</h2>
+  return`<div class="card"><h2>${isTest(a)?'Test paper (PDF)':'Accompanying test (PDF)'}</h2>
     <p class="small mut" style="margin:6px 0 14px">${isTest(a)?'Upload the test you made in Word, Google Docs, or as a PDF. When you print, each student gets the test pages followed by their answer sheet.':'Upload the assessment you made in Word, Google Docs, or as a PDF. When you print, each student gets the PDF pages followed by their score sheet.'}</p>
     ${f?`<div class="row" style="justify-content:space-between;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fbfcfe">
       <div><b>${esc(f.name)}</b><div class="small mut">${(f.size/1024).toFixed(0)} KB</div></div>
@@ -1051,7 +1051,7 @@ function onBind(el){
 function saveBuilder(){
   const a=builder,msg=$('#bmsg');
   if(!a.name.trim()){msg.textContent=isTest(a)?'Give the test a name.':'Give the rubric a name.';return}
-  if(!isTest(a)&&a.needsPdf&&!a.testPdf){msg.textContent='Upload the assessment PDF first (step below the Basics).';return}
+  if(!isTest(a)&&a.needsPdf&&!a.testPdf){msg.textContent='Upload the accompanying test (PDF) first.';return}
   if(isTest(a)&&!a.criteria.length){msg.textContent='Add at least one question type on step 2.';BSTEP=2;rerenderKeep();return}
   if(isTest(a)){a.criteria.forEach((c,i)=>{c.name=testName(c,i)});const miss=a.criteria.map((c,i)=>c.key>=0&&c.key<nOpts(a,i)?0:i+1).filter(Boolean);
     if(miss.length){msg.textContent='Pick the correct answer for question(s) '+miss.slice(0,12).join(', ')+(miss.length>12?'…':'');return}
