@@ -81,8 +81,8 @@
 
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
-  function scored(){ var n=0; picked.forEach(function(p){ if(p>=0 && p<4) n++; }); return n; }
-  function correct(){ var n=0; picked.forEach(function(p,i){ if(p>=0 && p<4 && p===Q[i].ans) n++; }); return n; }
+  function scored(){ var n=0; picked.forEach(function(p){ if(p>=0) n++; }); return n; }
+  function correct(){ var n=0; picked.forEach(function(p,i){ if(p===4 || (p>=0 && p<4 && p===Q[i].ans)) n++; }); return n; }
   function answered(){ return picked.filter(function(p){ return p>=0; }).length; }
 
   var PER = 100 / Q.length;
@@ -110,7 +110,7 @@
 
     var fb = '';
     if (answeredNow && p === 4) {
-      fb = '<div class="feedback free">Free answer: the correct answer is <b>' + L[it.ans] + '</b>. This question is not counted in your score.<div class="sec">Study guide section ' + esc(it.s) + '</div></div>';
+      fb = '<div class="feedback free">Free answer: the correct answer is <b>' + L[it.ans] + '</b>. This counts as a right answer: +' + PER.toFixed(1) + ' points.<div class="sec">Study guide section ' + esc(it.s) + '</div></div>';
     } else if (answeredNow && p === it.ans) {
       fb = '<div class="feedback ok"><b>Correct!</b> +' + PER.toFixed(1) + ' points. Your score is now ' + pts().toFixed(1) + ' / 100.<div class="sec">Study guide section ' + esc(it.s) + '</div></div>';
     } else if (answeredNow) {
@@ -118,7 +118,7 @@
     }
 
     var freeBtn = !answeredNow && !freeUsed ? '<button type="button" id="free">Free answer (one per test)</button>' : '';
-    var freeNote = answeredNow ? '' : (freeUsed ? '<span class="freeinfo">Free answer already used.</span>' : '<span class="freeinfo">Stuck? Use your one free answer. It is not scored.</span>');
+    var freeNote = answeredNow ? '' : (freeUsed ? '<span class="freeinfo">Free answer already used.</span>' : '<span class="freeinfo">Stuck? Use your one free answer. It counts as a right answer.</span>');
 
     var last = cur === Q.length - 1;
     var nextLabel = last ? 'See my final score' : 'Next question';
@@ -136,9 +136,9 @@
     var u = {1:[0,0],2:[0,0],3:[0,0]}, missed = [];
     Q.forEach(function(it, i){
       var unit = parseInt(String(it.s).charAt(0), 10);
-      if (picked[i] >= 0 && picked[i] < 4) {
+      if (picked[i] >= 0) {
         if (u[unit]) u[unit][1]++;
-        if (picked[i] === it.ans) { if (u[unit]) u[unit][0]++; }
+        if (picked[i] === 4 || picked[i] === it.ans) { if (u[unit]) u[unit][0]++; }
         else missed.push(it);
       }
     });
@@ -147,7 +147,7 @@
       missed.map(function(it){ return '<li>' + esc(it.q) + ' <br><span>Answer: ' + L[it.ans] + '. ' + esc(it.opts[it.ans]) + ' · Section ' + esc(it.s) + '</span></li>'; }).join('') +
       '</ol></div>' : '';
     return '<div class="done"><div class="big">' + total.toFixed(1) + ' / 100</div>' +
-      '<div class="pct">' + right + ' of ' + sc + ' scored questions correct' + (freeUsed ? ' (the free answer adds no points)' : '') + '</div>' +
+      '<div class="pct">' + right + ' of ' + sc + ' scored questions correct' + (freeUsed ? ' (includes the free answer)' : '') + '</div>' +
       '<div class="units">' +
         '<div><b>' + u[1][0] + ' / ' + u[1][1] + '</b><span>Unit 1: What Is an Embedded System?</span></div>' +
         '<div><b>' + u[2][0] + ' / ' + u[2][1] + '</b><span>Unit 2: Arduino Foundations</span></div>' +
