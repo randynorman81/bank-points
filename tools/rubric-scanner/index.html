@@ -157,15 +157,17 @@ const rosterChanged=()=>{DB.rosterAt=Date.now()};
 /* Save a new roster list. A student whose number, name or period changed gets a new time. Every number
    that no longer belongs to the same student is recorded as removed, so other devices merge per student
    (see merge.js) instead of one device's whole list replacing another's. */
+/* a student's identity is their period plus their number, so each class period has its own numbers 1, 2, 3... */
+const rkey=s=>String(s.period||'')+'|'+String(s.id);
 function commitRoster(next){
-  const now=Date.now(),prev=new Map(DB.roster.map(s=>[String(s.id),s]));
+  const now=Date.now(),prev=new Map(DB.roster.map(s=>[rkey(s),s]));
   const sig=s=>JSON.stringify([s.name||'',s.period||null]);
-  const out=next.map(s=>{const id=String(s.id),p=prev.get(id);
-    if(p&&sig(p)===sig(s)&&s.mod)return Object.assign({},s,{id});
-    return Object.assign({},s,{id,mod:now})});
-  const byId=new Map(out.map(s=>[s.id,s]));
+  const out=next.map(s=>{const k=rkey(s),p=prev.get(k);
+    if(p&&sig(p)===sig(s)&&s.mod)return Object.assign({},s,{id:String(s.id)});
+    return Object.assign({},s,{id:String(s.id),mod:now})});
+  const byKey=new Map(out.map(s=>[rkey(s),s]));
   DB.rosterGone=DB.rosterGone||{};
-  for(const[id,p]of prev){const o=byId.get(id);if(!o||sig(o)!==sig(p))DB.rosterGone[id]=now}
+  for(const[k,p]of prev){const o=byKey.get(k);if(!o||sig(o)!==sig(p))DB.rosterGone[k]=now}
   DB.roster=out;rosterChanged();
 }
 const settingsChanged=()=>{DB.settingsAt=Date.now()};
@@ -1204,7 +1206,7 @@ function rosterHTML(){
 function addRoster(text){
   const per=classPer(($('#rnewper')||{}).value);
   if(!per){const m0=$('#rmsg');if(m0)m0.innerHTML='<span style="color:var(--bad)">Enter your class period first (Step 1).</span>';toast('Enter your class period first.',true);return}
-  const{out,errs}=parseRoster(text);out.forEach(s=>{s.period=per});const m=new Map(DB.roster.map(s=>[normId(s.id),s]));out.forEach(s=>m.set(s.id,s));commitRoster([...m.values()]);saveDB();render();
+  const{out,errs}=parseRoster(text);out.forEach(s=>{s.period=per});const m=new Map(DB.roster.map(s=>[rkey(s),s]));out.forEach(s=>m.set(rkey(s),s));commitRoster([...m.values()]);saveDB();render();
   const msg=$('#rmsg');if(msg)msg.innerHTML=`<span style="color:var(--ok)">Added/updated ${out.length} student(s) in Period ${esc(per)}.</span>${errs.length?`<br><span style="color:var(--bad)">Skipped ${errs.length} line(s) with no numeric ID: ${esc(errs.slice(0,3).join(' | '))}${errs.length>3?'…':''}</span>`:''}`;
 }
 
@@ -1357,8 +1359,10 @@ function editDialog(sid){
     if(!name){msg.textContent='Type the student\'s name.';return}
     if(!/^\d{1,10}$/.test(raw)){msg.textContent='The ID must be 1 to 10 digits.';return}
     if(!$('#ed_per').value.trim()){msg.textContent='Type the class period.';return}
-    const other=DB.roster.find(x=>x!==s&&x.id===id);if(other){msg.textContent=`Number ${id} belongs to ${other.name}. To shift students, use the arrows or "+ Above".`;return}
-    const roster=DB.roster.map(x=>x===s?{id,name,period:classPer($('#ed_per').value)}:x),map=id!==s.id?{[s.id]:id}:{};
+    const per=classPer($('#ed_per').value);
+    const other=DB.roster.find(x=>x!==s&&x.id===id&&String(x.period||'')===String(per||''));
+    if(other){msg.textContent=`Number ${id} is already used by ${other.name} in ${per?'Period '+per:'this period'}. Pick another number, or use the arrows or "+ Above" to shift students.`;return}
+    const roster=DB.roster.map(x=>x===s?{id,name,period:per}:x),map=id!==s.id?{[s.id]:id}:{};
     if(id!==s.id){confirmRoster(`Change ${esc(name)}'s number?`,[{name,from:s.id,to:id}],roster,map,'Save');return}
     closeModal();if(changeRoster(roster,map)){render();toast('Saved')}};
 }
