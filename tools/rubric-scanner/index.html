@@ -774,36 +774,25 @@ function storageBanner(){
 
 /* ------------------------------ HOME ------------------------------ */
 function homeHTML(){
-  const sorted=DB.assignments.slice().sort((a,b)=>(b.created||0)-(a.created||0));
+  /* this program creates and scores rubrics only. Tests saved before are kept but not listed. */
+  const rubs=DB.assignments.filter(a=>!isTest(a)).sort((a,b)=>(b.created||0)-(a.created||0));
   const card=a=>{const res=Object.values(a.results||{});const avg=res.length?r1(res.reduce((s,r)=>s+pctOf(a,r),0)/res.length):null;
     return`<div class="acard"><div class="row" style="justify-content:space-between"><h3>${esc(a.name||'Untitled')}</h3><span class="pill info">#${a.code}</span></div>
       <div class="small mut">${esc(a.course||'')}${a.course&&a.teacher?' · ':''}${esc(a.teacher||'')}</div>
-      <div class="small">${a.criteria.length} ${isTest(a)?'questions':'criteria'} · ${maxTotal(a)} pts max · <b>${res.length}</b> scored${avg!=null?` · avg <b>${avg}%</b>`:''}</div>
+      <div class="small">${a.criteria.length} criteria · ${maxTotal(a)} pts max · <b>${res.length}</b> scored${avg!=null?` · avg <b>${avg}%</b>`:''}</div>
       <div class="row"><button class="b p sm" data-act="open" data-id="${a.id}">Open</button>
-      <button class="b sm" data-act="edit" data-id="${a.id}">${isTest(a)?'Edit test':'Edit rubric'}</button>
+      <button class="b sm" data-act="edit" data-id="${a.id}">Edit rubric</button>
       <button class="b sm" data-act="dup" data-id="${a.id}">Duplicate</button>
       <button class="b sm d" data-act="del" data-id="${a.id}">Delete</button></div></div>`};
-  const tools=DB.assignments.length?'<button class="b sm" data-act="exportAll">Export all grades (Excel)</button>':'';
   const importBtn=`<label class="b sm">Import rubric<input type="file" accept=".json,application/json" class="hide" data-chg="importRubric"></label>`;
-  if(!DB.assignments.length)return`${storageBanner()}<div class="row" style="justify-content:space-between;margin-bottom:8px"><h1>Your rubrics</h1><div class="row">${importBtn}</div></div>
-    <div class="card"><h2>Welcome! Here's how it works</h2>
+  const head=`${storageBanner()}<div class="row" style="justify-content:space-between;margin-bottom:8px"><h1>Your rubrics</h1>
+    <div class="row">${importBtn}${rubs.length?'<button class="b sm" data-act="exportAll">Export all grades (Excel)</button><button class="b p" data-act="new">+ New rubric</button>':''}</div></div>`;
+  if(!rubs.length)return head+`<div class="card"><h2>Welcome! Here's how it works</h2>
     <ol class="steps"><li><b>Build a rubric</b>: criteria, score levels, and points.</li><li><b>Print bubble sheets</b>: blank, or with each student's ID already filled in from your roster.</li>
     <li><b>Grade by hand</b>: fill one bubble per row.</li><li><b>Take photos or scan</b> the stack and upload them. The app reads every bubble <b>on this device</b>. Photos are never uploaded, and it's free.</li>
     <li><b>Review only what's flagged</b>, then see class analytics and download an Excel gradebook.</li></ol>
-    <div class="row"><button class="b p" data-act="new">+ Create your first rubric</button><button class="b p" data-act="newtest">+ Make a test / quiz answer sheet</button></div></div>`;
-  /* signed in: two panels, tests on the left, rubrics (no paper test) on the right */
-  if(AUTH){
-    const tests=sorted.filter(isTest),rubs=sorted.filter(a=>!isTest(a));
-    const panel=(kind,title,sub,list,btnLabel,btnAct,empty)=>`<section class="panel ${kind}">
-      <div class="phead"><div><div class="ptitle">${title}</div><div class="psub">${sub}</div></div><div class="pcount" title="${list.length} saved">${list.length}</div></div>
-      <div class="pbtn"><button class="b p" data-act="${btnAct}">${btnLabel}</button></div>
-      <div class="plist">${list.length?list.map(card).join(''):`<div class="pempty">${empty}</div>`}</div></section>`;
-    return`${storageBanner()}<div class="shead"><div><h1>Your assessments</h1><div class="small mut">Tests and quizzes on the left. Rubrics for hands-on work on the right.</div></div><div class="row">${importBtn}${tools}</div></div>
-    <div class="split">${panel('test','Tests and quizzes','Paper answer sheets: scanned and graded for you',tests,'+ New test / quiz','newtest','No tests yet. Make an answer sheet to print and scan.')}${panel('rub','Rubrics','Hands-on work with no paper test',rubs,'+ New rubric','new','No rubrics yet. Make one for projects, labs, or anything you grade by hand.')}</div>`;
-  }
-  return`${storageBanner()}<div class="row" style="justify-content:space-between;margin-bottom:8px"><h1>Your rubrics</h1>
-    <div class="row">${importBtn}${tools}<button class="b p" data-act="new">+ New rubric</button><button class="b p" data-act="newtest">+ New test / quiz</button></div></div>
-    <div class="alist">${sorted.map(card).join('')}</div>`;
+    <div class="row"><button class="b p" data-act="new">+ Create your first rubric</button></div></div>`;
+  return head+`<div class="alist">${rubs.map(card).join('')}</div>`;
 }
 
 /* ----------------------------- BUILDER ----------------------------- */
@@ -1615,8 +1604,7 @@ function helpHTML(){
   <li>Lay the sheet <b>flat</b> on a darker table. Shoot from straight above with all <b>6 black squares</b> visible.</li>
   <li>Use even light and avoid your phone's shadow. No flash glare.</li><li>Or scan the whole stack on the copier to one PDF. That's the fastest and most reliable method.</li>
   <li>iPhone photos: if uploads fail, set Settings → Camera → Formats → <b>Most Compatible</b>.</li></ul></div>
-  <div class="card"><h2>Tests and quizzes</h2><p class="small">Click <b>+ New test / quiz</b> for a bubble answer sheet: up to 75 questions, multiple choice (A–E) or True/False. Set the answer key and points, print the sheets, and give them out with your paper test. Scan the finished sheets and each one is scored against the key. Blank questions score 0; double marks and faint marks wait for you. Fixing a key later rescores everyone.</p></div>
-  <div class="card"><h2>Sharing with other teachers</h2><p class="small">Open a rubric and click <b>Share rubric file</b>. Another teacher uses <b>Import rubric</b> on the Rubrics page. Sheets printed from either copy scan correctly on both, because they share the same code bar. Each teacher keeps their own grades.</p></div>
+    <div class="card"><h2>Sharing with other teachers</h2><p class="small">Open a rubric and click <b>Share rubric file</b>. Another teacher uses <b>Import rubric</b> on the Rubrics page. Sheets printed from either copy scan correctly on both, because they share the same code bar. Each teacher keeps their own grades.</p></div>
   </div><div>
   <div class="card"><h2>How it keeps grading accurate</h2><ul class="small" style="padding-left:18px;margin:0">
   <li><b>Code bar</b>: every sheet is tied to its rubric, so a sheet can't be graded with the wrong rubric.</li>
@@ -1746,6 +1734,7 @@ document.addEventListener('change',async e=>{const el=e.target;
     try{await pdfPut(key,new Uint8Array(await f.arrayBuffer()))}catch(e){toast('Could not store the PDF in this browser.',true);return}
     builder.testPdf={name:f.name,size:f.size,key};rerenderKeep();toast('Test PDF added. Save the test to keep it.')}
   else if(k==='importRubric'){const f=el.files[0];el.value='';if(!f)return;const d=await readJSONFile(f);if(!d)return;const r=d.rubric||d;
+    if(r&&r.kind==="test"){toast("This program only imports rubrics.",true);return}
     if(!r||!Array.isArray(r.criteria)||!Array.isArray(r.levels)||!r.code){toast('That isn\'t a Rubric Scanner rubric file.',true);return}
     const ex=getAByCode(r.code);r.results={};delete r.gone;r.created=r.updated=Date.now();r.id='a'+Date.now().toString(36);
     if(ex){if(!await ask(`You already have a rubric with code #${r.code} (<b>${esc(ex.name)}</b>). Replace its rubric? Its saved scores are kept only if the layout matches.`,'Replace',true))return;
