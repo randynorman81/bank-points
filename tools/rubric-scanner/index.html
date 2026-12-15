@@ -232,6 +232,12 @@ tbody tr:hover td{background:#fafbfe}
 .bfoot .b.p{min-width:150px}
 .bfoot #bmsg{flex:1 1 100%}
 .card .f input,.card .f select{border-radius:8px}
+/* home: method choice cards */
+.methods{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
+.method{display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.method h3{margin:0;font-size:18px}
+.method p{margin:0;color:var(--mut);font-size:14px;line-height:1.55;flex:1}
+@media(max-width:700px){.methods{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -821,21 +827,21 @@ function homeHTML(){
   const rubs=DB.assignments.filter(a=>!isTest(a)).sort((a,b)=>(b.created||0)-(a.created||0));
   const card=a=>{const res=Object.values(a.results||{});const avg=res.length?r1(res.reduce((s,r)=>s+pctOf(a,r),0)/res.length):null;
     return`<div class="acard rcard"><div class="rcard-top"><h3>${esc(a.name||'Untitled')}</h3><span class="pill info">#${a.code}</span></div>
-      <div class="small mut">${esc(a.course||'')}${a.course&&a.teacher?' · ':''}${esc(a.teacher||'')}</div>
+      <div class="small mut">${esc(a.course||'')}${a.course&&a.teacher?' · ':''}${esc(a.teacher||'')}${a.needsPdf?' · with PDF assessment':''}</div>
       <div class="rstats"><span><b>${a.criteria.length}</b> criteria</span><span><b>${maxTotal(a)}</b> pts</span><span><b>${res.length}</b> scored</span>${avg!=null?`<span><b>${avg}%</b> avg</span>`:''}</div>
       <div class="row rcard-actions"><button class="b p sm" data-act="open" data-id="${a.id}">Open</button>
       <button class="b sm" data-act="edit" data-id="${a.id}">Edit</button>
       <button class="b sm" data-act="dup" data-id="${a.id}">Duplicate</button>
       <button class="b sm d" data-act="del" data-id="${a.id}">Delete</button></div></div>`};
   const importBtn=`<label class="b sm">Import rubric<input type="file" accept=".json,application/json" class="hide" data-chg="importRubric"></label>`;
-  const hero=`<section class="hero"><div><h1>Your rubrics</h1><p>Build a rubric, print score sheets, then scan the graded stack to get scores and class analytics.</p></div>
-    <div class="hero-action"><button class="b big" data-act="new">+ Create your rubric</button></div></section>`;
+  const hero=`<section class="hero"><div><h1>Your rubrics</h1><p>Choose how you want to build the rubric. Then print score sheets and scan the graded stack to get scores and class analytics.</p></div></section>`;
+  const methods=`<div class="methods">
+    <div class="method"><h3>Rubric only</h3><p>A score sheet for hands-on work, projects, labs, or performance tasks. Nothing else is printed with it.</p><div><button class="b p" data-act="new">Create a rubric only</button></div></div>
+    <div class="method"><h3>Rubric with a PDF assessment</h3><p>Upload a PDF test or handout first. Each printout is the PDF pages, followed by that student's score sheet.</p><div><button class="b p" data-act="newpdf">Create a rubric with a PDF</button></div></div>
+    </div>`;
   const tools=`<div class="tools-bar">${importBtn}${rubs.length?'<button class="b sm" data-act="exportAll">Export all grades (Excel)</button>':''}<span class="small mut count">${rubs.length} rubric${rubs.length===1?'':'s'}</span></div>`;
-  if(!rubs.length)return storageBanner()+hero+`<div class="card welcome"><h2>Welcome! Here's how it works</h2>
-    <ol class="steps"><li><b>Build a rubric</b>: criteria, score levels, and points.</li><li><b>Print bubble sheets</b>: blank, or with each student's ID already filled in from your roster.</li>
-    <li><b>Grade by hand</b>: fill one bubble per row.</li><li><b>Take photos or scan</b> the stack and upload them. The app reads every bubble <b>on this device</b>. Photos are never uploaded, and it's free.</li>
-    <li><b>Review only what's flagged</b>, then see class analytics and download an Excel gradebook.</li></ol></div>`;
-  return storageBanner()+hero+tools+`<div class="alist">${rubs.map(card).join('')}</div>`;
+  if(!rubs.length)return storageBanner()+hero+methods+`<div class="card welcome"><p class="small mut" style="margin:0">No rubrics yet. Pick one of the two options above to get started. Once you have a rubric, you can print its score sheets, grade by hand, then take photos or scan the stack. The app reads every bubble <b>on this device</b>. Photos are never uploaded, and it's free.</p></div>`;
+  return storageBanner()+hero+methods+tools+`<div class="alist">${rubs.map(card).join('')}</div>`;
 }
 
 /* ----------------------------- BUILDER ----------------------------- */
@@ -898,12 +904,12 @@ function typesHTML(a,lk){
 /* the uploaded test paper: stored in this browser, printed in front of each answer sheet */
 function uploadHTML(a){
   const f=a.testPdf;
-  return`<div class="card"><h2>Test paper (PDF)</h2>
-    <p class="small mut" style="margin:6px 0 14px">Upload the test you made in Word, Google Docs, or as a PDF. When you print, each student gets the test pages followed by their answer sheet.</p>
+  return`<div class="card"><h2>${isTest(a)?'Test paper (PDF)':'Assessment PDF'}</h2>
+    <p class="small mut" style="margin:6px 0 14px">${isTest(a)?'Upload the test you made in Word, Google Docs, or as a PDF. When you print, each student gets the test pages followed by their answer sheet.':'Upload the assessment you made in Word, Google Docs, or as a PDF. When you print, each student gets the PDF pages followed by their score sheet.'}</p>
     ${f?`<div class="row" style="justify-content:space-between;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fbfcfe">
       <div><b>${esc(f.name)}</b><div class="small mut">${(f.size/1024).toFixed(0)} KB</div></div>
       <div class="row"><label class="b sm">Replace<input type="file" accept="application/pdf,.pdf" class="hide" data-chg="testPdf"></label><button class="b sm d" data-act="pdfRemove">Remove</button></div></div>`
-    :`<div class="drop"><div style="font-weight:700;margin-bottom:6px">No test paper yet</div><div class="small mut" style="margin-bottom:12px">This step is optional. Skip it if you print the test yourself.</div>
+    :`<div class="drop"><div style="font-weight:700;margin-bottom:6px">${isTest(a)?'No test paper yet':'No PDF yet'}</div><div class="small mut" style="margin-bottom:12px">${isTest(a)?'This step is optional. Skip it if you print the test yourself.':'Required for this rubric. Upload the PDF before you save.'}</div>
       <label class="b p">Choose a PDF<input type="file" accept="application/pdf,.pdf" class="hide" data-chg="testPdf"></label></div>`}
     <p class="tiny mut" style="margin-top:12px">The PDF is stored in this browser only. It is not uploaded to your account, so print from this same computer.</p></div>`;
 }
@@ -1004,6 +1010,7 @@ function builderHTML(){
     <label class="f">Student ID digits (automatic)<input value="${a.idDigits}" disabled style="width:90px"></label></div>
     <label class="f" style="margin-top:10px">Grading note (printed small under the title, optional)<input value="${esc(a.note||'')}" data-bind="note" maxlength="220" placeholder="e.g. Safety-critical skills are graded correct or incorrect."></label>
     <p class="tiny mut" style="margin:8px 0 0">Tip: use the same ID numbers that are in your Roster (school ID or roster number). Student IDs print as 2 digits. Shorter IDs get a leading zero.</p></div>
+  ${a.needsPdf?uploadHTML(a):''}
   ${styleCard}${levelsCard}
   <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Criteria (rows)</h2><span class="small mut">${a.criteria.length} / ${G.RUB.maxRows}</span></div>${cr}
     <button class="b sm" style="margin-top:10px" data-act="cadd" ${lk||a.criteria.length>=G.RUB.maxRows?'disabled':''}>+ Add criterion</button></div>
@@ -1044,6 +1051,7 @@ function onBind(el){
 function saveBuilder(){
   const a=builder,msg=$('#bmsg');
   if(!a.name.trim()){msg.textContent=isTest(a)?'Give the test a name.':'Give the rubric a name.';return}
+  if(!isTest(a)&&a.needsPdf&&!a.testPdf){msg.textContent='Upload the assessment PDF first (step below the Basics).';return}
   if(isTest(a)&&!a.criteria.length){msg.textContent='Add at least one question type on step 2.';BSTEP=2;rerenderKeep();return}
   if(isTest(a)){a.criteria.forEach((c,i)=>{c.name=testName(c,i)});const miss=a.criteria.map((c,i)=>c.key>=0&&c.key<nOpts(a,i)?0:i+1).filter(Boolean);
     if(miss.length){msg.textContent='Pick the correct answer for question(s) '+miss.slice(0,12).join(', ')+(miss.length>12?'…':'');return}
@@ -1055,7 +1063,7 @@ function saveBuilder(){
   if(DB.settings.teacher!==a.teacher){DB.settings.teacher=a.teacher;settingsChanged()}
   const i=DB.assignments.findIndex(x=>x.id===a.id);const copy=JSON.parse(JSON.stringify(a));copy.updated=Date.now();
   if(i>=0){copy.results=DB.assignments[i].results;copy.gone=DB.assignments[i].gone;DB.assignments[i]=copy}else DB.assignments.push(copy);
-  saveDB();if(isTest(copy))pdfCleanup(copy.id,copy.testPdf?copy.testPdf.key:null).catch(()=>{});
+  saveDB();pdfCleanup(copy.id,copy.testPdf?copy.testPdf.key:null).catch(()=>{});
   builder=null;toast(isTest(copy)?'Test saved':'Rubric saved');go('assign',{aid:a.id,tab:'print'});
 }
 
@@ -1694,6 +1702,7 @@ document.addEventListener('click',async e=>{
   switch(act){
     case'nav':closeModal();go(t.dataset.v);break;
     case'new':builder=blankRubric();go('build');break;
+    case'newpdf':builder=Object.assign(blankRubric(),{needsPdf:true});go('build');break;
     case'newtest':builder=blankTest();BSTEP=1;go('build');break;
     case'bstep':BSTEP=+t.dataset.v;rerenderKeep();break;
     case'bprev':BSTEP=Math.max(1,BSTEP-1);rerenderKeep();break;
