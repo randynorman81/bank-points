@@ -268,6 +268,15 @@
   .zone span{background:#3b6ea5}
   .modal .box{border:1px solid #dde2ea;box-shadow:0 10px 30px rgba(0,0,0,.15)}
   .modal h2{color:#26364f}
+
+  /* alpha boxes: a grid, letter in red at the top left, room to write */
+  .sheet .atable{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:6px}
+  .sheet .atable td.acell{border:2.5px solid #000;vertical-align:top;height:1.3in;padding:4px 7px;width:33.33%}
+  .sheet .atable td.acell-empty{border:none}
+  .sheet .aletter{color:#d40000;font-weight:800;font-size:15pt;line-height:1;background:none;border:0;width:auto;display:block;padding:0;text-align:left}
+  .sheet .awrite{height:.7in}
+  .sheet .sample{font-size:9.5pt;font-style:italic;color:#0b5a2e;margin-top:4px}
+  .sheet .stem{font-size:9.5pt;margin-top:4px;color:#222}
 </style>
 </head>
 <body data-view="build">
@@ -627,10 +636,18 @@ function sheetBody(q, mode, qi){
       return `<pre class="code">${esc(q.code)}</pre>`
         + (key ? `<div class="ansline">Output:</div><pre class="code" style="background:#eaf6ee">${esc(q.answer)}</pre>`
                : '<div class="ansline">Output:</div><div class="writeline"></div><div class="writeline"></div><div class="writeline"></div>');
-    case 'alpha':
-      return `<div class="alpha">${q.boxes.map(b => `<div class="abox"><div class="aletter">${esc(b.letter || '?')}</div><div class="abody">${key
-        ? `<div class="sample">Sample: ${esc(b.sample || '—')}</div>`
-        : '<div class="aline"></div><div class="aline"></div>'}<div class="stem">${fillHTML(q.stem, () => '<span class="blank" style="min-width:70px">&nbsp;</span>')}</div></div></div>`).join('')}</div>`;
+    case 'alpha': {
+      const cell = b => `<td class="acell"><div class="aletter">${esc(b.letter || '?')}</div>${key
+        ? `<div class="sample">${esc(b.sample || '')}</div>`
+        : '<div class="awrite"></div>'}${String(q.stem || '').trim() ? `<div class="stem">${fillHTML(q.stem, () => '<span class="blank" style="min-width:60px">&nbsp;</span>')}</div>` : ''}</td>`;
+      const rows = [];
+      for (let i = 0; i < q.boxes.length; i += 3) {
+        const cells = q.boxes.slice(i, i + 3).map(cell);
+        while (cells.length < 3) cells.push('<td class="acell acell-empty"></td>');
+        rows.push('<tr>' + cells.join('') + '</tr>');
+      }
+      return `<table class="atable">${rows.join('')}</table>`;
+    }
   }
   return '';
 }

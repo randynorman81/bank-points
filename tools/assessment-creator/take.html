@@ -167,6 +167,15 @@
   button.primary{background:#3b5b86;border-color:#3b5b86;box-shadow:none;font-size:17px}
   button.primary:hover:not(:disabled){background:#324d72;filter:none}
   button{border:1px solid #cfd6e0;color:#26364f}
+
+  /* alpha boxes: a grid of cells, letter in red at the top left */
+  .agrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .acell{border:2.5px solid #1c2333;background:#fff;padding:8px 10px 10px;min-height:170px;display:flex;flex-direction:column}
+  .acell .al{color:#d40000;font-weight:800;font-size:22px;line-height:1}
+  .acell textarea{flex:1;min-height:82px;border:1px dashed #94a3b8;margin:6px 0;background:#fffefb}
+  .acell .astem{font-size:14px;line-height:1.9;color:#334155}
+  .acell .blank.sm{width:96px;border-bottom:2px solid #334155;background:transparent}
+  @media (max-width:640px){.agrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -344,18 +353,17 @@
         break;
       case "alpha": {
         var al = Array.isArray(ans[q.id]) ? ans[q.id] : [];
-        body = q.letters.map(function(letter, k){
+        body = '<div class="agrid">' + q.letters.map(function(letter, k){
           var cur = al[k] || {top: "", blanks: []};
           var stemParts = String(q.stem).split("___"), sh = "";
           stemParts.forEach(function(p, bi){
             sh += esc(p);
             if (bi < stemParts.length - 1) sh += '<input type="text" class="blank sm" data-q="' + q.id + '" data-k="' + k + '" data-bi="' + bi + '" data-t="alphaB" value="' + esc((cur.blanks || [])[bi] || "") + '"' + dis + ' aria-label="Blank ' + (bi + 1) + ' in box ' + letter + '">';
           });
-          return '<div class="box"><div class="l">' + esc(letter) + '</div><div class="b">' +
-            '<label class="meta">Start with ' + esc(letter) + ':</label>' +
-            '<input type="text" data-q="' + q.id + '" data-k="' + k + '" data-t="alphaT" value="' + esc(cur.top || "") + '" placeholder="A phrase that starts with ' + esc(letter) + '"' + dis + ' style="margin:4px 0 10px;font-weight:600">' +
-            '<div style="line-height:2">' + sh + '</div></div></div>';
-        }).join("");
+          return '<div class="acell"><div class="al">' + esc(letter) + '</div>' +
+            '<textarea data-q="' + q.id + '" data-k="' + k + '" data-t="alphaT" placeholder="Write a phrase that starts with ' + esc(letter) + '"' + dis + '>' + esc(cur.top || "") + '</textarea>' +
+            (String(q.stem || "").trim() ? '<div class="astem">' + sh + '</div>' : "") + '</div>';
+        }).join("") + '</div>';
         break;
       }
     }
