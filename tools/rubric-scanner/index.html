@@ -260,6 +260,16 @@ tbody tr:hover td{background:#fafbfe}
 .cchip.on{background:#14213d;border-color:#14213d;color:#fff}
 .cchip.on .cn{background:rgba(255,255,255,.22);color:#fff}
 .cchip.cnew{border-style:dashed;color:#2a4a7f}
+
+/* home: your rubrics on the left, create panel always on the right */
+.home-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.home-main{min-width:0}
+.create-panel{position:sticky;top:12px;background:var(--card,#fff);border:1px solid var(--line,#e1e5eb);border-radius:12px;padding:16px}
+.create-panel h2{margin:0 0 4px;font-size:18px}
+.create-panel label{display:block;margin:12px 0}
+.create-panel input{width:100%;margin-top:4px}
+.create-panel button{width:100%}
+@media(max-width:640px){.home-grid{grid-template-columns:1fr}.create-panel{position:static}}
 </style>
 </head>
 <body>
@@ -856,13 +866,18 @@ function homeHTML(){
       <button class="b sm" data-act="dup" data-id="${a.id}">Duplicate</button>
       <button class="b sm d" data-act="del" data-id="${a.id}">Delete</button></div></div>`};
   const importBtn=`<label class="b sm">Import rubric<input type="file" accept=".json,application/json" class="hide" data-chg="importRubric"></label>`;
-  const hero=`<section class="hero"><div><h1>Your rubrics</h1><p>Create a rubric for work you grade live. Then print score sheets and scan the graded stack to get scores and class analytics.</p></div></section>`;
-  const methods=`<div class="methods">
-    <div class="method"><h3>Rubric only</h3><p>For work you grade live, such as a live presentation, a skill performed in front of you, or an oral quiz. Nothing else is printed with it.</p><div><button class="b p" data-act="new">Create a rubric only</button></div></div>
-    </div>`;
+  const hero=`<section class="hero"><div><h1>Your rubrics</h1><p>Print score sheets, grade by hand, then take photos or scan the stack to get scores and class analytics.</p></div></section>`;
+  const create=`<aside class="create-panel">
+    <h2>Create a rubric</h2>
+    <p class="small mut">Name it here, then build the criteria and score levels.</p>
+    <label>Rubric name<input id="newName" placeholder="e.g. Presentation, Unit 3" maxlength="80"></label>
+    <button class="b p" data-act="new">Create rubric</button>
+  </aside>`;
   const tools=`<div class="tools-bar">${importBtn}${rubs.length?'<button class="b sm" data-act="exportAll">Export all grades (Excel)</button>':''}<span class="small mut count">${rubs.length} rubric${rubs.length===1?'':'s'}</span></div>`;
-  if(!rubs.length)return storageBanner()+hero+methods+`<div class="card welcome"><p class="small mut" style="margin:0">No rubrics yet. Use the button above to create one. Once you have a rubric, you can print its score sheets, grade by hand, then take photos or scan the stack. The app reads every bubble <b>on this device</b>. Photos are never uploaded, and it's free.</p></div>`;
-  return storageBanner()+hero+methods+tools+`<div class="alist">${rubs.map(card).join('')}</div>`;
+  const list=rubs.length
+    ? `${tools}<div class="alist">${rubs.map(card).join('')}</div>`
+    : `<div class="card welcome"><p class="small mut" style="margin:0">No rubrics yet. Name your first rubric in the panel on the right. Once you have a rubric, you can print its score sheets, grade by hand, then take photos or scan the stack. The app reads every bubble <b>on this device</b>. Photos are never uploaded, and it's free.</p></div>`;
+  return storageBanner()+hero+`<div class="home-grid"><div class="home-main">${list}</div>${create}</div>`;
 }
 
 /* ----------------------------- BUILDER ----------------------------- */
@@ -1725,7 +1740,7 @@ document.addEventListener('click',async e=>{
   const a=V.aid?getA(V.aid):null;
   switch(act){
     case'nav':closeModal();go(t.dataset.v);break;
-    case'new':builder=blankRubric();go('build');break;
+    case'new':builder=blankRubric();{const nm=document.getElementById('newName');if(nm)builder.name=nm.value.trim();}go('build');break;
     case'newtest':builder=blankTest();BSTEP=1;go('build');break;
     case'bstep':BSTEP=+t.dataset.v;rerenderKeep();break;
     case'bprev':BSTEP=Math.max(1,BSTEP-1);rerenderKeep();break;
