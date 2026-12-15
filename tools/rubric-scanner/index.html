@@ -1028,7 +1028,7 @@ function builderHTML(){
     <label class="f" style="flex:1;min-width:140px">Course<input value="${esc(a.course)}" data-bind="course" maxlength="40" placeholder="e.g. IST"></label>
     <label class="f" style="flex:1;min-width:140px">Teacher<input value="${esc(a.teacher)}" data-bind="teacher" maxlength="40"></label></div>
     <div class="row" style="margin-top:10px;align-items:stretch">
-    <label class="f">Student ID digits (automatic)<input value="${a.idDigits}" disabled style="width:90px"></label></div>
+    <label class="f" style="flex:1;min-width:220px">Roster (required)<select data-bind="rosterPer" ${lk?'disabled':''}><option value="">${allClasses().length?'Choose a class…':'Add classes on the Roster page first'}</option>${allClasses().map(c=>`<option value="${esc(c)}" ${a.rosterPer===c?'selected':''}>Class ${esc(c)} (${rosterFor(null,c).length})</option>`).join('')}</select></label><label class="f">Student ID digits (automatic)<input value="${a.idDigits}" disabled style="width:90px"></label></div>
     <label class="f" style="margin-top:10px">Grading note (printed small under the title, optional)<input value="${esc(a.note||'')}" data-bind="note" maxlength="220" placeholder="e.g. Safety-critical skills are graded correct or incorrect."></label>
     <p class="tiny mut" style="margin:8px 0 0">Tip: use the same ID numbers that are in your Roster (school ID or roster number). Student IDs print as 2 digits. Shorter IDs get a leading zero.</p></div>
   ${styleCard}${levelsCard}
@@ -1060,6 +1060,7 @@ function onBind(el){
   else if(k==='cfull'){const c=a.criteria[+el.dataset.i];c.full=el.value===''?null:+el.value;const ph=el.closest('.ptsrow').querySelector('[data-bind=cpartpts]');if(ph)ph.placeholder=r1((+c.full||0)/2)}
   else if(k==='cpartial'){a.criteria[+el.dataset.i].partial=el.checked;render();return}
   else if(k==='cpartpts'){const c=a.criteria[+el.dataset.i];if(el.value==='')delete c.partialPts;else c.partialPts=+el.value}
+  else if(k==='rosterPer')a.rosterPer=el.value||null;
   else if(k==='idDigits')a.idDigits=+el.value;
   else if(k==='usePeriod')a.usePeriod=el.value==='1';
   else if(k==='nlevels'){const n=+el.value;if(n>5)a.rgv=2;while(a.levels.length<n)a.levels.push({label:'Level '+(a.levels.length+1),points:Math.max(0,(+a.levels[a.levels.length-1].points||1)-1)});a.levels.length=n;a.criteria.forEach(c=>{if(c.points)c.points.length=n});render();return}
@@ -1071,6 +1072,7 @@ function onBind(el){
 function saveBuilder(){
   const a=builder,msg=$('#bmsg');
   if(!a.name.trim()){msg.textContent=isTest(a)?'Give the test a name.':'Give the rubric a name.';return}
+  if(!isTest(a)&&!a.rosterPer){msg.textContent=allClasses().length?'Choose which roster (class) this rubric is for.':'Add your classes on the Roster page first, then choose one here.';return}
   if(isTest(a)&&!a.criteria.length){msg.textContent='Add at least one question type on step 2.';BSTEP=2;rerenderKeep();return}
   if(isTest(a)){a.criteria.forEach((c,i)=>{c.name=testName(c,i)});const miss=a.criteria.map((c,i)=>c.key>=0&&c.key<nOpts(a,i)?0:i+1).filter(Boolean);
     if(miss.length){msg.textContent='Pick the correct answer for question(s) '+miss.slice(0,12).join(', ')+(miss.length>12?'…':'');return}
@@ -1110,7 +1112,7 @@ function printHTML(a){
   return`<div class="grid2"><div>
   <div class="card"><h2>Personalized sheets (recommended)</h2>
   <p class="small">One page per student with their <b>name and ID already filled in</b>, so there's no ID bubbling and no ID mistakes.</p>
-  ${DB.roster.length?`<div class="row"><label class="f">Which students<select id="pper"><option value="">All roster students (${DB.roster.length})</option>${periods.map(p=>`<option value="${esc(p)}">Period ${esc(p)} (${rosterFor(a,p).length})</option>`).join('')}</select></label>
+  ${DB.roster.length?`<div class="row">${a.rosterPer?`<div class="f"><span class="small mut">Students from</span><div><b>Class ${esc(a.rosterPer)}</b> · ${rosterFor(a,a.rosterPer).length} students</div></div><select id="pper" hidden><option value="${esc(a.rosterPer)}" selected>${esc(a.rosterPer)}</option></select>`:`<label class="f">Which students<select id="pper"><option value="">All roster students (${DB.roster.length})</option>${periods.map(p=>`<option value="${esc(p)}">Period ${esc(p)} (${rosterFor(a,p).length})</option>`).join('')}</select></label>`}
   <button class="b p" data-act="pdfRoster" style="align-self:flex-end">Download PDF</button></div>
   ${tooLong.length?`<div class="banner bad small" style="margin-top:8px">${tooLong.length} roster ID(s) are longer than this rubric's ${a.idDigits}-digit ID (e.g. ${esc(tooLong[0].id)}). Edit the rubric's ID digits before printing.</div>`:''}`
   :`<div class="banner info small">Add your students on the <a href="#" data-act="nav" data-v="roster">Roster</a> page to print personalized sheets.</div>`}</div>
