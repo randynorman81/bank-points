@@ -29,7 +29,7 @@ const text = (v, n) => String(v == null ? "" : v).slice(0, n);
 const int = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
 const cardId = (v) => (/^[a-z0-9.\-]{1,24}$/.test(String(v)) ? String(v) : "");
 
-async function verifyGoogleToken(credential) {
+export async function verifyGoogleToken(credential) {
   if (!credential) return null;
   const res = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(credential));
   if (!res.ok) return null;
