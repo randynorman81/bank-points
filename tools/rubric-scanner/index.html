@@ -238,6 +238,28 @@ tbody tr:hover td{background:#fafbfe}
 .method h3{margin:0;font-size:18px}
 .method p{margin:0;color:var(--mut);font-size:14px;line-height:1.55;flex:1}
 @media(max-width:700px){.methods{grid-template-columns:1fr}}
+/* roster page: professional layout */
+.rstats-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.rstats-bar > div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;box-shadow:0 1px 3px rgba(20,33,61,.05)}
+.rstats-bar b{font-size:26px;color:#14213d;line-height:1.1;font-weight:700}
+.rstats-bar span{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:600;margin-top:6px}
+.ros .card h2{font-size:16px}
+.tw{border:1px solid var(--line);border-radius:10px}
+.tw thead th{position:sticky;top:0;z-index:1;background:#f5f7fb;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);padding:11px 12px;border-bottom:1px solid var(--line)}
+.tw td{padding:11px 12px;vertical-align:middle}
+.tw td.ph{background:#eef3fb;color:#14213d;padding:12px;border-top:1px solid var(--line)}
+.ract{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:820px){.rstats-bar{grid-template-columns:1fr}}
+/* roster: class picker */
+.cpick{margin-bottom:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fbfcfe}
+.cpick-h{display:flex;flex-direction:column;gap:3px;margin-bottom:12px}
+.cchips{display:flex;flex-wrap:wrap;gap:8px}
+.cchip{border:1px solid #c9d3e3;background:#fff;color:#14213d;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.cchip:hover{border-color:#2a4a7f}
+.cchip .cn{background:#e8f0fe;color:#2a4a7f;border-radius:999px;padding:1px 8px;font-size:12px}
+.cchip.on{background:#14213d;border-color:#14213d;color:#fff}
+.cchip.on .cn{background:rgba(255,255,255,.22);color:#fff}
+.cchip.cnew{border-style:dashed;color:#2a4a7f}
 </style>
 </head>
 <body>
@@ -1079,6 +1101,7 @@ const perCmp=(x,y)=>String(x||'').localeCompare(String(y||''),undefined,{numeric
 const allClasses=()=>[...new Set(DB.roster.map(s=>String(s.period||'')).filter(Boolean))].sort(perCmp);
 function classPer(v){const t=String(v==null?'':v).trim().replace(/\s+/g,' ').slice(0,16);if(!t)return null;return allClasses().find(c=>c.toLowerCase()===t.toLowerCase())||t}
 const classDatalist=()=>`<datalist id="classlist">${allClasses().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
+function showClassPick(p){const w=$('#rnewwrap');if(w)w.style.display='';document.querySelectorAll('.cchip[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===p))}
 function rosterGate(){const el=$('#rnewper');if(!el)return;const ok=!!el.value.trim();$('#raddbtn').disabled=!ok;$('#rcsv').disabled=!ok;const l=$('#rcsvlbl');l.style.opacity=ok?'':'.5';l.style.pointerEvents=ok?'':'none';const m=$('#rmsg');if(m&&ok&&/Step 1/.test(m.textContent))m.innerHTML=''}
 function rosterFor(a,period){return DB.roster.filter(s=>!period||String(s.period)===String(period))}
 function printHTML(a){
@@ -1422,15 +1445,17 @@ function rosterHTML(){
   const periods=[...new Set(R.map(s=>s.period||''))];
   if(rPer!==null&&!periods.some(p=>String(p)===rPer))rPer=null;
   const shown=periods.filter(p=>rPer===null||String(p)===rPer);
-  const rows=shown.map(p=>{const L=periodList(p);return`<tr><td colspan="4" style="background:var(--acc2)"><div class="row" style="justify-content:space-between"><b>${p?'Period '+esc(p):'No period'} <span class="mut small">(${L.length})</span></b><button class="b sm" data-act="rsort" data-p="${esc(p)}">Sort A–Z by last name</button></div></td></tr>`+
+  const rows=shown.map(p=>{const L=periodList(p);return`<tr><td colspan="4" class="ph"><div class="row" style="justify-content:space-between"><b>${p?'Period '+esc(p):'No period'} <span class="mut small">(${L.length})</span></b><button class="b sm" data-act="rsort" data-p="${esc(p)}">Sort A–Z by last name</button></div></td></tr>`+
     L.map((s,i)=>`<tr draggable="true" data-key="${esc(rkey(s))}"><td><b>${esc(s.id)}</b></td><td>${esc(s.name)}</td><td>${esc(s.period||'')}</td><td><div class="ract">
     <button class="b sm" data-act="rup" data-key="${esc(rkey(s))}" title="Move up" ${i===0?'disabled':''}>↑</button><button class="b sm" data-act="rdown" data-key="${esc(rkey(s))}" title="Move down" ${i===L.length-1?'disabled':''}>↓</button>
     <button class="b sm" data-act="rins" data-key="${esc(rkey(s))}" title="Insert a new student above this one">+ Above</button><button class="b sm" data-act="redit" data-key="${esc(rkey(s))}">Edit</button>
     <button class="b sm d" data-act="rdel" data-key="${esc(rkey(s))}" title="Remove">✕</button></div></td></tr>`).join('')}).join('');
   const noPer=R.filter(s=>!s.period).length;
   const fix=noPer?`<div class="banner warn small"><b>${noPer} student(s) have no class period.</b> Every roster needs one. <span class="row" style="display:inline-flex;gap:6px;margin-left:6px"><input id="rfixper" list="classlist" maxlength="16" placeholder="e.g. 1A" style="width:100px"><button class="b sm p" data-act="rfix">Put them in this period</button></span></div>`:'';
-  return`<h1>Roster</h1>${fix}<div class="grid2 ros"><div class="card"><h2>Add students</h2>
-  <label class="f"><b>Step 1: Enter your class period (required)</b><input id="rnewper" data-chg="rnewper" list="classlist" maxlength="16" autocomplete="off" placeholder="Type it, for example 1A or 1B"></label>${classDatalist()}${allClasses().length?`<div class="tiny mut" style="margin-top:4px">Saved periods: ${allClasses().map(c=>`${esc(c)} (${rosterFor(null,c).length})`).join(' · ')}</div>`:''}
+  const realPers=periods.filter(p=>p);
+  const statsBar=`<div class="rstats-bar"><div><b>${realPers.length}</b><span>class periods</span></div><div><b>${R.length}</b><span>students</span></div><div><b>${noPer}</b><span>without a period</span></div></div>`;
+  return`<div class="bhead"><div class="crumb">Roster</div><h1>Roster</h1><p class="bsub">Add each class period and its students. Students are numbered 1, 2, 3 within their own period.</p></div>${fix}${statsBar}<div class="grid2 ros"><div class="card"><h2>Add students</h2>
+  <div class="cpick"><div class="cpick-h"><b>Step 1: Choose a class (required)</b><span class="tiny mut">Add students to a class you already have, or make a new one.</span></div><div class="cchips">${allClasses().map(c=>`<button type="button" class="cchip" data-act="rpick" data-p="${esc(c)}">Add to ${esc(c)} <span class="cn">${rosterFor(null,c).length}</span></button>`).join('')}<button type="button" class="cchip cnew" data-act="rnew">+ New class</button></div><label class="f" id="rnewwrap" style="${allClasses().length?'display:none;':''}margin-top:12px"><b>Class name</b><input id="rnewper" data-chg="rnewper" list="classlist" maxlength="16" autocomplete="off" placeholder="For example 1A or 1B"></label>${classDatalist()}</div>
   <p class="small" style="margin-top:10px"><b>Step 2:</b> paste one student per line as <b>ID, Name</b> (copy straight from a spreadsheet; tabs or commas both work). Everyone you add goes into the period above.</p>
   <textarea id="rtext" rows="9" style="width:100%" placeholder="104523, Jordan Smith&#10;104588, Ava Lopez&#10;104601, Liam Chen"></textarea>
   <div class="row" style="margin-top:8px"><button class="b p" data-act="radd" id="raddbtn" disabled>Add / update</button><label class="b" id="rcsvlbl" style="opacity:.5;pointer-events:none">Upload CSV<input type="file" id="rcsv" accept=".csv,.txt,text/csv" class="hide" data-chg="rosterFile" disabled></label>
@@ -1738,6 +1763,8 @@ document.addEventListener('click',async e=>{
     case'gedit':openReview(null,{aid:V.aid,existing:a.results[t.dataset.sid]});break;
     case'csv':exportCSV(a);break;
     case'xlsx':exportXLSX(a);break;
+    case'rpick':{const el=$('#rnewper');el.value=t.dataset.p;rosterGate();showClassPick(t.dataset.p);break}
+    case'rnew':{const el=$('#rnewper');el.value='';rosterGate();showClassPick(null);el.focus();break}
     case'radd':addRoster($('#rtext').value);break;
     case'rfix':{const p=classPer($('#rfixper').value);if(!p){toast('Type the class period first.',true);break}
       const L=periodList(p),start=Math.max(0,...L.map(s=>+s.id)),movers=DB.roster.filter(s=>!s.period).sort((x,y)=>(+x.id)-(+y.id));
