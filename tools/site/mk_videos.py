@@ -6,9 +6,9 @@ import json, html, subprocess, re
 from bs4 import BeautifulSoup
 
 ROOT = "ist/downloads/videos"
-SETKEYS = ["n31", "n32", "n33", "n34", "n35", "n36", "n37", "n38", "n39", "n41", "n42", "n43", "n44", "n45"]
+SETKEYS = ["n31", "n32", "n33", "n34", "n35", "n36", "n37", "n38", "n39", "n41", "n42", "n43", "n44", "n45", "n51", "n52", "n53", "n54", "n55", "n56"]
 VER = "20261216"  # bump when videos are re-recorded: a new address bypasses cached copies
-UNIT_LABEL = {"Unit 3": "Unit 3: HTML", "Unit 4": "Unit 4: Advanced HTML"}
+UNIT_LABEL = {"Unit 3": "Unit 3: HTML", "Unit 4": "Unit 4: Advanced HTML", "Unit 5": "Unit 5: Intro to CSS"}
 LESSON_PAGES = {  # lesson number -> notes page, title
 }
 meta = json.load(open("tools/videos/sets.json"))
@@ -139,7 +139,7 @@ for idx, st in enumerate(sets):
   </nav>
 
   <header class="vt-hero">
-    <span class="vt-kick">HTML &middot; LESSON {num} &middot; WALKTHROUGH VIDEOS</span>
+    <span class="vt-kick">{"CSS" if ukey == "Unit 5" else "HTML"} &middot; LESSON {num} &middot; WALKTHROUGH VIDEOS</span>
     <h1 class="vt-h1">{esc(name)}</h1>
     <p class="vt-lede">{n} walkthroughs, {clock(min(v["secs"] for v in st["videos"]))} to {clock(max(v["secs"] for v in st["videos"]))} each. Click any idea in the list to jump straight to it. Code on the left, the page it makes on the right, and pop-ups that explain what is happening and why.</p>
     <p class="vt-stats"><b>{n} videos</b> &middot; {mmss(total)} total &middot; 1440 &times; 810</p>
