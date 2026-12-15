@@ -142,10 +142,10 @@ function toast(msg,err){const t=$('#toast');t.textContent=msg;t.className='on'+(
 
 /* ---------------------------- storage ---------------------------- */
 const KEY='rubricScanner.v1';
-const blankDB=()=>({version:1,assignments:[],roster:[],settings:{cutoff:70,autoSave:true},lastBackup:null,lastChange:null,deleted:{},renumbers:[],rosterAt:0,settingsAt:0,owner:null,unsynced:false});
+const blankDB=()=>({version:1,assignments:[],roster:[],settings:{cutoff:70,autoSave:true},lastBackup:null,lastChange:null,deleted:{},renumbers:[],rosterAt:0,rosterGone:{},settingsAt:0,owner:null,unsynced:false});
 let DB=blankDB();
 let storageOK=true;
-function tidyRoster(){for(const s of DB.roster)s.id=normId(s.id)}
+function tidyRoster(){DB.rosterGone=DB.rosterGone||{};for(const s of DB.roster){s.id=normId(s.id);s.mod=+s.mod||DB.rosterAt||0}}
 function loadDB(){try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);if(d&&Array.isArray(d.assignments))DB=Object.assign(DB,d);DB.settings=Object.assign({cutoff:70,autoSave:true},DB.settings||{})}}catch(e){storageOK=false}}
 function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){storageOK=false;toast(AUTH?'Could not keep a copy on this device.':'Could not save on this device. Export a backup from Help & Backup!',true)}}
 let dbRev=0;
@@ -154,6 +154,20 @@ function saveDB(){DB.lastChange=Date.now();DB.unsynced=true;dbRev++;writeLocal()
 function dropResult(a,sid){delete a.results[sid];(a.gone=a.gone||{})[sid]=Date.now()}
 function dropAssignment(a){DB.assignments=DB.assignments.filter(x=>x!==a);(DB.deleted=DB.deleted||{})[a.id]=Date.now()}
 const rosterChanged=()=>{DB.rosterAt=Date.now()};
+/* Save a new roster list. A student whose number, name or period changed gets a new time. Every number
+   that no longer belongs to the same student is recorded as removed, so other devices merge per student
+   (see merge.js) instead of one device's whole list replacing another's. */
+function commitRoster(next){
+  const now=Date.now(),prev=new Map(DB.roster.map(s=>[String(s.id),s]));
+  const sig=s=>JSON.stringify([s.name||'',s.period||null]);
+  const out=next.map(s=>{const id=String(s.id),p=prev.get(id);
+    if(p&&sig(p)===sig(s)&&s.mod)return Object.assign({},s,{id});
+    return Object.assign({},s,{id,mod:now})});
+  const byId=new Map(out.map(s=>[s.id,s]));
+  DB.rosterGone=DB.rosterGone||{};
+  for(const[id,p]of prev){const o=byId.get(id);if(!o||sig(o)!==sig(p))DB.rosterGone[id]=now}
+  DB.roster=out;rosterChanged();
+}
 const settingsChanged=()=>{DB.settingsAt=Date.now()};
 
 /* ------------------------ teacher account ------------------------- */
@@ -179,7 +193,7 @@ function syncNow(){
 async function doSync(){
   const token=AUTH.token,rev=dbRev;setSync('saving');
   try{
-    const res=await api({action:'sync',token,data:{assignments:DB.assignments,roster:DB.roster,rosterAt:DB.rosterAt,settings:DB.settings,settingsAt:DB.settingsAt,deleted:DB.deleted,renumbers:DB.renumbers}});
+    const res=await api({action:'sync',token,data:{assignments:DB.assignments,roster:DB.roster,rosterAt:DB.rosterAt,rosterGone:DB.rosterGone,settings:DB.settings,settingsAt:DB.settingsAt,deleted:DB.deleted,renumbers:DB.renumbers}});
     if(!AUTH||AUTH.token!==token)return false;
     if(res.needLogin){setAuth(null);setSync('idle');showGoogleButton();toast(res.error,true);render();return false}
     if(!res.ok){setSync('error',res.error);return false}
@@ -198,7 +212,7 @@ function applyRemote(remote){
   DB.assignments=m.assignments.map(n=>{const o=old.get(n.id);if(!o)return n;
     const res=o.results||{};for(const k in res)if(!n.results[k])delete res[k];Object.assign(res,n.results);
     for(const k in o)if(!(k in n))delete o[k];return Object.assign(o,n,{results:res})});
-  DB.roster=m.roster;tidyRoster();DB.rosterAt=m.rosterAt;DB.deleted=m.deleted;DB.renumbers=m.renumbers;DB.settingsAt=m.settingsAt;DB.settings=Object.assign({cutoff:70,autoSave:true},m.settings);
+  DB.roster=m.roster;DB.rosterGone=m.rosterGone;tidyRoster();DB.rosterAt=m.rosterAt;DB.deleted=m.deleted;DB.renumbers=m.renumbers;DB.settingsAt=m.settingsAt;DB.settings=Object.assign({cutoff:70,autoSave:true},m.settings);
   return before!==JSON.stringify([DB.assignments,DB.roster,DB.settings]);
 }
 /* redraw after new data arrives, but never while the teacher is typing or has a window open */
@@ -1190,7 +1204,7 @@ function rosterHTML(){
 function addRoster(text){
   const per=classPer(($('#rnewper')||{}).value);
   if(!per){const m0=$('#rmsg');if(m0)m0.innerHTML='<span style="color:var(--bad)">Enter your class period first (Step 1).</span>';toast('Enter your class period first.',true);return}
-  const{out,errs}=parseRoster(text);out.forEach(s=>{s.period=per});const m=new Map(DB.roster.map(s=>[normId(s.id),s]));out.forEach(s=>m.set(s.id,s));DB.roster=[...m.values()];if(out.length)rosterChanged();saveDB();render();
+  const{out,errs}=parseRoster(text);out.forEach(s=>{s.period=per});const m=new Map(DB.roster.map(s=>[normId(s.id),s]));out.forEach(s=>m.set(s.id,s));commitRoster([...m.values()]);saveDB();render();
   const msg=$('#rmsg');if(msg)msg.innerHTML=`<span style="color:var(--ok)">Added/updated ${out.length} student(s) in Period ${esc(per)}.</span>${errs.length?`<br><span style="color:var(--bad)">Skipped ${errs.length} line(s) with no numeric ID: ${esc(errs.slice(0,3).join(' | '))}${errs.length>3?'…':''}</span>`:''}`;
 }
 
@@ -1253,7 +1267,7 @@ function changeRoster(roster,map){
   const before=rosterById(),back=new Map(Object.keys(map).map(k=>[String(map[k]),k]));
   for(const s of roster){const was=before.get(back.get(s.id)||s.id);if(!was||(was.period||null)===(s.period||null))continue;
     for(const a of DB.assignments)for(const k in a.results)if(normId(k)===s.id&&a.results[k].period)Object.assign(a.results[k],{period:s.period||null,mod:now+1})}
-  DB.roster=roster;rosterChanged();
+  commitRoster(roster);
   if(Object.keys(map).length){(DB.renumbers=DB.renumbers||[]).push({at:now,map});DB.renumbers=DB.renumbers.slice(-100);
     QUEUE=QUEUE.filter(q=>q.status!=='saved');
     for(const q of QUEUE)if(q.status==='review'&&q.read&&q.read.id.ok){const a=getA(q.aid);if(a)q.moved=movedFrom(a,q.read.id.value)}}
@@ -1377,6 +1391,12 @@ async function readJSONFile(f){try{return JSON.parse(await f.text())}catch(e){to
 /* a restore replaces everything, including what is saved in the account */
 function restoreDB(d){
   const old=DB,now=Date.now();DB=Object.assign(blankDB(),d,{owner:old.owner,deleted:Object.assign({},old.deleted,d.deleted),rosterAt:now,settingsAt:now});
+  /* a restored backup replaces the roster: students not in it are recorded as removed, the rest are new */
+  const inBackup=new Set((DB.roster||[]).map(s=>normId(s.id)));
+  DB.rosterGone=Object.assign({},old.rosterGone,d.rosterGone);
+  for(const s of old.roster||[])if(!inBackup.has(normId(s.id)))DB.rosterGone[normId(s.id)]=now;
+  for(const s of DB.roster||[])s.mod=now;
+  tidyRoster();
   const was=new Map(old.assignments.map(a=>[a.id,a]));
   for(const a of DB.assignments){const o=was.get(a.id);was.delete(a.id);delete DB.deleted[a.id];a.updated=now;a.results=a.results||{};
     a.gone=Object.assign({},o&&o.gone,a.gone);for(const sid in a.results){a.results[sid].mod=now;delete a.gone[sid]}
@@ -1433,8 +1453,8 @@ document.addEventListener('click',async e=>{
     case'xlsx':exportXLSX(a);break;
     case'radd':addRoster($('#rtext').value);break;
     case'rfix':{const p=classPer($('#rfixper').value);if(!p){toast('Type the class period first.',true);break}if(changeRoster(DB.roster.map(s=>s.period?s:Object.assign({},s,{period:p})),{})){render();toast('Moved into Period '+p)}break}
-    case'rclear':if(await ask('Remove all students from the roster? (Saved grades are kept.)','Clear',true)){DB.roster=[];rosterChanged();saveDB();render()}break;
-    case'rdel':DB.roster=DB.roster.filter(s=>normId(s.id)!==normId(t.dataset.sid));rosterChanged();saveDB();render();break;
+    case'rclear':if(await ask('Remove all students from the roster? (Saved grades are kept.)','Clear',true)){commitRoster([]);saveDB();render()}break;
+    case'rdel':commitRoster(DB.roster.filter(s=>normId(s.id)!==normId(t.dataset.sid)));saveDB();render();break;
     case'backup':doBackup();break;
     case'syncnow':syncNow();break;
     case'rup':case'rdown':{const s=DB.roster.find(x=>x.id===t.dataset.sid);if(s)moveStudent(s.id,periodList(s.period).indexOf(s)+(act==='rup'?-1:1));break}

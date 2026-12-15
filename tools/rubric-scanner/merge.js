@@ -35,12 +35,29 @@
     return t >= last;
   }
 
+  /* Roster, merged one student at a time. Each student has a `mod` time (when that student was last
+     added, edited, moved or removed). A student removed on one device is recorded in rosterGone[id]
+     with the time, and stays removed unless they were changed again after that. Two devices that
+     each change different students keep both changes. */
   function roster(x, y) {
-    const tx = +x.rosterAt || 0, ty = +y.rosterAt || 0;
-    if (tx !== ty) return tx > ty ? { roster: x.roster || [], rosterAt: tx } : { roster: y.roster || [], rosterAt: ty };
-    const m = new Map();
-    for (const s of (y.roster || []).concat(x.roster || [])) m.set(String(s.id), s);
-    return { roster: [...m.values()], rosterAt: tx };
+    const gone = maxMap(x.rosterGone, y.rosterGone);
+    const best = new Map();
+    for (const src of [x, y]) {
+      const listAt = +src.rosterAt || 0;
+      for (const s of src.roster || []) {
+        const id = String(s.id), mod = +s.mod || listAt;
+        const cur = best.get(id);
+        if (!cur || mod > cur.mod) best.set(id, { s, mod });
+      }
+    }
+    const out = [];
+    for (const [id, b] of best) {
+      if ((gone[id] || 0) > b.mod) continue;
+      out.push(Object.assign({}, b.s, { id, mod: b.mod }));
+    }
+    /* keep the removal record short: the 500 most recent */
+    const kept = Object.entries(gone).sort((p, q) => q[1] - p[1]).slice(0, 500);
+    return { roster: out, rosterAt: Math.max(+x.rosterAt || 0, +y.rosterAt || 0), rosterGone: Object.fromEntries(kept) };
   }
 
   /* the history of roster renumbering, from both copies, oldest first */
