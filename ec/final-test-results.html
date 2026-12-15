@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Final Test Results (teacher)</title>
+<style>
+  :root{--bg:#111b27;--card:#18253a;--card2:#1d2e46;--ink:#eef3f8;--mut:#a9b7c6;--line:#2d3f57;--accent:#3b7259;--accent-hi:#5fa283;--good:#2fa463;--bad:#e0605c}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  main{max-width:1100px;margin:0 auto;padding:22px 18px 60px}
+  a{color:var(--accent-hi);text-decoration:none;font-weight:600}
+  h1{margin:14px 0 4px;font-size:26px}
+  .sub{color:var(--mut);margin:0 0 18px;font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+  input,button{font:inherit;border-radius:9px;padding:10px 14px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
+  button{cursor:pointer}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .tw{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+  th{color:var(--accent-hi);font-size:12px;text-transform:uppercase;letter-spacing:.05em;position:sticky;top:0;background:var(--card)}
+  td.num{text-align:right}
+  .score{font-weight:800;font-size:16px}
+  .fin{color:var(--good)} .prog{color:#e0a536} .none{color:var(--mut)}
+  .err{color:var(--bad);font-size:14px;margin-left:4px}
+  .meta{color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <div><a href="../index.html">&larr; Home</a> &nbsp; <a href="final-test.html">Open the test</a></div>
+  <h1>Embedded Computing 1st Semester Final: results</h1>
+  <p class="sub">One row per student who has started the test. Scores are graded on the server and saved as students answer.</p>
+
+  <form class="card row" id="gate">
+    <input id="pin" type="password" placeholder="Teacher PIN" autocomplete="off">
+    <button class="primary" type="submit">Show results</button>
+    <span id="err" class="err"></span>
+  </form>
+
+  <section class="card" id="out" hidden>
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <span class="meta" id="count"></span>
+      <button type="button" id="csv">Download CSV</button>
+    </div>
+    <div class="tw"><table>
+      <thead><tr>
+        <th>Student</th><th>Class</th><th>Status</th><th class="num">Score</th><th class="num">Correct</th><th class="num">Answered</th>
+        <th>Unit 1</th><th>Unit 2</th><th>Unit 3</th><th class="num">Free used</th><th class="num">Free earned</th>
+        <th class="num">Best streak</th><th class="num">Left window</th><th>Finished</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+</main>
+<script>
+(function(){
+  var pin = '', rows = [];
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  function when(s){ return s ? new Date(s).toLocaleString() : ''; }
+  function draw(){
+    var tb = document.getElementById('rows');
+    tb.innerHTML = rows.map(function(r){
+      var cls = r.status === 'Finished' ? 'fin' : r.status === 'In progress' ? 'prog' : 'none';
+      return '<tr><td>' + esc(r.name) + '<div class="meta">' + esc(r.email) + '</div></td><td>' + esc(r.period) + '</td>' +
+        '<td class="' + cls + '">' + esc(r.status) + '</td>' +
+        '<td class="num score">' + r.score.toFixed(1) + '</td><td class="num">' + r.correct + '</td><td class="num">' + r.answered + ' / 75</td>' +
+        '<td>' + esc(r.unit1) + '</td><td>' + esc(r.unit2) + '</td><td>' + esc(r.unit3) + '</td>' +
+        '<td class="num">' + r.free + '</td><td class="num">' + r.earned + '</td><td class="num">' + r.bestStreak + '</td>' +
+        '<td class="num">' + r.leaves + '</td><td>' + esc(when(r.finished)) + '</td></tr>';
+    }).join('');
+    document.getElementById('count').textContent = rows.length + ' student' + (rows.length === 1 ? '' : 's') + ' · ' + rows.filter(function(r){ return r.status === 'Finished'; }).length + ' finished';
+  }
+  function load(){
+    var err = document.getElementById('err');
+    fetch('/api/ecfinal', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: 'testResults', pin: pin})})
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if (res.error) { err.textContent = res.error; document.getElementById('out').hidden = true; return; }
+        err.textContent = '';
+        rows = res.rows; document.getElementById('out').hidden = false; draw();
+      })
+      .catch(function(){ err.textContent = 'Could not reach the server.'; });
+  }
+  document.getElementById('gate').addEventListener('submit', function(e){ e.preventDefault(); pin = document.getElementById('pin').value; load(); });
+  document.getElementById('csv').addEventListener('click', function(){
+    var cols = [['Student','name'],['Email','email'],['Class','period'],['Status','status'],['Score','score'],['Correct','correct'],['Answered','answered'],['Unit 1','unit1'],['Unit 2','unit2'],['Unit 3','unit3'],['Free used','free'],['Free earned','earned'],['Best streak','bestStreak'],['Left window','leaves'],['Started','started'],['Finished','finished']];
+    var q = function(v){ return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+    var lines = [cols.map(function(c){ return q(c[0]); }).join(',')].concat(rows.map(function(r){ return cols.map(function(c){ return q(r[c[1]]); }).join(','); }));
+    var blob = new Blob([lines.join('\r\n')], {type: 'text/csv'});
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'final-test-results.csv'; a.click();
+  });
+})();
+</script>
+</body>
+</html>

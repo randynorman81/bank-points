@@ -64,171 +64,184 @@
   @media(max-width:560px){.units{grid-template-columns:1fr}.card{padding:22px 18px}}
 </style>
 </head>
-<body>
-<main>
+<body><main>
   <div class="top"><span><a href="../index.html">&larr; Home</a> &nbsp; <a href="final-study-guide.html">Study guide</a> &nbsp; <a href="final-games.html">Review games</a></span></div>
   <h1>Embedded Computing 1st Semester Final</h1>
-  <p class="sub">75 multiple choice questions. Your score starts at 0 out of 100, and each correct answer adds about 1.3 points. You get feedback after every question.</p>
+  <p class="sub">75 multiple choice questions from the study guide. Sign in with your school Google account. Your answers and score are saved for your teacher.</p>
+
   <div class="card" style="padding:16px 20px;margin-bottom:18px;font-size:15px;line-height:1.6"><b>Free answers:</b> you start with one. Each time you get 10 questions right in a row, you earn another. A free answer shows you the correct answer to one question, and it counts as a right answer in your score. Your streak only counts questions you answer yourself.</div>
 
-  <div class="scorebar">
-    <div class="score" id="score">Score 0 / 0</div>
-    <div class="meta" id="meta">0 answered</div>
+  <div class="scorebar" id="bar" style="display:none">
+    <div class="score" id="score">Score 0.0 / 100</div>
+    <div class="meta" id="meta">0 of 75 answered</div>
   </div>
   <div class="progress" aria-hidden="true"><i id="fill"></i></div>
 
   <section class="card" id="stage" aria-live="polite"></section>
 </main>
-
-<script src="final-test-data.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function(){
-  var Q = window.EC_FINAL || [];
-  var L = ['A','B','C','D'];
-  var PER = 100 / Q.length;   // points per correct answer (out of 100)
-  var FREE = 4;               // picked value for a free answer
-  var cur = 0;                // question on screen
-  var picked = [];            // per question: -1 not answered, 0-3 own choice, 4 = free answer
-  var streak = 0;             // own correct answers in a row
-  var earned = 0;             // free answers earned from streaks of 10
-  var used = 0;               // free answers used
-  var finished = false;
-  var leaves = 0;      // times the student switched to another tab or window
+  var CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com";
+  var KEY = "ecFinalTest.auth";
+  var FREE = 4, PER = 100 / 75, L = ['A','B','C','D'];
+  var UNITS = {1: "Unit 1: What Is an Embedded System?", 2: "Unit 2: Arduino Foundations", 3: "Unit 3: Light, Sound, and Motion"};
+  var auth = null, st = null, view = 0, busy = false, notice = '';
+  var stage = document.getElementById('stage');
 
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-
-  // a free answer counts as a right answer; wrong and unanswered add nothing
-  function correct(){ var n=0; picked.forEach(function(p,i){ if(p===FREE || (p>=0 && p<4 && p===Q[i].ans)) n++; }); return n; }
-  function pts(){ return correct() * PER; }
-  function answered(){ return picked.filter(function(p){ return p>=0; }).length; }
-  function freeLeft(){ return 1 + earned - used; }
-
-  function updateBar(){
-    document.getElementById('score').textContent = 'Score ' + pts().toFixed(1) + ' / 100';
-    document.getElementById('meta').textContent = answered() + ' of ' + Q.length + ' answered · streak ' + streak + ' · free answers left: ' + freeLeft() + (leaves ? ' · left the test window ' + leaves + 'x' : '');
-    var pos = finished ? Q.length : cur;
-    document.getElementById('fill').style.width = (100 * pos / Q.length) + '%';
+  function api(body){
+    return fetch('/api/ecfinal', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}).then(function(r){ return r.json(); });
+  }
+  function call(action, extra){ return api(Object.assign({action: action}, auth, extra)); }
+  function saveAuth(a){
+    auth = a;
+    try { if (a) localStorage.setItem(KEY, JSON.stringify(a)); else localStorage.removeItem(KEY); } catch (e) {}
   }
 
-  function questionCard(){
-    var it = Q[cur], p = picked[cur], answeredNow = p >= 0;
-    var opts = it.opts.map(function(o, k){
-      var cls = 'opt', dis = answeredNow ? ' disabled' : '';
-      if (answeredNow) {
-        if (k === it.ans) cls += ' right';
-        else if (k === p) cls += ' wrong';
-        else cls += ' dim';
-      }
-      return '<button type="button" class="' + cls + '" data-k="' + k + '"' + dis + '><b>' + L[k] + '.</b><span>' + esc(o) + '</span></button>';
-    }).join('');
+  function setBar(){
+    var bar = document.getElementById('bar');
+    if (!st) { bar.style.display = 'none'; return; }
+    bar.style.display = '';
+    document.getElementById('score').textContent = 'Score ' + st.score.toFixed(1) + ' / 100';
+    document.getElementById('meta').textContent = st.answered + ' of 75 answered · streak ' + st.streak + ' · free answers left: ' + st.free + (st.leaves ? ' · left the test window ' + st.leaves + 'x' : '');
+    document.getElementById('fill').style.width = (100 * st.answered / 75) + '%';
+  }
 
-    var fb = '';
-    if (answeredNow && p === FREE) {
-      fb = '<div class="feedback free">Free answer: the correct answer is <b>' + L[it.ans] + '</b>. This counts as a right answer: +' + PER.toFixed(1) + ' points.<div class="sec">Study guide section ' + esc(it.s) + '</div></div>';
-    } else if (answeredNow && p === it.ans) {
-      var extra = freeAwardedAt[cur] ? ' <b>10 in a row! You earned a free answer.</b>' : '';
-      fb = '<div class="feedback ok"><b>Correct!</b> +' + PER.toFixed(1) + ' points. Your score is now ' + pts().toFixed(1) + ' / 100. Streak: ' + (streakAt[cur]) + ' in a row.' + extra + '<div class="sec">Study guide section ' + esc(it.s) + '</div></div>';
-    } else if (answeredNow) {
-      fb = '<div class="feedback no"><b>Wrong.</b> No points for this one, and your streak starts over. The correct answer is <b>' + L[it.ans] + '. ' + esc(it.opts[it.ans]) + '</b>.<div class="sec">Study guide section ' + esc(it.s) + '</div></div>';
+  function signIn(msg){
+    st = null; setBar();
+    stage.innerHTML = '<div class="done"><div class="big" style="font-size:44px">🔐</div>' +
+      '<h2 style="margin:6px 0">Sign in to take the test</h2>' +
+      '<p class="sub">Use your school Google account. Your answers and score are saved for your teacher.</p>' +
+      '<div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div>' +
+      '<p id="err" class="freeinfo" style="text-align:center;min-height:22px">' + esc(msg || '') + '</p></div>';
+    var err = document.getElementById('err'), g = document.getElementById('gbtn'), waited = 0;
+    (function draw(){
+      if (!window.google || !google.accounts) {
+        if (++waited < 60) return setTimeout(draw, 200);
+        err.textContent = 'Google sign-in did not load. Check your connection and refresh.';
+        return;
+      }
+      google.accounts.id.initialize({client_id: CLIENT_ID, hd: 'socialcircleschools.org', callback: function(r){
+        err.textContent = 'Signing you in…';
+        api({action: 'login', credential: r.credential}).then(function(res){
+          if (!res.ok) { err.textContent = res.error || 'Could not sign in.'; return; }
+          saveAuth({email: res.email, key: res.key});
+          load();
+        }).catch(function(){ err.textContent = 'Could not reach the server. Try again.'; });
+      }});
+      google.accounts.id.renderButton(g, {theme: 'filled_blue', size: 'large', text: 'signin_with'});
+    })();
+  }
+
+  // Server state: every answer is graded there. The page never holds the answer key.
+  function handle(res){
+    if (res.needLogin) { saveAuth(null); return signIn(res.error); }
+    if (res.error) { notice = res.error; return render(); }
+    st = res; notice = ''; render();
+  }
+  function load(){
+    call('testLoad').then(function(res){
+      if (res.items) { st = res; view = st.answered; notice = ''; render(); }
+      else handle(res);
+    }).catch(function(){ notice = 'Could not reach the server. Refresh to try again.'; render(); });
+  }
+
+  function feedback(it){
+    var r = it.r, sec = '<div class="sec">Study guide section ' + esc(r.s) + '</div>';
+    if (r.p === FREE) {
+      return '<div class="feedback free">Free answer: the correct answer is <b>' + L[r.ans] + '. ' + esc(it.opts[r.ans]) + '</b>. This counts as a right answer: +' + PER.toFixed(1) + ' points.' + sec + '</div>';
     }
-
-    var canFree = !answeredNow && freeLeft() > 0;
-    var freeBtn = canFree ? '<button type="button" id="free">Free answer (' + freeLeft() + ' left)</button>' : '';
-    var freeNote = answeredNow ? '' : (canFree ? '<span class="freeinfo">Stuck? A free answer reveals this one and counts as a right answer.</span>' : '<span class="freeinfo">No free answers left. Earn one with 10 correct in a row.</span>');
-
-    var last = cur === Q.length - 1;
-    var nextBtn = answeredNow ? '<button type="button" class="primary" id="next">' + (last ? 'See my final score' : 'Next question') + '</button>' : '';
-
-    return '<div class="qnum">Question ' + it.n + ' of ' + Q.length + '</div>' +
-      '<p class="qtext">' + esc(it.q) + '</p>' +
-      '<div class="opts">' + opts + '</div>' + fb +
-      '<div class="row"><div>' + freeBtn + ' ' + freeNote + '</div>' + nextBtn + '</div>';
+    if (r.ok) {
+      var earned = st.streak > 0 && st.streak % 10 === 0 ? ' <b>10 in a row! You earned a free answer.</b>' : '';
+      return '<div class="feedback ok"><b>Correct!</b> +' + PER.toFixed(1) + ' points. Your score is now ' + st.score.toFixed(1) + ' / 100. Streak: ' + st.streak + ' in a row.' + earned + sec + '</div>';
+    }
+    return '<div class="feedback no"><b>Wrong.</b> No points for this one, and your streak starts over. The correct answer is <b>' + L[r.ans] + '. ' + esc(it.opts[r.ans]) + '</b>.' + sec + '</div>';
   }
 
-  function resultsCard(){
-    var right = correct(), sc = answered(), total = pts();
-    var pct = Math.round(total);
-    var u = {1:[0,0],2:[0,0],3:[0,0]}, missed = [];
-    Q.forEach(function(it, i){
-      var unit = parseInt(String(it.s).charAt(0), 10);
-      if (picked[i] >= 0) {
-        if (u[unit]) u[unit][1]++;
-        if (picked[i] === FREE || picked[i] === it.ans) { if (u[unit]) u[unit][0]++; }
-        else missed.push(it);
-      }
+  function question(){
+    var it = st.items[view], answered = !!it.r, current = view === st.answered;
+    var locked = answered || !current || busy;
+    var html = '<div class="qnum">Question ' + it.n + ' of 75</div><p class="qtext">' + esc(it.q) + '</p><div class="opts">';
+    it.opts.forEach(function(o, k){
+      var cls = 'opt';
+      if (answered) cls += k === it.r.ans ? ' right' : k === it.r.p ? ' wrong' : ' dim';
+      html += '<button type="button" class="' + cls + '" data-k="' + k + '"' + (locked ? ' disabled' : '') + '><b>' + L[k] + '.</b><span>' + esc(o) + '</span></button>';
     });
-    var msg = pct >= 90 ? 'Excellent work.' : pct >= 75 ? 'Good work. Review the questions you missed.' : pct >= 60 ? 'Keep studying. Review the sections you missed.' : 'Review the study guide, then try again.';
-    var missList = missed.length ? '<div class="missed"><h3>Questions to review (' + missed.length + ')</h3><ol>' +
-      missed.map(function(it){ return '<li>' + esc(it.q) + ' <br><span>Answer: ' + L[it.ans] + '. ' + esc(it.opts[it.ans]) + ' · Section ' + esc(it.s) + '</span></li>'; }).join('') +
-      '</ol></div>' : '';
-    return '<div class="done"><div class="big">' + total.toFixed(1) + ' / 100</div>' +
-      '<div class="pct">' + right + ' of ' + sc + ' answered questions correct' + (used ? ' (includes ' + used + ' free answer' + (used > 1 ? 's' : '') + ')' : '') + '</div>' +
-      (leaves ? '<p class="sub" style="color:#b4322f;margin:0 0 12px">Left the test window ' + leaves + ' time' + (leaves > 1 ? 's' : '') + ' during the test.</p>' : '') +
-      '<div class="units">' +
-        '<div><b>' + u[1][0] + ' / ' + u[1][1] + '</b><span>Unit 1: What Is an Embedded System?</span></div>' +
-        '<div><b>' + u[2][0] + ' / ' + u[2][1] + '</b><span>Unit 2: Arduino Foundations</span></div>' +
-        '<div><b>' + u[3][0] + ' / ' + u[3][1] + '</b><span>Unit 3: Outputs</span></div>' +
-      '</div><p class="sub" style="margin:0">' + msg + '</p>' + missList +
-      '<div class="actions"><button type="button" class="primary" id="restart">Start over</button></div></div>';
+    html += '</div>';
+    if (answered) html += feedback(it);
+    if (notice) html += '<p class="freeinfo" style="color:#e0605c;margin-top:14px">' + esc(notice) + '</p>';
+    var free = !answered && current && st.free > 0 ? '<button type="button" id="free"' + (busy ? ' disabled' : '') + '>Free answer (' + st.free + ' left)</button>' : '';
+    var note = answered ? '' : st.free > 0 ? '<span class="freeinfo">Stuck? A free answer reveals this one and counts as a right answer.</span>' : '<span class="freeinfo">No free answers left. Earn one with 10 correct in a row.</span>';
+    var next = answered ? '<button type="button" class="primary" id="next">' + (view === 74 ? 'See my final score' : 'Next question') + '</button>' : '';
+    html += '<div class="row"><div>' + free + ' ' + note + '</div>' + next + '</div>';
+    stage.innerHTML = html;
   }
 
-  // what the streak was, and whether a free answer was earned, when each question was answered
-  var streakAt = {}, freeAwardedAt = {};
+  function results(){
+    var u = {1: [0, 0], 2: [0, 0], 3: [0, 0]}, missed = [];
+    st.items.forEach(function(it){
+      if (!it.r) return;
+      var k = parseInt(String(it.r.s).charAt(0), 10);
+      if (u[k]) { u[k][1]++; if (it.r.ok) u[k][0]++; }
+      if (!it.r.ok) missed.push(it);
+    });
+    var pct = Math.round(st.score);
+    var msg = pct >= 90 ? 'Excellent work.' : pct >= 75 ? 'Good work. Review the questions you missed.' : pct >= 60 ? 'Keep studying. Review the sections you missed.' : 'Review the study guide, then review the sections you missed.';
+    var list = missed.length ? '<div class="missed"><h3>Questions to review (' + missed.length + ')</h3><ol>' +
+      missed.map(function(it){ return '<li>' + esc(it.q) + '<br><span>Answer: ' + L[it.r.ans] + '. ' + esc(it.opts[it.r.ans]) + ' · Section ' + esc(it.r.s) + '</span></li>'; }).join('') + '</ol></div>' : '';
+    stage.innerHTML = '<div class="done"><div class="big">' + st.score.toFixed(1) + ' / 100</div>' +
+      '<div class="pct">' + st.correct + ' of 75 correct' + (st.used ? ' (includes ' + st.used + ' free answer' + (st.used > 1 ? 's' : '') + ')' : '') + '</div>' +
+      (st.leaves ? '<p class="sub" style="color:#e0605c;margin:0 0 12px">Left the test window ' + st.leaves + ' time' + (st.leaves > 1 ? 's' : '') + ' during the test.</p>' : '') +
+      '<div class="units">' + [1, 2, 3].map(function(k){ return '<div><b>' + u[k][0] + ' / ' + u[k][1] + '</b><span>' + UNITS[k] + '</span></div>'; }).join('') + '</div>' +
+      '<p class="sub" style="margin:0">' + msg + ' Your score is saved for your teacher.</p>' + list + '</div>';
+  }
 
   function render(){
-    document.getElementById('stage').innerHTML = finished ? resultsCard() : questionCard();
-    updateBar();
+    setBar();
+    if (!st) return;
+    if (st.finished && view >= 75) return results();
+    question();
   }
 
-  function pick(k){
-    if (picked[cur] >= 0 || finished) return;
-    var it = Q[cur];
-    picked[cur] = k;
-    if (k === it.ans) {
-      streak++;
-      streakAt[cur] = streak;
-      if (streak % 10 === 0) { earned++; freeAwardedAt[cur] = true; }
-    } else {
-      streak = 0;
-    }
-    render();
-  }
-
-  function useFree(){
-    if (picked[cur] >= 0 || finished || freeLeft() <= 0) return;
-    used++;
-    picked[cur] = FREE;   // counts as a right answer; does not change the streak
-    render();
+  function answer(pick){
+    if (busy || !st || st.finished || view !== st.answered) return;
+    busy = true; notice = ''; render();
+    call('testAnswer', {qi: view, pick: pick}).then(function(res){
+      busy = false;
+      handle(res);
+    }).catch(function(){ busy = false; notice = 'Could not reach the server. Try again.'; render(); });
   }
 
   function next(){
-    if (cur === Q.length - 1) { finished = true; render(); window.scrollTo({top:0, behavior:'smooth'}); return; }
-    cur++; render(); window.scrollTo({top:0, behavior:'smooth'});
-  }
-
-  function restart(){
-    cur = 0; picked = new Array(Q.length).fill(-1); streak = 0; earned = 0; used = 0; finished = false; leaves = 0;
-    streakAt = {}; freeAwardedAt = {};
+    view = st.answered; notice = '';
     render();
+    window.scrollTo({top: 0, behavior: 'smooth'});
   }
 
-  document.getElementById('stage').addEventListener('click', function(e){
+  stage.addEventListener('click', function(e){
     var t = e.target.closest('button');
-    if (!t) return;
-    if (t.classList.contains('opt')) pick(parseInt(t.getAttribute('data-k'), 10));
-    else if (t.id === 'free') useFree();
+    if (!t || t.disabled) return;
+    if (t.classList.contains('opt')) answer(parseInt(t.getAttribute('data-k'), 10));
+    else if (t.id === 'free') answer(FREE);
     else if (t.id === 'next') next();
-    else if (t.id === 'restart') restart();
   });
 
+  // Leaving the test: a warning before the tab closes, and a count of each time the student switches tabs or windows.
   window.addEventListener('beforeunload', function(e){
-    if (!finished) { e.preventDefault(); e.returnValue = ''; }
+    if (st && !st.finished) { e.preventDefault(); e.returnValue = ''; }
   });
   document.addEventListener('visibilitychange', function(){
-    if (document.hidden && !finished) { leaves++; updateBar(); }
+    if (!document.hidden || !st || st.finished || !auth) return;
+    st.leaves++; setBar();
+    fetch('/api/ecfinal', {method: 'POST', headers: {'Content-Type': 'application/json'}, keepalive: true,
+      body: JSON.stringify(Object.assign({action: 'testLeave'}, auth))}).then(function(r){ return r.json(); }).then(function(res){
+      if (st && typeof res.leaves === 'number') { st.leaves = res.leaves; setBar(); }
+    }).catch(function(){});
   });
 
-  restart();
+  try { auth = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { auth = null; }
+  if (auth && auth.email && auth.key) load(); else signIn('');
 })();
 </script>
 </body>

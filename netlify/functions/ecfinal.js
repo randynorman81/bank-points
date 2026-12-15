@@ -1,4 +1,5 @@
 import { getStore } from "@netlify/blobs";
+import BANK from "./ectest-bank.js";   // the final test questions and answer key (server only)
 import "../../ec/final-cards.js";   // sets EC_FINAL: the same cards the games use
 
 // EMBEDDED COMPUTING FINAL REVIEW GAMES backend (ec/final-games.html, dashboard ec/final-games-teacher.html).
@@ -164,6 +165,73 @@ const saveDecks = (body) => withKey(body, (d) => {
   return { reply: publicState };
 });
 
+// ---------- Embedded Computing 1st Semester Final (ec/final-test.html) ----------
+// The answer key stays on the server (ectest-bank.js). Every answer is graded here and saved as it is given,
+// so a closed tab picks up where it left off. Answer picks: 0-3 = option, 4 = free answer.
+const TEST_LEN = BANK.length, TEST_PER = 100 / TEST_LEN, FREE = 4;
+const newTest = () => ({ picks: [], streak: 0, best: 0, earned: 0, used: 0, leaves: 0, finished: false, started: now(), finishedAt: null });
+const freeLeft = (t) => 1 + t.earned - t.used;            // one to start, plus one per 10 right in a row, minus used
+const testCorrect = (t) => t.picks.filter((p, i) => p === FREE || p === BANK[i].ans).length;
+const testScore = (t) => Math.round(testCorrect(t) * TEST_PER * 10) / 10;
+// What the student sees: questions and options, never the answer key. An answer is shown only after it is given.
+function testView(doc) {
+  const t = doc.test || newTest();
+  return {
+    ok: true, name: doc.name, email: doc.email, period: doc.period,
+    items: BANK.map((it, i) => (i < t.picks.length
+      ? { n: it.n, q: it.q, opts: it.opts, r: { p: t.picks[i], ans: it.ans, s: it.s, ok: t.picks[i] === FREE || t.picks[i] === it.ans } }
+      : { n: it.n, q: it.q, opts: it.opts })),
+    answered: t.picks.length, streak: t.streak, best: t.best, earned: t.earned, used: t.used, free: freeLeft(t),
+    leaves: t.leaves, finished: t.finished, correct: testCorrect(t), score: testScore(t)
+  };
+}
+const testLoad = (body) => withKey(body, (d) => {
+  d.test = d.test || newTest();
+  return { reply: testView };
+});
+const testAnswer = (body) => withKey(body, (d) => {
+  const t = d.test || (d.test = newTest());
+  const qi = t.picks.length, pick = Number(body.pick);
+  if (t.finished || qi >= TEST_LEN || Number(body.qi) !== qi) return { stop: true, reply: testView };   // stale or repeated click
+  if (!(Number.isInteger(pick) && pick >= 0 && pick <= FREE)) return { stop: true, reply: () => ({ error: "Choose an answer." }) };
+  if (pick === FREE && freeLeft(t) <= 0) return { stop: true, reply: () => ({ error: "No free answers left." }) };
+  const it = BANK[qi];
+  const right = pick === FREE || pick === it.ans;
+  if (pick === FREE) t.used++;                                              // a free answer counts right, leaves the streak alone
+  else if (right) { t.streak++; t.best = Math.max(t.best, t.streak); if (t.streak % 10 === 0) t.earned++; }
+  else t.streak = 0;
+  t.picks.push(pick);
+  if (t.picks.length === TEST_LEN) { t.finished = true; t.finishedAt = now(); }
+  return { reply: testView };
+});
+const testLeave = (body) => withKey(body, (d) => {
+  const t = d.test || (d.test = newTest());
+  if (!t.finished) t.leaves = Math.min(t.leaves + 1, 9999);               // times the student switched to another tab or window
+  return { reply: (doc) => ({ ok: true, leaves: doc.test.leaves }) };
+});
+
+// Teacher view: one row per student who has started the test (PIN required).
+async function testResults() {
+  const res = await store().list({ prefix: "p:" });
+  const docs = (await Promise.all((res.blobs || []).map((b) => store().get(b.key, { type: "json" })))).filter((d) => d && d.test);
+  const r = await roster();
+  const rows = docs.map((d) => {
+    const t = d.test;
+    const s = r.find((x) => String(x.email || "").toLowerCase() === d.email);
+    const unit = (k) => { let ok = 0, n = 0; t.picks.forEach((p, i) => { if (String(BANK[i].s).charAt(0) === String(k)) { n++; if (p === FREE || p === BANK[i].ans) ok++; } }); return ok + " / " + n; };
+    return {
+      name: s && s.name ? s.name : d.name, email: d.email, period: (s && cleanPeriod(s.period)) || d.period || "",
+      status: t.finished ? "Finished" : t.picks.length ? "In progress" : "Not started",
+      score: testScore(t), correct: testCorrect(t), answered: t.picks.length,
+      unit1: unit(1), unit2: unit(2), unit3: unit(3),
+      free: t.used, earned: t.earned, bestStreak: t.best, leaves: t.leaves,
+      started: t.started, finished: t.finishedAt || ""
+    };
+  });
+  rows.sort((a, b) => a.name.localeCompare(b.name));
+  return { ok: true, rows, total: TEST_LEN };
+}
+
 async function adminAll() {
   const res = await store().list({ prefix: "p:" });
   const docs = (await Promise.all((res.blobs || []).map((b) => store().get(b.key, { type: "json" })))).filter(Boolean);
@@ -184,7 +252,8 @@ export default async (req) => {
     if (req.method !== "POST") return ok({ error: "Unsupported method" });
     let body; try { body = await req.json(); } catch (e) { return ok({ error: "Malformed request" }); }
     if (body.action === "adminAll") return ok(isAdmin(body) ? await adminAll() : { error: "Invalid PIN" });
-    const run = { login, me, setPeriod, log, saveDecks, quizNext, quizAnswer }[body.action];
+    if (body.action === "testResults") return ok(isAdmin(body) ? await testResults() : { error: "Invalid PIN" });
+    const run = { login, me, setPeriod, log, saveDecks, quizNext, quizAnswer, testLoad, testAnswer, testLeave }[body.action];
     return ok(run ? await run(body) : { error: "Unknown action" });
   } catch (err) { return new Response(JSON.stringify({ error: "Server error: " + err.message }), { status: 500, headers: JSON_HEADERS }); }
 };
