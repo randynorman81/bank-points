@@ -217,6 +217,21 @@ tbody tr:hover td{background:#fafbfe}
 .crit .ptsrow{gap:10px;margin-top:10px}
 .crit > .row{flex-direction:column;align-items:stretch;gap:6px!important}
 .crit > .row .b{min-width:40px}
+/* rubric builder: professional layout */
+.bhead{margin:6px 0 18px}
+.bhead .crumb{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:600;margin-bottom:6px}
+.bhead h1{margin:0 0 6px;font-size:28px;letter-spacing:-.01em}
+.bhead .bsub{margin:0;color:var(--mut);font-size:14px;line-height:1.5}
+.grid2{gap:22px}
+.card{padding:22px 24px}
+.card h2{font-size:16px;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.card h2::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--acc);flex:0 0 auto}
+.card > .row h2{border-bottom:0;padding-bottom:0;margin:0}
+.bfoot{position:sticky;bottom:0;z-index:6;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:18px 0 0;padding:14px 18px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:12px;box-shadow:0 -4px 18px rgba(20,33,61,.08)}
+.bfoot .row{gap:10px}
+.bfoot .b.p{min-width:150px}
+.bfoot #bmsg{flex:1 1 100%}
+.card .f input,.card .f select{border-radius:8px}
 </style>
 </head>
 <body>
@@ -978,7 +993,7 @@ function builderHTML(){
   const levelsCard=isFpz(a)?`<div class="card"><h2>Column names</h2><div class="row">${a.levels.map((l,j)=>`<label class="f" style="flex:1;min-width:110px">${['Full','Partial','None'][j]}<input value="${esc(l.label)}" data-bind="level" data-j="${j}" data-k="label" maxlength="24"></label>`).join('')}</div></div>`
     :`<div class="card"><h2>Score levels (columns, left → right)</h2>
     <div class="row" style="margin-bottom:8px"><span class="small mut">Number of levels</span><select data-bind="nlevels" ${lk?'disabled':''}>${[2,3,4,5,6,7,8].map(n=>`<option ${n===a.levels.length?'selected':''}>${n}</option>`).join('')}</select></div>${lv}</div>`;
-  return`<h1>${getA(a.id)?'Edit rubric':'New rubric'}</h1>
+  return`<div class="bhead"><div class="crumb">Rubrics / ${getA(a.id)?'Edit':'New'}</div><h1>${getA(a.id)?'Edit rubric':'New rubric'}</h1><p class="bsub">Set up the criteria and score levels, then save. The sheet preview on the right updates as you type.</p></div>
   ${lk?`<div class="banner warn">This rubric already has scored sheets, so its <b>layout is locked</b> (number of rows, columns, ID digits, period). You can still rename things and change points. Totals update automatically. To change the layout, use <b>Duplicate</b> on the Rubrics page.</div>`:''}
   <div class="grid2"><div>
   <div class="card"><h2>Basics</h2><div class="row" style="align-items:stretch">
@@ -992,7 +1007,7 @@ function builderHTML(){
   ${styleCard}${levelsCard}
   <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Criteria (rows)</h2><span class="small mut">${a.criteria.length} / ${G.RUB.maxRows}</span></div>${cr}
     <button class="b sm" style="margin-top:10px" data-act="cadd" ${lk||a.criteria.length>=G.RUB.maxRows?'disabled':''}>+ Add criterion</button></div>
-  <div class="row"><button class="b p" data-act="bsave">Save rubric</button><button class="b" data-act="bcancel">Cancel</button><span id="bmsg" class="small" style="color:var(--bad)"></span></div>
+  <div class="bfoot"><div class="row"><button class="b" data-act="bcancel">Cancel</button><button class="b p" data-act="bsave">Save rubric</button></div><span id="bmsg" class="small" style="color:var(--bad)"></span></div>
   </div><div><div class="card" style="position:sticky;top:70px"><h2>Sheet preview</h2><canvas id="bprev" class="preview"></canvas>
   <p class="small mut">Max score: <b>${maxTotal(a)}</b> pts · Sheet code #${a.code}</p></div></div></div>`;
 }
