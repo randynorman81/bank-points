@@ -197,8 +197,8 @@ const testAnswer = (body) => withKey(body, (d) => {
   if (pick === FREE && freeLeft(t) <= 0) return { stop: true, reply: () => ({ error: "No free answers left." }) };
   const it = BANK[qi];
   const right = pick === FREE || pick === it.ans;
-  if (pick === FREE) t.used++;                                              // a free answer counts right, leaves the streak alone
-  else if (right) { t.streak++; t.best = Math.max(t.best, t.streak); if (t.streak % 10 === 0) t.earned++; }
+  if (pick === FREE) t.used++;                                              // a free answer counts as right and as part of the streak
+  if (right) { t.streak++; t.best = Math.max(t.best, t.streak); if (t.streak % 10 === 0) t.earned++; }
   else t.streak = 0;
   t.picks.push(pick);
   if (t.picks.length === TEST_LEN) { t.finished = true; t.finishedAt = now(); }

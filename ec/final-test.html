@@ -69,7 +69,7 @@
   <h1>Embedded Computing 1st Semester Final</h1>
   <p class="sub">75 multiple choice questions from the study guide. Sign in with your school Google account. Your answers and score are saved for your teacher.</p>
 
-  <div class="card" style="padding:16px 20px;margin-bottom:18px;font-size:15px;line-height:1.6"><b>Free answers:</b> you start with one. Each time you get 10 questions right in a row, you earn another. A free answer shows you the correct answer to one question, and it counts as a right answer in your score. Your streak only counts questions you answer yourself.</div>
+  <div class="card" style="padding:16px 20px;margin-bottom:18px;font-size:15px;line-height:1.6"><b>Free answers:</b> you start with one. Each time you get 10 questions right in a row, you earn another. A free answer shows you the correct answer to one question, and it counts as a right answer in your score. A free answer also counts toward your streak.</div>
 
   <div class="scorebar" id="bar" style="display:none">
     <div class="score" id="score">Score 0.0 / 100</div>
@@ -150,7 +150,8 @@
   function feedback(it){
     var r = it.r, sec = '<div class="sec">Study guide section ' + esc(r.s) + '</div>';
     if (r.p === FREE) {
-      return '<div class="feedback free">Free answer: the correct answer is <b>' + L[r.ans] + '. ' + esc(it.opts[r.ans]) + '</b>. This counts as a right answer: +' + PER.toFixed(1) + ' points.' + sec + '</div>';
+      var fearned = st.streak > 0 && st.streak % 10 === 0 ? ' <b>10 in a row! You earned a free answer.</b>' : '';
+      return '<div class="feedback free">Free answer: the correct answer is <b>' + L[r.ans] + '. ' + esc(it.opts[r.ans]) + '</b>. This counts as a right answer: +' + PER.toFixed(1) + ' points. Streak: ' + st.streak + ' in a row.' + fearned + sec + '</div>';
     }
     if (r.ok) {
       var earned = st.streak > 0 && st.streak % 10 === 0 ? ' <b>10 in a row! You earned a free answer.</b>' : '';
