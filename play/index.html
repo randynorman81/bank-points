@@ -94,10 +94,6 @@
   .snes-frame { width: min(100%, 900px, calc((100vh - 340px) * 4 / 3)); aspect-ratio: 4 / 3; border: 1px solid #51514f; border-radius: 4px; background: #000; display: block; box-shadow: 0 10px 30px #0008; }
   .acct-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 4px 0; }
   .acct-who, .acct-msg { font-size: 14px; color: #9f9fa1; }
-  .ra-note { font-size: 12px; line-height: 1.5; color: #9f9fa1; margin: 0 16px 10px; }
-  .ra-note a { color: #2da3cb; }
-  .ra-link { display: block; text-align: center; font-size: 14px; font-weight: 500; color: #ffffff; background: #212227; border: 1px solid #2da3cb; border-radius: 4px; padding: 7px 10px; margin: 0 16px 10px; text-decoration: none; }
-  .ra-link:hover { background: #2da3cb; }
   .side h4 img { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
   .main { background: #2d2d2d; }
   /* ---- Layout: controls, shortcuts and box art in a column on the left; the game on the right ---- */
@@ -120,7 +116,7 @@
   .acct { width: fit-content; max-width: 100%; margin: 0 auto 14px; padding: 8px 14px; }
   .acct .sc-title { display: none; }
   .acct .acct-row { padding: 0; }
-  .acct > .acct-row + .acct-row:not(#renameBox) { display: none; }   /* save and load live in the game toolbar; the teacher's rename row stays */
+  .acct > .acct-row + .acct-row { display: none; }   /* save and load live in the game toolbar */
   .acct .acct-who { font-size: 14px; }
 </style>
 </head>
@@ -146,6 +142,7 @@
         <button class="tb" id="loadBtn" type="button" disabled>Load State</button>
         <button class="tb" id="tbCloudSave" type="button" disabled title="Save this game to your school account">Save to Account</button>
         <button class="tb" id="tbCloudLoad" type="button" disabled title="Load your saved game from your school account">Load from Account</button>
+        <button class="tb" id="tbRename" type="button" disabled style="display:none" title="Teacher only: give this game a new name">Rename game</button>
         <button class="tb" id="soundBtn" type="button" disabled>Sound: On</button>
         <span class="sp"></span>
         <span class="game-name" id="gameName"></span>
@@ -163,11 +160,6 @@
           <button type="button" class="sel" id="sysNES"><span class="sys">NES</span>Nintendo (NES)</button>
           <button type="button" id="sysSNES"><span class="sys">SFC</span>Super Nintendo (SNES)</button>
           <button type="button" id="sysN64"><span class="sys">64</span>Nintendo 64 (N64)</button>
-          <h4 style="margin-top:18px"><img src="ozone/settings.png" alt="" width="16" height="16"> Emulator</h4>
-          <p class="ra-note">SNES and N64 games run on RetroArch's emulator cores, in the browser through EmulatorJS.</p>
-          <a class="ra-link" href="https://www.retroarch.com/" target="_blank" rel="noopener">Get RetroArch (free)</a>
-          <p class="ra-note">RetroArch is free and open source. It runs on Windows, Mac, Linux and Raspberry Pi.</p>
-          <p class="ra-note">Menu icons (unchanged): <a href="https://github.com/libretro/retroarch-assets" target="_blank" rel="noopener">RetroArch assets</a> by the libretro project, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
         </aside>
 
         <div class="main">
@@ -182,13 +174,6 @@
               <button class="tb" type="button" id="cloudSave" disabled>Save to my account</button>
               <button class="tb" type="button" id="cloudLoad" disabled>Load from my account</button>
               <span class="acct-msg" id="cloudMsg"></span>
-            </div>
-            <div class="acct-row" id="renameBox" style="display:none">
-              <b>Teacher: rename a game</b>
-              <select id="renameSel"></select>
-              <input id="renameTxt" maxlength="60" placeholder="New title" style="min-width:180px">
-              <button class="tb" type="button" id="renameBtn">Save name</button>
-              <span class="acct-msg" id="renameMsg"></span>
             </div>
           </div>
           <div class="view show" id="libraryView">
@@ -781,63 +766,46 @@
     var on = !!(cred && nes && current), play = !!(nes && current);
     $("cloudSave").disabled = !on; $("cloudLoad").disabled = !on;
     $("tbCloudSave").disabled = !play; $("tbCloudLoad").disabled = !play;
+    $("tbRename").disabled = !play;
   }
   function acctRefresh() {
     var signed = !!cred, p = signed ? tokenPayload(cred) : null;
     $("acctOut").style.display = signed ? "" : "none";
     $("gbtn").style.display = signed ? "none" : "";
-    $("acctWho").textContent = signed ? "Signed in as " + ((p && (p.name || p.email)) || "your school account") + "." : "Sign in to save your progress.";
+    $("acctWho").textContent = signed ? "" : "Sign in to save your progress.";
     updateCloudButtons();
     refreshTeacher();
   }
-  /* teacher only: rename a site game. The server checks the sign-in and the teacher list. */
+  /* teacher only: rename the open game from the toolbar. The server checks the sign-in and the teacher list. */
+  var isTeacher = false;
   function refreshTeacher() {
-    var box = $("renameBox");
-    if (!cred) { box.style.display = "none"; return; }
-    /* signed in: the row always shows, with the reason when it cannot be used */
-    box.style.display = "";
-    setTeacherUI(false);
-    $("renameMsg").textContent = "Checking your account...";
+    isTeacher = false;
+    $("tbRename").style.display = "none";
+    if (!cred) return;
     fetch("/api/playsave", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "whoami", credential: cred }) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        if (!j || !j.ok) throw new Error((j && j.error) || "Could not check your account.");
-        if (!j.teacher) { $("renameMsg").textContent = "Renaming is only for the teacher account. You are signed in, but not as the teacher."; return; }
-        setTeacherUI(true);
-        $("renameMsg").textContent = "";
-        fillRename();
+        isTeacher = !!(j && j.ok && j.teacher);
+        $("tbRename").style.display = isTeacher ? "" : "none";
       })
-      .catch(function (e) { $("renameMsg").textContent = e.message || "Could not check your account."; });
+      .catch(function () { isTeacher = false; $("tbRename").style.display = "none"; });
   }
-  function setTeacherUI(on) {
-    ["renameSel", "renameTxt", "renameBtn"].forEach(function (id) { $(id).style.display = on ? "" : "none"; });
-  }
-  function fillRename() {
-    var sel = $("renameSel"), keep = sel.value;
-    sel.innerHTML = "";
-    serverGames.forEach(function (g) {
-      var o = document.createElement("option");
-      o.value = g.file; o.textContent = g.title + " (" + g.file + ")";
-      sel.appendChild(o);
-    });
-    if (keep) sel.value = keep;
-    var chosen = serverGames.filter(function (g) { return g.file === sel.value; })[0];
-    $("renameTxt").value = chosen ? chosen.title : "";
-  }
-  $("renameSel").onchange = fillRename;
-  $("renameBtn").onclick = function () {
-    var file = $("renameSel").value, title = $("renameTxt").value.trim();
-    if (!file || !title) { $("renameMsg").textContent = "Pick a game and type a new title."; return; }
+  $("tbRename").onclick = function () {
+    if (!isTeacher || !current) return;
+    var file = current.file, title = window.prompt("New name for this game:", current.title || "");
+    if (title === null) return;
+    title = title.trim();
+    if (!title) { cloudMsg("Type a new name first."); return; }
     if (!credValid(cred)) return needSignIn();
-    $("renameMsg").textContent = "Saving...";
+    cloudMsg("Saving the new name...");
     cloudCall({ action: "settitle", file: file, title: title })
       .then(function (j) {
         serverGames.forEach(function (g) { if (g.file === file) g.title = j.title; });
         if (current && current.file === file) { current.title = j.title; $("gameName").textContent = j.title; }
-        allGames(); fillRename();
-        $("renameMsg").textContent = "Saved. Everyone now sees " + j.title + ".";
+        allGames();
+        cloudMsg("Saved. Everyone now sees " + j.title + ".");
       })
-      .catch(function (e) { $("renameMsg").textContent = e.message; if (/sign in/i.test(e.message)) needSignIn(); });
+      .catch(function (e) { cloudMsg(e.message); if (/sign in/i.test(e.message)) needSignIn(); });
   };
   function cloudCall(body) {
     return fetch("/api/playsave", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ credential: cred }, body)) })
