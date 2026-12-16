@@ -38,14 +38,14 @@ body{margin:0;background:#f4f6f9;font-family:'Plus Jakarta Sans',system-ui,sans-
 .nw-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
 .nw-colstack{display:flex;flex-direction:column;gap:16px;min-width:0}
 .nw-mcol{background:#fff;border:1px solid #d9dee5;border-radius:16px;padding:14px;box-shadow:0 2px 12px #16202e0d;min-width:0}
-.nw-mhead{margin:0 0 12px;padding:0 0 10px;border-bottom:3px solid var(--acc,#56616f);font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#16202e}
+.nw-mhead{margin:0 0 10px;padding:0 0 8px;border-bottom:3px solid var(--acc,#56616f);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#16202e}
 .nw-mcol .nw-list{gap:10px;display:flex;flex-direction:column;align-items:stretch}
-.nw-wkc{display:flex;flex-direction:column;gap:6px;background:#f7f8fa;border:1px solid #e3e7ed;border-radius:12px;padding:10px 12px;color:#16202e;transition:border-color .15s,box-shadow .15s}
+.nw-wkc{display:flex;flex-direction:column;gap:5px;background:#f7f8fa;border:1px solid #e3e7ed;border-radius:10px;padding:7px 9px;color:#16202e;transition:border-color .15s,box-shadow .15s}
 .nw-wkc:hover{border-color:#16202e;box-shadow:0 4px 14px #16202e14}
-.nw-wkc-date{font-weight:800;font-size:13.5px}
-.nw-wkc-cls{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#56616f}
+.nw-wkc-date{font-weight:800;font-size:11.5px}
+.nw-wkc-cls{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#56616f}
 .nw-wkc-links{display:flex;gap:6px}
-.nw-wkc-links a{display:inline-block;border-radius:99px;border:1px solid #16202e;padding:3px 11px;font-weight:700;font-size:12px;color:#16202e;text-decoration:none;background:#fff}
+.nw-wkc-links a{display:inline-block;border-radius:99px;border:1px solid #16202e;padding:2px 8px;font-weight:700;font-size:10.5px;color:#16202e;text-decoration:none;background:#fff}
 .nw-wkc-links a:hover{background:#16202e;color:#fff}
 .nw-wkc-links a:focus-visible{outline:3px solid #9b1c2c;outline-offset:2px}
 .nw-allmonth{margin:26px 0 10px}
@@ -92,8 +92,8 @@ body{margin:0;background:#f4f6f9;font-family:'Plus Jakarta Sans',system-ui,sans-
   var filtersEl = document.getElementById("filters");
   var listEl = document.getElementById("list");
   var statusEl = document.getElementById("status");
-  var FILTERS = [["all", "All classes"]].concat(Newsletters.CLASSES.map(function (c) { return [c.id, c.short]; }));
-  var current = "all";
+  var FILTERS = Newsletters.CLASSES.map(function (c) { return [c.id, c.short]; });
+  var current = "ist";
   var issues = [];
 
   function card(x) {
@@ -115,7 +115,7 @@ body{margin:0;background:#f4f6f9;font-family:'Plus Jakarta Sans',system-ui,sans-
   function weekChip(x, withClass) {
     var href = "issue.html?c=" + encodeURIComponent(x.cls.id) + "&d=" + Newsletters.iso(x.week.date);
     var pdf = href + "&pdf=1";
-    return '<div class="nw-wkc">' + (withClass ? '<span class="nw-wkc-cls">' + E(x.cls.short) + "</span>" : "") + '<span class="nw-wkc-date">Week of ' + E(Newsletters.fmtLong(x.week.date)) + '</span>'
+    return '<div class="nw-wkc">' + (withClass ? '<span class="nw-wkc-cls">' + E(x.cls.short) + "</span>" : "") + '<span class="nw-wkc-date">Week of ' + E(Newsletters.fmtShort(x.week.date)) + '</span>'
       + '<span class="nw-wkc-links"><a href="' + pdf + '" target="_blank" rel="noopener">PDF</a>'
       + '<a href="' + href + '" target="_blank" rel="noopener">Web</a></span></div>';
   }
@@ -161,7 +161,7 @@ body{margin:0;background:#f4f6f9;font-family:'Plus Jakarta Sans',system-ui,sans-
             .filter(function (m) { return months.indexOf(monthOf(m)) > -1; })
             .sort(function (a, b) { return months.indexOf(monthOf(a)) - months.indexOf(monthOf(b)); })
             .map(function (m) {
-              return '<div class="nw-mcol" style="--acc:' + accent + '"><h3 class="nw-mhead">' + E(m.name) + '</h3><div class="nw-list">'
+              return '<div class="nw-mcol" style="--acc:' + accent + '"><h3 class="nw-mhead">' + E(m.items[0].week.date.toLocaleDateString("en-US", { month: "short", year: "numeric" })) + '</h3><div class="nw-list">'
                 + m.items.map(function (x) { return weekChip(x, false); }).join("") + "</div></div>";
             }).join("") + "</div>";
         }).join("") + "</div>";
