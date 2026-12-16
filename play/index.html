@@ -104,17 +104,25 @@
   .side h4 img { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
   .main { background: #2d2d2d; }
   /* ---- Layout: controls, shortcuts and box art in a column on the left; the game on the right ---- */
-  .screen-wrap { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px 22px; align-items: start; }
+  .screen-wrap { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 18px 22px; align-items: start; }
   .screen-wrap > .screen { grid-column: 2; grid-row: 1; justify-self: center; }
   .screen-wrap > .status { grid-column: 2; grid-row: 2; }
-  .play-side { grid-column: 1; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 14px; }
+  .play-side { grid-column: 1; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 8px; }
+  .play-side .pads { gap: 6px; font-size: 11px; }
+  .play-side .pads select { font-size: 11px; padding: 2px 4px; max-width: 120px; }
+  .play-side .pad-hint { font-size: 10px; line-height: 1.4; }
+  .play-side .shortcuts { padding: 6px 8px; }
+  .play-side .sc-title { font-size: 10px; margin-bottom: 2px; }
+  .play-side .sc-row { padding: 1px 0; font-size: 11px; gap: 4px; }
+  .play-side .sc-row .tb { padding: 2px 6px; font-size: 10px; }
+  .play-side .sc-bind { font-size: 11px; }
   .play-side .help { justify-content: flex-start; gap: 8px 12px; }
   .play-side .pads { flex-direction: column; align-items: stretch; }
   .play-side .pads label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .play-side .pads select { max-width: 170px; }
   .play-side .shortcuts { width: 100%; box-sizing: border-box; }
   .screen-wrap > .art-under { grid-column: 2; grid-row: 3; justify-self: center; width: min(100%, 560px); box-sizing: border-box; }
-  .play-side .sc-name { width: 96px; }
+  .play-side .sc-name { width: 78px; }
   @media (max-width: 1100px) {
     .screen-wrap { grid-template-columns: minmax(0, 1fr); }
     .screen-wrap > .screen, .screen-wrap > .status, .screen-wrap > .art-under, .play-side { grid-column: 1; grid-row: auto; }
@@ -192,7 +200,7 @@
               <div class="screen" id="screen"><canvas id="canvas" width="256" height="240"></canvas></div>
               <div class="snes-host" id="snesHost" style="display:none"></div>
               <div class="status" id="status"></div>
-              <div class="artbox art-under">
+              <div class="artbox art-under" id="artBox" style="display:none">
                 <div class="sc-title">Box art</div>
                 <div class="art-row">
                   <div class="art-preview" id="artPreview"></div>
@@ -201,14 +209,6 @@
                 </div>
               </div>
               <div class="play-side">
-              <div class="help">
-                <span><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&rarr;</kbd><kbd>&darr;</kbd> Move</span>
-                <span><kbd>X</kbd> A</span>
-                <span><kbd>Z</kbd> B</span>
-                <span><kbd>Enter</kbd> Start</span>
-                <span><kbd>Shift</kbd> Select</span>
-                <span><kbd>Space</kbd> Pause</span>
-              </div>
               <div class="pads">
                 <label>Player 1 <select id="p1"></select></label>
                 <label>Player 2 <select id="p2"></select></label>
@@ -777,14 +777,16 @@
   function refreshTeacher() {
     isTeacher = false;
     $("tbRename").style.display = "none";
+    $("artBox").style.display = "none";
     if (!cred) return;
     fetch("/api/playsave", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "whoami", credential: cred }) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         isTeacher = !!(j && j.ok && j.teacher);
         $("tbRename").style.display = isTeacher ? "" : "none";
+        $("artBox").style.display = isTeacher ? "" : "none";
       })
-      .catch(function () { isTeacher = false; $("tbRename").style.display = "none"; });
+      .catch(function () { isTeacher = false; $("tbRename").style.display = "none"; $("artBox").style.display = "none"; });
   }
   $("tbRename").onclick = function () {
     if (!isTeacher || !current) return;
