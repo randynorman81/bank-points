@@ -94,7 +94,7 @@
   .emu-window:fullscreen .screen-wrap > .screen, .emu-window.app-full .screen-wrap > .screen { grid-column: 1; grid-row: 1; }
   .emu-window:fullscreen .play-side, .emu-window.app-full .play-side,
   .emu-window:fullscreen .screen-wrap > .status, .emu-window.app-full .screen-wrap > .status { display: none; }
-  .emu-window:fullscreen .body:has(#playerView.show) > .side, .emu-window.app-full .body:has(#playerView.show) > .side { display: none; }
+  .emu-window.playing:fullscreen .body > .side, .emu-window.playing.app-full .body > .side { display: none; }
   .emu-window:fullscreen .screen canvas, .emu-window.app-full .screen canvas { width: 100%; height: 100%; }
   @media (max-width: 720px) { .body { grid-template-columns: 1fr; } .side { border-right: 0; border-bottom: 1px solid #51514f; } }
   .artbox { width: min(100%, 560px); background: #252525; border: 1px solid #51514f; border-radius: 4px; padding: 12px 16px; }
@@ -355,6 +355,7 @@
   function showView(name) {
     $("libraryView").classList.toggle("show", name === "library");
     $("playerView").classList.toggle("show", name === "player");
+    win.classList.toggle("playing", name === "player");
     $("backBtn").style.display = name === "player" ? "" : "none";
   }
   function loadLibrary() {
