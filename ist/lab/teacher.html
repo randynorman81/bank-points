@@ -3,35 +3,109 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Walkthrough and Assignment Dashboard | Teacher</title>
+<title>Opened Lessons | IST Teacher</title>
 <link rel="icon" href="../../assets/logo.png">
 <style>
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f6fa;color:#0f172a;font-size:15px}
-.wrap{max-width:1180px;margin:0 auto;padding:20px}
-h1{font-size:24px;margin:0 0 4px}
-.card{background:#fff;border:1px solid #d9dee7;border-radius:12px;padding:16px 18px;margin:14px 0}
-button{background:#1d4ed8;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
-button.alt{background:#fff;color:#1d4ed8;border:1.5px solid #1d4ed8}
-input[type=password]{padding:8px;border:1px solid #c7ced9;border-radius:8px}
-table{border-collapse:collapse;width:100%;font-size:13.5px}
-th,td{border:1px solid #e3e7ee;padding:5px 8px;text-align:center}
-th{background:#f1f5f9;position:sticky;top:0}
-td.n{text-align:left;white-space:nowrap;font-weight:600}
-.s100{background:#dcfce7}.s90{background:#ecfccb}.s60{background:#fef9c3}.s0{background:#fee2e2}.none{color:#94a3b8}
-.tabs button{margin-right:6px}
-.hide{display:none}
-.lab{display:inline-flex;gap:6px;align-items:center;margin:3px 12px 3px 0;font-size:14px}
-.small{font-size:12.5px;color:#64748b}
-.scroll{overflow:auto;max-height:70vh}
+:root{--ink:#0f172a;--soft:#64748b;--line:#dfe4ec;--bg:#f5f7fb;--card:#fff;--accent:#1d4ed8;--accent-soft:#eaf0ff;--ok:#15803d;--warn:#b45309}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+header.bar{background:#0f172a;color:#fff}
+header.bar .in{max-width:1180px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header.bar h1{font-size:22px;margin:0;letter-spacing:-.01em}
+header.bar p{margin:2px 0 0;color:#cbd5e1;font-size:13.5px}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 24px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:18px;box-shadow:0 1px 2px #0f172a0a}
+.card h2{font-size:17px;margin:0 0 4px;letter-spacing:-.01em}
+.card .lede{color:var(--soft);font-size:13.5px;margin:0 0 14px}
+button{font:inherit;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:9px;padding:9px 16px;font-weight:700;cursor:pointer}
+button:hover{filter:brightness(1.06)}
+button.alt{background:#fff;color:var(--accent);border:1px solid var(--line)}
+button.alt:hover{border-color:var(--accent)}
+input[type=password]{font:inherit;padding:9px 11px;border:1px solid #c7ced9;border-radius:9px;min-width:220px}
+.hide{display:none!important}
+.gate{max-width:460px;margin:60px auto;text-align:center}
+.gate .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+#err{color:#b91c1c;font-weight:700;display:block;margin-top:10px;min-height:1em}
+
+/* Opened lessons */
+#opens{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.lab{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:11px;padding:11px 13px;cursor:pointer;background:#fff;margin:0;font-weight:600;transition:border-color .12s,background .12s}
+.lab:hover{border-color:var(--accent)}
+.lab input{width:18px;height:18px;accent-color:var(--accent);flex:none;margin:0}
+.lab:has(input:checked){background:var(--accent-soft);border-color:var(--accent)}
+.lab .nm{flex:1;min-width:0}
+.lab .kind{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:2px 8px;background:#e5e7eb;color:#374151;margin-left:6px}
+.lab .kind.w{background:#dbeafe;color:#1e40af}
+.lab .kind.a{background:#fde7c7;color:#92400e}
+.lab .pts{color:var(--soft);font-size:12.5px;font-weight:700;white-space:nowrap}
+.savebar{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+#saved{color:var(--ok);font-weight:700;font-size:14px}
+.note{color:var(--soft);font-size:12.5px;margin-top:10px}
+
+/* Scores */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{padding:7px 14px;border-radius:99px}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12.5px;color:var(--soft);margin:0 0 12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid #cbd5e1}
+.scroll{overflow:auto;max-height:68vh;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px}
+th,td{border-bottom:1px solid #eef1f6;border-right:1px solid #eef1f6;padding:7px 10px;text-align:center;white-space:nowrap}
+th{background:#f8fafc;position:sticky;top:0;z-index:2;font-weight:700;color:#334155}
+th:first-child,td.n{position:sticky;left:0;background:#fff;z-index:1;text-align:left;font-weight:600}
+th:first-child{z-index:3;background:#f8fafc}
+tr:hover td{filter:brightness(.98)}
+.s100{background:#dcfce7}.s90{background:#ecfccb}.s60{background:#fef9c3}.s0{background:#fee2e2}
+td.none{color:#94a3b8}
+.count{color:var(--soft);font-size:13px;margin-left:8px;font-weight:600}
 </style>
 </head>
-<body><div class="wrap">
-<h1>Walkthroughs and assignments</h1><div class="small">Teacher dashboard for the reading labs (Unit 1 and later non-coding units). Students' best score counts.</div>
-<div class="card" id="login"><b>Teacher PIN</b> <input type="password" id="pin" autocomplete="off"> <button id="go">Open</button> <span id="err" style="color:#b91c1c"></span></div>
-<div id="main" class="hide">
-  <div class="card"><b>Which labs are open to students?</b> <span class="small">(A student sees "not open yet" until you open it. The assignment also waits for the walkthrough to reach 100%.)</span><div id="opens" style="margin-top:8px"></div><button id="save">Save open/closed</button> <span id="saved" class="small"></span></div>
-  <div class="card"><div class="tabs" id="tabs"></div><div class="scroll"><table id="tbl"></table></div></div>
-</div></div>
+<body>
+<header class="bar"><div class="in">
+  <div>
+    <h1>Opened Lessons</h1>
+    <p>IST walkthroughs and assignments: choose what students can open, and check their scores.</p>
+  </div>
+</div></header>
+
+<div class="wrap">
+  <div class="card gate" id="login">
+    <h2>Teacher sign-in</h2>
+    <p class="lede">Enter the teacher PIN to open this page.</p>
+    <div class="row">
+      <input type="password" id="pin" autocomplete="off" placeholder="PIN">
+      <button id="go">Open</button>
+    </div>
+    <span id="err"></span>
+  </div>
+
+  <div id="main" class="hide">
+    <section class="card">
+      <h2>Which labs are open to students?</h2>
+      <p class="lede">A lab stays locked until you check it. An assignment also waits until its walkthrough reaches 100%.</p>
+      <div id="opens"></div>
+      <div class="savebar">
+        <button id="save">Save</button>
+        <span id="saved"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Student scores <span class="count" id="count"></span></h2>
+      <p class="lede">Each student's best score is shown. Hover a score to see attempts and time.</p>
+      <div class="tabs" id="tabs"></div>
+      <div class="legend">
+        <span><i style="background:#dcfce7"></i>100%</span>
+        <span><i style="background:#ecfccb"></i>90 to 99%</span>
+        <span><i style="background:#fef9c3"></i>60 to 89%</span>
+        <span><i style="background:#fee2e2"></i>Under 60%</span>
+        <span><i style="background:#fff"></i>- not started</span>
+      </div>
+      <div class="scroll"><table id="tbl"></table></div>
+    </section>
+  </div>
+</div>
+
 <script>
 var API="/api/istlab", pin="", DATA=null, period="all";
 function $(i){return document.getElementById(i)}
@@ -41,12 +115,13 @@ function load(){post({action:"adminAll"}).then(function(r){
   if(!r||r.error){$("err").textContent=(r&&r.error)||"Could not load";return}
   DATA=r;$("login").classList.add("hide");$("main").classList.remove("hide");draw()})}
 function draw(){
-  var o=$("opens");o.innerHTML=DATA.labs.map(function(l){return '<label class="lab"><input type="checkbox" data-lab="'+l.lab+'"'+(DATA.open.indexOf(l.lab)>-1?" checked":"")+'> '+esc(l.lab)+" "+(l.kind==="w"?"walkthrough":"assignment")+' <span class="small">('+l.pts+' pts)</span></label>'}).join("");
-  var ps=["all"].concat(DATA.periods);$("tabs").innerHTML=ps.map(function(p){return '<button class="'+(p===period?"":"alt")+'" data-p="'+p+'">'+(p==="all"?"All classes":p)+"</button>"}).join("");
+  var o=$("opens");o.innerHTML=DATA.labs.map(function(l){var w=l.kind==="w";return '<label class="lab"><input type="checkbox" data-lab="'+esc(l.lab)+'"'+(DATA.open.indexOf(l.lab)>-1?" checked":"")+'><span class="nm">'+esc(l.lab)+'<span class="kind '+(w?"w":"a")+'">'+(w?"walkthrough":"assignment")+'</span></span><span class="pts">'+esc(l.pts)+' pts</span></label>'}).join("");
+  var ps=["all"].concat(DATA.periods);$("tabs").innerHTML=ps.map(function(p){return '<button class="'+(p===period?"":"alt")+'" data-p="'+esc(p)+'">'+(p==="all"?"All classes":esc(p))+"</button>"}).join("");
   [].forEach.call($("tabs").querySelectorAll("button"),function(b){b.onclick=function(){period=b.getAttribute("data-p");draw()}});
   var by={};DATA.players.forEach(function(p){by[p.email]=p});
   var rows=DATA.roster.slice();DATA.players.forEach(function(p){if(!rows.some(function(r){return r.email===p.email}))rows.push({name:p.name,email:p.email,period:p.period||"?"})});
   rows=rows.filter(function(r){return period==="all"||r.period===period}).sort(function(a,b){return (a.period+a.name).localeCompare(b.period+b.name)});
+  $("count").textContent=rows.length?rows.length+" student"+(rows.length===1?"":"s"):"";
   var h='<tr><th>Student</th><th>Class</th>'+DATA.labs.map(function(l){return "<th>"+esc(l.lab)+"</th>"}).join("")+"</tr>";
   rows.forEach(function(r){var p=by[r.email];h+='<tr><td class="n">'+esc(r.name)+"</td><td>"+esc(r.period)+"</td>"+DATA.labs.map(function(l){
     var v=p&&p.labs[l.lab];if(!v)return '<td class="none">-</td>';var c=v.best>=100?"s100":v.best>=90?"s90":v.best>=60?"s60":"s0";
@@ -56,7 +131,8 @@ function draw(){
 $("go").onclick=function(){pin=$("pin").value;load()};
 $("pin").onkeydown=function(e){if(e.key==="Enter"){pin=$("pin").value;load()}};
 $("save").onclick=function(){var ids=[].filter.call($("opens").querySelectorAll("input"),function(i){return i.checked}).map(function(i){return i.getAttribute("data-lab")});
-  post({action:"adminOpen",open:ids}).then(function(r){$("saved").textContent=r&&r.ok?"Saved. "+r.open.length+" open.":"Error";if(r&&r.ok)DATA.open=r.open})};
+  $("saved").textContent="Saving…";
+  post({action:"adminOpen",open:ids}).then(function(r){$("saved").textContent=r&&r.ok?"Saved. "+r.open.length+" open.":"Could not save. Try again.";if(r&&r.ok)DATA.open=r.open})};
 </script>
 </body>
 </html>
