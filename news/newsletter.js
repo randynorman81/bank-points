@@ -183,7 +183,7 @@
   }
 
   /* every issue up to today, newest first. A class that fails to load is named in failed, not hidden. */
-  async function allIssues() {
+  async function allIssues(includeFuture) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const results = await Promise.allSettled(CLASSES.map((c) => loadWeeks(c)));
@@ -193,7 +193,7 @@
       const cls = CLASSES[ci];
       if (r.status !== "fulfilled") { failed.push(cls.name); return; }
       const weeks = r.value;
-      weeks.forEach((w, i) => { if (w.date <= today) issues.push({ cls, weeks, index: i, week: w }); });
+      weeks.forEach((w, i) => { if (includeFuture || w.date <= today) issues.push({ cls, weeks, index: i, week: w }); });
     });
     issues.sort((a, b) => (b.week.date - a.week.date) || (CLASSES.indexOf(a.cls) - CLASSES.indexOf(b.cls)));
     return { issues, failed };
@@ -275,7 +275,77 @@
 </article>`;
   }
 
+  /* ---- weekly details typed in by the teacher (netlify/functions/newsdata.js) ---- */
+  function weekKey(clsId, date) { return clsId + "|" + iso(date); }
+
+  async function loadWeekData() {
+    try {
+      const res = await fetch("/api/newsdata", { cache: "no-store" });
+      if (!res.ok) return {};
+      const j = await res.json();
+      return j && j.weeks ? j.weeks : {};
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function stripNum(s) { return clean(String(s || "").replace(/^\d+\.\d+[A-Z]?\s+/, "")); }
+
+  function dueText(s) {
+    const t = String(s || "");
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
+    if (!m) return t;
+    return fmtLong(new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10)));
+  }
+
+  /* The printable report: concepts across in columns, bullets down; then the optional sections. */
+  function reportHTML(issue, data) {
+    const cls = issue.cls, w = issue.week;
+    const d = (data && data[weekKey(cls.id, w.date)]) || {};
+    const concepts = (d.concepts && d.concepts.length)
+      ? d.concepts
+      : (w.items || []).map(function (name) { return { name: stripNum(name), bullets: [] }; });
+    const sec = function (title, body) { return '<section class="rp-sec"><h3>' + title + "</h3>" + body + "</section>"; };
+    const list = function (arr) { return '<ul class="rp-list">' + arr.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"; };
+    let html = '<article class="rp" id="rp">';
+    html += '<header class="rp-mast"><p class="rp-school">Social Circle High School &middot; Computer Science</p>'
+      + "<h1>" + esc(cls.name) + "</h1>"
+      + '<p class="rp-week">The week of <b>' + esc(fmtLong(w.date)) + "</b></p></header>";
+    if (w.kind === "break") {
+      html += '<p class="rp-note">No school this week: <b>' + esc(w.title) + "</b>.</p>";
+    }
+    if (concepts.length) {
+      html += '<section class="rp-sec"><h3>Concepts we are covering</h3><div class="rp-concepts">'
+        + concepts.map(function (c) {
+          return '<div class="rp-concept"><h4>' + esc(c.name) + "</h4>"
+            + (c.bullets && c.bullets.length ? '<ul>' + c.bullets.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul>" : "")
+            + "</div>";
+        }).join("")
+        + "</div></section>";
+    }
+    if (d.assignments && d.assignments.length) {
+      html += sec("Assignments we are working on",
+        '<table class="rp-tbl"><thead><tr><th>Assignment</th><th>Points</th><th>Due</th></tr></thead><tbody>'
+        + d.assignments.map(function (a) {
+          return "<tr><td>" + esc(a.name) + "</td><td>" + esc(a.points || "-") + "</td><td>" + esc(dueText(a.due) || "-") + "</td></tr>";
+        }).join("") + "</tbody></table>");
+    }
+    if (d.extraCredit && d.extraCredit.length) html += sec("Extra credit this week", list(d.extraCredit));
+    if (d.bankPoints && d.bankPoints.length) html += sec("Bank point opportunities", list(d.bankPoints));
+    if (d.links && d.links.length) {
+      html += sec("Helpful links", '<ul class="rp-list">' + d.links.map(function (l) {
+        return '<li><a href="' + esc(l.url) + '">' + esc(l.label) + "</a></li>";
+      }).join("") + "</ul>");
+    }
+    if (d.realWorld) html += sec("How we use this in the real world", "<p>" + esc(d.realWorld) + "</p>");
+    if (d.aiImpact) html += sec("How AI will affect these ideas", "<p>" + esc(d.aiImpact) + "</p>");
+    html += '<footer class="rp-foot">Questions? Visit the ' + esc(cls.short) + ' class page or reach out to Mr. Norman. &mdash; Mr. Norman</footer>';
+    html += "</article>";
+    return html;
+  }
+
   window.Newsletters = {
-    CLASSES, allIssues, findIssue, issueHTML, topicOf, keyLabel, iso, fmtLong, fmtShort, monthYear, esc, KIND_LABEL
+    CLASSES, allIssues, findIssue, issueHTML, topicOf, keyLabel, iso, fmtLong, fmtShort, monthYear, esc, KIND_LABEL,
+    weekKey, loadWeekData, reportHTML, stripNum
   };
 })();

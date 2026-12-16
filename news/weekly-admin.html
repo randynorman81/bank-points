@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newsletter details | Social Circle High School Computer Science</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="newsletter.css">
+<style>
+body{margin:0;background:#eef1f4;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#16202e}
+.wa{max-width:860px;margin:0 auto;padding:22px 24px 60px}
+.wa h1{font-size:24px;margin:0 0 4px}
+.wa .lede{color:#56616f;font-size:14px;margin:0 0 18px}
+.wa-card{background:#fff;border:1px solid #d9dee5;border-radius:16px;padding:20px 22px;margin-bottom:16px}
+.wa-card h2{font-size:14px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.06em;color:#9b1c2c}
+.wa label{display:block;font-weight:700;font-size:13px;margin:12px 0 4px}
+.wa .hint{font-weight:500;color:#56616f;font-size:12px;margin-left:6px}
+.wa select,.wa input,.wa textarea{width:100%;box-sizing:border-box;border:1px solid #c9d0da;border-radius:10px;padding:9px 11px;font:inherit;font-size:14px;background:#fff}
+.wa textarea{min-height:88px;resize:vertical}
+.wa .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wa button{background:#16202e;color:#fff;border:0;border-radius:99px;padding:11px 22px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+.wa button:hover{background:#2a3a52}
+.wa button:disabled{opacity:.6;cursor:default}
+.wa .msg{margin-left:12px;font-weight:700;font-size:13px}
+.wa .ok{color:#2d6a3e}.wa .bad{color:#9b1c2c}
+.wa .pin{max-width:320px}
+.wa .hidden{display:none}
+@media(max-width:640px){.wa .row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="site-header-root"></div>
+<main class="wa">
+  <h1>Newsletter details</h1>
+  <p class="lede">Type in each week's concepts, assignments, extra credit, bank point chances, links, and real-world and AI notes. These appear in that week's newsletter and its PDF.</p>
+
+  <section class="wa-card" id="gate">
+    <h2>Admin PIN</h2>
+    <div class="pin">
+      <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN">
+    </div>
+    <p><button type="button" id="unlock">Unlock</button><span class="msg bad" id="gmsg"></span></p>
+  </section>
+
+  <div id="editor" class="hidden">
+    <section class="wa-card">
+      <h2>Choose a week</h2>
+      <label for="wk">Class and week</label>
+      <select id="wk"></select>
+    </section>
+
+    <section class="wa-card">
+      <h2>Concepts and bullets</h2>
+      <label for="concepts">One concept per line. Put the bullets after it, separated by <b>|</b>.<span class="hint">Example: Loops | Repeat a block of code | Count with a variable | Stop when a condition is met</span></label>
+      <textarea id="concepts"></textarea>
+    </section>
+
+    <section class="wa-card">
+      <h2>Assignments</h2>
+      <label for="assignments">One per line: <b>name | points | due date</b>.<span class="hint">Due date as YYYY-MM-DD, e.g. 2026-12-18</span></label>
+      <textarea id="assignments"></textarea>
+    </section>
+
+    <section class="wa-card">
+      <h2>Extra credit and bank points</h2>
+      <div class="row">
+        <div>
+          <label for="ec">Extra credit this week (one per line)</label>
+          <textarea id="ec"></textarea>
+        </div>
+        <div>
+          <label for="bank">Bank point opportunities (one per line)</label>
+          <textarea id="bank"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="wa-card">
+      <h2>Helpful links for parents</h2>
+      <label for="links">One per line: <b>label | https://address</b></label>
+      <textarea id="links"></textarea>
+    </section>
+
+    <section class="wa-card">
+      <h2>Real world and AI</h2>
+      <label for="realWorld">How we use this in the real world</label>
+      <textarea id="realWorld"></textarea>
+      <label for="aiImpact">How AI will affect these ideas</label>
+      <textarea id="aiImpact"></textarea>
+    </section>
+
+    <p><button type="button" id="save">Save this week</button><span class="msg" id="msg"></span></p>
+  </div>
+</main>
+<script src="../assets/nav.js"></script>
+<script>renderHeader();</script>
+<script src="newsletter.js"></script>
+<script>
+(function () {
+  var API = "/api/newsdata";
+  var gate = document.getElementById("gate"), editor = document.getElementById("editor");
+  var pinEl = document.getElementById("pin"), gmsg = document.getElementById("gmsg");
+  var wk = document.getElementById("wk"), msg = document.getElementById("msg");
+  var weeks = {}, pin = sessionStorage.getItem("newsPin") || "", issues = [];
+  var F = ["concepts", "assignments", "ec", "bank", "links", "realWorld", "aiImpact"];
+  function $(id) { return document.getElementById(id); }
+  function lines(v) { return String(v || "").split("\n").map(function (s) { return s.trim(); }).filter(Boolean); }
+  function parts(line) { return line.split("|").map(function (s) { return s.trim(); }); }
+
+  function post(body) {
+    return fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); });
+  }
+
+  function unlock() {
+    gmsg.textContent = "";
+    post({ action: "verifyPin", pin: pinEl.value }).then(function (j) {
+      if (j.ok) {
+        pin = pinEl.value;
+        sessionStorage.setItem("newsPin", pin);
+        start();
+      } else {
+        gmsg.textContent = j.error || "That PIN is not right.";
+      }
+    }).catch(function () { gmsg.textContent = "Could not reach the server. Try again."; });
+  }
+
+  function start() {
+    gate.classList.add("hidden");
+    editor.classList.remove("hidden");
+    Promise.all([Newsletters.allIssues(true), Newsletters.loadWeekData()]).then(function (res) {
+      issues = res[0].issues.slice().sort(function (a, b) { return a.week.date - b.week.date || (a.cls.id < b.cls.id ? -1 : 1); });
+      weeks = res[1];
+      wk.innerHTML = issues.map(function (x) {
+        var key = Newsletters.weekKey(x.cls.id, x.week.date);
+        return '<option value="' + key + '">' + Newsletters.esc(x.cls.short) + " · week of " + Newsletters.esc(Newsletters.fmtLong(x.week.date)) + "</option>";
+      }).join("");
+      load();
+    });
+  }
+
+  function load() {
+    var key = wk.value;
+    var x = issues.find(function (i) { return Newsletters.weekKey(i.cls.id, i.week.date) === key; });
+    var d = weeks[key] || {};
+    msg.textContent = "";
+    var concepts = (d.concepts && d.concepts.length)
+      ? d.concepts.map(function (c) { return [c.name].concat(c.bullets || []).join(" | "); })
+      : (x ? (x.week.items || []).map(function (i) { return Newsletters.stripNum(i); }) : []);
+    $("concepts").value = concepts.join("\n");
+    $("assignments").value = (d.assignments || []).map(function (a) { return [a.name, a.points, a.due].join(" | "); }).join("\n");
+    $("ec").value = (d.extraCredit || []).join("\n");
+    $("bank").value = (d.bankPoints || []).join("\n");
+    $("links").value = (d.links || []).map(function (l) { return l.label + " | " + l.url; }).join("\n");
+    $("realWorld").value = d.realWorld || "";
+    $("aiImpact").value = d.aiImpact || "";
+  }
+
+  function save() {
+    var key = wk.value;
+    var data = {
+      concepts: lines($("concepts").value).map(function (l) {
+        var p = parts(l); return { name: p[0], bullets: p.slice(1).filter(Boolean) };
+      }),
+      assignments: lines($("assignments").value).map(function (l) {
+        var p = parts(l); return { name: p[0], points: p[1] || "", due: p[2] || "" };
+      }),
+      extraCredit: lines($("ec").value),
+      bankPoints: lines($("bank").value),
+      links: lines($("links").value).map(function (l) {
+        var p = parts(l); return { label: p[0], url: p[1] || "" };
+      }),
+      realWorld: $("realWorld").value.trim(),
+      aiImpact: $("aiImpact").value.trim()
+    };
+    var btn = $("save");
+    btn.disabled = true;
+    msg.className = "msg";
+    msg.textContent = "Saving...";
+    post({ action: "save", pin: pin, key: key, data: data }).then(function (j) {
+      btn.disabled = false;
+      if (j.ok) {
+        weeks[key] = j.week;
+        msg.className = "msg ok";
+        msg.textContent = "Saved.";
+      } else {
+        msg.className = "msg bad";
+        msg.textContent = j.error || "Could not save.";
+      }
+    }).catch(function () {
+      btn.disabled = false;
+      msg.className = "msg bad";
+      msg.textContent = "Could not reach the server. Try again.";
+    });
+  }
+
+  $("unlock").onclick = unlock;
+  pinEl.onkeydown = function (e) { if (e.key === "Enter") unlock(); };
+  wk.onchange = load;
+  $("save").onclick = save;
+  if (pin) {
+    post({ action: "verifyPin", pin: pin }).then(function (j) { if (j.ok) start(); });
+  }
+})();
+</script>
+</body>
+</html>
