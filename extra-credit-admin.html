@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Extra Credit: Teacher | Social Circle High School Computer Science</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="icon" href="assets/logo.png">
+<style>
+:root{--maroon:#6e1320;--maroon2:#9b1c2c;--ink:#14202e;--soft:#5a6675;--line:#dde2e8;--bg:#eef1f5;--card:#fff;--green:#1f6b4a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.45;font-size:15px}
+a{color:var(--maroon2)}h1,h2,h3,p{margin:0}button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--maroon2);outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.top{background:var(--maroon);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:16px;padding-block:12px;flex-wrap:wrap}
+.top a{color:#fff;font-weight:700;font-size:14px;text-decoration:none;border:1px solid #ffffff66;border-radius:99px;padding:6px 14px;margin-left:auto}
+.top a:hover{background:#ffffff26}
+.top strong{font-size:17px}
+main{padding-block:24px 60px}
+h1{font-size:28px;letter-spacing:-.02em;font-weight:800}
+.lead{color:var(--soft);margin-top:6px;max-width:72ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:18px}
+.card h2{font-size:18px;font-weight:800;margin-bottom:10px}
+.gate{max-width:380px;margin:40px auto}
+label{display:block;font-weight:700;font-size:13px;margin-bottom:4px}
+input[type=text],input[type=date],input[type=password],select,textarea{width:100%;border:1px solid #cfd6df;border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+.field{margin-bottom:12px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:99px;padding:8px 16px;font-weight:700;font-size:14px;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn.danger{background:#fff;color:#9b1c2c;border-color:#9b1c2c}
+.btn[disabled]{opacity:.5;cursor:default}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.msg{font-size:14px;margin-top:10px;min-height:1em}
+.msg.err{color:#9b1c2c;font-weight:700}
+.msg.ok{color:var(--green);font-weight:700}
+.group{margin-top:20px}
+.group h3{font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin-bottom:8px}
+.item{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;background:#fff}
+.item.shown{border-color:var(--green);background:#f3faf6}
+.item .title{font-weight:800;font-size:15.5px}
+.item .meta{color:var(--soft);font-size:13.5px;margin-top:2px}
+.item .meta b{color:var(--ink)}
+.item .actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.push{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px;white-space:nowrap;cursor:pointer}
+.push input{width:18px;height:18px;accent-color:var(--green)}
+.linkbtn{background:none;border:0;color:var(--maroon2);font-weight:700;font-size:13px;cursor:pointer;padding:0}
+.linkbtn.del{color:#9b1c2c}
+.count{font-weight:700;color:var(--green)}
+.none{color:var(--soft);font-style:italic}
+@media(max-width:620px){.fgrid{grid-template-columns:1fr}.item{grid-template-columns:1fr}.item .actions{flex-direction:row;align-items:center;justify-content:space-between}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <strong>Extra credit: teacher</strong>
+    <a href="norman/index.html">Back to Norman</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Extra credit</h1>
+  <p class="lead">Store every extra credit assignment here. Check <b>Show to students</b> on the ones you want students to see on the Extra credit page (Class tools menu). Unchecked items stay stored here only.</p>
+
+  <div id="gate" class="card gate">
+    <h2>Enter Admin PIN</h2>
+    <form id="pin-form">
+      <div class="field">
+        <label for="pin-input">PIN</label>
+        <input type="password" id="pin-input" inputmode="numeric" autocomplete="off" required>
+      </div>
+      <button class="btn" type="submit">Unlock</button>
+      <div id="pin-msg" class="msg err"></div>
+    </form>
+  </div>
+
+  <div id="dash" hidden>
+    <div class="card">
+      <h2 id="form-title">Add extra credit</h2>
+      <form id="item-form">
+        <input type="hidden" id="f-id">
+        <div class="fgrid">
+          <div class="field">
+            <label for="f-cls">Class</label>
+            <select id="f-cls">
+              <option value="all">All classes</option>
+              <option value="ist">IST</option>
+              <option value="apcsp">AP CSP</option>
+              <option value="ec">Embedded</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-due">Due date (optional)</label>
+            <input type="date" id="f-due">
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-title">Title (as students should read it)</label>
+          <input type="text" id="f-title" required maxlength="200">
+        </div>
+        <div class="field">
+          <label for="f-where">Where the directions are</label>
+          <input type="text" id="f-where" maxlength="300" placeholder="e.g. Google Classroom, Unit 3 folder">
+        </div>
+        <div class="field">
+          <label for="f-link">Web link (optional, must start with https://)</label>
+          <input type="text" id="f-link" maxlength="500" placeholder="https://">
+        </div>
+        <div class="field">
+          <label for="f-notes">Notes (optional)</label>
+          <textarea id="f-notes" maxlength="600"></textarea>
+        </div>
+        <div class="row-btns">
+          <button class="btn" type="submit" id="f-save">Save</button>
+          <button class="btn ghost" type="button" id="f-cancel" hidden>Cancel edit</button>
+        </div>
+        <div id="form-msg" class="msg"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Stored extra credit <span id="count" class="count"></span></h2>
+      <div id="list"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  var PIN_KEY = "extraCreditPin";
+  var CLASS_NAMES = { all: "All classes", ist: "IST", apcsp: "AP CSP", ec: "Embedded" };
+  var CLASS_ORDER = ["all", "ist", "apcsp", "ec"];
+  var items = [];
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function pin() { return sessionStorage.getItem(PIN_KEY) || ""; }
+  function fmtDue(s) {
+    if (!s) return "No due date";
+    var p = s.split("-");
+    return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+
+  function api(payload, usePin) {
+    var body = Object.assign({}, payload, { pin: usePin || pin() });
+    return fetch("/api/extracredit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error("Network error"); return r.json(); });
+  }
+
+  function setMsg(el, text, kind) { el.textContent = text || ""; el.className = "msg " + (kind || ""); }
+
+  // ---- PIN gate
+  $("pin-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var p = $("pin-input").value.trim();
+    setMsg($("pin-msg"), "Checking…");
+    api({ action: "verifyPin" }, p).then(function (res) {
+      if (res.ok) {
+        sessionStorage.setItem(PIN_KEY, p);
+        $("gate").hidden = true;
+        $("dash").hidden = false;
+        loadList();
+      } else {
+        setMsg($("pin-msg"), res.error || "Incorrect PIN.", "err");
+      }
+    }).catch(function () { setMsg($("pin-msg"), "Could not reach the server.", "err"); });
+  });
+
+  if (pin()) { $("gate").hidden = true; $("dash").hidden = false; loadList(); }
+
+  function loadList() {
+    api({ action: "list" }).then(function (res) {
+      if (res.error) { if (res.error === "Invalid PIN") { sessionStorage.removeItem(PIN_KEY); location.reload(); } return; }
+      items = res.items || [];
+      render();
+    }).catch(function () { $("list").innerHTML = '<p class="none">Could not load the list.</p>'; });
+  }
+
+  // ---- form
+  function resetForm() {
+    $("item-form").reset();
+    $("f-id").value = "";
+    $("form-title").textContent = "Add extra credit";
+    $("f-save").textContent = "Save";
+    $("f-cancel").hidden = true;
+  }
+
+  $("f-cancel").addEventListener("click", function () { resetForm(); setMsg($("form-msg"), ""); });
+
+  $("item-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var item = {
+      id: $("f-id").value,
+      cls: $("f-cls").value,
+      title: $("f-title").value,
+      due: $("f-due").value,
+      where: $("f-where").value,
+      link: $("f-link").value,
+      notes: $("f-notes").value
+    };
+    if (item.link && !/^https?:\/\//i.test(item.link.trim())) { setMsg($("form-msg"), "A web link must start with https://", "err"); return; }
+    $("f-save").disabled = true;
+    api({ action: "save", item: item }).then(function (res) {
+      $("f-save").disabled = false;
+      if (res.error) { setMsg($("form-msg"), res.error, "err"); return; }
+      items = res.items || [];
+      var wasEdit = !!item.id;
+      resetForm();
+      setMsg($("form-msg"), wasEdit ? "Changes saved." : "Added to the stored list.", "ok");
+      render();
+    }).catch(function () { $("f-save").disabled = false; setMsg($("form-msg"), "Could not save. Try again.", "err"); });
+  });
+
+  function startEdit(id) {
+    var x = items.find(function (i) { return i.id === id; });
+    if (!x) return;
+    $("f-id").value = x.id;
+    $("f-cls").value = x.cls;
+    $("f-title").value = x.title || "";
+    $("f-due").value = x.due || "";
+    $("f-where").value = x.where || "";
+    $("f-link").value = x.link || "";
+    $("f-notes").value = x.notes || "";
+    $("form-title").textContent = "Edit extra credit";
+    $("f-save").textContent = "Save changes";
+    $("f-cancel").hidden = false;
+    setMsg($("form-msg"), "");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function setLive(id, live, box) {
+    box.disabled = true;
+    api({ action: "setLive", id: id, live: live }).then(function (res) {
+      if (res.error) { box.checked = !live; setMsg($("form-msg"), res.error, "err"); box.disabled = false; return; }
+      items = res.items || [];
+      render();
+    }).catch(function () { box.checked = !live; box.disabled = false; setMsg($("form-msg"), "Could not update. Try again.", "err"); });
+  }
+
+  function remove(id) {
+    var x = items.find(function (i) { return i.id === id; });
+    if (!x) return;
+    if (!confirm('Delete "' + x.title + '" from the stored list? This cannot be undone.')) return;
+    api({ action: "remove", id: id }).then(function (res) {
+      if (res.error) { setMsg($("form-msg"), res.error, "err"); return; }
+      items = res.items || [];
+      if ($("f-id").value === id) resetForm();
+      render();
+    });
+  }
+
+  // ---- list
+  function render() {
+    var shown = items.filter(function (i) { return i.live === true; }).length;
+    $("count").textContent = "(" + items.length + " stored, " + shown + " shown to students)";
+    if (!items.length) { $("list").innerHTML = '<p class="none">Nothing stored yet. Add an extra credit assignment above.</p>'; return; }
+
+    $("list").innerHTML = CLASS_ORDER.map(function (c) {
+      var group = items.filter(function (i) { return i.cls === c; });
+      if (!group.length) return "";
+      return '<div class="group"><h3>' + esc(CLASS_NAMES[c]) + "</h3>" + group.map(function (x) {
+        var meta = [
+          "<b>Due:</b> " + esc(fmtDue(x.due)),
+          x.where ? "<b>Directions:</b> " + esc(x.where) : "",
+          x.link ? '<a href="' + esc(x.link) + '" target="_blank" rel="noopener">Open link</a>' : ""
+        ].filter(Boolean).join(" &middot; ");
+        return '<div class="item' + (x.live ? " shown" : "") + '">'
+          + '<label class="push"><input type="checkbox" data-live="' + esc(x.id) + '"' + (x.live ? " checked" : "") + "> Show to students</label>"
+          + "<div><div class=\"title\">" + esc(x.title) + '</div><div class="meta">' + meta + "</div>"
+          + (x.notes ? '<div class="meta">' + esc(x.notes) + "</div>" : "") + "</div>"
+          + '<div class="actions"><button class="linkbtn" type="button" data-edit="' + esc(x.id) + '">Edit</button>'
+          + '<button class="linkbtn del" type="button" data-del="' + esc(x.id) + '">Delete</button></div>'
+          + "</div>";
+      }).join("") + "</div>";
+    }).join("");
+  }
+
+  $("list").addEventListener("change", function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute("data-live");
+    if (id) setLive(id, e.target.checked, e.target);
+  });
+  $("list").addEventListener("click", function (e) {
+    var ed = e.target.getAttribute && e.target.getAttribute("data-edit");
+    var dl = e.target.getAttribute && e.target.getAttribute("data-del");
+    if (ed) startEdit(ed);
+    if (dl) remove(dl);
+  });
+})();
+</script>
+</body>
+</html>

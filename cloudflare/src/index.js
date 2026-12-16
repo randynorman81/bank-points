@@ -4,6 +4,7 @@ import { env } from "cloudflare:workers";
 import data from "../../netlify/functions/data.js";
 import code from "../../netlify/functions/code.js";
 import announcements from "../../netlify/functions/announcements.js";
+import extracredit from "../../netlify/functions/extracredit.js";
 import pycode from "../../netlify/functions/pycode.js";
 import arduinocode from "../../netlify/functions/arduinocode.js";
 import arena from "../../netlify/functions/arena.js";
@@ -52,6 +53,7 @@ export default {
   async fetch(req) {
     const path = new URL(req.url).pathname;
     if (path === "/api/announcements") return announcements(req);
+    if (path === "/api/extracredit") return extracredit(req);
     if (path === "/api/code") return code(req);
     if (path === "/api/pycode") return pycode(req);
     if (path === "/api/arduinocode") return arduinocode(req);

@@ -72,7 +72,6 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px;padding
   <div class="wrap">Questions about extra credit? Ask Mr. Norman in class.</div>
 </footer>
 
-<script src="extra-credit.js"></script>
 <script>
 (function () {
   var CLASSES = [["all", "All"], ["ist", "IST"], ["apcsp", "AP CSP"], ["ec", "Embedded"]];
@@ -132,7 +131,12 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px;padding
     current = b.dataset.k;
     draw();
   };
+  /* the teacher pushes items from extra-credit-admin.html; only the pushed ones come back */
   draw();
+  fetch("/api/extracredit", { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (d) { window.EXTRA_CREDIT = d.items || []; draw(); })
+    .catch(function () { list.innerHTML = '<div class="empty">The extra credit list could not load. Try again in a moment.</div>'; });
 })();
 </script>
 </body>
