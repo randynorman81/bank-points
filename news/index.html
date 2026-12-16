@@ -33,6 +33,14 @@ body{margin:0;background:#f4f6f9;font-family:'Plus Jakarta Sans',system-ui,sans-
 .nw-sum{color:#56616f;font-size:14.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nw-go{font-weight:800;font-size:14px;color:#9b1c2c;white-space:nowrap;flex:none}
 .nw-status{color:#56616f;padding:24px 4px;margin:0}
+.nw-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.nw-colh{font-size:15px;font-weight:800;letter-spacing:-.01em;margin:0 0 4px;padding-bottom:8px;border-bottom:3px solid #56616f}
+.nw-col{min-width:0}
+.nw-col .nw-month{margin:18px 2px 8px}
+.nw-col .nw-issue{gap:10px;padding:12px 12px 12px 12px}
+.nw-col .nw-wk{font-size:15px}
+.nw-col .nw-go{font-size:12px}
+.nw-col .nw-sum{font-size:13px}
 .nw-ann{margin-top:34px;background:#fff;border:1px solid #d9dee5;border-radius:16px;padding:20px 22px}
 .nw-ann h2{font-size:18px;margin:0 0 6px;letter-spacing:-.01em}
 .nw-ann p{margin:0 0 12px;color:#56616f;font-size:14.5px}
@@ -41,7 +49,7 @@ body{margin:0;background:#f4f6f9;font-family:'Plus Jakarta Sans',system-ui,sans-
 .nw-ann-col h3{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#56616f}
 .nw-ann a{display:inline-block;padding:5px 12px;border-radius:99px;border:1px solid #d9dee5;font-weight:700;font-size:12.5px;text-decoration:none;color:#16202e;background:#fff}
 .nw-ann a:hover{border-color:#16202e;background:#fff}
-@media(max-width:640px){.nw-ann-cols{grid-template-columns:1fr}.nw-hero{padding:24px 22px}.nw-hero h1{font-size:20px}.nw-issue{flex-wrap:wrap}.nw-sum{white-space:normal}.nw-go{width:100%}}
+@media(max-width:640px){.nw-cols{grid-template-columns:1fr}.nw-ann-cols{grid-template-columns:1fr}.nw-hero{padding:24px 22px}.nw-hero h1{font-size:20px}.nw-issue{flex-wrap:wrap}.nw-sum{white-space:normal}.nw-go{width:100%}}
 </style>
 </head>
 <body>
@@ -100,24 +108,30 @@ body{margin:0;background:#f4f6f9;font-family:'Plus Jakarta Sans',system-ui,sans-
     filtersEl.innerHTML = FILTERS.map(function (f) {
       return '<button type="button" data-k="' + f[0] + '" aria-pressed="' + (f[0] === current) + '">' + E(f[1]) + "</button>";
     }).join("");
-    var shown = issues.filter(function (x) { return current === "all" || x.cls.id === current; });
-    if (!shown.length) {
-      listEl.innerHTML = '<p class="nw-status">No newsletters yet for this class. New ones appear each Monday once school is in session.</p>';
-      return;
-    }
-    var html = "", month = "", open = false;
-    shown.forEach(function (x) {
-      var my = Newsletters.monthYear(x.week.date);
-      if (my !== month) {
+    var html = "";
+    Newsletters.CLASSES.forEach(function (c) {
+      if (current !== "all" && c.id !== current) return;
+      var mine = issues.filter(function (x) { return x.cls.id === c.id; });
+      html += '<div class="nw-col"><h2 class="nw-colh" style="border-color:' + (COLOR[c.id] || "#56616f") + '">' + E(c.short) + "</h2>";
+      if (!mine.length) {
+        html += '<p class="nw-status">No newsletters yet. New ones appear each Monday once school is in session.</p>';
+      } else {
+        var month = "", open = false;
+        mine.forEach(function (x) {
+          var my = Newsletters.monthYear(x.week.date);
+          if (my !== month) {
+            if (open) html += "</div>";
+            month = my;
+            html += '<h3 class="nw-month">' + E(my) + '</h3><div class="nw-list">';
+            open = true;
+          }
+          html += card(x);
+        });
         if (open) html += "</div>";
-        month = my;
-        html += '<h2 class="nw-month">' + E(my) + '</h2><div class="nw-list">';
-        open = true;
       }
-      html += card(x);
+      html += "</div>";
     });
-    if (open) html += "</div>";
-    listEl.innerHTML = html;
+    listEl.innerHTML = '<div class="nw-cols">' + html + "</div>";
   }
 
   filtersEl.onclick = function (e) {
