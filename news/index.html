@@ -41,6 +41,10 @@ body{margin:0;background:#f4f6f9;font-family:'Plus Jakarta Sans',system-ui,sans-
 .nw-col .nw-wk{font-size:15px}
 .nw-col .nw-go{font-size:12px}
 .nw-col .nw-sum{font-size:13px}
+.nw-col .nw-list{gap:6px}
+.nw-wkc{display:block;background:#fff;border:1px solid #d9dee5;border-radius:10px;padding:7px 12px;font-weight:700;font-size:13px;color:#16202e;text-decoration:none}
+.nw-wkc:hover{border-color:#16202e}
+.nw-wkc:focus-visible{outline:3px solid #9b1c2c;outline-offset:2px}
 .nw-ann{margin-top:34px;background:#fff;border:1px solid #d9dee5;border-radius:16px;padding:20px 22px}
 .nw-ann h2{font-size:18px;margin:0 0 6px;letter-spacing:-.01em}
 .nw-ann p{margin:0 0 12px;color:#56616f;font-size:14.5px}
@@ -104,6 +108,11 @@ body{margin:0;background:#f4f6f9;font-family:'Plus Jakarta Sans',system-ui,sans-
       + '<span class="nw-go">Open &rarr;</span></a>';
   }
 
+  function weekChip(x) {
+    var href = "issue.html?c=" + encodeURIComponent(x.cls.id) + "&d=" + Newsletters.iso(x.week.date);
+    return '<a class="nw-wkc" href="' + href + '" target="_blank" rel="noopener">Week of ' + E(Newsletters.fmtLong(x.week.date)) + "</a>";
+  }
+
   function draw() {
     filtersEl.innerHTML = FILTERS.map(function (f) {
       return '<button type="button" data-k="' + f[0] + '" aria-pressed="' + (f[0] === current) + '">' + E(f[1]) + "</button>";
@@ -125,7 +134,7 @@ body{margin:0;background:#f4f6f9;font-family:'Plus Jakarta Sans',system-ui,sans-
             html += '<h3 class="nw-month">' + E(my) + '</h3><div class="nw-list">';
             open = true;
           }
-          html += card(x);
+          html += weekChip(x);
         });
         if (open) html += "</div>";
       }
