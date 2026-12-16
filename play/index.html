@@ -6,83 +6,75 @@
 <title>Play | SCHS Computer Science</title>
 <link rel="stylesheet" href="../assets/style.css">
 <link rel="icon" href="../assets/logo.png">
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* "Soda" style menu: brushed-metal header, black stage, a horizontal row of covers, green LCD readouts,
-     and keycap buttons. Original styling only: no theme art, logos or brand marks. */
-  .emu-wrap { max-width: 1240px; margin: 0 auto; background: #000; padding: 0; }
-  .emu-window { background: #050505; color: #e6e6e6; border: 2px solid #2a2a2a; border-radius: 6px; box-shadow: 0 12px 40px #000c; font-family: 'Roboto', 'Segoe UI', system-ui, sans-serif; font-size: 15px; overflow: hidden; }
-  .titlebar { height: 46px; background: repeating-linear-gradient(90deg, #3c3c3c 0 2px, #2e2e2e 2px 4px); border-bottom: 2px solid #000; display: flex; align-items: center; gap: 8px; padding: 0 14px; position: relative; box-shadow: inset 0 1px 0 #6a6a6a; }
+  /* Ozone look (RetroArch's default menu, dark theme): palette taken from RetroArch's ozone_theme_dark.
+     Icons are the official Ozone assets (CC BY 4.0), credited on the page. Inter font (OFL). */
+  .emu-wrap { max-width: 1240px; margin: 0 auto; background: #2d2d2d; padding: 0; }
+  .emu-window { background: #2d2d2d; color: #ffffff; border: 1px solid #51514f; border-radius: 0; box-shadow: none; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; font-size: 15px; overflow: hidden; }
+  .titlebar { height: 48px; background: #2d2d2d; border-bottom: 1px solid #51514f; display: flex; align-items: center; gap: 8px; padding: 0 14px; position: relative; }
   .dot { display: none; }
-  .titlebar .title { position: absolute; left: 0; right: 0; text-align: center; font-size: 16px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: #d8d8d8; text-shadow: 0 1px 0 #000; pointer-events: none; }
-  .toolbar { height: auto; min-height: 56px; display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: #101010; border-bottom: 2px solid #000; overflow-x: auto; white-space: nowrap; }
-  /* keycap buttons */
-  .tb { font-family: 'Roboto', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: .04em; color: #161616; background: linear-gradient(#f2f2f2, #bdbdbd); border: 0; border-bottom: 4px solid #6e6e6e; border-radius: 6px; padding: 7px 14px; cursor: pointer; white-space: nowrap; flex: none; box-shadow: 0 2px 4px #000a; }
-  .tb:hover { background: linear-gradient(#ffffff, #cfcfcf); }
-  .tb.on, .tb:active { background: linear-gradient(#bdbdbd, #e0e0e0); border-bottom-width: 1px; transform: translateY(3px); box-shadow: none; }
-  .tb:disabled { opacity: .35; cursor: default; }
-  .tb:disabled:hover { background: linear-gradient(#f2f2f2, #bdbdbd); }
+  .titlebar .title { position: absolute; left: 0; right: 0; text-align: center; font-size: 17px; font-weight: 600; color: #ffffff; pointer-events: none; }
+  .toolbar { height: auto; min-height: 50px; display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #2d2d2d; border-bottom: 1px solid #51514f; overflow-x: auto; white-space: nowrap; }
+  .tb { font-family: inherit; font-size: 13px; font-weight: 500; color: #ffffff; background: #212227; border: 1px solid #51514f; border-radius: 4px; padding: 7px 14px; cursor: pointer; white-space: nowrap; flex: none; }
+  .tb:hover { border-color: #2da3cb; }
+  .tb.on, .tb:active { background: #2da3cb; border-color: #2da3cb; color: #ffffff; }
+  .tb:disabled { opacity: .4; cursor: default; }
+  .tb:disabled:hover { border-color: #51514f; }
   .toolbar .sp { flex: 1; min-width: 4px; }
-  .toolbar .game-name { max-width: 200px; overflow: hidden; text-overflow: ellipsis; font-family: 'VT323', monospace; font-size: 22px; color: #7dff8a; text-shadow: 0 0 6px #3dff5a88; }
-  .body { display: grid; grid-template-columns: 220px 1fr; min-height: 560px; background: radial-gradient(ellipse at 50% 30%, #1b1b1b 0%, #050505 70%); }
-  .side { background: #0c0c0c; border-right: 2px solid #000; padding: 14px 10px; }
-  .side h4 { margin: 4px 8px 12px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #7a7a7a; font-weight: 700; }
-  .side button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font-family: inherit; font-size: 15px; color: #cfcfcf; background: transparent; border: 1px solid #222; border-radius: 6px; padding: 8px 10px; cursor: pointer; margin-bottom: 6px; }
-  .side button:hover { background: #161616; border-color: #333; }
-  .side button.sel { background: #071207; border-color: #2c7a37; color: #7dff8a; box-shadow: inset 0 0 12px #3dff5a33; }
-  .side .sys { width: 34px; height: 34px; flex: none; border-radius: 5px; background: linear-gradient(#f2f2f2, #b3b3b3); color: #161616; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border-bottom: 3px solid #5c5c5c; }
-  .side button.sel .sys { background: linear-gradient(#b8ffc2, #3dd65a); color: #03210a; border-bottom-color: #1d7a2c; }
-  .ra-note { font-size: 12px; line-height: 1.5; color: #8f8f8f; margin: 0 8px 10px; }
-  .ra-note a { color: #9cc4ff; }
-  .side h4 img { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
-  .ra-link { display: block; text-align: center; font-size: 14px; font-weight: 700; color: #161616; background: linear-gradient(#f2f2f2, #bdbdbd); border-bottom: 4px solid #6e6e6e; border-radius: 6px; padding: 7px 10px; margin: 0 4px 10px; text-decoration: none; }
-  .ra-link:hover { background: linear-gradient(#ffffff, #cfcfcf); }
-  .main { background: transparent; padding: 22px 18px; position: relative; }
-  .emu-window.dropping .main { outline: 2px dashed #3dff5a; outline-offset: -10px; }
-  .emu-window.dropping .main::after { content: "Drop .nes, .sfc, .smc, .z64 or .n64 files to add games, or a picture onto a card for box art"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 30px; background: #000e; font-family: 'VT323', monospace; font-size: 30px; color: #7dff8a; pointer-events: none; }
+  .toolbar .game-name { max-width: 200px; overflow: hidden; text-overflow: ellipsis; font-size: 14px; font-weight: 500; color: #00d9ae; }
+  .body { display: grid; grid-template-columns: 230px 1fr; min-height: 560px; background: #2d2d2d; }
+  .side { background: #202020; border-right: 1px solid #51514f; padding: 14px 0; }
+  .side h4 { margin: 14px 16px 8px; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: #9f9fa1; }
+  .side button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font-family: inherit; font-size: 15px; color: #ffffff; background: transparent; border: 0; border-left: 3px solid transparent; border-radius: 0; padding: 9px 13px; cursor: pointer; margin: 0; }
+  .side button:hover { background: #2a2b30; }
+  .side button.sel { background: #212227; border-left-color: #2da3cb; color: #00d9ae; }
+  .side .sys { width: 30px; height: 30px; flex: none; border-radius: 4px; background: #3a3a3a; color: #ffffff; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+  .side button.sel .sys { background: #2da3cb; color: #ffffff; }
+  .main { background: #2d2d2d; padding: 20px 22px; position: relative; }
+  .emu-window.dropping .main { outline: 2px dashed #2da3cb; outline-offset: -10px; }
+  .emu-window.dropping .main::after { content: "Drop .nes, .sfc, .smc, .z64 or .n64 files to add games, or a picture onto a card for box art"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 30px; background: #2d2d2de6; font-size: 17px; font-weight: 500; color: #2da3cb; pointer-events: none; }
   .view { display: none; }
   .view.show { display: block; }
-  /* covers in one horizontal row, like the cans on a shelf */
-  .grid { display: flex; gap: 26px; overflow-x: auto; padding: 14px 10px 26px; scroll-snap-type: x proximity; }
-  .tile-wrap { position: relative; flex: 0 0 176px; scroll-snap-align: center; }
-  .tile { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: #e6e6e6; font: inherit; width: 100%; }
-  .tile .cover { aspect-ratio: 5 / 7; border-radius: 10px; box-shadow: 0 10px 24px #000d, inset 0 0 0 1px #ffffff1c; display: flex; align-items: flex-end; padding: 12px; position: relative; overflow: hidden; transition: transform .18s, box-shadow .18s; background: linear-gradient(170deg, #2a2a2a, #0a0a0a); }
-  .tile .cover::before { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, #ffffff26, transparent 45%); pointer-events: none; }
-  .tile .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #0b0b0b; }
-  .tile .cover span { position: relative; font-size: 15px; font-weight: 700; line-height: 1.2; color: #fff; text-shadow: 0 2px 6px #000d; }
-  .tile:hover .cover { transform: translateY(-4px) scale(1.03); box-shadow: 0 16px 30px #000e, 0 0 0 2px #3dff5a, 0 0 22px #3dff5a66; }
-  .tile .nm { font-size: 14px; font-weight: 700; margin-top: 12px; color: #e6e6e6; text-align: center; }
-  .tile .nt { font-size: 12px; color: #7a7a7a; margin-top: 2px; text-align: center; }
-  .rm { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: #000d; color: #fff; cursor: pointer; font-size: 15px; line-height: 24px; text-align: center; padding: 0; display: none; }
-  .rm:hover { background: #3dff5a; color: #03210a; }
+  /* game thumbnails in a grid, like Ozone's thumbnail view */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 20px; }
+  .tile-wrap { position: relative; }
+  .tile { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: #ffffff; font: inherit; width: 100%; }
+  .tile .cover { aspect-ratio: 5 / 7; border: 1px solid #51514f; border-radius: 4px; display: flex; align-items: flex-end; padding: 10px; position: relative; overflow: hidden; background: #202020; }
+  .tile .cover::before { display: none; }
+  .tile .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #202020; }
+  .tile .cover span { position: relative; font-size: 14px; font-weight: 600; line-height: 1.25; color: #ffffff; text-shadow: 0 1px 4px #000; }
+  .tile:hover .cover { border-color: #2da3cb; }
+  .tile .nm { font-size: 14px; font-weight: 500; margin-top: 10px; color: #ffffff; }
+  .tile .nt { font-size: 12px; color: #9f9fa1; margin-top: 2px; }
+  .rm { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 4px; border: 1px solid #51514f; background: #212227; color: #ffffff; cursor: pointer; font-size: 15px; line-height: 24px; text-align: center; padding: 0; display: none; }
+  .rm:hover { background: #2da3cb; border-color: #2da3cb; }
   .tile-wrap:hover .rm, .rm:focus { display: block; }
   @media (hover: none) { .rm { display: block; } }
-  .empty { color: #a3a3a3; font-size: 15px; line-height: 1.6; max-width: 620px; }
-  .empty code { background: #161616; border: 1px solid #2a2a2a; padding: 1px 6px; border-radius: 4px; color: #7dff8a; font-size: 14px; }
+  .empty { color: #9f9fa1; font-size: 15px; line-height: 1.6; max-width: 620px; }
+  .empty code { background: #212227; border: 1px solid #51514f; padding: 1px 6px; border-radius: 4px; color: #ffffff; font-size: 14px; }
   .screen-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-  .screen { position: relative; background: #000; border-radius: 6px; box-shadow: 0 0 0 4px #1a1a1a, 0 0 0 5px #000, 0 14px 40px #000d; width: min(100%, 900px, calc((100vh - 340px) * 256 / 240)); aspect-ratio: 256 / 240; overflow: hidden; }
-  .screen::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, #0000 55%, #0009 100%); pointer-events: none; }
-  .screen canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; border-radius: 6px; }
-  .screen:fullscreen { box-shadow: none; border-radius: 0; width: 100vw; height: 100vh; aspect-ratio: auto; display: flex; align-items: center; justify-content: center; background: #000; }
+  .screen { position: relative; background: #000; border: 1px solid #51514f; border-radius: 4px; box-shadow: 0 10px 30px #0008; width: min(100%, 900px, calc((100vh - 340px) * 256 / 240)); aspect-ratio: 256 / 240; overflow: hidden; }
+  .screen canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; border-radius: 4px; }
+  .screen:fullscreen { box-shadow: none; border: 0; border-radius: 0; width: 100vw; height: 100vh; aspect-ratio: auto; display: flex; align-items: center; justify-content: center; background: #000; }
   .screen:fullscreen canvas { width: auto; height: 100%; max-width: 100vw; object-fit: contain; border-radius: 0; }
-  .status { font-family: 'VT323', monospace; font-size: 22px; color: #7dff8a; min-height: 24px; text-align: center; text-shadow: 0 0 6px #3dff5a66; }
+  .status { font-size: 14px; color: #9f9fa1; min-height: 20px; text-align: center; }
   .status.left { text-align: left; margin-bottom: 12px; }
-  .help { font-size: 13px; color: #a3a3a3; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-  .help kbd { background: linear-gradient(#f2f2f2, #bdbdbd); border: 0; border-bottom: 3px solid #6e6e6e; border-radius: 4px; padding: 1px 6px; color: #161616; font-family: inherit; font-weight: 700; }
-  .lib-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; padding: 0 10px; }
-  .lib-head h2 { margin: 0; font-family: 'VT323', monospace; font-size: 30px; font-weight: 400; color: #7dff8a; text-shadow: 0 0 8px #3dff5a88; letter-spacing: .04em; }
-  .lib-head span { font-family: 'VT323', monospace; font-size: 20px; color: #7dff8a; }
+  .help { font-size: 13px; color: #9f9fa1; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .help kbd { background: #212227; border: 1px solid #51514f; border-radius: 4px; padding: 1px 6px; color: #ffffff; font-family: inherit; }
+  .lib-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+  .lib-head h2 { margin: 0; font-size: 20px; font-weight: 600; color: #ffffff; }
+  .lib-head span { font-size: 13px; color: #9f9fa1; }
   .back { margin-bottom: 12px; }
-  .pads { display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: center; font-size: 13px; color: #b5b5b5; }
-  .pads select { font-family: inherit; font-size: 13px; color: #e6e6e6; background: #161616; border: 1px solid #333; border-radius: 6px; padding: 4px 6px; max-width: 260px; }
-  .pad-hint { font-size: 13px; color: #7a7a7a; text-align: center; max-width: 640px; }
-  .shortcuts { width: min(100%, 560px); background: #0c0c0c; border: 1px solid #2a2a2a; border-radius: 8px; padding: 12px 16px; }
-  .sc-title { font-family: 'VT323', monospace; font-size: 22px; color: #7dff8a; margin-bottom: 4px; }
-  .sc-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 14px; color: #e6e6e6; }
+  .pads { display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: center; font-size: 13px; color: #9f9fa1; }
+  .pads select { font-family: inherit; font-size: 13px; color: #ffffff; background: #212227; border: 1px solid #51514f; border-radius: 4px; padding: 4px 6px; max-width: 260px; }
+  .pad-hint { font-size: 13px; color: #9f9fa1; text-align: center; max-width: 640px; }
+  .shortcuts { width: min(100%, 560px); background: #252525; border: 1px solid #51514f; border-radius: 4px; padding: 12px 16px; }
+  .sc-title { font-size: 13px; font-weight: 600; color: #9f9fa1; margin-bottom: 6px; }
+  .sc-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 14px; color: #ffffff; }
   .sc-name { width: 110px; }
-  .sc-bind { flex: 1; color: #b5b5b5; }
-  .sc-bind.learning { color: #7dff8a; font-weight: 700; }
+  .sc-bind { flex: 1; color: #9f9fa1; }
+  .sc-bind.learning { color: #00d9ae; font-weight: 600; }
   /* Full Screen makes the whole app fill the monitor: toolbar, library and game screen */
   .emu-window:fullscreen, .emu-window.app-full { width: 100vw; height: 100vh; border: 0; border-radius: 0; box-shadow: none; overflow: auto; display: flex; flex-direction: column; }
   .emu-window.app-full { position: fixed; inset: 0; z-index: 9999; }
@@ -90,18 +82,24 @@
   .emu-window:fullscreen .main, .emu-window.app-full .main { overflow: auto; }
   .emu-window:fullscreen .screen, .emu-window.app-full .screen { width: min(100%, calc((100vh - 260px) * 256 / 240)); height: auto; }
   .emu-window:fullscreen .screen canvas, .emu-window.app-full .screen canvas { width: 100%; height: 100%; }
-  @media (max-width: 720px) { .body { grid-template-columns: 1fr; } .side { border-right: 0; border-bottom: 2px solid #000; } }
-  .artbox { width: min(100%, 560px); background: #0c0c0c; border: 1px solid #2a2a2a; border-radius: 8px; padding: 12px 16px; }
+  @media (max-width: 720px) { .body { grid-template-columns: 1fr; } .side { border-right: 0; border-bottom: 1px solid #51514f; } }
+  .artbox { width: min(100%, 560px); background: #252525; border: 1px solid #51514f; border-radius: 4px; padding: 12px 16px; }
   .art-row { display: flex; align-items: center; gap: 12px; }
-  .art-preview { width: 64px; height: 80px; flex: none; border-radius: 6px; background: #161616; border: 1px solid #333; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 11px; color: #7a7a7a; text-align: center; padding: 4px; }
-  .art-preview img { width: 100%; height: 100%; object-fit: contain; background: #0b0b0b; }
-  .art-drop { flex: 1; min-height: 80px; border: 2px dashed #333; border-radius: 8px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; color: #b5b5b5; padding: 8px; }
-  .art-drop:hover { border-color: #3dff5a; color: #7dff8a; background: #071207; }
+  .art-preview { width: 64px; height: 80px; flex: none; border-radius: 4px; background: #212227; border: 1px solid #51514f; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 11px; color: #9f9fa1; text-align: center; padding: 4px; }
+  .art-preview img { width: 100%; height: 100%; object-fit: contain; background: #202020; }
+  .art-drop { flex: 1; min-height: 80px; border: 1px dashed #51514f; border-radius: 4px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; color: #9f9fa1; padding: 8px; }
+  .art-drop:hover { border-color: #2da3cb; color: #ffffff; background: #212227; }
   /* SNES and N64 games run in an EmulatorJS frame in the same spot as the NES screen */
   .snes-host { display: flex; justify-content: center; }
-  .snes-frame { width: min(100%, 900px, calc((100vh - 340px) * 4 / 3)); aspect-ratio: 4 / 3; border: 0; border-radius: 6px; background: #000; display: block; box-shadow: 0 0 0 4px #1a1a1a, 0 14px 40px #000d; }
+  .snes-frame { width: min(100%, 900px, calc((100vh - 340px) * 4 / 3)); aspect-ratio: 4 / 3; border: 1px solid #51514f; border-radius: 4px; background: #000; display: block; box-shadow: 0 10px 30px #0008; }
   .acct-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 4px 0; }
-  .acct-who, .acct-msg { font-size: 14px; color: #b5b5b5; }
+  .acct-who, .acct-msg { font-size: 14px; color: #9f9fa1; }
+  .ra-note { font-size: 12px; line-height: 1.5; color: #9f9fa1; margin: 0 16px 10px; }
+  .ra-note a { color: #2da3cb; }
+  .ra-link { display: block; text-align: center; font-size: 14px; font-weight: 500; color: #ffffff; background: #212227; border: 1px solid #2da3cb; border-radius: 4px; padding: 7px 10px; margin: 0 16px 10px; text-decoration: none; }
+  .ra-link:hover { background: #2da3cb; }
+  .side h4 img { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
+  .main { background: #2d2d2d; }
   /* ---- Layout: controls, shortcuts and box art in a column on the left; the game on the right ---- */
   .screen-wrap { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px 22px; align-items: start; }
   .screen-wrap > .screen { grid-column: 2; grid-row: 1; justify-self: center; }
