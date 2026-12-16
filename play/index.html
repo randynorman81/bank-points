@@ -219,7 +219,7 @@
                 </select></label>
               </div>
               <div class="pad-hint" id="padHint">Press a button on a controller to connect it. Most USB and Bluetooth controllers work. Arcade sticks may need a different layout.</div>
-              <div class="shortcuts">
+              <div class="shortcuts" id="shortcutsBox" style="display:none">
                 <div class="sc-title">Shortcuts</div>
                 <div class="sc-row"><span class="sc-name">Save State</span><span class="sc-bind" id="scb-save"></span><button class="tb" type="button" id="set-save">Set</button><button class="tb" type="button" id="clr-save">Clear</button></div>
                 <div class="sc-row"><span class="sc-name">Load State</span><span class="sc-bind" id="scb-load"></span><button class="tb" type="button" id="set-load">Set</button><button class="tb" type="button" id="clr-load">Clear</button></div>
@@ -787,16 +787,16 @@
   function refreshTeacher() {
     isTeacher = false;
     $("tbRename").style.display = "none";
-    $("artBox").style.display = "none";
+    $("artBox").style.display = "none"; $("shortcutsBox").style.display = "none";
     if (!cred) return;
     fetch("/api/playsave", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "whoami", credential: cred }) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         isTeacher = !!(j && j.ok && j.teacher);
         $("tbRename").style.display = isTeacher ? "" : "none";
-        $("artBox").style.display = isTeacher ? "" : "none";
+        $("artBox").style.display = isTeacher ? "" : "none"; $("shortcutsBox").style.display = isTeacher ? "" : "none";
       })
-      .catch(function () { isTeacher = false; $("tbRename").style.display = "none"; $("artBox").style.display = "none"; });
+      .catch(function () { isTeacher = false; $("tbRename").style.display = "none"; $("artBox").style.display = "none"; $("shortcutsBox").style.display = "none"; });
   }
   $("tbRename").onclick = function () {
     if (!isTeacher || !current) return;
