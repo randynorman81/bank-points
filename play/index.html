@@ -508,8 +508,10 @@
     if (!document.fullscreenElement && !win.classList.contains("app-full")) {
       var fp = null;
       try { fp = win.requestFullscreen ? win.requestFullscreen() : null; } catch (e) { fp = null; }
-      if (fp && fp.then) fp.then(updateFsBtn, function () { win.classList.add("app-full"); updateFsBtn(); });
-      else { win.classList.add("app-full"); updateFsBtn(); }
+      /* if the browser did not end up in full screen, use the in-page full view instead */
+      var fallbackFull = function () { setTimeout(function () { if (!document.fullscreenElement) win.classList.add("app-full"); updateFsBtn(); }, 300); };
+      if (fp && fp.then) fp.then(fallbackFull, fallbackFull);
+      else fallbackFull();
     }
     if (g.system === "snes" || g.system === "n64") return openSnes(g);
     $("screen").style.display = ""; $("snesHost").innerHTML = ""; $("snesHost").style.display = "none";
