@@ -41,10 +41,13 @@ body{margin:0;background:#f4f6f9;font-family:'Plus Jakarta Sans',system-ui,sans-
 .nw-col .nw-wk{font-size:15px}
 .nw-col .nw-go{font-size:12px}
 .nw-col .nw-sum{font-size:13px}
-.nw-col .nw-list{gap:6px}
-.nw-wkc{display:block;background:#fff;border:1px solid #d9dee5;border-radius:10px;padding:7px 12px;font-weight:700;font-size:13px;color:#16202e;text-decoration:none}
-.nw-wkc:hover{border-color:#16202e}
-.nw-wkc:focus-visible{outline:3px solid #9b1c2c;outline-offset:2px}
+.nw-col .nw-list{gap:14px;display:flex;flex-direction:column;align-items:flex-start}
+.nw-wkc{display:inline-flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #d9dee5;border-radius:12px;padding:9px 14px;color:#16202e}
+.nw-wkc-date{font-weight:800;font-size:13.5px}
+.nw-wkc-links{display:flex;gap:8px}
+.nw-wkc-links a{display:inline-block;border-radius:99px;border:1px solid #16202e;padding:3px 12px;font-weight:700;font-size:12px;color:#16202e;text-decoration:none;background:#f7f8fa}
+.nw-wkc-links a:hover{background:#16202e;color:#fff}
+.nw-wkc-links a:focus-visible{outline:3px solid #9b1c2c;outline-offset:2px}
 .nw-ann{margin-top:34px;background:#fff;border:1px solid #d9dee5;border-radius:16px;padding:20px 22px}
 .nw-ann h2{font-size:18px;margin:0 0 6px;letter-spacing:-.01em}
 .nw-ann p{margin:0 0 12px;color:#56616f;font-size:14.5px}
@@ -110,7 +113,10 @@ body{margin:0;background:#f4f6f9;font-family:'Plus Jakarta Sans',system-ui,sans-
 
   function weekChip(x) {
     var href = "issue.html?c=" + encodeURIComponent(x.cls.id) + "&d=" + Newsletters.iso(x.week.date);
-    return '<a class="nw-wkc" href="' + href + '" target="_blank" rel="noopener">Week of ' + E(Newsletters.fmtLong(x.week.date)) + "</a>";
+    var pdf = href + "&pdf=1";
+    return '<div class="nw-wkc"><span class="nw-wkc-date">Week of ' + E(Newsletters.fmtLong(x.week.date)) + '</span>'
+      + '<span class="nw-wkc-links"><a href="' + pdf + '" target="_blank" rel="noopener">PDF</a>'
+      + '<a href="' + href + '" target="_blank" rel="noopener">Web</a></span></div>';
   }
 
   function draw() {

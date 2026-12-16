@@ -122,6 +122,14 @@ body{margin:0;background:#f4f6f9;font-family:'Plus Jakarta Sans',system-ui,sans-
     document.title = r.issue.cls.name + " newsletter, week of " + Newsletters.fmtLong(w.date) + " | Social Circle High School Computer Science";
     out.innerHTML = Newsletters.reportHTML(r.issue, data)
       + '<details class="nlp-more no-print"><summary>Show the full weekly notes</summary>' + Newsletters.issueHTML(r.issue) + "</details>";
+    if (params.get("pdf") === "1") {
+      out.insertAdjacentHTML("afterbegin", '<p class="nlp-status no-print" id="pdfmsg">Making the PDF&hellip;</p>');
+      pdfFor(document.getElementById("rp"), pdfName()).outputPdf("bloburl").then(function (url) {
+        window.location.replace(url);
+      }).catch(function () {
+        document.getElementById("pdfmsg").textContent = "The PDF could not be made. Check your connection and try again.";
+      });
+    }
   }).catch(function () {
     out.innerHTML = '<p class="nlp-status">This newsletter did not load. Try refreshing the page in a moment.</p>';
   });
