@@ -851,14 +851,23 @@
   function refreshTeacher() {
     var box = $("renameBox");
     if (!cred) { box.style.display = "none"; return; }
+    /* signed in: the row always shows, with the reason when it cannot be used */
+    box.style.display = "";
+    setTeacherUI(false);
+    $("renameMsg").textContent = "Checking your account...";
     fetch("/api/playsave", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "whoami", credential: cred }) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        var teacher = !!(j && j.ok && j.teacher);
-        box.style.display = teacher ? "" : "none";
-        if (teacher) fillRename();
+        if (!j || !j.ok) throw new Error((j && j.error) || "Could not check your account.");
+        if (!j.teacher) { $("renameMsg").textContent = "Renaming is only for the teacher account. You are signed in, but not as the teacher."; return; }
+        setTeacherUI(true);
+        $("renameMsg").textContent = "";
+        fillRename();
       })
-      .catch(function () { box.style.display = "none"; });
+      .catch(function (e) { $("renameMsg").textContent = e.message || "Could not check your account."; });
+  }
+  function setTeacherUI(on) {
+    ["renameSel", "renameTxt", "renameBtn"].forEach(function (id) { $(id).style.display = on ? "" : "none"; });
   }
   function fillRename() {
     var sel = $("renameSel"), keep = sel.value;
