@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Extra Credit | Social Circle High School Computer Science</title>
+<meta name="description" content="Extra credit opportunities for every Social Circle High School computer science class.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="icon" href="assets/logo.png">
+<style>
+:root{--maroon:#6e1320;--maroon2:#9b1c2c;--ink:#14202e;--soft:#5a6675;--line:#dde2e8;--bg:#eef1f5;--card:#fff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.5}
+a{color:inherit}h1,h2,h3,p{margin:0}button{font:inherit}
+:focus-visible{outline:3px solid var(--maroon2);outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.top{background:var(--maroon);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:16px;padding-block:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px;line-height:1.1;text-decoration:none;color:#fff}
+.brand img{height:38px;width:38px;background:#fff;border-radius:50%;padding:4px}
+.brand small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.75;font-weight:700}
+.top nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.top nav a{border:1px solid #ffffff66;border-radius:99px;padding:7px 16px;font-weight:700;font-size:14px;text-decoration:none;color:#fff}
+.top nav a:hover{background:#ffffff26}
+main{padding-block:30px 60px}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--maroon2)}
+h1{font-size:clamp(30px,4.5vw,44px);letter-spacing:-.025em;font-weight:800;line-height:1.1;margin-top:6px}
+.lead{color:var(--soft);font-size:16px;margin-top:10px;max-width:60ch}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.filters button{border:1px solid #cfd6df;background:#fff;border-radius:99px;padding:8px 16px;font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}
+.filters button:hover{border-color:var(--ink)}
+.filters button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.list{display:grid;gap:12px;margin-top:22px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:grid;grid-template-columns:1fr auto;gap:6px 18px;align-items:start;box-shadow:0 4px 14px #14202e0d}
+.item.closed{opacity:.6}
+.item h2{font-size:18px;font-weight:800;letter-spacing:-.01em}
+.tag{display:inline-block;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:800;background:#eef1f5;color:var(--ink);margin-right:6px;vertical-align:2px}
+.tag.ist{background:#16304f;color:#fff}.tag.apcsp{background:#5c1620;color:#fff}.tag.ec{background:#173b2e;color:#fff}.tag.all{background:#fff1cf;color:#6b4e00}
+.due{font-weight:800;font-size:14px;color:var(--maroon2);text-align:right;white-space:nowrap}
+.due.none{color:var(--soft)}
+.where,.notes{grid-column:1/-1;color:var(--soft);font-size:14.5px}
+.where b{color:var(--ink)}
+.where a{color:var(--maroon2);font-weight:700}
+.empty{background:var(--card);border:1px dashed #b8c1cc;border-radius:16px;padding:24px;color:var(--soft);margin-top:22px;text-align:center}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px;padding:22px 0;text-align:center}
+@media(max-width:560px){.item{grid-template-columns:1fr}.due{text-align:left}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/logo.png" alt=""><span>Social Circle<small>Computer Science</small></span></a>
+    <nav>
+      <a href="class-tools/index.html">Class tools</a>
+      <a href="index.html">Home</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="kicker">Class tools</p>
+  <h1>Extra credit</h1>
+  <p class="lead">Every extra credit opportunity for your class, in one place. Find the directions where they are listed, and turn the work in through Google Classroom. Extra credit is graded there, not in Bank Points.</p>
+
+  <div class="filters" id="filters" role="group" aria-label="Show extra credit for"></div>
+  <div class="list" id="list"></div>
+</main>
+
+<footer>
+  <div class="wrap">Questions about extra credit? Ask Mr. Norman in class.</div>
+</footer>
+
+<script src="extra-credit.js"></script>
+<script>
+(function () {
+  var CLASSES = [["all", "All"], ["ist", "IST"], ["apcsp", "AP CSP"], ["ec", "Embedded"]];
+  var NAMES = { ist: "IST", apcsp: "AP CSP", ec: "Embedded", all: "All classes" };
+  var current = "all";
+  var filters = document.getElementById("filters");
+  var list = document.getElementById("list");
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+
+  function dueDate(s) {
+    if (!s) return null;
+    var p = String(s).split("-");
+    return new Date(+p[0], +p[1] - 1, +p[2]);
+  }
+  function fmt(d) { return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
+
+  function draw() {
+    filters.innerHTML = CLASSES.map(function (c) {
+      return '<button type="button" data-k="' + c[0] + '" aria-pressed="' + (c[0] === current) + '">' + esc(c[1]) + "</button>";
+    }).join("");
+
+    var items = (window.EXTRA_CREDIT || []).filter(function (x) {
+      return current === "all" ? true : (x.cls === current || x.cls === "all");
+    }).slice();
+    /* soonest due first, undated last */
+    items.sort(function (a, b) {
+      var da = dueDate(a.due), db = dueDate(b.due);
+      if (!da && !db) return 0; if (!da) return 1; if (!db) return -1;
+      return da - db;
+    });
+
+    if (!items.length) {
+      list.innerHTML = '<div class="empty">No extra credit is posted for this class right now. Check back, or ask Mr. Norman.</div>';
+      return;
+    }
+
+    list.innerHTML = items.map(function (x) {
+      var d = dueDate(x.due);
+      var closed = d && d < today;
+      var dueHTML = d
+        ? '<div class="due">' + (closed ? "Closed &middot; " : "Due ") + esc(fmt(d)) + "</div>"
+        : '<div class="due none">No due date</div>';
+      var where = x.where
+        ? '<div class="where"><b>Directions:</b> ' + esc(x.where) + (x.link ? ' &middot; <a href="' + esc(x.link) + '" target="_blank" rel="noopener">Open</a>' : "") + "</div>"
+        : "";
+      var notes = x.notes ? '<div class="notes">' + esc(x.notes) + "</div>" : "";
+      return '<article class="item' + (closed ? " closed" : "") + '">'
+        + "<div><h2>" + esc(x.title) + '</h2><div style="margin-top:6px"><span class="tag ' + esc(x.cls) + '">' + esc(NAMES[x.cls] || x.cls) + "</span></div></div>"
+        + dueHTML + where + notes + "</article>";
+    }).join("");
+  }
+
+  filters.onclick = function (e) {
+    var b = e.target.closest("button[data-k]");
+    if (!b) return;
+    current = b.dataset.k;
+    draw();
+  };
+  draw();
+})();
+</script>
+</body>
+</html>
