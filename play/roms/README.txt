@@ -12,6 +12,8 @@ Adding games
 
    "title" is the name shown on the cover. "file" must match the .nes file name exactly.
    "note" and "cover" are optional.
+   "system" is optional: "nes" (the default), "snes" for .sfc/.smc files, or "n64"
+   for .z64/.n64/.v64 files. Put the game file in this folder as usual.
 
 Box art (cover pictures)
 - For everyone on the site: save the picture in play/covers/ (jpg, png or webp)
