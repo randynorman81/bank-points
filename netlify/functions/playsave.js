@@ -30,7 +30,19 @@ const cleanGame = (s) => String(s || "").replace(/[^A-Za-z0-9._-]/g, "").slice(0
 export default async (req) => {
   const reply = (obj, status) => new Response(JSON.stringify(obj), { status: status || 200, headers: JSON_HEADERS });
   try {
-    if (req.method === "GET") return reply({ ok: true, service: "playsave" });
+    if (req.method === "GET") {
+      /* public: the renamed titles of site games, for the Play page (GET /api/playsave?titles=1) */
+      if (new URL(req.url).searchParams.get("titles")) {
+        const listed = await store().list({ prefix: "title:" });
+        const titles = {};
+        for (const b of listed.blobs.slice(0, 500)) {
+          const rec = await store().get(b.key, { type: "json" });
+          if (rec && rec.title) titles[b.key.slice("title:".length)] = rec.title;
+        }
+        return reply({ ok: true, titles: titles });
+      }
+      return reply({ ok: true, service: "playsave" });
+    }
     if (req.method !== "POST") return reply({ ok: false, error: "Use POST." }, 405);
     const body = await req.json().catch(() => ({}));
     const user = await verifyGoogleToken(body.credential);
@@ -47,6 +59,18 @@ export default async (req) => {
       rows.sort((a, b) => (a.email + a.game).localeCompare(b.email + b.game));
       return reply({ ok: true, rows: rows });
     }
+    /* the teacher's sign-in is checked here; students get "teacher": false */
+    if (body.action === "whoami") return reply({ ok: true, teacher: TEACHER_EMAILS.indexOf(user.email) >= 0 });
+    if (body.action === "settitle") {
+      if (TEACHER_EMAILS.indexOf(user.email) < 0) return reply({ ok: false, error: "Only the teacher can rename games." }, 403);
+      const file = String(body.file || "").replace(/[\/:\\]/g, "").slice(0, 200);
+      const title = String(body.title || "").replace(/\s+/g, " ").trim().slice(0, 60);
+      if (!file || !/\.nes$/i.test(file)) return reply({ ok: false, error: "No game was given." }, 400);
+      if (!title) return reply({ ok: false, error: "Type a title." }, 400);
+      await store().setJSON("title:" + file, { title: title, savedAt: new Date().toISOString() });
+      return reply({ ok: true, file: file, title: title });
+    }
+
     const game = cleanGame(body.game);
     if (!game) return reply({ ok: false, error: "No game was given." }, 400);
     const key = "save:" + user.email + ":" + game;

@@ -254,6 +254,13 @@
               <button class="tb" type="button" id="cloudLoad" disabled>Load from my account</button>
               <span class="acct-msg" id="cloudMsg"></span>
             </div>
+            <div class="acct-row" id="renameBox" style="display:none">
+              <b>Teacher: rename a game</b>
+              <select id="renameSel"></select>
+              <input id="renameTxt" maxlength="60" placeholder="New title" style="min-width:180px">
+              <button class="tb" type="button" id="renameBtn">Save name</button>
+              <span class="acct-msg" id="renameMsg"></span>
+            </div>
           </div>
           <div class="view show" id="libraryView">
             <div class="lib-head"><h2>Nintendo (NES)</h2><span id="libCount"></span></div>
@@ -423,14 +430,19 @@
     $("backBtn").style.display = name === "player" ? "" : "none";
   }
   function loadLibrary() {
-    fetch("roms/games.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; })
-      .catch(function () { return []; })
-      .then(function (list) {
-        serverGames = (Array.isArray(list) ? list : []).filter(function (g) { return g && g.title && g.file; })
-          .map(function (g) { return { id: "srv-" + g.file, title: g.title, file: g.file, system: g.system === "snes" ? "snes" : "nes", note: g.note, cover: g.cover }; });
-        return refreshLocal();
-      })
-      .then(allGames);
+    /* the games list comes from the site; any title a teacher renamed is applied on top */
+    var titlesP = fetch("/api/playsave?titles=1", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; })
+      .catch(function () { return {}; });
+    var listP = fetch("roms/games.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; })
+      .catch(function () { return []; });
+    Promise.all([listP, titlesP]).then(function (both) {
+      var list = both[0], names = (both[1] && both[1].titles) || {};
+      serverGames = (Array.isArray(list) ? list : []).filter(function (g) { return g && g.title && g.file; })
+        .map(function (g) { return { id: "srv-" + g.file, title: names[g.file] || g.title, file: g.file, system: g.system === "snes" ? "snes" : "nes", note: g.note, cover: g.cover }; });
+      return refreshLocal();
+    })
+      .then(allGames)
+      .then(refreshTeacher);
   }
 
   /* ---- drag and drop: .nes files are checked, saved, and get a card ---- */
@@ -833,7 +845,48 @@
     $("gbtn").style.display = signed ? "none" : "";
     $("acctWho").textContent = signed ? "Signed in as " + ((p && (p.name || p.email)) || "your school account") + "." : "Sign in to save your progress.";
     updateCloudButtons();
+    refreshTeacher();
   }
+  /* teacher only: rename a site game. The server checks the sign-in and the teacher list. */
+  function refreshTeacher() {
+    var box = $("renameBox");
+    if (!cred) { box.style.display = "none"; return; }
+    fetch("/api/playsave", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "whoami", credential: cred }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var teacher = !!(j && j.ok && j.teacher);
+        box.style.display = teacher ? "" : "none";
+        if (teacher) fillRename();
+      })
+      .catch(function () { box.style.display = "none"; });
+  }
+  function fillRename() {
+    var sel = $("renameSel"), keep = sel.value;
+    sel.innerHTML = "";
+    serverGames.forEach(function (g) {
+      var o = document.createElement("option");
+      o.value = g.file; o.textContent = g.title + " (" + g.file + ")";
+      sel.appendChild(o);
+    });
+    if (keep) sel.value = keep;
+    var chosen = serverGames.filter(function (g) { return g.file === sel.value; })[0];
+    $("renameTxt").value = chosen ? chosen.title : "";
+  }
+  $("renameSel").onchange = fillRename;
+  $("renameBtn").onclick = function () {
+    var file = $("renameSel").value, title = $("renameTxt").value.trim();
+    if (!file || !title) { $("renameMsg").textContent = "Pick a game and type a new title."; return; }
+    if (!credValid(cred)) return needSignIn();
+    $("renameMsg").textContent = "Saving...";
+    cloudCall({ action: "settitle", file: file, title: title })
+      .then(function (j) {
+        serverGames.forEach(function (g) { if (g.file === file) g.title = j.title; });
+        if (current && current.file === file) { current.title = j.title; $("gameName").textContent = j.title; }
+        allGames(); fillRename();
+        $("renameMsg").textContent = "Saved. Everyone now sees " + j.title + ".";
+      })
+      .catch(function (e) { $("renameMsg").textContent = e.message; if (/sign in/i.test(e.message)) needSignIn(); });
+  };
   function cloudCall(body) {
     return fetch("/api/playsave", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ credential: cred }, body)) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || "Could not reach the server."); return j; }); });
