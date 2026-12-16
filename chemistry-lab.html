@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual Chemistry Lab: Chemical Reaction or Not?</title>
+<style>
+  :root { --ink: #111827; --muted: #5b6472; --line: #e3e6eb; --red: #b3121f; --green: #146c34; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; background: #f6f7f9; color: var(--ink); line-height: 1.55; }
+  header { background: #fff; border-bottom: 4px solid var(--red); }
+  .brand { max-width: 1120px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 16px; }
+  .brand img { height: 68px; width: 56px; object-fit: cover; }
+  .eyebrow { margin: 0; font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  h1 { margin: 0; font-size: 1.6rem; letter-spacing: -.01em; }
+  h2 { margin: 0 0 6px; font-size: 1.3rem; }
+  main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 60px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 26px; box-shadow: 0 6px 24px rgba(17, 24, 39, .06); }
+  .narrow { max-width: 780px; margin: 0 auto; }
+  .hidden { display: none !important; }
+  button { font: inherit; font-weight: 600; padding: 11px 24px; border-radius: 8px; border: 1.5px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer; transition: opacity .15s, transform .15s; }
+  button:hover:not(:disabled) { opacity: .88; transform: translateY(-1px); }
+  button.light { background: #fff; color: var(--ink); }
+  button:disabled { opacity: .35; cursor: default; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+  input[type=text], textarea { font: inherit; width: 100%; padding: 10px 12px; margin-top: 4px; border: 1.5px solid #c5cad3; border-radius: 8px; }
+  .signgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 18px 0; }
+  .signgrid div { border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 10px; padding: 12px 14px; font-size: .9rem; color: var(--muted); }
+  .signgrid strong { display: block; color: var(--ink); font-size: 1rem; }
+  .rule { background: #f6f7f9; border-left: 4px solid var(--red); border-radius: 6px; padding: 10px 14px; }
+  .bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 6px 0 18px; }
+  .bar span { display: block; height: 100%; background: var(--red); transition: width .3s; }
+  .progress { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .columns { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  @media (max-width: 860px) { .columns { grid-template-columns: 1fr; } }
+  #materials { margin: 0 0 14px; color: var(--muted); }
+  canvas { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; background: #fbfcfd; display: block; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tools button { padding: 6px 12px; font-size: .85rem; border-color: var(--line); }
+  .bubble { position: relative; margin: 16px 0 12px; padding: 12px 16px; border: 2px solid var(--ink); border-radius: 12px; min-height: 7.5em; }
+  .bubble::before { content: ""; position: absolute; top: -9px; left: 40px; width: 14px; height: 14px; background: #fff; border-left: 2px solid var(--ink); border-top: 2px solid var(--ink); transform: rotate(45deg); }
+  .bubble p { margin: 4px 0; }
+  .bubble.pop { animation: pop .3s ease-out; }
+  @keyframes pop { from { transform: scale(.96); opacity: .3; } }
+  .stepno { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--red); }
+  .think { font-weight: 600; }
+  .walk { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  #dots { color: var(--red); letter-spacing: .1em; }
+  .term { all: unset; cursor: help; border-bottom: 2px dotted var(--red); }
+  .term:hover:not(:disabled) { transform: none; background: #fdeaec; }
+  .term:focus-visible { outline: 3px solid #2563eb; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .compare figure { margin: 0; }
+  .compare figcaption { text-align: center; font-weight: 700; font-size: .85rem; }
+  dialog { width: min(680px, 94vw); max-height: 90vh; border: 0; border-radius: 14px; padding: 24px; box-shadow: 0 20px 60px rgba(0, 0, 0, .3); color: var(--ink); }
+  dialog::backdrop { background: rgba(17, 24, 39, .55); }
+  dialog h3 { margin: 0 0 10px; text-transform: capitalize; }
+  dialog form { text-align: right; margin-top: 12px; }
+  dt { font-weight: 700; text-transform: capitalize; } dd { margin: 0 0 8px; }
+  .zoom { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; text-align: center; }
+  .zoom svg { width: 100%; border: 2px solid var(--line); border-radius: 10px; background: #fbfcfd; }
+  .zoom h4 { margin: 0 0 4px; } .zoom p { font-size: .85rem; margin: 6px 0; min-height: 4.5em; }
+  .bigarrow { font-size: 2rem; color: var(--red); }
+  .small { font-size: .8rem; color: var(--muted); }
+  .waiting { border: 2px dashed var(--line); border-radius: 10px; padding: 40px 20px; text-align: center; color: var(--muted); }
+  #answers:not(.hidden) ~ .waiting { display: none; }
+  fieldset { border: 0; padding: 0; margin: 0 0 18px; }
+  legend, .question { font-weight: 700; margin-bottom: 8px; padding: 0; }
+  label.opt { display: flex; gap: 10px; align-items: flex-start; border: 1.5px solid var(--line); border-radius: 8px; padding: 9px 12px; margin-bottom: 6px; cursor: pointer; font-size: .95rem; }
+  label.opt:hover { border-color: #9aa2b1; }
+  label.opt:has(input:checked) { border-color: var(--ink); background: #f1f3f7; }
+  label.opt input { margin-top: 5px; accent-color: var(--ink); }
+  .feedback { border: 1px solid; border-left-width: 6px; padding: 12px 16px; margin-top: 14px; border-radius: 8px; font-size: .95rem; }
+  .good { border-color: var(--green); background: #eef7f0; }
+  .bad { border-color: var(--red); background: #fcf0f1; }
+  .score { font-size: 2.6rem; font-weight: 800; margin: 8px 0 0; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 12px; }
+  th { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--ink); }
+  th, td { padding: 9px 8px; text-align: left; vertical-align: top; }
+  td { border-bottom: 1px solid var(--line); }
+  .pill { display: inline-block; padding: 1px 10px; border-radius: 99px; font-size: .8rem; font-weight: 700; white-space: nowrap; }
+  .pill.good { color: var(--green); } .pill.bad { color: var(--red); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  @media print {
+    body { background: #fff; }
+    button { display: none; }
+    main { padding: 0; }
+    .card { border: 0; box-shadow: none; padding: 16px 0; max-width: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="assets/logo.png" alt="Social Circle High School logo" onerror="this.remove()">
+    <div>
+      <p class="eyebrow">Virtual Science Lab</p>
+      <h1>Chemical Reaction or Not?</h1>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="start" class="card narrow">
+    <h2>Signs of a chemical reaction</h2>
+    <p>A <strong>chemical reaction</strong> makes a <strong>new substance</strong>. A <strong>physical change</strong> changes how something looks, but it is still the same substance.</p>
+    <div class="signgrid">
+      <div><strong>Gas produced</strong>Bubbles of a new gas</div>
+      <div><strong>Color change</strong>A color you did not add</div>
+      <div><strong>Precipitate</strong>A new solid forms</div>
+      <div><strong>Temperature change</strong>Heat from the materials themselves</div>
+      <div><strong>Light</strong>A glow or flash is given off</div>
+      <div><strong>New odor</strong>A smell that was not there before</div>
+    </div>
+    <p class="rule"><strong>How you are scored:</strong> an experiment counts as correct only when both question 1 (observations) and question 2 (reaction or not) are right. One sign alone does not always prove a reaction.</p>
+    <p><label for="student"><strong>Your name</strong></label><input type="text" id="student" autocomplete="off"></p>
+    <button id="begin">Enter the lab</button>
+  </section>
+
+  <section id="lab" class="card hidden">
+    <div class="progress" id="progress"></div>
+    <div class="bar"><span id="barfill"></span></div>
+    <div class="columns">
+      <div>
+        <h2 id="title"></h2>
+        <p id="materials"></p>
+        <div class="tools">
+          <button type="button" class="light" id="howBtn">❓ How to</button>
+          <button type="button" class="light" id="signsBtn">📋 Reaction signs</button>
+          <button type="button" class="light" id="wordsBtn">📖 Word help</button>
+          <button type="button" class="light" id="hintBtn">💡 Hint</button>
+        </div>
+        <canvas id="bench" width="640" height="400" role="img" aria-label="Animation of the experiment"></canvas>
+        <div class="bubble" id="bubble" aria-live="polite"></div>
+        <div class="walk">
+          <button type="button" class="light" id="back">◀ Back</button>
+          <button type="button" id="play">▶ Start walkthrough</button>
+          <span id="dots"></span>
+        </div>
+        <div id="compare" class="compare hidden">
+          <figure><canvas id="before" width="640" height="400"></canvas><figcaption>Before</figcaption></figure>
+          <figure><canvas id="after" width="640" height="400"></canvas><figcaption>After</figcaption></figure>
+        </div>
+      </div>
+      <div>
+        <form id="answers" class="hidden">
+          <fieldset>
+            <legend>1. What did you observe? (check all that apply, or none)</legend>
+            <div id="signs"></div>
+          </fieldset>
+          <fieldset>
+            <legend>2. Was it a chemical reaction?</legend>
+            <label class="opt"><input type="radio" name="verdict" value="yes"> Yes, a chemical reaction</label>
+            <label class="opt"><input type="radio" name="verdict" value="no"> No, a physical change</label>
+          </fieldset>
+          <p><label class="question" for="why">3. What is your evidence?</label><textarea id="why" rows="3"></textarea></p>
+          <button type="submit" id="submit">Submit answer</button>
+        </form>
+        <div class="waiting">Finish the walkthrough to unlock the questions.</div>
+        <div id="feedback" aria-live="polite"></div>
+        <div class="row"><button id="next" class="hidden">Next experiment →</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="report" class="card narrow hidden"></section>
+</main>
+
+<dialog id="popup" aria-labelledby="popTitle">
+  <h3 id="popTitle"></h3>
+  <div id="popBody"></div>
+  <form method="dialog"><button>Got it</button></form>
+</dialog>
+
+<script>
+const SIGNS = {
+  gas: "Bubbles or gas appeared",
+  color: "The color changed",
+  precipitate: "A new solid formed",
+  temp: "Temperature changed by itself (not from a hot plate or the room)",
+  light: "Light was given off",
+  odor: "A new smell (see lab notes)"
+};
+
+const canvas = document.getElementById("bench");
+const g = canvas.getContext("2d");
+const $ = id => document.getElementById(id);
+
+/* ---------- drawing helpers ---------- */
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const rand = n => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
+const mix = (a, b, p) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * p)).join(",")})`;
+
+function text(s, x, y, size = 16, align = "center", color = "#111") {
+  g.fillStyle = color; g.font = `${size}px Segoe UI, Arial`; g.textAlign = align; g.fillText(s, x, y);
+}
+function circle(x, y, r, fill, stroke) {
+  g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2);
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1.5; g.stroke(); }
+}
+function box(x, y, w, h, fill) { g.fillStyle = fill; g.fillRect(x, y, w, h); }
+function beaker(x = 220, y = 120, w = 200, h = 220) {
+  g.strokeStyle = "#333"; g.lineWidth = 3; g.beginPath();
+  g.moveTo(x - 10, y); g.lineTo(x, y + 8); g.lineTo(x, y + h); g.lineTo(x + w, y + h); g.lineTo(x + w, y + 8); g.lineTo(x + w + 10, y);
+  g.stroke();
+}
+function liquid(level, color, x = 220, y = 120, w = 200, h = 220) {
+  box(x + 2, y + h - level, w - 4, level - 2, color);
+}
+function bubbles(t, count, top) {
+  for (let i = 0; i < count; i++) {
+    const speed = 60 + rand(i + 1) * 90;
+    const y = 335 - ((t * speed + rand(i + 2) * 300) % Math.max(20, 335 - top));
+    circle(232 + rand(i + 3) * 176, y, 2 + rand(i + 4) * 5, "rgba(255,255,255,.8)", "#678");
+  }
+}
+function thermometer(c, min = 0, max = 110) {
+  const h = 180 * clamp((c - min) / (max - min));
+  box(520, 110, 16, 200, "#fff");
+  box(520, 310 - h, 16, h, "#c62828");
+  circle(528, 320, 18, "#c62828");
+  g.strokeStyle = "#333"; g.lineWidth = 2; g.strokeRect(520, 110, 16, 200);
+  text(Math.round(c) + " °C", 528, 366, 20);
+}
+function hotplate() {
+  box(190, 342, 260, 30, "#555"); box(210, 340, 220, 6, "#e65100");
+  text("HOT PLATE: ON", 320, 363, 14, "center", "#fff");
+}
+function bench() { box(0, 372, 640, 28, "#d7ccc8"); }
+
+/* ---------- experiments ---------- */
+const EXPERIMENTS = [
+  {
+    title: "Baking soda + vinegar",
+    materials: "A beaker of vinegar and a spoonful of white baking soda powder.",
+    signs: ["gas", "temp"], reaction: true, duration: 8,
+    why: "Carbon dioxide, a new gas, was made and the mixture got colder on its own. This is a chemical reaction.",
+    draw(p, t) {
+      const fizz = clamp((p - .35) / .2);
+      liquid(90, "rgba(200,225,240,.7)");
+      if (p < .35) {
+        box(350, 70, 90, 8, "#888");
+        if (p < .2) circle(345, 70, 16, "#fff", "#999");
+        else for (let i = 0; i < 40; i++) circle(320 + rand(i) * 40, 80 + ((p - .2) * 1300 + rand(i + 9) * 160) % 170, 3, "#fff", "#999");
+      } else {
+        const foam = 90 * fizz * (1 - clamp((p - .8) / .2) * .5);
+        for (let i = 0; i < 90; i++) circle(232 + rand(i) * 176, 250 - rand(i + 5) * foam, 6 + rand(i + 7) * 8, "rgba(255,255,255,.95)", "#aaa");
+        bubbles(t, Math.round(45 * (1 - clamp((p - .8) / .2) * .7)), 250);
+      }
+      beaker(); thermometer(22 - 6 * clamp((p - .35) / .4), 0, 40);
+    }
+  },
+  {
+    title: "Ice left on the table",
+    materials: "A beaker of ice cubes sitting in a warm room.",
+    signs: [], reaction: false, duration: 8,
+    why: "The ice only changed from solid to liquid. It is still water, so it is a physical change.",
+    draw(p) {
+      const melt = clamp((p - .1) / .8);
+      liquid(95 * melt, "rgba(150,200,240,.55)");
+      [[245, 290], [300, 300], [355, 285], [270, 240], [335, 235]].forEach(([x, y], i) => {
+        const s = 50 * (1 - melt); if (s < 2) return;
+        const yy = y + melt * (335 - y - 25);
+        box(x, yy, s, s, "rgba(225,245,255,.95)"); g.strokeStyle = "#789"; g.strokeRect(x, yy, s, s);
+      });
+      beaker();
+      circle(100, 100, 40, "#fff", "#333");
+      g.beginPath(); g.moveTo(100, 100); g.lineTo(100 + 30 * Math.sin(p * 25), 100 - 30 * Math.cos(p * 25)); g.strokeStyle = "#111"; g.lineWidth = 3; g.stroke();
+      text("time-lapse", 100, 165, 14);
+    }
+  },
+  {
+    title: "Mixing two clear liquids",
+    materials: "Clear calcium chloride solution in the beaker and clear sodium carbonate solution in a test tube.",
+    signs: ["precipitate"], optional: ["color"], reaction: true, duration: 9,
+    why: "Two liquids made a brand new solid (a precipitate, calcium carbonate). This is a chemical reaction.",
+    draw(p, t) {
+      const pour = clamp((p - .2) / .25), cloud = clamp((p - .42) / .2), settle = clamp((p - .65) / .3);
+      liquid(80 + 60 * pour, "rgba(205,230,245,.55)");
+      box(222, 338 - (80 + 60 * pour), 196, 78 + 60 * pour, `rgba(235,235,235,${.8 * cloud * (1 - .7 * settle)})`);
+      for (let i = 0; i < 130 * cloud; i++) {
+        const y0 = 210 + rand(i + 1) * 110, y1 = 334 - rand(i + 2) * 30;
+        circle(228 + rand(i) * 184 + Math.sin(t * 2 + i) * 2, y0 + (y1 - y0) * settle, 3, "#fff", "#888");
+      }
+      if (p < .5) {
+        g.save(); g.translate(440, 70); g.rotate(-1.1 * clamp((p - .1) / .15));
+        box(-14, -10, 28, 100, "rgba(205,230,245,.8)"); g.strokeStyle = "#333"; g.lineWidth = 2; g.strokeRect(-14, -40, 28, 130); g.restore();
+        if (pour > 0 && pour < 1) box(378, 85, 6, 338 - (80 + 60 * pour) - 85, "rgba(150,200,240,.8)");
+      }
+      beaker();
+    }
+  },
+  {
+    title: "Water on a hot plate",
+    materials: "A beaker of water on a hot plate.",
+    signs: ["gas"], reaction: false, duration: 9,
+    why: "The bubbles are water vapor. Water changed from liquid to gas but it is still water, so it is a physical change. Bubbles alone do not prove a reaction.",
+    draw(p, t) {
+      const boil = clamp((p - .35) / .3), temp = 22 + 78 * clamp(p / .55);
+      liquid(130 - 25 * clamp((p - .55) / .45), "rgba(150,200,240,.55)");
+      if (boil > 0) bubbles(t, Math.round(50 * boil), 215);
+      for (let i = 0; i < 30 * boil; i++) circle(240 + rand(i) * 160 + Math.sin(t * 3 + i) * 8, 190 - (t * 50 + rand(i + 3) * 150) % 140, 8, "rgba(160,160,160,.25)");
+      if (p > .85) { box(230, 40, 180, 10, "#90a4ae"); for (let i = 0; i < 14; i++) circle(240 + i * 12, 55 + rand(i) * 6, 4, "#90caf9", "#456"); }
+      beaker(); hotplate(); thermometer(temp);
+    }
+  },
+  {
+    title: "An iron nail in damp air",
+    materials: "A shiny gray iron nail on a wet paper towel.",
+    signs: ["color"], optional: ["precipitate"], reaction: true, duration: 9,
+    why: "Iron combined with oxygen to make rust, a new substance with a new color and new properties. This is a chemical reaction.",
+    draw(p) {
+      box(90, 210, 460, 110, "#e3f2fd");
+      box(150, 250, 300, 30, "#9e9e9e"); box(135, 235, 18, 60, "#8d8d8d");
+      g.beginPath(); g.moveTo(450, 250); g.lineTo(500, 265); g.lineTo(450, 280); g.fillStyle = "#9e9e9e"; g.fill();
+      box(155, 254, 290, 4, "#e0e0e0");
+      const n = 420 * clamp((p - .2) / .7);
+      for (let i = 0; i < n; i++) circle(155 + rand(i) * 295, 252 + rand(i + 1) * 26, 3 + rand(i + 2) * 4, ["#a0481c", "#c25e1f", "#7a3310"][i % 3]);
+      text("Day " + Math.min(8, 1 + Math.floor(p * 8)), 320, 110, 30);
+    }
+  },
+  {
+    title: "Food coloring in water",
+    materials: "A beaker of water and a dropper of blue food coloring.",
+    signs: [], optional: ["color"], reaction: false, duration: 8,
+    why: "The dye just spread through the water. No new substance was made, so it is a physical change. A color change that comes from adding color is expected.",
+    draw(p, t) {
+      const spread = clamp((p - .3) / .6);
+      liquid(140, mix([215, 235, 248], [60, 110, 220], spread));
+      if (p > .3 && spread < 1) for (let i = 0; i < 60; i++) {
+        circle(320 + (rand(i) - .5) * 180 * spread + Math.sin(t * 2 + i) * 6, 205 + rand(i + 1) * 125 * spread, 6 + 8 * spread, `rgba(30,70,200,${.5 * (1 - spread)})`);
+      }
+      box(312, 30, 16, 60, "#ddd"); circle(320, 28, 14, "#555"); box(316, 90, 8, 16, "#1e46c8");
+      if (p > .15 && p < .35) circle(320, 110 + ((t * 250) % 90), 6, "#1e46c8");
+      beaker();
+    }
+  },
+  {
+    title: "Magnesium ribbon in a flame",
+    materials: "A strip of shiny silver magnesium held with tongs over a burner. (Virtual only: never look straight at burning magnesium.)",
+    signs: ["light", "color"], optional: ["temp", "precipitate"], reaction: true, duration: 9,
+    why: "Magnesium joined with oxygen to make white magnesium oxide, giving off bright light and its own heat. This is a chemical reaction.",
+    draw(p, t) {
+      box(300, 290, 40, 82, "#666");
+      g.beginPath(); g.moveTo(300, 290); g.quadraticCurveTo(320, 180 + Math.sin(t * 20) * 6, 340, 290); g.fillStyle = "rgba(40,120,255,.7)"; g.fill();
+      const y = 120 + 80 * clamp(p / .25);
+      box(100, y - 4, 190, 8, "#444");
+      const ash = clamp((p - .6) / .2);
+      box(288, y - 5, 90, 10, mix([190, 195, 200], [250, 250, 245], ash));
+      if (ash > .5) for (let i = 0; i < 60; i++) circle(290 + rand(i) * 88, y - 7 + rand(i + 1) * 14, 3, "#fff", "#bbb");
+      if (p > .3 && p < .75) {
+        const glow = g.createRadialGradient(335, y, 5, 335, y, 180 + Math.sin(t * 25) * 15);
+        glow.addColorStop(0, "#fff"); glow.addColorStop(.25, "rgba(255,255,210,.95)"); glow.addColorStop(1, "rgba(255,230,120,0)");
+        box(0, 0, 640, 372, glow);
+      }
+      thermometer(p < .3 ? 22 : p < .65 ? 22 + 600 * clamp((p - .3) / .1) : 622 - 560 * clamp((p - .65) / .35), 0, 650);
+    }
+  },
+  {
+    title: "Salt stirred into water",
+    materials: "A beaker of water, a spoonful of table salt and a stirring rod.",
+    signs: [], reaction: false, duration: 8,
+    why: "The salt dissolved but is still salt, and you can get it back by evaporating the water. This is a physical change.",
+    draw(p, t) {
+      const dry = clamp((p - .8) / .2), gone = clamp((p - .4) / .35);
+      liquid(130 * (1 - dry), "rgba(150,200,240,.45)");
+      if (p < .2) circle(345, 70, 16, "#fff", "#999");
+      if (p > .2 && p < .8) for (let i = 0; i < 90 * (1 - gone); i++) {
+        const fall = clamp((p - .2) / .2);
+        circle(235 + rand(i) * 170, 80 + fall * (245 + rand(i + 1) * 10) - gone * rand(i + 2) * 90, 3, "#fff", "#777");
+      }
+      if (p > .4 && p < .78) { g.strokeStyle = "#555"; g.lineWidth = 7; g.beginPath(); g.moveTo(400, 60); g.lineTo(320 + Math.sin(t * 8) * 60, 310); g.stroke(); }
+      for (let i = 0; i < 110 * dry; i++) circle(235 + rand(i) * 170, 336 - rand(i + 1) * 14, 3, "#fff", "#777");
+      beaker();
+    }
+  },
+  {
+    title: "Milk left out for a week",
+    materials: "A beaker of fresh white milk left on the counter.",
+    signs: ["odor", "precipitate"], optional: ["color", "gas"], reaction: true, duration: 8,
+    why: "Bacteria turned sugar in the milk into acid, which made solid clumps and a new sour smell. This is a chemical reaction.",
+    draw(p) {
+      const spoil = clamp((p - .3) / .6);
+      liquid(140, mix([250, 250, 250], [236, 226, 160], spoil));
+      for (let i = 0; i < 55 * spoil; i++) circle(236 + rand(i) * 168, 220 + rand(i + 1) * 108, 6 + rand(i + 2) * 9, "#fffdf0", "#bcae70");
+      if (spoil > .2) for (let i = 0; i < 3; i++) {
+        g.strokeStyle = `rgba(110,140,40,${spoil})`; g.lineWidth = 3; g.beginPath();
+        for (let y = 170; y > 60; y -= 5) g.lineTo(270 + i * 50 + Math.sin(y / 12 + p * 30) * 8, y);
+        g.stroke();
+      }
+      beaker();
+      text("Day " + Math.min(7, 1 + Math.floor(p * 7)), 100, 110, 30);
+    }
+  }
+];
+
+/* ---------- walkthrough: [label, labelX, labelY, arrowTipX, arrowTipY] on the 640x400 picture ---------- */
+const step = (to, say, think, ...arrows) => ({ to, say, think, arrows });
+const STEPS = [
+  [
+    step(.05, "Meet the materials. The beaker holds vinegar, a liquid. The spoon holds baking soda, a white solid.", "What is the starting temperature?",
+      ["Vinegar (liquid)", 100, 250, 250, 300], ["Baking soda (solid)", 170, 60, 330, 70], ["Thermometer", 540, 60, 528, 120]),
+    step(.33, "The baking soda is poured into the vinegar.", "Two different materials are about to mix. What do you predict will happen?",
+      ["Powder falling", 140, 150, 318, 180]),
+    step(.7, "Look inside the beaker and at the thermometer.", "What is filling the beaker? Was that there before? Which way did the temperature move?",
+      ["Look here", 110, 150, 270, 210], ["Check the number", 540, 70, 528, 250]),
+    step(1, "The action slows down. No hot plate or ice was used at any time.", "If the temperature changed, where did that change come from?",
+      ["Started at 22 °C", 540, 70, 528, 190], ["What is left", 100, 270, 260, 305])
+  ],
+  [
+    step(.05, "These cubes are frozen water. They sit in a warm room with no hot plate.", "What do you predict will happen over time?",
+      ["Ice cubes", 110, 250, 255, 300], ["Time-lapse clock", 260, 50, 142, 95]),
+    step(.55, "The room warms the ice.", "Where do you think the liquid at the bottom came from?",
+      ["Liquid collecting", 110, 300, 240, 325], ["Cubes getting smaller", 525, 200, 385, 300]),
+    step(1, "All the solid cubes are gone. If you put this liquid in a freezer, it would turn back into ice.", "Is this still the same material you started with?",
+      ["What is left?", 520, 240, 390, 310])
+  ],
+  [
+    step(.05, "There are two clear liquids: one in the beaker and one in the test tube.", "Can you see through both of them?",
+      ["Clear liquid #1", 100, 260, 255, 305], ["Clear liquid #2", 540, 170, 450, 90]),
+    step(.44, "The second liquid is poured into the first.", "Watch closely. Is anything starting to look different?",
+      ["Pouring", 500, 190, 383, 160]),
+    step(.65, "Look inside the mixture.", "Can you still see through it?",
+      ["Look here", 100, 170, 290, 255]),
+    step(1, "Tiny pieces are sinking and piling up. Neither starting liquid had any pieces in it.", "Are those pieces a solid, a liquid or a gas?",
+      ["What is piling up?", 100, 300, 265, 325])
+  ],
+  [
+    step(.05, "A beaker of water sits on a hot plate that is switched on.", "Where will any heat come from in this experiment?",
+      ["Water", 110, 250, 260, 290], ["Heat source", 100, 320, 205, 352]),
+    step(.34, "The water is heating up.", "Is the temperature changing by itself, or because of the hot plate?",
+      ["Rising", 540, 70, 528, 215], ["Heat moves up", 100, 270, 270, 337]),
+    step(.8, "Bubbles form and something rises above the beaker.", "What was in the beaker at the start? What could these bubbles be made of?",
+      ["Bubbles", 100, 230, 265, 270], ["Rising above", 500, 50, 365, 130]),
+    step(1, "A cold lid catches what rose out of the beaker. Drops of clear water form on it.", "What did the bubbles turn back into?",
+      ["Cold lid", 480, 30, 405, 44], ["Drops", 130, 70, 245, 57])
+  ],
+  [
+    step(.05, "An iron nail rests on a wet paper towel. It can touch both water and air.", "Describe the nail: what color is it and is it shiny?",
+      ["Iron nail", 200, 170, 250, 255], ["Wet paper towel", 470, 345, 420, 312]),
+    step(.4, "A few days pass.", "Do you see anything on the nail that was not there on Day 1?",
+      ["Look closely", 190, 180, 260, 262]),
+    step(1, "After 8 days the nail is covered in a flaky coating. It does not wipe back to shiny metal.", "Compare it with Day 1. What changed?",
+      ["Flaky coating", 200, 180, 280, 258], ["Same nail", 470, 345, 420, 280])
+  ],
+  [
+    step(.05, "A dropper of blue food coloring is held over plain water.", "Where is the blue color right now?",
+      ["Blue dye", 160, 40, 310, 98], ["Plain water", 110, 250, 260, 270]),
+    step(.32, "Drops of dye fall into the water.", "You are adding something. What color do you expect?",
+      ["Falling drop", 140, 140, 312, 150]),
+    step(.65, "The color swirls and spreads.", "Is something new being made, or is the dye just moving around?",
+      ["Spreading", 110, 200, 290, 265]),
+    step(1, "Now the water is the same shade everywhere. If it dried up, the blue dye would be left behind.", "Did the color come from the dye you added?",
+      ["Evenly mixed", 530, 250, 400, 270])
+  ],
+  [
+    step(.05, "Tongs hold a silver strip of magnesium metal above a burner.", "Describe the metal before it touches the flame.",
+      ["Tongs", 90, 60, 140, 117], ["Magnesium (silver metal)", 450, 60, 340, 118], ["Burner flame", 460, 300, 336, 250]),
+    step(.25, "The metal is moved down into the flame.", "Watch for anything you can see or measure.",
+      ["In the flame", 470, 130, 345, 198]),
+    step(.45, "A sensor measures the metal while you watch.", "What do you see around the metal that the small burner flame did not make before?",
+      ["Look at this", 120, 80, 300, 180], ["Sensor reading", 500, 40, 524, 125]),
+    step(1, "The metal cools down. Compare what is left with the silver strip you started with.", "Same color? Same texture?",
+      ["What is left?", 470, 120, 345, 198])
+  ],
+  [
+    step(.05, "A spoonful of table salt is held over a beaker of water.", "Is salt a solid, liquid or gas?",
+      ["Salt (white solid)", 160, 60, 330, 70], ["Water", 110, 260, 260, 290]),
+    step(.38, "The salt is poured into the water and sinks.", "What do you think stirring will do?",
+      ["Salt grains", 110, 270, 265, 318]),
+    step(.75, "A rod stirs the water and the grains seem to vanish.", "Are they gone, or just too small to see?",
+      ["Stirring rod", 500, 80, 395, 75], ["Where did they go?", 100, 250, 275, 300]),
+    step(1, "The water has now been evaporated (dried up) on purpose.", "What is in the bottom of the beaker?",
+      ["What is this?", 110, 280, 262, 328])
+  ],
+  [
+    step(.05, "Fresh milk is left on the counter. Lab note: it smells mild and fresh.", "Describe the milk: is it smooth or lumpy?",
+      ["Fresh milk", 520, 250, 400, 265]),
+    step(.5, "A few days later. Lab note: it now smells sour.", "Was that smell there on Day 1?",
+      ["Lines show a smell", 520, 90, 376, 105]),
+    step(.75, "Look inside the beaker.", "What do you see floating that was not there before?",
+      ["Look here", 520, 250, 375, 270]),
+    step(1, "Day 7. Lab note: a strong, rotten, sour smell. There are thick chunks and yellowish liquid.", "Could you turn this back into fresh milk?",
+      ["Chunks", 520, 290, 385, 295], ["Strong new smell", 525, 90, 376, 105])
+  ]
+];
+
+const HINTS = [
+  "Watch two things: what appears in the liquid, and the number on the thermometer.",
+  "Ask: if you froze what is left, what would you get?",
+  "Compare before and after. Could you see through the liquid at the start? At the end?",
+  "Bubbles can be a new gas, or the same material turning into a gas. What was in the beaker to begin with?",
+  "Is the coating on Day 8 the same kind of material as the shiny nail?",
+  "Was the blue something new, or something you added?",
+  "Compare the silver ribbon with what is left. Also notice where the brightness comes from.",
+  "The salt seems to disappear. What was left when the water dried up?",
+  "Read the lab notes under the picture. They tell you what you would smell."
+];
+
+const WORDS = {
+  "chemical reaction": "A change that makes one or more new substances.",
+  "physical change": "A change in size, shape or state. It is still the same substance.",
+  "substance": "A kind of material, such as water, salt or iron.",
+  "precipitate": "A solid that forms when two liquids are mixed.",
+  "dissolve": "To spread out in a liquid in pieces too small to see.",
+  "evaporate": "To change from a liquid into a gas.",
+  "solid": "Keeps its own shape.",
+  "liquid": "Flows and takes the shape of its container.",
+  "gas": "Spreads out to fill all the space it can."
+};
+const wordRule = new RegExp(`\\b(${Object.keys(WORDS).join("|")})(s|d)?\\b`, "gi");
+const withWords = s => s.replace(wordRule, (all, word) => `<button type="button" class="term" data-term="${word.toLowerCase()}">${all}</button>`);
+
+/* ---------- particle zoom: [name, atoms or =label, how many, where] ---------- */
+const water = (n, where) => ["water (H₂O)", "H O H", n, where];
+const PARTICLES = [
+  { before: [["baking soda", "Na H C O O O", 2, "liquid"], ["acid in vinegar", "C C O O H H H H", 2, "liquid"]],
+    after: [["sodium acetate", "Na C C O O H H H", 2, "liquid"], water(2, "liquid"), ["carbon dioxide gas", "O C O", 2, "gas"]],
+    note: "The atoms rearranged into new particles, including a new gas." },
+  { before: [water(9, "solid")], after: [water(9, "liquid")],
+    note: "The particles are exactly the same. They are just no longer locked in place." },
+  { before: [["calcium chloride", "Cl Ca Cl", 2, "liquid"], ["sodium carbonate", "Na Na C O O O", 2, "liquid"]],
+    after: [["calcium carbonate (solid)", "Ca C O O O", 2, "solid"], ["salt", "Na Cl", 4, "liquid"]],
+    note: "The atoms swapped partners. A new solid was made and it sinks." },
+  { before: [water(9, "liquid")], after: [water(9, "gas")],
+    note: "Every bubble and puff of steam is still water. The particles just spread far apart." },
+  { before: [["iron", "Fe", 8, "solid"], ["oxygen from air", "O O", 6, "gas"]],
+    after: [["rust (iron oxide)", "O Fe O Fe O", 4, "solid"]],
+    note: "Iron and oxygen joined to make a new substance." },
+  { before: [water(9, "liquid"), ["blue dye", "=blue dye", 3, "gas"]],
+    after: [water(5, "liquid"), ["blue dye", "=blue dye", 3, "liquid"], water(4, "liquid")],
+    note: "Water and dye are mixed together, but neither one changed." },
+  { before: [["magnesium", "Mg", 4, "solid"], ["oxygen from air", "O O", 2, "gas"]],
+    after: [["magnesium oxide", "Mg O", 4, "solid"]],
+    note: "Magnesium and oxygen joined to make a new white substance." },
+  { before: [["salt", "Na Cl", 4, "gas"], water(6, "liquid")],
+    after: [["salt piece (Na)", "Na", 4, "liquid"], water(6, "liquid"), ["salt piece (Cl)", "Cl", 4, "liquid"]],
+    note: "Salt breaks into tiny pieces that spread through the water. Dry the water and they come back together as salt." },
+  { before: [["milk sugar", "=milk sugar", 3, "liquid"], ["protein", "=protein", 4, "liquid"], ["bacteria", "=bacteria", 1, "liquid"]],
+    after: [["lactic acid", "=lactic acid", 6, "liquid"], ["clumped protein", "=clump", 3, "solid"], ["bacteria", "=bacteria", 2, "liquid"]],
+    note: "Bacteria turned sugar into a new substance, an acid, which made the protein clump." }
+];
+
+const ATOM_COLORS = { H: "#fff", C: "#555", O: "#e57373", Na: "#b39ddb", Ca: "#81c784", Cl: "#dce775", Fe: "#d7a77e", Mg: "#b0bec5" };
+
+function panel(groups) {
+  const items = [];
+  groups.forEach(([, atoms, n, where]) => { for (let i = 0; i < n; i++) items.push({ atoms, where }); });
+  const at = where => items.filter(i => i.where === where);
+  const solidRows = Math.ceil(at("solid").length / 3);
+  const liquidRows = Math.ceil(at("liquid").length / 3);
+  const place = (list, xy) => list.map((item, i) => {
+    let [x, y] = xy(i % 3, Math.floor(i / 3));
+    if (item.where !== "solid") { x += (rand(i + 1) - .5) * 14; y += (rand(i + 5) - .5) * 8; }
+    if (item.atoms[0] === "=") return `<rect x="${x - 44}" y="${y - 13}" width="88" height="26" rx="13" fill="#dbeafe" stroke="#334"/>
+      <text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12">${item.atoms.slice(1)}</text>`;
+    const atoms = item.atoms.split(" "), rows = Math.ceil(atoms.length / 4);
+    return atoms.map((a, k) => {
+      const inRow = Math.min(4, atoms.length - Math.floor(k / 4) * 4);
+      const ax = x + (k % 4 - (inRow - 1) / 2) * 17, ay = y + (Math.floor(k / 4) - (rows - 1) / 2) * 17;
+      return `<circle cx="${ax}" cy="${ay}" r="10" fill="${ATOM_COLORS[a]}" stroke="#333"/>
+        <text x="${ax}" y="${ay + 3.5}" text-anchor="middle" font-size="9" font-weight="700" fill="${a === "C" ? "#fff" : "#111"}">${a}</text>`;
+    }).join("");
+  }).join("");
+  const solidTop = 270 - solidRows * 36;
+  const gasRows = Math.ceil(at("gas").length / 3) || 1;
+  const gasStep = Math.min(95, (liquidRows ? 90 : solidTop) / gasRows);
+  const svg = place(at("solid"), (c, r) => [70 + c * 80, 248 - r * 36])
+    + place(at("liquid"), (c, r) => [52 + c * 98, solidTop - 26 - r * 44])
+    + place(at("gas"), (c, r) => [52 + c * 98, 28 + r * gasStep]);
+  const counts = {};
+  groups.forEach(([name, , n]) => counts[name] = (counts[name] || 0) + n);
+  return `<svg viewBox="0 0 300 275">${svg}</svg><p>${Object.entries(counts).map(([name, n]) => `${n} × ${name}`).join("<br>")}</p>`;
+}
+
+/* ---------- popups ---------- */
+function popup(title, html) {
+  $("popTitle").textContent = title;
+  $("popBody").innerHTML = html;
+  if (!$("popup").open) $("popup").showModal();
+}
+const HOW_TO = `<ol>
+  <li>Press <strong>Start walkthrough</strong>, then <strong>Next step</strong>. Read each red arrow label.</li>
+  <li>Answer the 🤔 question in your head before moving on.</li>
+  <li>Tap any <u>dotted word</u> to see what it means. Use 💡 if you are stuck.</li>
+  <li>After the last step, answer questions 1, 2 and 3. Both 1 and 2 must be right.</li>
+  <li>After you submit, <strong>zoom in on the particles</strong> to see why.</li></ol>`;
+
+/* ---------- lab flow ---------- */
+let index = 0, stepNow = -1, frame = null, busy = false;
+const results = [];
+
+function render(p) {
+  const x = EXPERIMENTS[index];
+  g.clearRect(0, 0, 640, 400);
+  bench();
+  x.draw(p, p * x.duration);
+}
+
+function callout([label, lx, ly, tx, ty]) {
+  g.font = "600 15px Segoe UI, Arial";
+  const w = g.measureText(label).width + 20, h = 30;
+  const x = clamp(lx - w / 2, 4, 636 - w), y = clamp(ly - h / 2, 4, 396 - h);
+  const cx = x + w / 2, cy = y + h / 2, angle = Math.atan2(ty - cy, tx - cx);
+  g.strokeStyle = g.fillStyle = "#b3121f"; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(cx, cy); g.lineTo(tx - 8 * Math.cos(angle), ty - 8 * Math.sin(angle)); g.stroke();
+  g.beginPath(); g.moveTo(tx, ty);
+  [-.45, .45].forEach(d => g.lineTo(tx - 15 * Math.cos(angle + d), ty - 15 * Math.sin(angle + d)));
+  g.fill();
+  box(x, y, w, h, "#fff");
+  g.lineWidth = 2; g.strokeRect(x, y, w, h);
+  text(label, cx, cy + 5, 15);
+  g.font = "15px Segoe UI, Arial";
+}
+
+function arrive(i) {
+  const steps = STEPS[index], s = steps[i];
+  stepNow = i; busy = false;
+  render(s.to);
+  s.arrows.forEach(callout);
+  $("bubble").innerHTML = `<span class="stepno">Step ${i + 1} of ${steps.length}</span>
+    <p>${withWords(s.say)}</p><p class="think">🤔 ${withWords(s.think)}</p>`;
+  $("bubble").classList.remove("pop"); void $("bubble").offsetWidth; $("bubble").classList.add("pop");
+  $("dots").textContent = steps.map((_, k) => k <= i ? "●" : "○").join(" ");
+  $("back").disabled = i === 0;
+  const last = i === steps.length - 1;
+  $("play").disabled = false;
+  $("play").textContent = last ? "↻ Start over" : "Next step ▶";
+  if (last) unlock();
+}
+
+function goTo(i) {
+  const steps = STEPS[index], from = i ? steps[i - 1].to : 0, to = steps[i].to;
+  const ms = Math.max(900, (to - from) * EXPERIMENTS[index].duration * 1000);
+  let start = null;
+  busy = true;
+  $("play").disabled = $("back").disabled = true;
+  $("bubble").innerHTML = "<p>👀 Watch carefully...</p>";
+  const tick = now => {
+    start ??= now;
+    const t = clamp((now - start) / ms);
+    render(from + (to - from) * t);
+    if (t < 1) frame = requestAnimationFrame(tick); else arrive(i);
+  };
+  frame = requestAnimationFrame(tick);
+}
+
+function unlock() {
+  $("answers").classList.remove("hidden");
+  [["before", 0], ["after", 1]].forEach(([id, p]) => {
+    render(p);
+    $(id).getContext("2d").clearRect(0, 0, 640, 400);
+    $(id).getContext("2d").drawImage(canvas, 0, 0);
+  });
+  $("compare").classList.remove("hidden");
+  const s = STEPS[index][stepNow];
+  render(s.to);
+  s.arrows.forEach(callout);
+}
+
+function load() {
+  const x = EXPERIMENTS[index];
+  cancelAnimationFrame(frame);
+  $("progress").textContent = `Experiment ${index + 1} of ${EXPERIMENTS.length}`;
+  $("barfill").style.width = `${(index + 1) / EXPERIMENTS.length * 100}%`;
+  $("title").textContent = x.title;
+  $("materials").innerHTML = withWords(x.materials);
+  stepNow = -1; busy = false;
+  $("bubble").innerHTML = "<p>Press <strong>Start walkthrough</strong> when you are ready.</p>";
+  $("dots").textContent = STEPS[index].map(() => "○").join(" ");
+  $("back").disabled = true;
+  $("compare").classList.add("hidden");
+  $("signs").innerHTML = Object.entries(SIGNS)
+    .map(([k, v]) => `<label class="opt"><input type="checkbox" name="sign" value="${k}"> ${v}</label>`).join("");
+  $("answers").reset();
+  $("answers").classList.add("hidden");
+  [...$("answers").elements].forEach(el => el.disabled = false);
+  $("feedback").innerHTML = "";
+  $("next").classList.add("hidden");
+  $("play").textContent = "▶ Start walkthrough";
+  $("play").disabled = false;
+  render(0);
+}
+
+function play() {
+  if (!busy) goTo(stepNow >= STEPS[index].length - 1 ? 0 : stepNow + 1);
+}
+
+function submit(e) {
+  e.preventDefault();
+  const x = EXPERIMENTS[index];
+  const verdict = $("answers").elements.verdict.value;
+  const why = $("why").value.trim();
+  if (!verdict || !why) {
+    $("feedback").innerHTML = '<div class="feedback bad">Answer question 2 and write your evidence first.</div>';
+    return;
+  }
+  const picked = [...document.querySelectorAll("input[name=sign]:checked")].map(i => i.value);
+  const allowed = x.signs.concat(x.optional || []);
+  const observed = x.signs.every(s => picked.includes(s)) && picked.every(s => allowed.includes(s));
+  const verdictRight = (verdict === "yes") === x.reaction;
+  const correct = observed && verdictRight;
+  results[index] = { title: x.title, verdict, verdictRight, observed, correct, why };
+
+  const missing = x.signs.filter(s => !picked.includes(s)).map(s => SIGNS[s]);
+  const extra = picked.filter(s => !allowed.includes(s)).map(s => SIGNS[s]);
+  $("feedback").innerHTML = `<div class="feedback ${correct ? "good" : "bad"}">
+    <strong>${correct ? "Correct!" : "Incorrect. Questions 1 and 2 must both be right."}</strong>
+    <br>Question 1 (observations): <strong>${observed ? "right ✓" : "wrong ✗"}</strong>
+    ${missing.length ? "<br>You missed: " + missing.join("; ") + "." : ""}
+    ${extra.length ? "<br>This did not happen: " + extra.join("; ") + "." : ""}
+    <br>Question 2 (reaction or not): <strong>${verdictRight ? "right ✓" : "wrong ✗"}</strong>
+    <br>${withWords(x.why)}
+    <div class="row"><button type="button" id="zoom">🔬 Zoom in on the particles</button></div>
+  </div>`;
+  $("zoom").onclick = () => {
+    const p = PARTICLES[index];
+    popup("Zoom in: " + x.title, `<div class="zoom">
+      <div><h4>Before</h4>${panel(p.before)}</div><div class="bigarrow">➜</div><div><h4>After</h4>${panel(p.after)}</div>
+      </div><p class="rule"><strong>${x.reaction ? "New particles were made." : "Same particles as before."}</strong> ${p.note}</p>
+      <p class="small">A simplified model: real particles are far too small to see.</p>`);
+  };
+  [...$("answers").elements].forEach(el => el.disabled = true);
+  $("next").textContent = index === EXPERIMENTS.length - 1 ? "See my lab report →" : "Next experiment →";
+  $("next").classList.remove("hidden");
+}
+
+function report() {
+  const score = results.filter(r => r.correct).length;
+  const el = $("report");
+  el.innerHTML = `<h2>Lab report</h2><p id="who"></p>
+    <p class="score">${score} / ${EXPERIMENTS.length}</p>
+    <p>experiments correct (questions 1 and 2 both right)</p>
+    <div class="scroll"><table><thead><tr><th>Experiment</th><th>Your verdict</th><th>Q1</th><th>Q2</th><th>Result</th><th>Your evidence</th></tr></thead><tbody></tbody></table></div>
+    <div class="row"><button onclick="window.print()">Print or save as PDF</button><button class="light" onclick="location.reload()">Start over</button></div>`;
+  el.querySelector("#who").textContent = `Student: ${$("student").value.trim()}  |  Date: ${new Date().toLocaleDateString()}`;
+  results.forEach(r => {
+    const tr = el.querySelector("tbody").insertRow();
+    [r.title, r.verdict === "yes" ? "Chemical" : "Physical", r.observed ? "✓" : "✗", r.verdictRight ? "✓" : "✗", r.correct ? "Correct" : "Incorrect", r.why]
+      .forEach(v => tr.insertCell().textContent = v);
+    const mark = tr.cells[4];
+    mark.innerHTML = `<span class="pill ${r.correct ? "good" : "bad"}">${mark.textContent}</span>`;
+  });
+  $("lab").classList.add("hidden");
+  el.classList.remove("hidden");
+}
+
+$("begin").onclick = () => {
+  if (!$("student").value.trim()) { $("student").focus(); return; }
+  $("start").classList.add("hidden");
+  $("lab").classList.remove("hidden");
+  load();
+  popup("How to do this lab", HOW_TO);
+};
+$("play").onclick = play;
+$("back").onclick = () => { if (!busy && stepNow > 0) goTo(stepNow - 1); };
+$("howBtn").onclick = () => popup("How to do this lab", HOW_TO);
+$("signsBtn").onclick = () => popup("Signs of a chemical reaction", document.querySelector(".signgrid").outerHTML + "<p>One sign alone does not always prove it. Ask: is there a new substance?</p>");
+$("wordsBtn").onclick = () => popup("Word help", "<dl>" + Object.entries(WORDS).map(([w, d]) => `<dt>${w}</dt><dd>${d}</dd>`).join("") + "</dl>");
+$("hintBtn").onclick = () => popup("💡 Hint", `<p>${HINTS[index]}</p>`);
+document.addEventListener("click", e => {
+  const term = e.target.closest(".term");
+  if (term && !$("popup").open) popup(term.dataset.term, `<p>${WORDS[term.dataset.term]}</p>`);
+});
+$("answers").onsubmit = submit;
+$("next").onclick = () => {
+  if (++index < EXPERIMENTS.length) { load(); window.scrollTo(0, 0); } else report();
+};
+</script>
+</body>
+</html>
