@@ -6,175 +6,95 @@
 <title>Play | SCHS Computer Science</title>
 <link rel="stylesheet" href="../assets/style.css">
 <link rel="icon" href="../assets/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-  /* OpenEmu-style window: dark Mac chrome, sidebar library, toolbar, big game screen */
-  .emu-wrap { max-width: 1240px; margin: 0 auto; }
-  .emu-window { background: #1f1f23; border-radius: 12px; overflow: hidden; box-shadow: 0 18px 50px #0006, 0 0 0 1px #000; color: #e9e9ec; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; }
-  .titlebar { height: 38px; background: linear-gradient(#3a3a40, #2c2c31); display: flex; align-items: center; gap: 8px; padding: 0 14px; border-bottom: 1px solid #000; position: relative; }
-  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
-  .dot.r { background: #ff5f57; } .dot.y { background: #febc2e; } .dot.g { background: #28c840; }
-  .titlebar .title { position: absolute; left: 0; right: 0; text-align: center; font-size: 13px; font-weight: 600; color: #c8c8cf; pointer-events: none; }
-  .toolbar { height: 46px; display: flex; align-items: center; gap: 6px; padding: 0 12px; background: linear-gradient(#34343a, #29292e); border-bottom: 1px solid #000; }
-  .tb { font: inherit; font-size: 12.5px; color: #e9e9ec; background: linear-gradient(#4a4a51, #3a3a41); border: 1px solid #111; border-radius: 6px; padding: 5px 11px; cursor: pointer; box-shadow: inset 0 1px 0 #ffffff1a; }
-  .tb:hover { background: linear-gradient(#55555d, #45454c); }
-  .tb:disabled { opacity: .4; cursor: default; }
-  .tb.on { background: linear-gradient(#2f6fd6, #245bb3); border-color: #0d2a5c; }
+  /* 1989 NES look: console-gray chrome, 8-bit pixel type, NES-palette accents, cartridge-style covers.
+     No Nintendo logos or character art. */
+  .emu-wrap { max-width: 1240px; margin: 0 auto; background: #000; padding: 12px; box-shadow: 0 0 0 4px #bcbcbc, 8px 8px 0 4px #000; }
+  .emu-window { background: #bcbcbc; color: #000; border: 4px solid #000; border-radius: 0; box-shadow: inset -4px -4px 0 #7c7c7c, inset 4px 4px 0 #fcfcfc; font-family: 'Press Start 2P', monospace; font-size: 10px; overflow: hidden; }
+  .titlebar { height: 40px; background: #bcbcbc; border-bottom: 4px solid #000; display: flex; align-items: center; gap: 8px; padding: 0 10px; position: relative; }
+  .dot { display: none; }
+  .titlebar .title { position: absolute; left: 0; right: 0; text-align: center; font-family: 'Press Start 2P', monospace; font-size: 12px; color: #000; text-shadow: 2px 2px 0 #fcfcfc; pointer-events: none; }
+  .toolbar { height: auto; min-height: 52px; display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #bcbcbc; border-bottom: 4px solid #000; overflow-x: auto; white-space: nowrap; }
+  .tb { font-family: 'Press Start 2P', monospace; font-size: 9px; color: #fff; background: #d82800; border: 4px solid #000; border-radius: 0; padding: 7px 9px; cursor: pointer; box-shadow: 4px 4px 0 #000; white-space: nowrap; flex: none; }
+  .tb:hover { background: #f85800; }
+  .tb.on, .tb:active { background: #0058f8; box-shadow: 0 0 0 #000; transform: translate(4px, 4px); }
+  .tb:disabled { background: #7c7c7c; color: #bcbcbc; box-shadow: 4px 4px 0 #000; cursor: default; transform: none; }
   .toolbar .sp { flex: 1; min-width: 4px; }
-  .toolbar { overflow-x: auto; white-space: nowrap; }
-  .tb { white-space: nowrap; flex: none; }
-  .toolbar .game-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
-  .toolbar .game-name { font-size: 13px; font-weight: 600; color: #d6d6dc; }
-  .body { display: grid; grid-template-columns: 200px 1fr; min-height: 560px; }
-  .side { background: #232328; border-right: 1px solid #000; padding: 14px 10px; }
-  .side h4 { margin: 4px 8px 8px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8b8b94; font-weight: 700; }
-  .side button { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; font: inherit; font-size: 13.5px; color: #e9e9ec; background: none; border: 0; border-radius: 6px; padding: 7px 9px; cursor: pointer; }
-  .side button:hover { background: #33333a; }
-  .side button.sel { background: #3a6fd0; color: #fff; }
-  .side .sys { width: 22px; height: 22px; border-radius: 5px; background: linear-gradient(#e8e8ec, #bdbdc4); display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #444; }
-  .main { background: #18181b; padding: 18px; position: relative; }
-  .emu-window.dropping .main { outline: 2px dashed #3a6fd0; outline-offset: -10px; }
-  .emu-window.dropping .main::after { content: "Drop .nes, .sfc, .smc, .z64 or .n64 files to add games, or a picture onto a card for box art"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #18181bcc; font-size: 17px; font-weight: 700; color: #cfe0ff; pointer-events: none; }
+  .toolbar .game-name { max-width: 200px; overflow: hidden; text-overflow: ellipsis; font-family: 'Press Start 2P', monospace; font-size: 9px; color: #000; }
+  .body { display: grid; grid-template-columns: 220px 1fr; min-height: 560px; background: #fcfcfc; }
+  .side { background: #bcbcbc; border-right: 4px solid #000; padding: 12px 10px; }
+  .side h4 { margin: 4px 6px 12px; font-family: 'Press Start 2P', monospace; font-size: 9px; font-weight: 400; color: #000; }
+  .side button { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; font-family: 'Press Start 2P', monospace; font-size: 9px; line-height: 1.5; color: #000; background: #fcfcfc; border: 4px solid #000; border-radius: 0; padding: 8px; cursor: pointer; margin-bottom: 10px; box-shadow: 4px 4px 0 #000; }
+  .side button:hover { background: #fcfcfc; color: #d82800; }
+  .side button.sel { background: #d82800; color: #fcfcfc; box-shadow: 0 0 0 #000; transform: translate(4px, 4px); }
+  .side .sys { width: 34px; height: 26px; flex: none; border: 3px solid #000; background: #fcfcfc; color: #000; font-family: 'Press Start 2P', monospace; font-size: 7px; display: inline-flex; align-items: center; justify-content: center; }
+  .side button.sel .sys { background: #fcfcfc; color: #d82800; }
+  .main { background: #fcfcfc; padding: 18px; position: relative; }
+  .emu-window.dropping .main { outline: 4px dashed #0058f8; outline-offset: -14px; }
+  .emu-window.dropping .main::after { content: "Drop .nes, .sfc, .smc, .z64 or .n64 files to add games, or a picture onto a card for box art"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 30px; background: #fcfcfce6; font-family: 'Press Start 2P', monospace; font-size: 11px; line-height: 1.8; color: #0058f8; pointer-events: none; }
   .view { display: none; }
   .view.show { display: block; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px; }
   .tile-wrap { position: relative; }
-  .tile { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: #e9e9ec; font: inherit; width: 100%; }
-  .tile .cover { aspect-ratio: 5 / 7; border-radius: 9px; box-shadow: 0 8px 18px #0008, inset 0 0 0 1px #ffffff14; display: flex; align-items: flex-end; padding: 12px; position: relative; overflow: hidden; transition: transform .15s; }
-  .tile .cover::before { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, #ffffff22, transparent 55%); }
-  .tile .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #16202e; }
-  .tile .cover span { position: relative; font-size: 15px; font-weight: 800; line-height: 1.15; text-shadow: 0 2px 6px #000a; color: #fff; }
-  .tile:hover .cover { transform: translateY(-2px); }
-  .tile .nm { font-size: 13px; margin-top: 8px; font-weight: 600; }
-  .tile .nt { font-size: 12px; color: #8b8b94; margin-top: 2px; }
-  .rm { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: #000c; color: #fff; cursor: pointer; font-size: 16px; line-height: 22px; text-align: center; display: none; }
+  .tile { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: #000; font: inherit; width: 100%; }
+  /* cartridge-style cover: a black label with a light border, like a game cartridge */
+  .tile .cover { aspect-ratio: 5 / 7; border: 4px solid #000; border-radius: 0; box-shadow: 6px 6px 0 #000; display: flex; align-items: flex-end; padding: 10px; position: relative; overflow: hidden; }
+  .tile .cover::before { content: ""; position: absolute; left: 12px; right: 12px; top: 12px; height: 28px; background: #fcfcfc; border: 3px solid #000; }
+  .tile .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .tile .cover span { position: relative; font-family: 'Press Start 2P', monospace; font-size: 10px; line-height: 1.5; color: #fcfcfc; text-shadow: 2px 2px 0 #000; }
+  .tile:hover .cover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 #000; }
+  .tile .nm { font-family: 'Press Start 2P', monospace; font-size: 9px; line-height: 1.6; margin-top: 10px; color: #000; }
+  .tile .nt { font-family: 'Press Start 2P', monospace; font-size: 7px; line-height: 1.6; color: #7c7c7c; margin-top: 4px; }
+  .rm { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border: 3px solid #000; border-radius: 0; background: #fcfcfc; color: #000; cursor: pointer; font-family: 'Press Start 2P', monospace; font-size: 10px; line-height: 20px; text-align: center; padding: 0; display: none; }
+  .rm:hover { background: #d82800; color: #fcfcfc; }
   .tile-wrap:hover .rm, .rm:focus { display: block; }
   @media (hover: none) { .rm { display: block; } }
-  .empty { color: #a3a3ab; font-size: 14.5px; line-height: 1.6; max-width: 620px; }
-  .empty code { background: #2c2c32; padding: 1px 6px; border-radius: 4px; color: #e6e6ea; }
+  .empty { color: #000; font-family: 'Press Start 2P', monospace; font-size: 10px; line-height: 2; max-width: 640px; }
+  .empty code { background: #fcfcfc; border: 3px solid #000; padding: 2px 6px; border-radius: 0; color: #000; font-family: 'Press Start 2P', monospace; font-size: 9px; }
   .screen-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-  .screen { background: #000; border-radius: 6px; box-shadow: 0 0 0 6px #0c0c0e, 0 14px 40px #000c; width: min(100%, 900px, calc((100vh - 340px) * 256 / 240)); aspect-ratio: 256 / 240; }
-  .screen canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; border-radius: 6px; }
-  .screen:fullscreen { box-shadow: none; border-radius: 0; width: 100vw; height: 100vh; aspect-ratio: auto; display: flex; align-items: center; justify-content: center; background: #000; }
+  .screen { position: relative; background: #000; border: 6px solid #000; border-radius: 0; box-shadow: 8px 8px 0 #000, inset 0 0 0 2px #7c7c7c; width: min(100%, 900px, calc((100vh - 340px) * 256 / 240)); aspect-ratio: 256 / 240; }
+  .screen::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, #0000 0 2px, #0000002e 2px 3px); pointer-events: none; }
+  .screen canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; border-radius: 0; }
+  .screen:fullscreen { box-shadow: none; border: 0; border-radius: 0; width: 100vw; height: 100vh; aspect-ratio: auto; display: flex; align-items: center; justify-content: center; background: #000; }
   .screen:fullscreen canvas { width: auto; height: 100%; max-width: 100vw; object-fit: contain; border-radius: 0; }
-  .status { font-size: 12.5px; color: #8b8b94; min-height: 18px; text-align: center; }
+  .status { font-family: 'Press Start 2P', monospace; font-size: 9px; line-height: 1.8; color: #000; min-height: 22px; text-align: center; }
   .status.left { text-align: left; margin-bottom: 12px; }
-  .help { font-size: 12.5px; color: #a3a3ab; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
-  .help kbd { background: #2c2c32; border: 1px solid #3c3c44; border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; color: #e6e6ea; font-family: inherit; }
+  .help { font-family: 'Press Start 2P', monospace; font-size: 8px; color: #000; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; line-height: 1.8; }
+  .help kbd { background: #fcfcfc; border: 3px solid #000; border-radius: 0; padding: 2px 6px; color: #000; font-family: 'Press Start 2P', monospace; font-size: 8px; box-shadow: 2px 2px 0 #000; }
   .lib-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
-  .lib-head h2 { margin: 0; font-size: 18px; color: #f0f0f4; font-weight: 700; }
-  .lib-head span { font-size: 12.5px; color: #8b8b94; }
+  .lib-head h2 { margin: 0; font-family: 'Press Start 2P', monospace; font-size: 14px; font-weight: 400; color: #000; text-shadow: 3px 3px 0 #d82800; }
+  .lib-head span { font-family: 'Press Start 2P', monospace; font-size: 8px; color: #000; }
   .back { margin-bottom: 12px; }
-  .pads { display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: center; font-size: 12.5px; color: #c3c3ca; }
-  .pads select { font: inherit; font-size: 12.5px; color: #e9e9ec; background: #2c2c32; border: 1px solid #3c3c44; border-radius: 6px; padding: 3px 6px; max-width: 260px; }
-  .pad-hint { font-size: 12px; color: #8b8b94; text-align: center; max-width: 640px; }
-  .shortcuts { width: min(100%, 560px); background: #232328; border: 1px solid #000; border-radius: 10px; padding: 10px 14px; }
-  .sc-title { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8b8b94; font-weight: 700; margin-bottom: 4px; }
-  .sc-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; color: #e9e9ec; }
+  .pads { display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: center; font-family: 'Press Start 2P', monospace; font-size: 8px; color: #000; }
+  .pads select { font-family: 'Press Start 2P', monospace; font-size: 8px; color: #000; background: #fcfcfc; border: 3px solid #000; border-radius: 0; padding: 4px; max-width: 260px; }
+  .pad-hint { font-family: 'Press Start 2P', monospace; font-size: 8px; line-height: 1.8; color: #000; text-align: center; max-width: 640px; }
+  .shortcuts { width: min(100%, 560px); background: #bcbcbc; border: 4px solid #000; border-radius: 0; padding: 10px 14px; box-shadow: 6px 6px 0 #000; }
+  .sc-title { font-family: 'Press Start 2P', monospace; font-size: 9px; color: #000; margin-bottom: 8px; }
+  .sc-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-family: 'Press Start 2P', monospace; font-size: 8px; color: #000; }
   .sc-name { width: 110px; }
-  .sc-bind { flex: 1; color: #c3c3ca; }
-  .sc-bind.learning { color: #8fb7ff; font-weight: 600; }
+  .sc-bind { flex: 1; color: #000; }
+  .sc-bind.learning { color: #d82800; }
   /* Full Screen makes the whole app fill the monitor: toolbar, library and game screen */
-  .emu-window:fullscreen, .emu-window.app-full { width: 100vw; height: 100vh; border-radius: 0; box-shadow: none; overflow: auto; display: flex; flex-direction: column; }
+  .emu-window:fullscreen, .emu-window.app-full { width: 100vw; height: 100vh; border: 0; border-radius: 0; box-shadow: none; overflow: auto; display: flex; flex-direction: column; }
   .emu-window.app-full { position: fixed; inset: 0; z-index: 9999; }
   .emu-window:fullscreen .body, .emu-window.app-full .body { flex: 1; min-height: 0; grid-template-rows: 1fr; }
   .emu-window:fullscreen .main, .emu-window.app-full .main { overflow: auto; }
   .emu-window:fullscreen .screen, .emu-window.app-full .screen { width: min(100%, calc((100vh - 260px) * 256 / 240)); height: auto; }
   .emu-window:fullscreen .screen canvas, .emu-window.app-full .screen canvas { width: 100%; height: 100%; }
   .emu-window:fullscreen .grid, .emu-window.app-full .grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
-  @media (max-width: 720px) { .body { grid-template-columns: 1fr; } .side { border-right: 0; border-bottom: 1px solid #000; } }
-  /* ---- Site look: matches the homepage cards, navy and red accents, pill buttons ---- */
-  .emu-window { background: #ffffff; color: #16202e; border: 1.5px solid #d9dee5; border-radius: 18px; box-shadow: 0 2px 12px #16202e10; font-family: 'Plus Jakarta Sans', "Segoe UI", system-ui, sans-serif; }
-  .titlebar { background: #ffffff; border-bottom: 1px solid #d9dee5; height: 46px; }
-  .dot { display: none; }
-  .titlebar .title { color: #16202e; font-weight: 800; font-size: 15px; letter-spacing: -0.01em; }
-  .toolbar { background: #ffffff; border-bottom: 1px solid #d9dee5; height: 54px; }
-  .tb { font-family: inherit; font-size: 13px; font-weight: 700; color: #16202e; background: #ffffff; border: 1px solid #d9dee5; border-radius: 99px; padding: 7px 15px; box-shadow: none; }
-  .tb:hover { background: #f6f7f9; border-color: #16202e; }
-  .tb:disabled { opacity: .45; }
-  .tb.on { background: #131c29; border-color: #131c29; color: #ffffff; }
-  .tb.on:hover { background: #9b1c2c; border-color: #9b1c2c; }
-  .toolbar .game-name { color: #16202e; font-weight: 700; }
-  .body { background: #eef1f4; }
-  .side { background: #f6f7f9; border-right: 1px solid #d9dee5; }
-  .side h4 { color: #6b7686; }
-  .side button { color: #16202e; font-weight: 700; border-radius: 99px; }
-  .side button:hover { background: #e8ecf1; }
-  .side button.sel { background: #131c29; color: #ffffff; }
-  .side .sys { background: #ffffff; color: #16202e; border: 1px solid #d9dee5; }
-  .main { background: #eef1f4; }
-  .emu-window.dropping .main { outline: 2px dashed #9b1c2c; outline-offset: -10px; }
-  .emu-window.dropping .main::after { background: #eef1f4ee; color: #131c29; }
-  .tile .cover { border-radius: 14px; box-shadow: 0 2px 12px #16202e22; }
-  .tile .nm { color: #16202e; font-weight: 800; }
-  .tile .nt { color: #6b7686; }
-  .rm { background: #131c29; }
-  .rm:hover { background: #9b1c2c; }
-  .empty { color: #56616f; }
-  .empty code { background: #ffffff; border: 1px solid #d9dee5; color: #16202e; }
-  .screen { background: #16202e; box-shadow: 0 0 0 6px #ffffff, 0 10px 30px #16202e33; border-radius: 12px; }
-  .screen canvas { border-radius: 12px; }
-  .status { color: #56616f; }
-  .help { color: #56616f; }
-  .help kbd { background: #ffffff; border: 1px solid #d9dee5; border-bottom-width: 2px; color: #16202e; border-radius: 6px; }
-  .lib-head h2 { color: #16202e; font-weight: 800; letter-spacing: -0.02em; }
-  .lib-head span { color: #6b7686; }
-  .pads { color: #56616f; }
-  .pads select { background: #ffffff; border: 1px solid #d9dee5; color: #16202e; border-radius: 99px; padding: 5px 12px; }
-  .pad-hint { color: #6b7686; }
-  .shortcuts { background: #ffffff; border: 1.5px solid #d9dee5; border-radius: 18px; box-shadow: 0 2px 12px #16202e10; }
-  .sc-title { color: #6b7686; }
-  .sc-row { color: #16202e; }
-  .sc-bind { color: #56616f; }
-  .sc-bind.learning { color: #9b1c2c; font-weight: 700; }
-  .emu-window.app-full { background: #eef1f4; border: 0; }
-  .artbox { width: min(100%, 560px); background: #ffffff; border: 1.5px solid #d9dee5; border-radius: 18px; padding: 10px 14px; box-shadow: 0 2px 12px #16202e10; }
+  @media (max-width: 720px) { .body { grid-template-columns: 1fr; } .side { border-right: 0; border-bottom: 4px solid #000; } }
+  .artbox { width: min(100%, 560px); background: #bcbcbc; border: 4px solid #000; border-radius: 0; padding: 10px 14px; box-shadow: 6px 6px 0 #000; }
   .art-row { display: flex; align-items: center; gap: 12px; }
-  .art-preview { width: 64px; height: 80px; flex: none; border-radius: 8px; background: #eef1f4; border: 1px solid #d9dee5; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 11px; color: #6b7686; text-align: center; padding: 4px; }
-  .art-preview img { width: 100%; height: 100%; object-fit: contain; background: #16202e; }
-  .art-drop { flex: 1; min-height: 80px; border: 2px dashed #b8c2cf; border-radius: 14px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 13px; color: #56616f; padding: 8px; }
-  .art-drop:hover { border-color: #9b1c2c; color: #9b1c2c; background: #fbf4f5; }
-  /* ---- Dark theme (OpenEmu-style), chosen from the Theme menu ---- */
-  .emu-window.theme-dark { background: #1f1f23; border-color: #000; color: #e9e9ec; box-shadow: 0 18px 50px #0006, 0 0 0 1px #000; }
-  .emu-window.theme-dark.app-full { background: #1f1f23; border: 0; }
-  .theme-dark .titlebar { background: linear-gradient(#3a3a40, #2c2c31); border-bottom: 1px solid #000; }
-  .theme-dark .titlebar .title { color: #c8c8cf; }
-  .theme-dark .toolbar { background: linear-gradient(#34343a, #29292e); border-bottom: 1px solid #000; }
-  .theme-dark .tb { background: linear-gradient(#4a4a51, #3a3a41); color: #e9e9ec; border: 1px solid #111; box-shadow: inset 0 1px 0 #ffffff1a; }
-  .theme-dark .tb:hover { background: linear-gradient(#55555d, #45454c); border-color: #111; }
-  .theme-dark .tb.on { background: linear-gradient(#2f6fd6, #245bb3); border-color: #0d2a5c; color: #fff; }
-  .theme-dark .toolbar .game-name { color: #d6d6dc; }
-  .theme-dark .body, .theme-dark .main { background: #18181b; }
-  .theme-dark .side { background: #232328; border-right: 1px solid #000; }
-  .theme-dark .side h4 { color: #8b8b94; }
-  .theme-dark .side button { color: #e9e9ec; border-radius: 6px; }
-  .theme-dark .side button:hover { background: #33333a; }
-  .theme-dark .side button.sel { background: #3a6fd0; color: #fff; }
-  .theme-dark .side .sys { background: linear-gradient(#e8e8ec, #bdbdc4); color: #444; border: 0; }
-  .theme-dark .tile .nm { color: #e9e9ec; }
-  .theme-dark .tile .nt { color: #8b8b94; }
-  .theme-dark .tile .cover { box-shadow: 0 8px 18px #0008, inset 0 0 0 1px #ffffff14; }
-  .theme-dark .rm { background: #000c; color: #fff; }
-  .theme-dark .rm:hover { background: #3a6fd0; }
-  .theme-dark .empty { color: #a3a3ab; }
-  .theme-dark .empty code { background: #2c2c32; border: 0; color: #e6e6ea; }
-  .theme-dark .lib-head h2 { color: #f0f0f4; }
-  .theme-dark .lib-head span { color: #8b8b94; }
-  .theme-dark .screen { background: #000; box-shadow: 0 0 0 6px #0c0c0e, 0 14px 40px #000c; }
-  .theme-dark .status, .theme-dark .help, .theme-dark .pads, .theme-dark .pad-hint { color: #a3a3ab; }
-  .theme-dark .help kbd { background: #2c2c32; border: 1px solid #3c3c44; color: #e6e6ea; }
-  .theme-dark .pads select { background: #2c2c32; border: 1px solid #3c3c44; color: #e9e9ec; }
-  .theme-dark .artbox, .theme-dark .shortcuts { background: #232328; border: 1px solid #000; box-shadow: none; }
-  .theme-dark .sc-title { color: #8b8b94; }
-  .theme-dark .sc-row { color: #e9e9ec; }
-  .theme-dark .sc-bind { color: #a3a3ab; }
-  .theme-dark .sc-bind.learning { color: #8fb7ff; }
-  .theme-dark .art-preview { background: #18181b; border-color: #3c3c44; color: #8b8b94; }
-  .theme-dark .art-drop { border-color: #4a4a53; color: #c8c8cf; }
-  .theme-dark .art-drop:hover { background: #2a2a30; border-color: #3a6fd0; color: #fff; }
-  .theme-dark .emu-window.dropping .main::after { background: #18181bcc; color: #cfe0ff; }
+  .art-preview { width: 64px; height: 80px; flex: none; border: 3px solid #000; background: #fcfcfc; display: flex; align-items: center; justify-content: center; overflow: hidden; font-family: 'Press Start 2P', monospace; font-size: 6px; color: #000; text-align: center; padding: 4px; }
+  .art-preview img { width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .art-drop { flex: 1; min-height: 80px; border: 3px dashed #000; border-radius: 0; background: #fcfcfc; display: flex; align-items: center; justify-content: center; text-align: center; font-family: 'Press Start 2P', monospace; font-size: 8px; line-height: 1.8; color: #000; padding: 8px; }
+  .art-drop:hover { background: #fcf8c8; color: #d82800; }
+  /* SNES and N64 games run in an EmulatorJS frame in the same spot as the NES screen */
+  .snes-host { display: flex; justify-content: center; }
+  .snes-frame { width: min(100%, 900px, calc((100vh - 340px) * 4 / 3)); aspect-ratio: 4 / 3; border: 6px solid #000; border-radius: 0; background: #000; display: block; box-shadow: 8px 8px 0 #000; }
   .acct-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 4px 0; }
-  .acct-who, .acct-msg { font-size: 12.5px; color: #56616f; }
-  .theme-dark .acct-who, .theme-dark .acct-msg { color: #a3a3ab; }
+  .acct-who, .acct-msg { font-family: 'Press Start 2P', monospace; font-size: 8px; line-height: 1.6; color: #000; }
   /* ---- Layout: controls, shortcuts and box art in a column on the left; the game on the right ---- */
   .screen-wrap { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px 22px; align-items: start; }
   .screen-wrap > .screen { grid-column: 2; grid-row: 1; justify-self: center; }
@@ -191,15 +111,12 @@
     .screen-wrap { grid-template-columns: minmax(0, 1fr); }
     .screen-wrap > .screen, .screen-wrap > .status, .screen-wrap > .art-under, .play-side { grid-column: 1; grid-row: auto; }
   }
-  /* SNES games run in an EmulatorJS frame in the same spot as the NES screen */
-  .snes-host { display: flex; justify-content: center; }
-  .snes-frame { width: min(100%, 900px, calc((100vh - 340px) * 4 / 3)); aspect-ratio: 4 / 3; border: 0; border-radius: 10px; background: #000; display: block; }
   /* the student account panel: small, centered above the game */
   .acct { width: fit-content; max-width: 100%; margin: 0 auto 14px; padding: 8px 14px; }
   .acct .sc-title { display: none; }
   .acct .acct-row { padding: 0; }
   .acct > .acct-row + .acct-row:not(#renameBox) { display: none; }   /* save and load live in the game toolbar; the teacher's rename row stays */
-  .acct .acct-who { font-size: 13px; }
+  .acct .acct-who { font-size: 8px; }
 </style>
 </head>
 <body>
