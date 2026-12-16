@@ -61,7 +61,7 @@
   .empty { color: #9f9fa1; font-size: 15px; line-height: 1.6; max-width: 620px; }
   .empty code { background: #212227; border: 1px solid #51514f; padding: 1px 6px; border-radius: 4px; color: #ffffff; font-size: 14px; }
   .screen-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-  .screen { position: relative; background: #000; border: 1px solid #51514f; border-radius: 4px; box-shadow: 0 10px 30px #0008; width: min(100%, 900px, calc((100vh - 340px) * 256 / 240)); aspect-ratio: 256 / 240; overflow: hidden; }
+  .screen { position: relative; background: #000; border: 1px solid #51514f; border-radius: 4px; box-shadow: 0 10px 30px #0008; width: min(100%, calc((100vh - 200px) * 256 / 240)); aspect-ratio: 256 / 240; overflow: hidden; }
   .screen canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; border-radius: 4px; }
   .screen:fullscreen { box-shadow: none; border: 0; border-radius: 0; width: 100vw; height: 100vh; aspect-ratio: auto; display: flex; align-items: center; justify-content: center; background: #000; }
   .screen:fullscreen canvas { width: auto; height: 100%; max-width: 100vw; object-fit: contain; border-radius: 0; }
@@ -98,13 +98,13 @@
   .art-drop:hover { border-color: #2da3cb; color: #ffffff; background: #212227; }
   /* SNES and N64 games run in an EmulatorJS frame in the same spot as the NES screen */
   .snes-host { display: flex; justify-content: center; }
-  .snes-frame { width: min(100%, 900px, calc((100vh - 340px) * 4 / 3)); aspect-ratio: 4 / 3; border: 1px solid #51514f; border-radius: 4px; background: #000; display: block; box-shadow: 0 10px 30px #0008; }
+  .snes-frame { width: min(100%, calc((100vh - 200px) * 4 / 3)); aspect-ratio: 4 / 3; border: 1px solid #51514f; border-radius: 4px; background: #000; display: block; box-shadow: 0 10px 30px #0008; }
   .acct-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 4px 0; }
   .acct-who, .acct-msg { font-size: 14px; color: #9f9fa1; }
   .side h4 img { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
   .main { background: #2d2d2d; }
   /* ---- Layout: controls, shortcuts and box art in a column on the left; the game on the right ---- */
-  .screen-wrap { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px 22px; align-items: start; }
+  .screen-wrap { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px 22px; align-items: start; }
   .screen-wrap > .screen { grid-column: 2; grid-row: 1; justify-self: center; }
   .screen-wrap > .status { grid-column: 2; grid-row: 2; }
   .play-side { grid-column: 1; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 14px; }
@@ -504,12 +504,6 @@
   }
   function openGame(g) {
     current = g;
-    /* games open full screen by default; the browser may refuse, so fall back to the in-page full view */
-    if (!document.fullscreenElement && !win.classList.contains("app-full")) {
-      var fp = win.requestFullscreen ? win.requestFullscreen() : null;
-      if (fp && fp.then) fp.then(updateFsBtn, function () { win.classList.add("app-full"); updateFsBtn(); });
-      else { win.classList.add("app-full"); updateFsBtn(); }
-    }
     if (g.system === "snes" || g.system === "n64") return openSnes(g);
     $("screen").style.display = ""; $("snesHost").innerHTML = ""; $("snesHost").style.display = "none";
     $("gameName").textContent = g.title;
