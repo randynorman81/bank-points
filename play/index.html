@@ -504,6 +504,12 @@
   }
   function openGame(g) {
     current = g;
+    /* games open full screen so the game is as large as possible; the browser may refuse, so fall back to the in-page full view */
+    if (!document.fullscreenElement && !win.classList.contains("app-full")) {
+      var fp = win.requestFullscreen ? win.requestFullscreen() : null;
+      if (fp && fp.then) fp.then(updateFsBtn, function () { win.classList.add("app-full"); updateFsBtn(); });
+      else { win.classList.add("app-full"); updateFsBtn(); }
+    }
     if (g.system === "snes" || g.system === "n64") return openSnes(g);
     $("screen").style.display = ""; $("snesHost").innerHTML = ""; $("snesHost").style.display = "none";
     $("gameName").textContent = g.title;
