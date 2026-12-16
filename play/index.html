@@ -506,7 +506,8 @@
     current = g;
     /* games open full screen so the game is as large as possible; the browser may refuse, so fall back to the in-page full view */
     if (!document.fullscreenElement && !win.classList.contains("app-full")) {
-      var fp = win.requestFullscreen ? win.requestFullscreen() : null;
+      var fp = null;
+      try { fp = win.requestFullscreen ? win.requestFullscreen() : null; } catch (e) { fp = null; }
       if (fp && fp.then) fp.then(updateFsBtn, function () { win.classList.add("app-full"); updateFsBtn(); });
       else { win.classList.add("app-full"); updateFsBtn(); }
     }
@@ -737,7 +738,8 @@
   }
   $("fsBtn").onclick = function () {
     if (document.fullscreenElement || win.classList.contains("app-full")) { leaveFull(); return; }
-    var p = win.requestFullscreen ? win.requestFullscreen() : null;
+    var p = null;
+    try { p = win.requestFullscreen ? win.requestFullscreen() : null; } catch (e) { p = null; }
     if (p && p.then) p.then(updateFsBtn, function () { win.classList.add("app-full"); updateFsBtn(); });
     else { win.classList.add("app-full"); updateFsBtn(); }
   };
