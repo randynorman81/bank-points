@@ -90,16 +90,20 @@ const COURSES = [
     classDocs: "ec/class-docs.html",
     googleSite: "https://sites.google.com/socialcircleschools.org/webdev/home",
     units: [
-      { n: 1, title: "What Is an Embedded System?", migrated: true, path: "ec/unit-1/index.html", badge: "Google Classroom" },
-      { n: 2, title: "Arduino Foundations", migrated: true, path: "ec/unit-2/index.html", badge: ["Circuit Editor", "Google Classroom"] },
-      { n: 3, title: "Outputs: Light, Sound, and Motion", migrated: true, path: "ec/unit-3/index.html", badge: ["Circuit Editor", "Google Classroom"] },
-      { n: 4, title: "Sensors", migrated: true, path: "ec/new-unit-4/index.html", badge: "Google Classroom" },
-      { n: 5, title: "Motors", migrated: true, path: "ec/new-unit-5/index.html", badge: "Google Classroom" },
-      { n: 6, title: "How Devices Talk", migrated: true, path: "ec/new-unit-6/index.html", badge: "Google Classroom" },
-      { n: 7, title: "Cloud, Privacy and Security", migrated: true, path: "ec/new-unit-7/index.html", badge: "Google Classroom" },
-      { n: 8, title: "State Machines and Programming Words", migrated: true, path: "ec/new-unit-8/index.html", badge: "Google Classroom" },
-      { n: 9, title: "Fixing Problems", migrated: true, path: "ec/new-unit-9/index.html", badge: "Google Classroom" },
-      { n: 10, title: "Final Project", migrated: true, path: "ec/new-unit-10/index.html", badge: "Google Classroom" }
+      { n: 1, title: "What Embedded Systems Are", migrated: true, path: "ec/v6/unit-1/index.html", badge: "Google Classroom" },
+      { n: 2, title: "Electrical Foundations", migrated: true, path: "ec/v6/unit-2/index.html", badge: "Google Classroom" },
+      { n: 3, title: "Signals and Sensors", migrated: true, path: "ec/v6/unit-3/index.html", badge: "Google Classroom" },
+      { n: 4, title: "Python I", migrated: true, path: "ec/v6/unit-4/index.html", badge: "Google Classroom" },
+      { n: 5, title: "Python II", migrated: true, path: "ec/v6/unit-5/index.html", badge: "Google Classroom" },
+      { n: 6, title: "Networking and Communication", migrated: true, path: "ec/v6/unit-6/index.html", badge: "Google Classroom" },
+      { n: 7, title: "Home and Consumer Electronics", migrated: true, path: "ec/v6/unit-7/index.html", badge: "Google Classroom" },
+      { n: 8, title: "On the Road and at the Intersection", migrated: true, path: "ec/v6/unit-8/index.html", badge: "Google Classroom" },
+      { n: 9, title: "Payments and Security", migrated: true, path: "ec/v6/unit-9/index.html", badge: "Google Classroom" },
+      { n: 10, title: "When Systems Fail", migrated: true, path: "ec/v6/unit-10/index.html", badge: "Google Classroom" },
+      { n: 11, title: "Crime and Justice", migrated: true, path: "ec/v6/unit-11/index.html", badge: "Google Classroom" },
+      { n: 12, title: "Around the World and in the USA", migrated: true, path: "ec/v6/unit-12/index.html", badge: "Google Classroom" },
+      { n: 13, title: "Artificial Intelligence in Embedded Systems", migrated: true, path: "ec/v6/unit-13/index.html", badge: "Google Classroom" },
+      { n: 14, title: "Careers and the Application Project", migrated: true, path: "ec/v6/unit-14/index.html", badge: "Google Classroom" }
     ]
   }
 ];
