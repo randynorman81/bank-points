@@ -81,11 +81,15 @@
 
     var bank = document.getElementById("bank"), ans = document.getElementById("ans"), out = document.getElementById("out");
 
+    // Code lines keep their spaces (indentation matters) and use a monospace font.
+    function looksLikeCode(t) {
+      return /^\s/.test(t) || /:$/.test(t) || /\(.*\)/.test(t) || /==|!=|>=|<=|\s=\s/.test(t) || /^(from|import)\s/.test(t);
+    }
     function piece(t) {
       var d = document.createElement("div");
-      d.className = "piece";
+      d.className = "piece" + (looksLikeCode(t) ? " code" : "");
       d.setAttribute("data-t", t);
-      d.innerHTML = '<span class="num"></span><span>' + esc(t) + "</span>";
+      d.innerHTML = '<span class="num"></span><span class="txt">' + esc(t) + "</span>";
       return d;
     }
     function numbers() {
