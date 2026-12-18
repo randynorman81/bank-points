@@ -3,88 +3,256 @@
 <title>What Does an Operating System Actually Do? | Unit 9 Notes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="icon" href="../../assets/logo.png"><link rel="stylesheet" href="notes.css">
-<style>:root{--acc:#818CF8;--acc-tint:rgba(129,140,248,.14);--acc-ink:#C7D2FE}</style></head>
+<link rel="icon" href="../../assets/logo.png"><link rel="stylesheet" href="notes.css"><link rel="stylesheet" href="../unit-6/notes3.css">
+<style>:root{--acc:#2DD4BF;--acc-tint:rgba(45,212,191,.14);--acc-ink:#99F6E4}
+.part{padding:56px 0 8px}
+.callout{background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.45);border-left:4px solid #2DD4BF;border-radius:8px;padding:12px 16px;margin:14px 0}
+.warn{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.45);border-left:4px solid #F87171;border-radius:8px;padding:12px 16px;margin:14px 0}
+.partbtns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.partbtns button{font:600 13px/1 Manrope,sans-serif;padding:9px 12px;border-radius:8px;border:1px solid #2A3345;background:#131a26;color:#E8ECF3;cursor:pointer}
+.partbtns button.on{background:var(--acc);color:#0B0E14;border-color:transparent}
+.readout{background:#0F1420;border:1px solid #2A3345;border-radius:10px;padding:14px 16px;margin:12px 0;font-size:15px;line-height:1.55;min-height:58px}
+.lab{margin:12px 0}
+.textwrap{margin:12px 0}
+.textwrap textarea{width:100%;min-height:90px;background:#0F1420;color:#E8ECF3;border:1px solid #2A3345;border-radius:10px;padding:12px;font:15px/1.5 Manrope,sans-serif}
+.tblwrap{overflow-x:auto;margin:12px 0}
+</style>
+</head>
 <body>
-<nav class="pillnav"><a href="index.html">&larr; Unit 9</a><a href="os-job-notes.html" class="current">Notes</a></nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="n3arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7DD3FC"/></marker></defs></svg>
+<nav class="pillnav"><a href="index.html">&larr; Unit 9: Operating Systems</a><a href="os-job-notes.html" class="current">9.1 OS Job</a><a href="os-compare-notes.html">9.2 Compare</a><a href="mobile-os-notes.html">9.3 Beyond the Desktop</a><a href="licenses-notes.html">9.4 Licenses</a></nav>
 
 <header class="hero"><div class="wrap">
-  <div class="brief-no">Unit 9 Notes &nbsp;/&nbsp; Lesson 9.1</div>
+  <div class="brief-no">Unit 9 Notes &nbsp;/&nbsp; Lesson 9.1 &nbsp;/&nbsp; Georgia IT-IST-5.3 &middot; IT-IST-6.1</div>
   <h1>What Does an Operating System Actually Do?</h1>
-  <p class="deck">You tap an icon and an app opens in half a second. Behind that half-second, dozens of decisions get made for you. Meet the thing making them.</p>
-  <span class="stdchip">Georgia IT-IST-5.3 &middot; IT-IST-6.1</span>
+  <p class="deck">You tap an icon and an app opens in half a second. Behind that half-second, dozens of decisions get made for you. Meet the manager making them.</p>
+  <span class="stdchip">operating system &middot; kernel &middot; processes &middot; memory &middot; drivers &middot; permissions</span>
 </div></header>
+<div class="wrap"><div id="istassign" class="ist-assign-root" data-lesson="9.1"></div></div>
 
-<div class="wrap"><div class="ist-assign-root" data-lesson="9.1"></div></div>
-
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">Your checklist</div><h2>What the Walkthrough and Assignment Check</h2></div>
+  <div class="n3-need">
+    <div class="head">Lesson 9.1: What Does an Operating System Do?</div>
+    <ul>
+      <li>What an operating system is, and why apps ask the OS instead of touching hardware.</li>
+      <li>The layers: apps, the operating system, and hardware.</li>
+      <li>The six jobs: processes, memory, files, devices, interface, and security.</li>
+      <li>What happens in the half-second after you open an app, and why the OS can refuse a request.</li>
+      <li>Vocabulary: kernel, process, multitasking, virtual memory, driver, GUI, and CLI.</li>
+    </ul>
+    <div class="sub">The walkthrough opens each section one step at a time. Read the headings it names, then answer the questions.</div>
+  </div>
+</div></section>
 
 <section class="part"><div class="wrap">
   <div class="part-head"><div class="part-tag">00</div><h2>The Middle Manager Nobody Sees</h2></div>
-  <p class="story">Imagine a huge company where every employee (your apps) wants something: a desk, a phone line, some cash, a key to a locked room. None of them are allowed to just grab it. Everything goes through one manager who decides who gets what, when. That manager is the operating system.</p>
-  <p class="lede">An <b>operating system (OS)</b> is the software that manages a computer's hardware and gives every other program a safe, fair way to use it. Apps never talk to the hardware directly &mdash; they ask the OS.</p>
-  <svg viewBox="0 0 560 230" style="width:100%;max-width:560px;display:block;margin:6px auto 18px" fill="none">
-    <rect x="20" y="10" width="520" height="56" rx="8" fill="var(--acc-tint)" stroke="var(--acc)" stroke-width="2"/>
-    <text x="280" y="34" text-anchor="middle" fill="#fff" font-family="JetBrains Mono,monospace" font-size="14" font-weight="700">APPS</text>
-    <text x="280" y="54" text-anchor="middle" fill="var(--ink-soft)" font-family="Manrope,sans-serif" font-size="12">Chrome &middot; Spotify &middot; Minecraft &middot; Google Docs</text>
-    <path d="M280 70v20M270 82l10 10 10-10" stroke="var(--acc-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="20" y="96" width="520" height="56" rx="8" fill="var(--acc)" stroke="var(--acc)" stroke-width="2"/>
-    <text x="280" y="120" text-anchor="middle" fill="#0B0E14" font-family="JetBrains Mono,monospace" font-size="14" font-weight="700">OPERATING SYSTEM</text>
-    <text x="280" y="140" text-anchor="middle" fill="#0B0E14" font-family="Manrope,sans-serif" font-size="12" font-weight="600">Windows &middot; macOS &middot; Linux &middot; Android &middot; iOS</text>
-    <path d="M280 156v20M270 168l10 10 10-10" stroke="var(--acc-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="20" y="182" width="520" height="40" rx="8" fill="rgba(255,255,255,.04)" stroke="var(--rule)" stroke-width="2"/>
-    <text x="280" y="207" text-anchor="middle" fill="#fff" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700">HARDWARE &nbsp;(CPU &middot; RAM &middot; storage &middot; screen &middot; keyboard)</text>
-  </svg>
+  <p class="story">Imagine a huge company where every employee wants something: a desk, a phone line, some cash, a key to a locked room. None of them are allowed to grab it. Everything goes through one manager, who decides who gets what, and when.</p>
+  <p>An <b>operating system (OS)</b> is the software that manages a computer's hardware and gives every other program a safe, fair way to use it. Apps never talk to the hardware directly. They ask the OS.</p>
+  <div class="n3-fig">
+    <svg viewBox="0 0 720 260" role="img" aria-label="Three layers: apps on top, the operating system in the middle, and hardware at the bottom. Arrows show apps asking the OS, and the OS talking to hardware">
+      <g class="hot" data-title="Apps" data-cap="Chrome, Spotify, Minecraft, Google Docs. Each one asks the OS for what it needs.">
+        <rect class="box" x="60" y="20" width="600" height="60" rx="10"/><text class="lbl" x="360" y="56" text-anchor="middle">APPS: Chrome · Spotify · Minecraft · Google Docs</text>
+      </g>
+      <g class="hot" data-title="Operating system" data-cap="The manager. It decides who gets the CPU, memory, files, screen, and speakers.">
+        <rect x="60" y="110" width="600" height="60" rx="10" fill="#1E3A4A" stroke="#7DD3FC"/><text class="lbl" x="360" y="146" text-anchor="middle">OPERATING SYSTEM: Windows · macOS · Linux · Android · iOS</text>
+      </g>
+      <g class="hot" data-title="Hardware" data-cap="The physical parts: CPU, RAM, storage, screen, keyboard. None of them talk to apps directly.">
+        <rect x="60" y="200" width="600" height="50" rx="10" fill="#14301F" stroke="#5FE0A6"/><text class="lbl" x="360" y="231" text-anchor="middle">HARDWARE: CPU · RAM · storage · screen · keyboard</text>
+      </g>
+      <line class="ar" x1="360" y1="82" x2="360" y2="106" marker-end="url(#n3arr)"/>
+      <line class="ar" x1="360" y1="172" x2="360" y2="196" marker-end="url(#n3arr)"/>
+      <text class="sm" x="380" y="98">asks</text>
+      <text class="sm" x="380" y="188">controls</text>
+    </svg>
+    <figcaption><b>Figure 1.</b> Apps ask the OS. The OS controls the hardware. Tap each layer.</figcaption>
+  </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="sw" data-why="An operating system is software that manages the hardware for every other program." data-hint="The second paragraph of part 00."><p>What is an operating system, according to the notes?</p><div class="btns"><button data-v="hw">A kind of hardware inside the CPU</button><button data-v="sw">Software that manages the hardware for every other program</button><button data-v="web">A website that runs programs for you</button></div><div class="fb"></div></div>
+  </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="ask" data-why="Apps never talk to the hardware directly. They ask the OS, which decides." data-hint="Same paragraph."><p>How do apps use the hardware?</p><div class="btns"><button data-v="direct">They talk straight to the hardware without asking anyone</button><button data-v="ask">They ask the OS; they never talk to hardware directly</button><button data-v="bios">They use the BIOS only</button></div><div class="fb"></div></div>
+  </div>
+  <div class="lab">
+    <p class="n3-lede">Lab: put the layers in order, from the top.</p>
+    <div class="partbtns" id="layerbtns">
+      <button type="button" data-l="apps">Apps</button>
+      <button type="button" data-l="os">Operating system</button>
+      <button type="button" data-l="hw">Hardware</button>
+    </div>
+    <div class="readout" id="layerout">Tap a layer.</div>
+  </div>
 </div></section>
 
 <section class="part"><div class="wrap">
   <div class="part-head"><div class="part-tag">01</div><h2>The Six Jobs of Every OS</h2></div>
-  <p class="lede">Every operating system, on every device, does these six things. Click through them.</p>
-  <div class="tabs">
-    <button class="active" data-tabgroup="jobs" data-tab="cpu" onclick="tab(this)">1. Processes</button>
-    <button data-tabgroup="jobs" data-tab="mem" onclick="tab(this)">2. Memory</button>
-    <button data-tabgroup="jobs" data-tab="file" onclick="tab(this)">3. Files</button>
-    <button data-tabgroup="jobs" data-tab="dev" onclick="tab(this)">4. Devices</button>
-    <button data-tabgroup="jobs" data-tab="ui" onclick="tab(this)">5. Interface</button>
-    <button data-tabgroup="jobs" data-tab="sec" onclick="tab(this)">6. Security</button>
+  <p class="story">Every operating system, on every device, does these six things. Tap each one.</p>
+  <div class="partbtns" id="jobbtns">
+    <button type="button" data-j="proc" class="on">1. Processes</button>
+    <button type="button" data-j="mem">2. Memory</button>
+    <button type="button" data-j="files">3. Files</button>
+    <button type="button" data-j="dev">4. Devices</button>
+    <button type="button" data-j="ui">5. Interface</button>
+    <button type="button" data-j="sec">6. Security</button>
   </div>
-  <div class="tabpanel active" data-tabgroup="jobs" data-panel="cpu"><div class="gfx"><svg viewBox="0 0 64 64" fill="none"><rect x="18" y="18" width="28" height="28" rx="3" stroke="currentColor" stroke-width="3"/><path d="M26 10v8M38 10v8M26 46v8M38 46v8M10 26h8M10 38h8M46 26h8M46 38h8" stroke="currentColor" stroke-width="3"/></svg></div><div><h3>Process &amp; CPU management</h3><p>A <b>process</b> is a running program. You have dozens open at once, but a CPU core can only run one thing at a time. The OS switches between them thousands of times a second so fast it looks simultaneous &mdash; that's <b>multitasking</b>.</p><p><b>Real example:</b> music playing while you type a paper while a download runs.</p></div></div>
-  <div class="tabpanel" data-tabgroup="jobs" data-panel="mem"><div class="gfx"><svg viewBox="0 0 64 64" fill="none"><rect x="8" y="20" width="48" height="24" rx="3" stroke="currentColor" stroke-width="3"/><path d="M16 44v8M26 44v8M38 44v8M48 44v8" stroke="currentColor" stroke-width="3"/><rect x="14" y="26" width="8" height="12" fill="currentColor" opacity=".5"/><rect x="28" y="26" width="8" height="12" fill="currentColor" opacity=".3"/></svg></div><div><h3>Memory (RAM) management</h3><p>The OS hands each program its own slice of RAM and makes sure no program reads or overwrites another's. When RAM fills up, it moves the least-used data to storage (called <b>virtual memory</b>) &mdash; which is why a computer with too many tabs gets slow.</p></div></div>
-  <div class="tabpanel" data-tabgroup="jobs" data-panel="file"><div class="gfx"><svg viewBox="0 0 64 64" fill="none"><path d="M8 18a4 4 0 0 1 4-4h14l6 6h20a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" stroke="currentColor" stroke-width="3"/></svg></div><div><h3>File management</h3><p>The OS keeps the index of every file and folder, remembers where each one physically lives on the drive, and controls who can open, edit, or delete it. (You met this in Unit 8.)</p></div></div>
-  <div class="tabpanel" data-tabgroup="jobs" data-panel="dev"><div class="gfx"><svg viewBox="0 0 64 64" fill="none"><rect x="10" y="12" width="44" height="28" rx="3" stroke="currentColor" stroke-width="3"/><path d="M24 52h16M32 40v12" stroke="currentColor" stroke-width="3"/></svg></div><div><h3>Device management</h3><p>Every keyboard, mouse, printer, and screen speaks its own language. The OS uses small programs called <b>drivers</b> as translators, so an app can just say &ldquo;print this&rdquo; without knowing which printer brand you own.</p></div></div>
-  <div class="tabpanel" data-tabgroup="jobs" data-panel="ui"><div class="gfx"><svg viewBox="0 0 64 64" fill="none"><rect x="8" y="12" width="48" height="40" rx="4" stroke="currentColor" stroke-width="3"/><path d="M8 24h48" stroke="currentColor" stroke-width="3"/><path d="M18 34l6 5-6 5M30 44h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></div><div><h3>User interface</h3><p>How you talk to the computer. A <b>GUI</b> (graphical user interface) uses windows, icons, and a mouse or touch. A <b>CLI</b> (command-line interface) uses typed commands. Most people live in the GUI; most IT professionals also live in the CLI.</p></div></div>
-  <div class="tabpanel" data-tabgroup="jobs" data-panel="sec"><div class="gfx"><svg viewBox="0 0 64 64" fill="none"><path d="M32 8l20 8v14c0 12-8 22-20 26C20 52 12 42 12 30V16z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M23 32l7 7 12-14" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h3>Security &amp; permissions</h3><p>User accounts, passwords, admin vs. standard users, and permission prompts (&ldquo;this app wants your camera&rdquo;) all come from the OS. It's the gatekeeper deciding what each app and each person is allowed to touch.</p></div></div>
+  <div class="readout" id="jobout"></div>
+  <div class="n3-sort">
+    <div class="si" data-ans="proc" data-why="The processes job switches between running programs thousands of times a second." data-hint="Processes and the CPU."><p>Which job switches between running programs thousands of times a second?</p><div class="btns"><button data-v="mem">Memory</button><button data-v="proc">Processes</button><button data-v="ui">Interface</button></div><div class="fb"></div></div>
+  </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="multi" data-why="Multitasking is rapid switching between processes, so many seem to run at once." data-hint="Process and CPU management."><p>What word does the notes use for switching between processes so fast they look simultaneous?</p><div class="btns"><button data-v="multi">Multitasking</button><button data-v="vm">Virtual memory</button><button data-v="driver">Driver</button></div><div class="fb"></div></div>
+  </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="vm" data-why="Virtual memory moves the least-used data from RAM to storage when RAM fills up." data-hint="Memory management."><p>What name do the notes give to moving the least-used data from RAM to storage?</p><div class="btns"><button data-v="kernel">Kernel</button><button data-v="vm">Virtual memory</button><button data-v="gui">GUI</button></div><div class="fb"></div></div>
+  </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="trans" data-why="A driver is a small program that translates for one device." data-hint="Device management."><p>What is a driver?</p><div class="btns"><button data-v="person">A person who installs updates</button><button data-v="trans">A small program that translates for one device</button><button data-v="type">A type of file</button></div><div class="fb"></div></div>
+  </div>
+  <div class="callout">Six jobs, one manager. Every OS does all six: processes, memory, files, devices, interface, and security. <span>Next: the first half-second of opening an app, in part 02.</span></div>
 </div></section>
 
 <section class="part"><div class="wrap">
   <div class="part-head"><div class="part-tag">02</div><h2>What Happens When You Open an App</h2></div>
-  <p class="lede">Step through the half-second between double-clicking Spotify and hearing music.</p>
-  <div class="stepper">
-    <div class="stepnav"><button data-i="0" onclick="step(this)">1. Click</button><button data-i="1" onclick="step(this)">2. Load</button><button data-i="2" onclick="step(this)">3. Schedule</button><button data-i="3" onclick="step(this)">4. Permission</button><button data-i="4" onclick="step(this)">5. Draw</button></div>
-    <div class="stepbody"></div>
-    <template><b>Your click reaches the OS.</b> The mouse driver reports &ldquo;click at these coordinates.&rdquo; The OS works out which icon that was and which program it belongs to.</template>
-    <template><b>File + memory management.</b> The OS finds Spotify's files in storage, copies them into a free chunk of RAM, and hands that chunk to the new process.</template>
-    <template><b>Process management.</b> The OS adds Spotify to the CPU's schedule, giving it tiny time slices between everything else that's running.</template>
-    <template><b>Security.</b> When Spotify asks for the internet or your speakers, the OS checks its permissions first. Deny it and the request simply fails.</template>
-    <template><b>User interface + devices.</b> The OS draws Spotify's window and sends sound through the audio driver to your speakers. Total time: well under a second.</template>
+  <p class="story">Step through the half-second between double-clicking Spotify and hearing music.</p>
+  <div class="n3-fig">
+    <svg viewBox="0 0 720 150" role="img" aria-label="Five steps: Click, Load, Schedule, Permission, Draw">
+      <g class="hot" data-title="1. Click" data-cap="The mouse driver reports the click. The OS works out which icon it was.">
+        <rect class="box" x="20" y="50" width="120" height="50" rx="10"/><text class="sm" x="80" y="80" text-anchor="middle">1 Click</text>
+      </g>
+      <g class="hot" data-title="2. Load" data-cap="Files are found in storage and copied into a free chunk of RAM (file and memory management).">
+        <rect x="165" y="50" width="120" height="50" rx="10" fill="#1E3A4A" stroke="#7DD3FC"/><text class="sm" x="225" y="80" text-anchor="middle">2 Load</text>
+      </g>
+      <g class="hot" data-title="3. Schedule" data-cap="The process joins the CPU schedule and gets tiny time slices.">
+        <rect x="310" y="50" width="120" height="50" rx="10" fill="#2E2A14" stroke="#F0B94A"/><text class="sm" x="370" y="80" text-anchor="middle">3 Schedule</text>
+      </g>
+      <g class="hot" data-title="4. Permission" data-cap="The OS checks what Spotify may use. If it is denied, the request simply fails.">
+        <rect x="455" y="50" width="120" height="50" rx="10" fill="#3B1F26" stroke="#FB7185"/><text class="sm" x="515" y="80" text-anchor="middle" style="fill:#FDA4AF">4 Permission</text>
+      </g>
+      <g class="hot" data-title="5. Draw" data-cap="The window is drawn and sound goes through the audio driver to the speakers.">
+        <rect x="600" y="50" width="100" height="50" rx="10" fill="#14301F" stroke="#5FE0A6"/><text class="sm" x="650" y="80" text-anchor="middle">5 Draw</text>
+      </g>
+      <line class="ar" x1="142" y1="75" x2="162" y2="75" marker-end="url(#n3arr)"/>
+      <line class="ar" x1="287" y1="75" x2="307" y2="75" marker-end="url(#n3arr)"/>
+      <line class="ar" x1="432" y1="75" x2="452" y2="75" marker-end="url(#n3arr)"/>
+      <line class="ar" x1="577" y1="75" x2="597" y2="75" marker-end="url(#n3arr)"/>
+      <text class="sm" x="20" y="130">Total time: well under a second. Tap each step.</text>
+    </svg>
+    <figcaption><b>Figure 2.</b> Five steps between a double-click and the music starting.</figcaption>
+  </div>
+  <div class="lab">
+    <p class="n3-lede">Lab: step through the open-app sequence.</p>
+    <div class="partbtns" id="stepbtns">
+      <button type="button" data-s="1" class="on">1 Click</button>
+      <button type="button" data-s="2">2 Load</button>
+      <button type="button" data-s="3">3 Schedule</button>
+      <button type="button" data-s="4">4 Permission</button>
+      <button type="button" data-s="5">5 Draw</button>
+    </div>
+    <div class="readout" id="stepout"></div>
+  </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="perm" data-why="Step 4 is Permission: the OS checks what Spotify may use." data-hint="Step 4."><p>Which step is the OS checking what Spotify is allowed to use?</p><div class="btns"><button data-v="click">Click</button><button data-v="load">Load</button><button data-v="perm">Permission</button></div><div class="fb"></div></div>
+  </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="fail" data-why="If the OS denies the permission, the request simply fails." data-hint="Step 4."><p>What happens if the OS denies Spotify permission to use the internet?</p><div class="btns"><button data-v="crash">Spotify crashes the computer</button><button data-v="fail">The request simply fails</button><button data-v="cpu">The CPU gives it permission anyway</button></div><div class="fb"></div></div>
   </div>
 </div></section>
 
 <section class="part"><div class="wrap">
   <div class="part-head"><div class="part-tag">03</div><h2>Vocab You Need</h2></div>
-  <div class="tblwrap"><div class="tblscroll"><table class="cmp">
+  <p class="story">Five words carry most of this unit. Tap a word to see what it means.</p>
+  <div class="tblwrap"><table class="cmp">
     <thead><tr><th>Term</th><th>Plain-English meaning</th></tr></thead>
     <tbody>
       <tr><td><b>Operating system</b></td><td>Software that manages hardware and runs every other program</td></tr>
-      <tr><td><b>Kernel</b></td><td>The core of the OS &mdash; the part that talks directly to hardware</td></tr>
+      <tr><td><b>Kernel</b></td><td>The core of the OS, the part that talks directly to hardware</td></tr>
       <tr><td><b>Process</b></td><td>A program that is currently running</td></tr>
       <tr><td><b>Multitasking</b></td><td>Rapidly switching between processes so many seem to run at once</td></tr>
       <tr><td><b>Driver</b></td><td>A translator that lets the OS control one specific piece of hardware</td></tr>
       <tr><td><b>GUI / CLI</b></td><td>Graphical interface (click) vs. command-line interface (type)</td></tr>
-    </tbody></table></div></div>
-  <div class="callout">The OS is why a program you've never seen can run on hardware its author never touched.<span>Apps ask, the OS decides. That one rule is the whole unit.</span></div>
+    </tbody>
+  </table></div>
+  <div class="n3-sort">
+    <div class="si" data-ans="kern" data-why="The kernel is the core of the OS that talks directly to hardware." data-hint="The vocabulary table."><p>Which term is the core of the OS that talks directly to hardware?</p><div class="btns"><button data-v="kern">Kernel</button><button data-v="proc">Process</button><button data-v="gui">GUI</button></div><div class="fb"></div></div>
+  </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="cli" data-why="CLI is the command-line interface you type into." data-hint="The GUI / CLI row."><p>Which term is a command-line interface you type into?</p><div class="btns"><button data-v="gui">GUI</button><button data-v="cli">CLI</button><button data-v="driver">Driver</button></div><div class="fb"></div></div>
+  </div>
+
+  <h3>Write it in your own words</h3>
+  <p>In two or three sentences, explain what "apps ask, the OS decides" means. Use the middle-manager picture.</p>
+  <div class="textwrap">
+    <textarea id="writeAns" placeholder="Apps ask the operating system for..."></textarea>
+    <div class="partbtns"><button type="button" id="writeBtn">Check my answer</button></div>
+    <div class="readout" id="writeout">Write your answer, then check it.</div>
+  </div>
+  <div class="callout">Apps ask. The OS decides. That one rule is the whole unit. <span>Next: <a href="os-compare-notes.html">Windows vs. macOS vs. Linux (9.2)</a>.</span></div>
 </div></section>
 
-<footer class="final"><div class="wrap"><h2>Six jobs, one manager, zero applause.</h2><p>Next up: the three big desktop operating systems and why they all still exist.</p><a class="back" href="index.html">Unit 9</a><p class="sig">Unit 9 Notes / Lesson 9.1 / end of file</p></div></footer>
-<script src="notes.js"></script><script src="../../assets/ist-assign-data.js"></script>
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">Check yourself</div><h2>Quick Quiz</h2></div>
+  <script type="application/json" class="n3quiz">[
+    {"q":"How do apps get to the hardware?","choices":["They talk straight to it","They ask the operating system","They use the BIOS"],"answer":1,"why":"Apps never talk to hardware directly. They ask the OS."},
+    {"q":"What does virtual memory do?","choices":["Moves the least-used data from RAM to storage","Deletes files when RAM fills up","Speeds up the CPU"],"answer":0,"why":"When RAM fills, the least-used data moves to storage."},
+    {"q":"What is a driver?","choices":["A person who installs updates","A small program that translates for one device","A type of file"],"answer":1,"why":"A driver lets the OS control one specific piece of hardware."},
+    {"q":"If the OS denies a permission, what happens?","choices":["The app crashes the computer","The request simply fails","The CPU overrides it"],"answer":1,"why":"Denied requests fail. The OS is the gatekeeper."}
+  ]</script>
+</div></section>
+
+<footer class="final"><div class="wrap"><h2>Six jobs, one manager, zero applause.</h2><p>Learn the six jobs once, and you can recognize them in any device with a chip.</p><a class="back" href="index.html">Unit 9</a><p class="sig">Unit 9 Notes / Lesson 9.1 / end of file</p></div></footer>
+
+<script src="notes.js"></script>
+<script src="../unit-6/notes3.js"></script>
+<script>
+(function () {
+  function pick(container, sel, fn) {
+    Array.prototype.forEach.call(container.querySelectorAll(sel), function (b) {
+      b.addEventListener("click", function () {
+        Array.prototype.forEach.call(container.querySelectorAll(sel), function (x) { x.classList.remove("on"); });
+        b.classList.add("on"); fn(b);
+      });
+    });
+  }
+  var LAYER = {
+    apps: "<b>Apps (top).</b> Chrome, Spotify, Minecraft, Google Docs. They ask the OS for what they need.",
+    os: "<b>Operating system (middle).</b> The manager. It decides who gets the CPU, memory, files, screen, and speakers.",
+    hw: "<b>Hardware (bottom).</b> The physical parts. None of them talk to apps directly."
+  };
+  pick(document.getElementById("layerbtns"), "button", function (b) { document.getElementById("layerout").innerHTML = LAYER[b.getAttribute("data-l")]; });
+
+  var JOB = {
+    proc: "<b>Processes.</b> A process is a running program. A CPU core runs one thing at a time, so the OS switches thousands of times a second.",
+    mem: "<b>Memory (RAM).</b> The OS gives each program its own slice of RAM. When RAM fills up, it moves the least-used data to storage (virtual memory).",
+    files: "<b>Files.</b> The OS keeps the index of every file and folder, knows where each lives on the drive, and controls who may open, edit, or delete it.",
+    dev: "<b>Devices.</b> Each piece of hardware speaks its own language. Drivers translate, so an app can say 'print this' without knowing the printer's brand.",
+    ui: "<b>Interface.</b> A GUI uses windows, icons, and a mouse or touch. A CLI uses typed commands. Most people live in the GUI; most IT pros use both.",
+    sec: "<b>Security and permissions.</b> User accounts, passwords, admin vs. standard users, and permission prompts like 'this app wants your camera' all come from the OS."
+  };
+  var jb = document.getElementById("jobbtns"), jo = document.getElementById("jobout");
+  pick(jb, "button", function (b) { jo.innerHTML = JOB[b.getAttribute("data-j")]; });
+  jo.innerHTML = JOB.proc;
+
+  var STEP = {
+    "1": "<b>1 Click.</b> The mouse driver reports a click at these coordinates. The OS works out which icon it was and which program it belongs to.",
+    "2": "<b>2 Load.</b> File and memory management. The OS finds Spotify's files in storage and copies them into a free chunk of RAM.",
+    "3": "<b>3 Schedule.</b> Process management. The OS adds Spotify to the CPU's schedule, giving it tiny time slices.",
+    "4": "<b>4 Permission.</b> Security. When Spotify asks for the internet or speakers, the OS checks its permissions. Deny it and the request simply fails.",
+    "5": "<b>5 Draw.</b> User interface and devices. The OS draws the window and sends sound through the audio driver to the speakers."
+  };
+  var sb = document.getElementById("stepbtns"), so = document.getElementById("stepout");
+  pick(sb, "button", function (b) { so.innerHTML = STEP[b.getAttribute("data-s")]; });
+  so.innerHTML = STEP["1"];
+
+  document.getElementById("writeBtn").addEventListener("click", function () {
+    var t = document.getElementById("writeAns").value.toLowerCase();
+    var res = document.getElementById("writeout");
+    if (!t.trim()) { res.innerHTML = "Write something first."; return; }
+    var app = /app|program/.test(t), os = /\bos\b|operating system/.test(t), ask = /ask|request|decid|manag|permission|hardware/.test(t);
+    if (app && os && ask) res.innerHTML = '<span class="ok">Looks complete.</span> You named the apps, the OS, and the ask-and-decide idea.';
+    else res.innerHTML = '<span class="mid">Almost.</span> Name apps and the operating system, and say that apps ask while the OS decides.';
+  });
+})();
+</script>
+<script src="../../assets/ist-assign-data.js"></script>
 <script src="../../assets/ist-assign.js"></script>
 </body></html>
