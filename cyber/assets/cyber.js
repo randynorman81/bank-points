@@ -138,14 +138,18 @@
     if (!who.cred) return;
     var done = {};
     Object.keys(load().done).forEach(function (k) { done[k] = true; });
-    post({ action: "sync", done: done }).then(function (j) {
+    post({ action: "sync", done: done, gen: load().gen || 0 }).then(function (j) {
       if (!j || j.needLogin) return;
       if (!j.ok) { setMsg(j.error || "Could not save yet. Your progress is still kept in this browser.", true); return; }
       var s = load();
+      if (j.reset) s.done = {};   // the teacher cleared this student's progress: start fresh
       Object.keys(j.done || {}).forEach(function (k) { s.done[k] = true; });
+      s.gen = j.gen || 0;
       save(s);
       who.name = j.name || who.name;
-      setMsg("Saved for your teacher at " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ".");
+      setMsg(j.reset
+        ? "Your teacher restarted your Cyber Lab progress. You are starting fresh."
+        : "Saved for your teacher at " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ".", !!j.reset);
       window.dispatchEvent(new Event("cyber:progress"));
     }).catch(function () {
       setMsg("You seem to be offline. Progress will save to your teacher when you reconnect.", true);
@@ -268,7 +272,7 @@
     register: register,
     progressOf: progressOf,
     isDone: isDone,
-    resetProgress: function () { save({ done: {} }); },
+    resetProgress: function () { save({ done: {}, gen: load().gen || 0 }); },
     signedIn: signedIn,
     who: function () { return { name: who.name, email: who.email }; },
     post: post,

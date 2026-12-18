@@ -2,10 +2,12 @@ import { getStore } from "@netlify/blobs";
 
 // CYBER LAB progress (cyber/). Students sign in with their school Google account, and each checkpoint they finish is saved here.
 //   POST { action: "whoami", credential }                 -> { ok, name, email, teacher }
-//   POST { action: "sync", credential, done: {"web/sqli-comment": true, ...} }
-//        -> { ok, name, done: {key: savedAt, ...} }      merges what was sent with what is saved; returns the full saved list
+//   POST { action: "sync", credential, done: {"web/sqli-comment": true, ...}, gen }
+//        -> { ok, name, gen, reset, done: {key: savedAt, ...} }
+//        Merges what was sent with what is saved and returns the full saved list. "gen" counts the teacher's clears: a browser
+//        whose gen is older than the saved one was cleared, so it drops its old checkpoints (reset: true) instead of sending them back.
 //   POST { action: "roster", credential }                 -> { ok, rows: [{email, name, done: [keys], updated}] }   teacher only
-//   POST { action: "clear", credential, email }           -> { ok }   teacher only: restart one student's progress
+//   POST { action: "clear", credential, email }           -> { ok, gen }   teacher only: restart one student's progress
 // Only checkpoint keys listed in CHECKS below are accepted, so nothing else can be written. Keep CHECKS in step with
 // CYBER.MODULES in cyber/assets/cyber.js.
 // Keys in the "cyber-progress" store: "p:EMAIL" -> { email, name, done: {key: savedAt}, updated }
@@ -76,10 +78,14 @@ export default async (req) => {
     if (body.action === "sync") {
       const sent = body.done && typeof body.done === "object" ? body.done : {};
       const keys = Object.keys(sent).slice(0, MAX_SEND).filter((k) => sent[k] && VALID.has(k));
+      const clientGen = Number(body.gen) || 0;
+      let reset = false;
       const doc = await update(user, (d) => {
+        d.gen = d.gen || 0;
+        if (clientGen < d.gen) { reset = true; return; }   // cleared by the teacher since this browser last synced
         keys.forEach((k) => { if (!d.done[k]) d.done[k] = now(); });
       });
-      return reply({ ok: true, name: user.name, done: doc.done });
+      return reply({ ok: true, name: user.name, gen: doc.gen || 0, reset: reset, done: doc.done });
     }
 
     if (body.action === "roster") {
@@ -99,8 +105,12 @@ export default async (req) => {
       if (!isTeacher(user)) return reply({ ok: false, error: "Only the teacher can clear progress." }, 403);
       const email = String(body.email || "").toLowerCase().trim();
       if (!email) return reply({ ok: false, error: "No student was given." }, 400);
-      await store().delete("p:" + enc(email));
-      return reply({ ok: true, email: email });
+      const key = "p:" + enc(email);
+      const cur = await store().get(key, { type: "json" });
+      if (!cur) return reply({ ok: true, email: email, gen: 0, nothing: true });
+      const gen = (cur.gen || 0) + 1;
+      await store().setJSON(key, { email: cur.email || email, name: cur.name || "", done: {}, gen: gen, updated: now() });
+      return reply({ ok: true, email: email, gen: gen });
     }
 
     return reply({ ok: false, error: "Unknown action." }, 400);
