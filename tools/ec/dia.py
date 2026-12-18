@@ -25,3 +25,49 @@ def line(x1, y1, x2, y2, color=LINE, sw=1.5, dash=False):
 def poly(points, color=ACC, sw=2.5):
     p = " ".join(f"{x},{y}" for x, y in points)
     return f'<polyline points="{p}" fill="none" stroke="{color}" stroke-width="{sw}" stroke-linejoin="round"/>'
+
+
+# ---------------------------------------------------------------- schematic symbols (drawn on a dark panel)
+PW = "#7DD3DC"   # wire colour on the dark panel
+
+def panel(w, h, label, inner):
+    """a dark schematic panel so light wires and labels always have contrast"""
+    return svg(w, h, label, rect(2, 2, w - 4, h - 4, LINE, "#10141C", 10, 1.5) + inner)
+
+def wire(points, color=PW, sw=2.2):
+    p = " ".join(f"{x},{y}" for x, y in points)
+    return f'<polyline points="{p}" fill="none" stroke="{color}" stroke-width="{sw}" stroke-linejoin="round" stroke-linecap="round"/>'
+
+def dot(x, y, color=PW):
+    return f'<circle cx="{x}" cy="{y}" r="3.5" fill="{color}"/>'
+
+def resistor_h(x, y, w=64, color=AMB):
+    """horizontal zigzag resistor from (x, y) to (x + w, y)"""
+    s = w / 8.0
+    pts = [(x, y), (x + s, y), (x + 1.5 * s, y - 9), (x + 2.5 * s, y + 9), (x + 3.5 * s, y - 9), (x + 4.5 * s, y + 9), (x + 5.5 * s, y - 9), (x + 6.5 * s, y + 9), (x + 7 * s, y), (x + w, y)]
+    return wire([(round(a, 1), round(b, 1)) for a, b in pts], color, 2.4)
+
+def resistor_v(x, y, h=64, color=AMB):
+    s = h / 8.0
+    pts = [(x, y), (x, y + s), (x - 9, y + 1.5 * s), (x + 9, y + 2.5 * s), (x - 9, y + 3.5 * s), (x + 9, y + 4.5 * s), (x - 9, y + 5.5 * s), (x + 9, y + 6.5 * s), (x, y + 7 * s), (x, y + h)]
+    return wire([(round(a, 1), round(b, 1)) for a, b in pts], color, 2.4)
+
+def battery_v(x, y, color=OK):
+    """vertical cell: + terminal at the top. Occupies y .. y+30; leads should meet it at (x, y) and (x, y+30)"""
+    o = wire([(x, y), (x, y + 10)], PW) + f'<line x1="{x - 16}" y1="{y + 10}" x2="{x + 16}" y2="{y + 10}" stroke="{color}" stroke-width="3"/>'
+    o += f'<line x1="{x - 9}" y1="{y + 20}" x2="{x + 9}" y2="{y + 20}" stroke="{color}" stroke-width="3"/>' + wire([(x, y + 20), (x, y + 30)], PW)
+    o += text(x - 26, y + 8, "+", 14, color, "end", 700)
+    return o
+
+def led_h(x, y, color=RED):
+    """horizontal LED from (x, y) to (x + 52, y), current flows left to right"""
+    o = wire([(x, y), (x + 14, y)], PW) + f'<polygon points="{x + 14},{y - 12} {x + 14},{y + 12} {x + 38},{y}" fill="none" stroke="{color}" stroke-width="2.4" stroke-linejoin="round"/>'
+    o += f'<line x1="{x + 38}" y1="{y - 12}" x2="{x + 38}" y2="{y + 12}" stroke="{color}" stroke-width="2.4"/>' + wire([(x + 38, y), (x + 52, y)], PW)
+    o += f'<path d="M{x + 22} {y - 16} l8 -8 M{x + 30} {y - 14} l8 -8" stroke="{color}" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    return o
+
+def meter(x, y, letter, color=AMB):
+    return f'<circle cx="{x}" cy="{y}" r="15" fill="#10141C" stroke="{color}" stroke-width="2.2"/>' + text(x, y + 5, letter, 15, color, "middle", 700)
+
+def label(x, y, s, color=INK, size=13, anchor="middle", weight=600):
+    return text(x, y, s, size, color, anchor, weight)
