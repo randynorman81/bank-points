@@ -10,6 +10,25 @@
 <link rel="stylesheet" href="../../assets/style.css">
 <link rel="stylesheet" href="../assets/cyber.css">
 <link rel="stylesheet" href="assets/study.css">
+<style>
+.sim{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px;margin:14px 0}
+.sim label.lb{display:block;font:700 12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 6px}
+.sim input[type=text]{width:100%;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:10px 12px;font:600 14px var(--mono);box-sizing:border-box}
+.sim .out{margin-top:12px;border-radius:10px;padding:12px 14px;background:var(--panel2);font:500 13px/1.6 var(--mono);color:#cfdbe8;white-space:pre-wrap;word-break:break-word}
+.sim .verdict{margin-top:10px;font-size:15px;line-height:1.5}
+.sim .ok{color:var(--green)} .sim .bad{color:#ff8a8a} .sim .mid{color:#ffc857}
+.sim button{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:8px 14px;font:700 13px var(--mono);cursor:pointer;margin:4px 6px 4px 0}
+.sim button:hover{border-color:var(--green2)}
+.sim button:disabled{opacity:.4;cursor:default}
+.sorter{display:grid;gap:10px;margin:14px 0}
+.sorter .si{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px;font-size:15px;line-height:1.5}
+.sorter .si code{word-break:break-all}
+.sorter .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sorter button{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:7px 12px;font:700 13px var(--mono);cursor:pointer}
+.sorter button:hover{border-color:var(--green2)}
+.sorter .fb{margin-top:8px;font-size:14px;color:var(--muted);min-height:1em}
+.sorter .fb.ok{color:var(--green)} .sorter .fb.no{color:#ff8a8a}
+</style>
 </head>
 <body class="cy study">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -23,16 +42,16 @@
   <header class="cy-hero">
     <span class="cy-kicker">Study guide 9 of 10</span>
     <h1>Capture the Flag</h1>
-    <p>Capture the Flag (CTF) competitions are puzzle contests where every challenge hides a secret string called a flag. They teach the skills of security work in a safe, legal setting: reading clues, spotting encodings, and thinking like an attacker so you can defend better. This guide gives you the categories, a method you can repeat, and the encodings behind the Cyber Lab's puzzles.</p>
-    <div class="meta"><span class="pill">About 55 minutes</span><span class="pill">2 live tools</span><span class="pill">2 diagrams</span><span class="pill">Lab: <a href="../lab.html?m=ctf">Capture the Flag</a></span></div>
+    <p>Capture the Flag (CTF) competitions are puzzle contests where every challenge hides a secret string called a flag. They teach the skills of security work in a safe, legal setting: reading clues, spotting encodings, and thinking like an attacker so you can defend better. This guide gives you the categories, a method you can repeat, a layer-peeling tool for nested puzzles, and the encodings behind the Cyber Lab's puzzles. Its practice puzzles use a flag that is already printed in this guide, so nothing here spoils a lab.</p>
+    <div class="meta"><span class="pill">About 75 minutes</span><span class="pill">4 simulators</span><span class="pill">2 diagrams</span><span class="pill">Quiz: 12 questions</span><span class="pill">Lab: <a href="../lab.html?m=ctf">Capture the Flag</a></span></div>
   </header>
 
   <div class="callout note"><span class="ct">By the end of this guide you will be able to</span>
     <ul>
       <li>Describe the main CTF categories and the skills each one uses.</li>
       <li>Follow a repeatable method from a challenge statement to a verified flag.</li>
-      <li>Recognize Base64, hexadecimal, URL encoding, and ROT13 by their look.</li>
-      <li>Identify a hash by its length and explain why cracking it works on weak passwords.</li>
+      <li>Recognize Base64, hexadecimal, URL encoding, and ROT13 by their look, and peel nested layers one at a time.</li>
+      <li>Identify a hash by its length, and explain why cracking it works on weak passwords.</li>
       <li>Write a short write-up that another student could follow.</li>
     </ul>
   </div>
@@ -42,12 +61,13 @@
     <li><a href="#s2"><b>02</b>The categories</a></li>
     <li><a href="#s3"><b>03</b>A method you can repeat</a></li>
     <li><a href="#s4"><b>04</b>Recognizing encodings</a></li>
-    <li><a href="#s5"><b>05</b>Hashes and cracking</a></li>
-    <li><a href="#s6"><b>06</b>Hidden data: files, metadata, and images</a></li>
-    <li><a href="#s7"><b>07</b>Web challenges</a></li>
-    <li><a href="#s8"><b>08</b>Rules of fair play, and write-ups</a></li>
-    <li><a href="#quiz"><b>09</b>Quiz</a></li>
-    <li><a href="#cheat"><b>10</b>Cheat sheet</a></li>
+    <li><a href="#s5"><b>05</b>Peeling nested layers</a></li>
+    <li><a href="#s6"><b>06</b>Hashes and cracking</a></li>
+    <li><a href="#s7"><b>07</b>Hidden data: files, metadata, and images</a></li>
+    <li><a href="#s8"><b>08</b>Web challenges</a></li>
+    <li><a href="#s9"><b>09</b>Rules of fair play, and write-ups</a></li>
+    <li><a href="#quiz"><b>10</b>Quiz</a></li>
+    <li><a href="#cheat"><b>11</b>Cheat sheet</a></li>
   </ul>
 
   <!-- 01 -->
@@ -132,34 +152,68 @@
     <h2><span class="num">04</span>Recognizing encodings</h2>
     <p class="story">A puzzle shows <code>U0NTe3ByYWN0aWNlX21ha2VzX3Byb2dyZXNzfQ==</code>. You do not need to memorize the answer. You need to recognize the shape. Every character is a letter, a digit, a plus, or a slash, and the text ends in an equals sign. That shape says Base64. The skill is recognition; the decoding is easy once you have named it.</p>
     <div class="flipgrid">
-      <button class="fc"><span class="k">Look</span><span class="term">Base64</span><span class="def">Letters A-Z and a-z, digits, + and /, often ending with = padding. Length is a multiple of 4. Decodes to bytes, which may be text.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Look</span><span class="term">Hexadecimal</span><span class="def">Only 0-9 and a-f, in pairs (each pair is one byte). A string like 53 43 53 7b is the bytes of text, here S, C, S, and {. Even length is a good sign.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Look</span><span class="term">URL encoding</span><span class="def">Percent signs followed by two hex digits: %20 is a space, %7B is {. Common in web addresses. Decode it with a URL decoder.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Look</span><span class="term">ROT13</span><span class="def">A Caesar shift of 13. It is its own reverse: applying it twice returns the original. Letters and their case stay in place; other characters are unchanged.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Look</span><span class="term">Caesar and shifts</span><span class="def">Every letter moved by a fixed amount. Try all 25 shifts; the readable one is the answer. Frequency analysis helps when the text is long.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Look</span><span class="term">Base64</span><span class="def">Letters A-Z and a-z, digits, + and /, often ending with = padding. Length is a multiple of 4. Decodes to bytes, which may be text.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Look</span><span class="term">Hexadecimal</span><span class="def">Only 0-9 and a-f, in pairs (each pair is one byte). A string like 53 43 53 7b is the bytes of text, here S, C, S, and {. Even length is a good sign.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Look</span><span class="term">URL encoding</span><span class="def">Percent signs followed by two hex digits: %20 is a space, %7B is {. Common in web addresses. Decode it with a URL decoder.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Look</span><span class="term">ROT13</span><span class="def">A Caesar shift of 13. It is its own reverse: applying it twice returns the original. Letters and their case stay in place; other characters are unchanged.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Look</span><span class="term">Caesar and shifts</span><span class="def">Every letter moved by a fixed amount. Try all 25 shifts; the readable one is the answer. Frequency analysis helps when the text is long.</span><span class="hint">click to flip</span></button>
+    </div>
+    <h3>Try it: name that encoding</h3>
+    <div class="sorter" id="namesort">
+      <div class="si" data-ans="b64"><p>Look at this and name the encoding: <code>SGVsbG8gQ1RG</code></p><div class="btns"><button data-v="b64">Base64</button><button data-v="hex">Hexadecimal</button><button data-v="url">URL encoding</button><button data-v="rot">ROT13</button></div><div class="fb"></div></div>
+      <div class="si" data-ans="hex"><p>Look at this and name the encoding: <code>53 43 53 7b 68 69 7d</code></p><div class="btns"><button data-v="b64">Base64</button><button data-v="hex">Hexadecimal</button><button data-v="url">URL encoding</button><button data-v="rot">ROT13</button></div><div class="fb"></div></div>
+      <div class="si" data-ans="url"><p>Look at this and name the encoding: <code>hello%20there%21</code></p><div class="btns"><button data-v="b64">Base64</button><button data-v="hex">Hexadecimal</button><button data-v="url">URL encoding</button><button data-v="rot">ROT13</button></div><div class="fb"></div></div>
+      <div class="si" data-ans="rot"><p>Look at this and name the encoding: <code>Uryyb, Jbeyq!</code></p><div class="btns"><button data-v="b64">Base64</button><button data-v="hex">Hexadecimal</button><button data-v="url">URL encoding</button><button data-v="rot">ROT13</button></div><div class="fb"></div></div>
     </div>
     <p>Practice with the encoder. Try the same text in several formats, and notice how each one looks.</p>
     <div class="tool" data-tool="encode" style="padding:0;border:0;background:none"></div>
-    <h3>Nested encodings</h3>
-    <p>Some puzzles wrap a flag in two or three layers: Base64 of hex of ROT13, for example. Decode one layer, look at the result, identify the next layer, and repeat. Stop when the output reads like a flag. Your record from step 6 of the loop is what keeps you from losing track.</p>
     <div class="callout warn"><span class="ct">Encoding is not a secret</span><p>A flag wrapped in Base64 is easy for anyone to unwrap. Real protection needs a key. This is exactly what the Cryptography guide teaches, and it is why &ldquo;it's encoded&rdquo; is never an answer to &ldquo;is it safe?&rdquo;</p></div>
   </section>
 
   <!-- 05 -->
   <section id="s5">
-    <h2><span class="num">05</span>Hashes and cracking</h2>
+    <h2><span class="num">05</span>Peeling nested layers</h2>
+    <p class="story">Some puzzles wrap a flag in two or three layers: Base64 of hex of ROT13, for example. Decode one layer, look at the result, identify the next layer, and repeat. Stop when the output reads like a flag. Your record from step 6 of the loop is what keeps you from losing track.</p>
+    <p>The puzzle below was built in layers from a practice flag. Peel it. Each button tries one kind of decoding. If the layer is not that encoding, the tool says so and changes nothing. The steps list keeps your record.</p>
+    <div class="sim">
+      <label class="lb">Puzzle</label>
+      <div class="out" id="pzstart"></div>
+      <label class="lb" style="margin-top:14px">Current text</label>
+      <div class="out" id="pzcur"></div>
+      <div style="margin-top:10px">
+        <button data-layer="b64">Base64 decode</button><button data-layer="hex">Hex to text</button><button data-layer="url">URL decode</button><button data-layer="rot">ROT13</button>
+      </div>
+      <div style="margin-top:4px">
+        <button id="pzundo">Undo last step</button><button id="pzreset">Start over</button>
+      </div>
+      <div class="out" id="pzsteps"></div>
+      <div class="verdict" id="pzverdict"></div>
+    </div>
+    <div class="callout tip"><span class="ct">Notice the pattern</span><p>A flag often looks like <code>WORD{words_with_underscores}</code>. When you see that shape, you have reached the end. Stop there, and check the format before you submit.</p></div>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <h2><span class="num">06</span>Hashes and cracking</h2>
     <p class="story">A challenge gives you a fingerprint of a password, and says the password is a single common English word. You cannot reverse a hash, but you can guess a word, hash it, and compare. If the digests match, you have the password. That is cracking, and it works quickly when the password is weak, which is the whole point of the Passwords guide.</p>
     <div class="reveal"><button class="cy-btn" data-reveal>Predict: a 64-character hex string is given. Which hash algorithm is it most likely, and why does that matter?</button>
       <div class="rv">64 hex characters is 256 bits, the length of SHA-256. Because SHA-256 is fast, a dictionary attack can test very many guesses quickly. If the value were a password hashed with Argon2 or bcrypt, the same guessing would be far slower by design.</div>
+    </div>
+    <h3>Try it: what hash is this?</h3>
+    <p>Paste a hash. The identifier uses its length and characters to suggest the algorithm. Length is a clue, not proof: confirm with the challenge text.</p>
+    <div class="sim">
+      <label class="lb" for="hashid">Hash value</label>
+      <input type="text" id="hashid" spellcheck="false" value="5d41402abc4b2a76b9719d911017c592">
+      <div class="verdict" id="hashidout"></div>
     </div>
     <div class="tool" data-tool="hash" style="padding:0;border:0;background:none"></div>
     <div class="callout tip"><span class="ct">Identify, then attack</span><p>Lengths: MD5 gives 32 hex characters, SHA-1 gives 40, SHA-256 gives 64. Knowing the algorithm tells you which tools will work and how fast they will be. In a CTF, hashes are almost always weak on purpose, so a dictionary of likely words is usually enough.</p></div>
     <div class="callout warn"><span class="ct">Crack only what you are given</span><p>Cracking hashes from real systems you do not own is a crime, even when the password is weak. In a CTF or a class lab, the hash belongs to the challenge. Stay inside the challenge.</p></div>
   </section>
 
-  <!-- 06 -->
-  <section id="s6">
-    <h2><span class="num">06</span>Hidden data: files, metadata, and images</h2>
+  <!-- 07 -->
+  <section id="s7">
+    <h2><span class="num">07</span>Hidden data: files, metadata, and images</h2>
     <p class="story">A photograph of the school garden arrives in a challenge. It looks ordinary. Its file size is a little too large, and when you open it in a text viewer, a readable line appears near the end. The flag was appended after the picture data. Files are containers, and containers often hold more than they show.</p>
     <ul>
       <li><strong>Strings.</strong> Print readable runs of text from any file. A flag appended to a picture usually shows up here.</li>
@@ -169,24 +223,27 @@
       <li><strong>Steganography.</strong> Hiding data inside another file, such as the lowest bits of pixels in an image. Steganography tools can detect and extract it, and the first clue is usually an unusual file size or a strange file type.</li>
     </ul>
     <div class="callout note"><span class="ct">Hidden in the bits</span><p>Each pixel stores numbers. Changing the lowest bit of a number barely changes the color, so a message can hide there without being visible. That is steganography. The technique is not secret magic; it is one more place to look.</p></div>
-  </section>
-
-  <!-- 07 -->
-  <section id="s7">
-    <h2><span class="num">07</span>Web challenges</h2>
-    <p class="story">A web challenge gives you a login page and a hint: &ldquo;the admin's secret is on the next page.&rdquo; You open the page source, which is always available to a browser user. A comment says <i>TODO: remove the debug link</i>. The link is there, and it leads to the flag. Web challenges often start with the things every browser already shows you.</p>
-    <div class="flipgrid">
-      <button class="fc"><span class="k">Start</span><span class="term">View the source</span><span class="def">Every page is sent to your browser, comments included. Look for hidden fields, commented-out links, and script files. Nothing in the page is secret from the user.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Watch</span><span class="term">Cookies and parameters</span><span class="def">Note the cookies a site sets and the numbers in its addresses (?id=17). Changing a parameter and seeing what changes is how access-control flaws are found.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Test</span><span class="term">Input behavior</span><span class="def">A quote mark that causes a database error hints at SQL injection. Text that appears back on the page unencoded hints at XSS. Both are covered in the Web Attacks guide.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Check</span><span class="term">Robots and hidden paths</span><span class="def">A file called robots.txt lists paths the site owner wants search engines to skip. Those paths are not protected; checking them is a standard first step in a web challenge.</span><span class="hint">click</span></button>
+    <div class="reveal"><button class="cy-btn" data-reveal>A file named notes.txt is 4 MB, far bigger than its one line of text. What do you check first?</button>
+      <div class="rv">Check what the file really is with the file tool, then run strings on it to see the readable text. An unexpectedly large size is a strong hint that something else was appended or stored inside. Work from the simplest check to the most complex one.</div>
     </div>
-    <div class="callout warn"><span class="ct">Only inside the challenge</span><p>Web challenges are on purpose-built targets. Testing a real website you do not own is unauthorized, even when the same technique is taught in a challenge. Know the boundary before you start.</p></div>
   </section>
 
   <!-- 08 -->
   <section id="s8">
-    <h2><span class="num">08</span>Rules of fair play, and write-ups</h2>
+    <h2><span class="num">08</span>Web challenges</h2>
+    <p class="story">A web challenge gives you a login page and a hint: &ldquo;the admin's secret is on the next page.&rdquo; You open the page source, which is always available to a browser user. A comment says <i>TODO: remove the debug link</i>. The link is there, and it leads to the flag. Web challenges often start with the things every browser already shows you.</p>
+    <div class="flipgrid">
+      <button class="fc"><span class="k">Start</span><span class="term">View the source</span><span class="def">Every page is sent to your browser, comments included. Look for hidden fields, commented-out links, and script files. Nothing in the page is secret from the user.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Watch</span><span class="term">Cookies and parameters</span><span class="def">Note the cookies a site sets and the numbers in its addresses (?id=17). Changing a parameter and seeing what changes is how access-control flaws are found.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Test</span><span class="term">Input behavior</span><span class="def">A quote mark that causes a database error hints at SQL injection. Text that appears back on the page unencoded hints at XSS. Both are covered in the Web Attacks guide.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Check</span><span class="term">Robots and hidden paths</span><span class="def">A file called robots.txt lists paths the site owner wants search engines to skip. Those paths are not protected; checking them is a standard first step in a web challenge.</span><span class="hint">click to flip</span></button>
+    </div>
+    <div class="callout warn"><span class="ct">Only inside the challenge</span><p>Web challenges are on purpose-built targets. Testing a real website you do not own is unauthorized, even when the same technique is taught in a challenge. Know the boundary before you start.</p></div>
+  </section>
+
+  <!-- 09 -->
+  <section id="s9">
+    <h2><span class="num">09</span>Rules of fair play, and write-ups</h2>
     <p class="story">After a competition, the best teams write up how they solved each challenge. The write-up teaches the next group, and it is the one part of a CTF that outlives the scoreboard. A good write-up lists the steps in order, shows the exact output of each step, and explains why each step made sense.</p>
     <ul>
       <li><strong>Attack only the targets you were given.</strong> Anything outside the challenge boundary is off limits.</li>
@@ -206,8 +263,8 @@
 
   <!-- quiz -->
   <section id="quiz">
-    <h2><span class="num">09</span>Check your understanding</h2>
-    <p>Ten questions. Pick one answer, then check.</p>
+    <h2><span class="num">10</span>Check your understanding</h2>
+    <p>Twelve questions. Pick one answer, then check.</p>
     <script type="application/json" data-quiz="Capture the Flag quiz">[
       {"q":"What is a flag in a CTF?","choices":["A country's symbol","A secret string, often in a fixed format, that proves you solved a challenge","A type of firewall","A file that deletes itself"],"answer":1,"why":"A flag is the secret you submit. Its format helps you recognize the correct answer."},
       {"q":"Which category most often involves finding and decoding a hidden message in encrypted or encoded text?","choices":["Web","Cryptography","OSINT","Binary exploitation"],"answer":1,"why":"Cryptography challenges hide the flag behind an encoding or cipher that you have to recognize and reverse."},
@@ -218,13 +275,15 @@
       {"q":"Why is a fast hash used for a weak password a problem?","choices":["It makes the password longer","It lets a dictionary attack test many guesses quickly","It removes the salt","It encrypts the password"],"answer":1,"why":"Speed helps the guessing attacker, and a short common word is found in the dictionary quickly."},
       {"q":"Which tool reveals readable text inside a binary or image file?","choices":["strings","chmod","ping","sudo"],"answer":0,"why":"strings prints readable runs of characters from any file, which can expose an appended flag."},
       {"q":"A web page's source contains a comment mentioning a debug link. What is the best next step?","choices":["Ignore it, since comments are invisible","Check the link, since page source is visible to every browser user","Delete the page","Report it as a virus"],"answer":1,"why":"Everything sent to the browser can be read. Commented-out links are a standard web challenge clue."},
-      {"q":"Which statement about CTF rules is correct?","choices":["Attacking any website is fine if you find a flag","Attack only the targets the challenge provides; real systems you do not own are off limits","Sharing flags during a running competition is encouraged","Write-ups should hide the steps"],"answer":1,"why":"CTF skills are legal only inside the challenge boundary. Write-ups explain steps so others can learn."}
+      {"q":"Which statement about CTF rules is correct?","choices":["Attacking any website is fine if you find a flag","Attack only the targets the challenge provides; real systems you do not own are off limits","Sharing flags during a running competition is encouraged","Write-ups should hide the steps"],"answer":1,"why":"CTF skills are legal only inside the challenge boundary. Write-ups explain steps so others can learn."},
+      {"q":"A puzzle decodes from Base64 to hex text, and the hex decodes to something that is still unreadable. What should you do next?","choices":["Give up immediately","Name the next layer (for example ROT13 or URL encoding) and try it, recording each step","Submit the unreadable text as the flag","Delete your notes"],"answer":1,"why":"Nested puzzles need one layer at a time. Identify the next encoding and record each step."},
+      {"q":"A hash is 32 hex characters long. What is the most likely algorithm?","choices":["SHA-256","SHA-1","MD5","bcrypt"],"answer":2,"why":"A 32-hex-character digest is the length of MD5. SHA-1 has 40, SHA-256 has 64, and bcrypt has its own format."}
     ]</script>
   </section>
 
   <!-- cheat -->
   <section id="cheat">
-    <h2><span class="num">10</span>Cheat sheet</h2>
+    <h2><span class="num">11</span>Cheat sheet</h2>
     <div class="cheat">
       <div class="card"><h4>Categories</h4><ul><li>Web, crypto, forensics, reverse engineering, pwn, OSINT/misc.</li><li>Jeopardy: solve, submit, score.</li></ul></div>
       <div class="card"><h4>Method</h4><ul><li>Read, look, identify, apply, verify, record.</li><li>Simple things first: source, hidden files, strings.</li></ul></div>
@@ -243,5 +302,100 @@
 <script src="../../assets/nav.js"></script>
 <script>if (window.renderHeader) renderHeader();</script>
 <script src="assets/study.js"></script>
+<script>
+(function () {
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // ---- decoders (each returns the decoded text, or null when the layer is not this encoding)
+  function rot13(s) {
+    return s.replace(/[a-zA-Z]/g, function (c) {
+      var base = c <= 'Z' ? 65 : 97;
+      return String.fromCharCode((c.charCodeAt(0) - base + 13) % 26 + base);
+    });
+  }
+  function b64Decode(s) {
+    var t = s.replace(/\s+/g, '');
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(t) || t.length % 4 !== 0) return null;
+    try { return atob(t); } catch (e) { return null; }
+  }
+  function hexDecode(s) {
+    var t = s.replace(/\s+/g, '');
+    if (!/^([0-9a-fA-F]{2})+$/.test(t)) return null;
+    var out = '';
+    for (var i = 0; i < t.length; i += 2) out += String.fromCharCode(parseInt(t.substr(i, 2), 16));
+    return out;
+  }
+  function urlDecode(s) {
+    if (!/%[0-9a-fA-F]{2}/.test(s)) return null;
+    try { return decodeURIComponent(s); } catch (e) { return null; }
+  }
+  function toHex(s) {
+    var out = [];
+    for (var i = 0; i < s.length; i++) out.push(('0' + s.charCodeAt(i).toString(16)).slice(-2));
+    return out.join('');
+  }
+  function btoaSafe(s) { return btoa(s); }
+
+  // ---- layer peeler: built in layers from a practice flag
+  var PRACTICE = 'SCS{practice_makes_progress}';
+  var puzzle = btoaSafe(toHex(rot13(PRACTICE)));
+  var history = [];
+  var current = puzzle;
+  var names = { b64: 'Base64 decode', hex: 'Hex to text', url: 'URL decode', rot: 'ROT13' };
+  var fns = { b64: b64Decode, hex: hexDecode, url: urlDecode, rot: function (s) { return rot13(s); } };
+  var pzstart = document.getElementById('pzstart'), pzcur = document.getElementById('pzcur'), pzsteps = document.getElementById('pzsteps'), pzverdict = document.getElementById('pzverdict');
+  function drawPz() {
+    pzstart.textContent = puzzle;
+    pzcur.textContent = current;
+    pzsteps.textContent = history.length ? 'Steps so far:\n' + history.map(function (h, i) { return (i + 1) + '. ' + names[h]; }).join('\n') : 'No steps yet. Try the layer that matches the shape of the text.';
+    if (current === PRACTICE) pzverdict.innerHTML = '<span class="ok">Flag found:</span> ' + esc(current) + '. Its format matches the pattern, so it is the answer.';
+    else if (/^[A-Za-z0-9_]+\{[^}]*\}$/.test(current)) pzverdict.innerHTML = '<span class="ok">That looks like a flag format.</span>';
+    else pzverdict.textContent = '';
+  }
+  document.querySelectorAll('[data-layer]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-layer');
+      var out = fns[k](current);
+      if (out === null || out === current) { pzverdict.innerHTML = '<span class="bad">' + esc(names[k]) + ' did not change this text.</span> This is probably not the right layer. Look at the shape again.'; return; }
+      history.push(k); current = out; drawPz();
+    });
+  });
+  document.getElementById('pzundo').addEventListener('click', function () {
+    if (!history.length) return;
+    history.pop();
+    current = puzzle;
+    var replay = history.slice();
+    history = [];
+    replay.forEach(function (k) { current = fns[k](current); history.push(k); });
+    drawPz();
+  });
+  document.getElementById('pzreset').addEventListener('click', function () { history = []; current = puzzle; drawPz(); });
+  drawPz();
+
+  // ---- name that encoding sorter
+  document.querySelectorAll('#namesort .si').forEach(function (row) {
+    var ans = row.getAttribute('data-ans'), fb = row.querySelector('.fb');
+    var label = { b64: 'Base64', hex: 'Hexadecimal', url: 'URL encoding', rot: 'ROT13' };
+    row.querySelectorAll('button[data-v]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (b.getAttribute('data-v') === ans) { fb.className = 'fb ok'; fb.textContent = 'Right: ' + label[ans] + '.'; }
+        else { fb.className = 'fb no'; fb.textContent = 'Not quite. This one is ' + label[ans] + '. Look for the shape: ' + (ans === 'b64' ? 'letters and digits, with = at the end' : ans === 'hex' ? 'pairs of 0-9 and a-f' : ans === 'url' ? 'percent signs followed by two hex digits' : 'readable words with letters shifted by 13') + '.'; }
+      });
+    });
+  });
+
+  // ---- hash identifier
+  var hashid = document.getElementById('hashid'), hashidout = document.getElementById('hashidout');
+  function runHashId() {
+    var h = hashid.value.trim();
+    if (!/^[0-9a-fA-F]+$/.test(h)) { hashidout.innerHTML = '<span class="bad">Not a plain hex string.</span> Hashes in this unit are hex digits only; the value may be encoded or in another format.'; return; }
+    var n = h.length;
+    var guess = n === 32 ? 'MD5 (32 hex characters)' : n === 40 ? 'SHA-1 (40 hex characters)' : n === 64 ? 'SHA-256 (64 hex characters)' : n === 128 ? 'SHA-512 (128 hex characters)' : 'an unusual length, so check the challenge text';
+    hashidout.innerHTML = '<span class="mid">Length ' + n + ': likely ' + esc(guess) + '.</span> Fast hashes like these are weak for passwords. Confirm the algorithm from the challenge before you try to crack it.';
+  }
+  hashid.addEventListener('input', runHashId);
+  runHashId();
+})();
+</script>
 </body>
 </html>
