@@ -85,7 +85,7 @@
       { h: "Converting to volts", b: [
         ["code", "py", "volts = raw * 3.3 / 65535"],
         ["predict", { q: "The dial is turned fully up, so raw is 65535. What is volts?", code: "volts = raw * 3.3 / 65535", lang: "py", opts: ["0.0", "1.65", "3.3"], ans: 2, why: "65535 times 3.3 divided by 65535 is exactly 3.3 V." }],
-        ["slider", { label: "Dial position (raw value)", min: 0, max: 65535, step: 1, val: 32768, unit: "", f: "'Voltage: ' + (x * 3.3 / 65535).toFixed(2) + ' V'" }],
+        ["slider", { label: "Dial position (raw value)", min: 0, max: 65535, step: 1, val: 32768, unit: "", f: "function (x) { return 'Voltage: ' + (x * 3.3 / 65535).toFixed(2) + ' V'; }" }],
         ["warn", "Common mistake: forgetting to divide by 65535. The raw number can be thousands, which is not a voltage."]
       ]},
       { h: "Reading in a loop", b: [
