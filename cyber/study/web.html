@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study guide: Web Attacks | Cyber Lab</title>
+<link rel="icon" href="../../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../assets/cyber.css">
+<link rel="stylesheet" href="assets/study.css">
+</head>
+<body class="cy study">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9fb3c8"/></marker>
+  <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5ee6a8"/></marker>
+  <marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/></marker>
+</defs></svg>
+<div id="site-header-root"></div>
+<div class="cy-container">
+  <a class="cy-back" href="index.html">← All study guides</a>
+  <header class="cy-hero">
+    <span class="cy-kicker">Study guide 4 of 10</span>
+    <h1>Web Attacks</h1>
+    <p>Almost every website is a conversation between a browser and a server, and the attacks in this guide all come from one mistake: trusting something the other side should not be trusted with. You will learn how the conversation works, then how SQL injection, cross-site scripting, and related attacks exploit it, and how developers stop them.</p>
+    <div class="meta"><span class="pill">About 60 minutes</span><span class="pill">2 live tools</span><span class="pill">4 diagrams</span><span class="pill">Lab: <a href="../lab.html?m=web">Web Attacks</a></span></div>
+  </header>
+
+  <div class="callout note"><span class="ct">By the end of this guide you will be able to</span>
+    <ul>
+      <li>Describe an HTTP request and response, cookies, and sessions.</li>
+      <li>Explain why SQL injection happens and how parameterized queries stop it.</li>
+      <li>Distinguish reflected, stored, and DOM-based cross-site scripting, and name the fix.</li>
+      <li>Explain cross-site request forgery and an insecure direct object reference.</li>
+      <li>Name the defenses a developer must build in, and why client-side checks are never enough.</li>
+    </ul>
+  </div>
+
+  <ul class="toc">
+    <li><a href="#s1"><b>01</b>A login form with a hidden flaw</a></li>
+    <li><a href="#s2"><b>02</b>How the web talks: requests, responses, cookies</a></li>
+    <li><a href="#s3"><b>03</b>The rule that every input is hostile</a></li>
+    <li><a href="#s4"><b>04</b>SQL injection</a></li>
+    <li><a href="#s5"><b>05</b>Cross-site scripting (XSS)</a></li>
+    <li><a href="#s6"><b>06</b>Cross-site request forgery (CSRF)</a></li>
+    <li><a href="#s7"><b>07</b>Broken access control</a></li>
+    <li><a href="#s8"><b>08</b>Defenses a developer builds in</a></li>
+    <li><a href="#quiz"><b>09</b>Quiz</a></li>
+    <li><a href="#cheat"><b>10</b>Cheat sheet</a></li>
+  </ul>
+
+  <!-- 01 -->
+  <section id="s1">
+    <h2><span class="num">01</span>A login form with a hidden flaw</h2>
+    <p class="story">A developer builds a grade portal. The login form sends the username and password to a server, which asks the database whether they match. It works in testing with every normal name. Then a student types a single apostrophe into the username box, and the page crashes with a database error on the screen. That error is the first clue. The form was building a database question by pasting what the user typed directly into the question's text. Once a text box can change the shape of a question, the question can be made to say something the developer never meant.</p>
+    <p>Web attacks are mostly this story repeated in different places. A value the site expects to be just data gets treated as instructions, or a page the user never wrote runs in someone else's browser, or a site trusts a request simply because it came from a logged-in browser.</p>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <h2><span class="num">02</span>How the web talks: requests, responses, cookies</h2>
+    <p class="story">Picture a restaurant. You (the browser) hand a written order to a waiter (HTTP). The kitchen (the server) prepares the answer and sends it back. Every order is separate. The kitchen does not remember you from the last order unless the waiter gives it a ticket that says &ldquo;this is table 7.&rdquo; On the web, that ticket is a cookie.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 260" role="img" aria-label="A browser sends a request with a cookie to a server, which sends a response back">
+        <g class="hot" data-title="Browser" data-cap="The browser builds the request from what you typed and the URL. It also attaches every cookie that belongs to that site, automatically, even when the request was started by a different page.">
+          <rect x="10" y="60" width="170" height="130" rx="14" class="shape2"/><text x="95" y="108" text-anchor="middle" class="t" style="font-weight:700">Browser</text><text x="95" y="130" text-anchor="middle" class="sm">you, and your cookies</text>
+        </g>
+        <line x1="184" y1="100" x2="526" y2="100" class="arrowg"/>
+        <text x="355" y="90" text-anchor="middle" class="sm">POST /login  username=alice  password=…</text>
+        <text x="355" y="120" text-anchor="middle" class="sm">Cookie: session=7f3a…</text>
+        <line x1="526" y1="150" x2="184" y2="150" class="arrow"/>
+        <text x="355" y="174" text-anchor="middle" class="sm">HTTP 200 OK   Set-Cookie: session=7f3a…; HttpOnly</text>
+        <g class="hot" data-title="Server" data-cap="The server reads the request, asks the database, checks the result, and sends back a response. Every decision about access must be made here, on the server, because the browser can be changed by anyone.">
+          <rect x="530" y="60" width="180" height="130" rx="14" class="shape"/><text x="620" y="108" text-anchor="middle" class="t" style="font-weight:700">Server</text><text x="620" y="130" text-anchor="middle" class="sm">checks everything</text>
+        </g>
+        <text x="360" y="230" text-anchor="middle" class="sm">The site knows you are the same person on the next request only because the cookie comes back with it.</text>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">One request and response. The green arrow is the request; the grey arrow is the response. Click the boxes.</p>
+    </div>
+    <div class="tabbar" data-tabs>
+      <button data-tab="get">GET and POST</button><button data-tab="codes">Status codes</button><button data-tab="cookie">Cookies and sessions</button><button data-tab="origin">Same-origin</button>
+      <div class="tabpanel" data-panel="get"><p><strong>GET</strong> asks for something and puts its details in the URL (for example <code>/grades?student=17</code>). <strong>POST</strong> sends details in the body of the request, which is where login forms usually send passwords. Neither one is encrypted unless the connection uses HTTPS, which is why HTTPS is required.</p></div>
+      <div class="tabpanel" data-panel="codes"><p>Status codes summarize the answer. <strong>200</strong> OK. <strong>301/302</strong> moved (redirect). <strong>400</strong> the request was bad. <strong>401</strong> not logged in. <strong>403</strong> logged in but not allowed. <strong>404</strong> not found. <strong>500</strong> the server broke. A flood of 401 and 403 responses in logs is a useful signal.</p></div>
+      <div class="tabpanel" data-panel="cookie"><p>A <strong>cookie</strong> is a small piece of text the server asks the browser to store and return. A <strong>session</strong> is the server's record of who a cookie belongs to. Safe cookies use <code>HttpOnly</code> (JavaScript on the page cannot read them), <code>Secure</code> (sent only over HTTPS), and <code>SameSite</code> (controls whether other sites' requests carry them). Steal the session cookie and you are logged in as that person.</p></div>
+      <div class="tabpanel" data-panel="origin"><p>The browser's <strong>same-origin policy</strong> keeps one site's pages from reading another site's data. An &ldquo;origin&rdquo; is the scheme, host, and port together, so <code>https://school.org</code> and <code>https://school.org:8080</code> are different origins. Attacks in this guide either break this boundary or abuse the trust the browser gives to cookies.</p></div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <h2><span class="num">03</span>The rule that every input is hostile</h2>
+    <p class="story">A courier who delivers packages does not open them to check what is inside, and does not follow the handwritten instructions taped to the box. The courier is safe because the role is clear: a package is data to be moved, not a command to be obeyed. Web applications need the same discipline. Every value from a browser (a name, a search, a file, a header, a cookie) is a package from an unknown sender.</p>
+    <div class="callout tip"><span class="ct">The principle</span><p>Treat all input as data. Keep data and instructions in separate channels: parameters for databases, encoding for web pages, allow-lists for values. When data and code mix, attackers get to write the code.</p></div>
+    <div class="callout myth"><span class="ct">Myth: JavaScript validation keeps you safe</span><p>A check in the browser is for convenience. An attacker can skip the page entirely and send any request they like. Every rule must be enforced on the server.</p></div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <h2><span class="num">04</span>SQL injection</h2>
+    <p class="story">Back to the grade portal. The developer wrote the database question by gluing text together. Here is the mental picture: the developer wrote a sentence with blanks, and the user fills in the blanks. If a user fills a blank with a quote mark, they can close the sentence early and start a new one that the developer never wrote. That is an injection.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 280" role="img" aria-label="User input is pasted into a SQL query, which the database runs; an attacker's quote changes the query">
+        <g class="hot" data-title="The user's input" data-cap="The user types text into a form. Here the input contains a single quote, which in SQL means &lsquo;end of this text.&rsquo; That one character is what turns data into a command.">
+          <rect x="10" y="40" width="200" height="90" rx="14" class="warnshape"/><text x="110" y="78" text-anchor="middle" class="t" style="font-weight:700">User input</text><text x="110" y="104" text-anchor="middle" class="sm">admin'--</text>
+        </g>
+        <line x1="216" y1="85" x2="252" y2="85" class="arrowr"/>
+        <g class="hot" data-title="String concatenation" data-cap="The code pastes the input straight into the query text. Nothing separates the developer's words from the user's words, so the user's quote can end the text early.">
+          <rect x="254" y="40" width="200" height="90" rx="14" class="shape"/><text x="354" y="78" text-anchor="middle" class="t" style="font-weight:700">Build the query</text><text x="354" y="104" text-anchor="middle" class="sm">paste text together</text>
+        </g>
+        <line x1="460" y1="85" x2="496" y2="85" class="arrowr"/>
+        <g class="hot" data-title="The database" data-cap="The database runs the query it was given. It has no way to know that part of the question came from a stranger. The changed WHERE clause now matches the wrong rows, or the password check is removed.">
+          <rect x="498" y="40" width="210" height="90" rx="14" class="warnshape"/><text x="603" y="78" text-anchor="middle" class="t" style="font-weight:700">Database</text><text x="603" y="104" text-anchor="middle" class="sm">runs what it is given</text>
+        </g>
+        <text x="20" y="176" class="t" style="font-weight:700">What the developer wrote:</text>
+        <text x="20" y="200" class="sm">SELECT * FROM users WHERE username = '[input]' AND password = '[input]';</text>
+        <text x="20" y="232" class="t" style="font-weight:700">What the database runs after the input admin'--:</text>
+        <text x="20" y="256" class="sm">SELECT * FROM users WHERE username = 'admin'--' AND password = '…';</text>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">The pattern of SQL injection. The two dashes start a comment in SQL, so the rest of the line, including the password check, is ignored. Click each stage.</p>
+    </div>
+    <h3>The two classic forms</h3>
+    <div class="flipgrid">
+      <button class="fc"><span class="k">Tautology</span><span class="term">Always true</span><span class="def">The input adds a condition that is always true, such as <code>' OR '1'='1</code>. The WHERE check now matches every row, so the first user in the table is returned, often an administrator.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Comment</span><span class="term">Cut off the rest</span><span class="def">The input ends the username early and comments out the password check, for example <code>admin'--</code>. The database never looks at the password.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Data theft</span><span class="term">UNION</span><span class="def">A UNION clause can add rows from another table to the results shown on the page. This is how injection leaks data in real incidents, which is why the list of tables and columns should never be exposed by error messages.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Blind</span><span class="term">Blind injection</span><span class="def">Nothing is shown on the page, so the attacker asks true/false questions and watches small differences in the response. Slow, but it works on hardened pages that hide errors.</span><span class="hint">click</span></button>
+    </div>
+    <p>Try the simulator. It shows the query the vulnerable code builds, the query a safe version builds, and what would happen. Nothing is sent to any database.</p>
+    <div class="tool" data-tool="sqli" style="padding:0;border:0;background:none"></div>
+    <h3>The fix: parameterized queries</h3>
+    <p>Keep the question and the data apart. A <strong>parameterized query</strong> has placeholders (<code>?</code>) in the question, and the data is sent separately. The database treats every parameter as plain text, so a quote is just a quote. Every modern language has a supported way to do this, and most database libraries and ORMs use it by default. Two more layers help: give the web application's database account only the rights it needs (least privilege), and never show raw database error messages to users.</p>
+    <div class="callout warn"><span class="ct">Input filters are not the fix</span><p>Trying to remove quote marks or the word OR looks like a defense but is not reliable. Attackers find other encodings and other words. Parameterized queries work because they change the structure of the code, not the content of the input.</p></div>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <h2><span class="num">05</span>Cross-site scripting (XSS)</h2>
+    <p class="story">A school's discussion board lets students post comments. A student writes a comment that contains a hidden script instead of a sentence. The board saves it, and from then on every student who opens the thread loads that script in their own browser, with access to their own logged-in session. The attacker never touched the server's code. They just convinced the site to send their text back out as if it were part of the page.</p>
+    <p>Cross-site scripting (XSS) is the injection of script into a page that other people view. The script runs with the same powers as the site, which means it can read what the page can read and act as the user.</p>
+    <div class="tabbar" data-tabs>
+      <button data-tab="refl">Reflected</button><button data-tab="stored">Stored</button><button data-tab="dom">DOM-based</button>
+      <div class="tabpanel" data-panel="refl"><p><strong>Reflected XSS</strong> bounces the attack off the server. A search page shows &ldquo;Results for [your search]&rdquo;. The attacker sends a link containing a script in the search text. When the victim clicks it, the page includes the script. It only affects people who click the crafted link, which is why phishing often delivers it.</p></div>
+      <div class="tabpanel" data-panel="stored"><p><strong>Stored XSS</strong> saves the script on the server, in a comment, a profile name, or a message. Every visitor who views that content is attacked. It is the most dangerous kind because the victim does nothing special.</p></div>
+      <div class="tabpanel" data-panel="dom"><p><strong>DOM-based XSS</strong> happens entirely in the browser. A page script reads part of the URL or the page and writes it into the page without escaping. The server never sees the attack, so server-side filters cannot stop it.</p></div>
+    </div>
+    <h3>What a script can do</h3>
+    <ul>
+      <li>Read the page, including anything the user can see (grades, messages, personal details).</li>
+      <li>Send requests as the user (change a password, post a message, transfer money).</li>
+      <li>Steal session cookies that are not marked <code>HttpOnly</code>, or capture keystrokes on the page.</li>
+      <li>Change what the user sees: a fake login box, or a page that looks normal but is not.</li>
+    </ul>
+    <h3>The fix: encode output for where it goes</h3>
+    <p>The browser has to be told which text is words and which text is markup. Encoding turns characters like <code>&lt;</code> and <code>&gt;</code> into harmless entities (<code>&amp;lt;</code> and <code>&amp;gt;</code>), so the browser shows them as text. The right encoding depends on where the text goes: inside HTML, inside an attribute, inside a script, or inside a URL. Modern frameworks escape by default, so developers should avoid the escape hatches that turn it off.</p>
+    <div class="tool" data-tool="escape" style="padding:0;border:0;background:none"></div>
+    <div class="callout tip"><span class="ct">Defense in depth, again</span><p>A <strong>Content Security Policy (CSP)</strong> header tells the browser which script sources are allowed, so injected scripts from unknown places will not run. Combine it with encoding; neither one alone is enough. <code>HttpOnly</code> cookies limit what a script can steal.</p></div>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <h2><span class="num">06</span>Cross-site request forgery (CSRF)</h2>
+    <p class="story">You are logged in to your school email. In another tab you open a page about hiking boots. Hidden in that page is a form that sends a request to your email site to change the recovery address, and the browser attaches your logged-in cookie automatically. The email site sees a valid request from your browser and carries it out. You never clicked anything on the email site. You were not even aware it happened.</p>
+    <p>CSRF uses the browser's automatic cookie behavior against the site. The attacker cannot read the response, but they do not need to. They only need the action to happen.</p>
+    <div class="flipgrid">
+      <button class="fc"><span class="k">Defense</span><span class="term">Anti-CSRF token</span><span class="def">Every form includes a random value that the server checks. A page on another site cannot read that value, so it cannot forge a valid request.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Defense</span><span class="term">SameSite cookies</span><span class="def">Setting <code>SameSite=Lax</code> or <code>Strict</code> stops the browser from sending the cookie on most cross-site requests, which blocks the common forms of this attack.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Defense</span><span class="term">Check the origin</span><span class="def">The server can check the Origin or Referer header and refuse requests from other sites. Useful, but headers can be missing, so it is a backup rather than the main defense.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Defense</span><span class="term">Confirm sensitive actions</span><span class="def">Ask for the current password or a fresh MFA code before changing the email address, password, or payment details.</span><span class="hint">click</span></button>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <h2><span class="num">07</span>Broken access control</h2>
+    <p class="story">The grade portal's address bar says <code>/grades?student=1042</code>. Student 1042 is you. A curious student changes the number to 1043, and sees another student's grades. Nothing was hacked. The server simply never checked whether the logged-in person was allowed to see record 1043. It trusted the number in the address bar.</p>
+    <p>This is an <strong>insecure direct object reference (IDOR)</strong>, and it is one of the most common serious web flaws. It belongs to the bigger category <strong>broken access control</strong>, which tops the OWASP Top 10 list of web risks. The fix is simple to state and easy to forget: every request for data must check that this user may access this specific item. Checking that the user is logged in is not enough.</p>
+    <div class="callout warn"><span class="ct">Authentication is not authorization</span><p>Being logged in answers &ldquo;who are you?&rdquo; Access control answers &ldquo;may you see this?&rdquo; Many breaches happen because the first question was answered and the second one was never asked.</p></div>
+    <p>The OWASP Top 10 is a list the security community updates every few years to show the most common and most serious web risks. Its current entries include broken access control, cryptographic failures, injection, insecure design, security misconfiguration, vulnerable and outdated components, identification and authentication failures, software and data integrity failures, logging and monitoring failures, and server-side request forgery. Injection, which includes SQL injection and XSS, has been on the list for many years.</p>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <h2><span class="num">08</span>Defenses a developer builds in</h2>
+    <p class="story">Building a secure site is a habit, not a single feature. A good team asks at every step: where does this input come from, where does this output go, and who is allowed to see or change it? The checklist below turns that habit into concrete choices.</p>
+    <div class="cheat">
+      <div class="card"><h4>Input</h4><ul><li>Validate on the server, using allow-lists.</li><li>Use parameterized queries for every database call.</li><li>Reject unexpected types and sizes.</li></ul></div>
+      <div class="card"><h4>Output</h4><ul><li>Encode for the context (HTML, attribute, script, URL).</li><li>Use framework escaping; avoid turning it off.</li><li>Set a Content Security Policy.</li></ul></div>
+      <div class="card"><h4>Access</h4><ul><li>Check every object belongs to the user.</li><li>Deny by default.</li><li>Least privilege for database and service accounts.</li></ul></div>
+      <div class="card"><h4>Sessions</h4><ul><li>HttpOnly, Secure, SameSite cookies.</li><li>Expire sessions; log out server-side.</li><li>MFA for sensitive accounts.</li></ul></div>
+      <div class="card"><h4>Operations</h4><ul><li>HTTPS everywhere, with HSTS.</li><li>Hide stack traces and database errors from users.</li><li>Log failures and watch the logs.</li><li>Keep frameworks and libraries updated.</li></ul></div>
+    </div>
+    <div class="reveal"><button class="cy-btn" data-reveal>Predict: a site checks the user is logged in before showing any grade, but never checks which student the grade belongs to. What kind of flaw is this?</button>
+      <div class="rv">Broken access control, specifically an insecure direct object reference. The login check answers &ldquo;who are you?&rdquo; but the site never answers &ldquo;may you see this record?&rdquo; The fix is an ownership check on every request for an item.</div>
+    </div>
+  </section>
+
+  <!-- quiz -->
+  <section id="quiz">
+    <h2><span class="num">09</span>Check your understanding</h2>
+    <p>Ten questions. Pick one answer, then check.</p>
+    <script type="application/json" data-quiz="Web attacks quiz">[
+      {"q":"Why is a JavaScript check on a form not a real security control?","choices":["JavaScript is too slow","An attacker can send requests without the page, so the server must enforce every rule","Browsers do not run JavaScript","It only works on mobile"],"answer":1,"why":"Anyone can craft a request. Validation for convenience can live in the browser, but enforcement must be on the server."},
+      {"q":"Which change stops SQL injection most reliably?","choices":["Removing quote marks from input","Using parameterized queries","Making usernames longer","Hiding the login page"],"answer":1,"why":"Parameterized queries keep data separate from the query structure, so input can never change the query."},
+      {"q":"A comment on a forum runs a script for every person who views the thread. What type of XSS is this?","choices":["Reflected","Stored","DOM-based","CSRF"],"answer":1,"why":"Stored XSS saves the malicious content on the server, so every viewer is affected."},
+      {"q":"Which HTTP cookie flag stops JavaScript on the page from reading the session cookie?","choices":["Secure","SameSite","HttpOnly","Max-Age"],"answer":2,"why":"HttpOnly keeps the cookie away from page scripts. Secure limits it to HTTPS, and SameSite limits cross-site sending."},
+      {"q":"In the input admin'-- placed into a query, what does the double dash do?","choices":["Adds a new user","Starts a comment, hiding the rest of the query","Deletes the table","Encrypts the password"],"answer":1,"why":"In SQL the double dash starts a comment, so the password check after it is ignored."},
+      {"q":"Changing /grades?student=1042 to 1043 shows another student's grades. What is this flaw?","choices":["Cross-site scripting","Insecure direct object reference (broken access control)","Denial of service","Phishing"],"answer":1,"why":"The server did not check that the logged-in user may access record 1043."},
+      {"q":"Why does an anti-CSRF token block forged requests?","choices":["It encrypts the form","A page on another site cannot read the token, so it cannot make a valid request","It makes the password longer","It blocks all cookies"],"answer":1,"why":"The token is secret to the site's own pages, so a forged request from another origin lacks a valid token."},
+      {"q":"Which is the best description of output encoding?","choices":["Compressing a web page","Converting characters like < into safe forms so the browser shows them as text","Hashing passwords","Encrypting the connection"],"answer":1,"why":"Encoding makes the browser treat user text as words, not markup. The right encoding depends on where the text goes."},
+      {"q":"Being logged in is best described as which step?","choices":["Authorization","Authentication","Encryption","Logging"],"answer":1,"why":"Authentication proves identity. Authorization decides what that identity may do."},
+      {"q":"A site hides its database error messages from users. Why?","choices":["To make the site look nicer","Error details can reveal table names and structure that help an attacker","Errors are illegal to show","The database does not produce errors"],"answer":1,"why":"Detailed errors give attackers a map of the database. Log the details on the server, and show a generic message to users."}
+    ]</script>
+  </section>
+
+  <!-- cheat -->
+  <section id="cheat">
+    <h2><span class="num">10</span>Cheat sheet</h2>
+    <div class="cheat">
+      <div class="card"><h4>How the web works</h4><ul><li>Request and response, status codes.</li><li>Cookies carry the session.</li><li>Same-origin policy limits cross-site reading.</li></ul></div>
+      <div class="card"><h4>SQL injection</h4><ul><li>Input changes the query's structure.</li><li>Tautology: <code>' OR '1'='1</code></li><li>Comment: <code>admin'--</code></li><li>Fix: parameterized queries.</li></ul></div>
+      <div class="card"><h4>XSS</h4><ul><li>Reflected (crafted link), stored (saved), DOM (in the browser).</li><li>Fix: encode output for the context; set a CSP.</li><li>Cookies: HttpOnly.</li></ul></div>
+      <div class="card"><h4>CSRF</h4><ul><li>The browser sends your cookie with a forged request.</li><li>Fix: anti-CSRF tokens, SameSite cookies, re-confirm sensitive actions.</li></ul></div>
+      <div class="card"><h4>Access control</h4><ul><li>Logged in is not allowed.</li><li>Check ownership of every object (IDOR).</li><li>Deny by default.</li></ul></div>
+    </div>
+  </section>
+
+  <div class="pager">
+    <a href="phishing.html"><span>Previous guide</span>3. Phishing &amp; Social Engineering</a>
+    <a href="crypto.html" style="text-align:right"><span>Next guide</span>5. Cryptography →</a>
+  </div>
+  <div class="cy-foot"><a href="../lab.html?m=web">Open the Web Attacks lab →</a></div>
+</div>
+<script src="../../assets/nav.js"></script>
+<script>if (window.renderHeader) renderHeader();</script>
+<script src="assets/study.js"></script>
+</body>
+</html>

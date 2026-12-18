@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study guide: Phishing &amp; Social Engineering | Cyber Lab</title>
+<link rel="icon" href="../../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../assets/cyber.css">
+<link rel="stylesheet" href="assets/study.css">
+</head>
+<body class="cy study">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9fb3c8"/></marker>
+  <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5ee6a8"/></marker>
+  <marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/></marker>
+</defs></svg>
+<div id="site-header-root"></div>
+<div class="cy-container">
+  <a class="cy-back" href="index.html">← All study guides</a>
+  <header class="cy-hero">
+    <span class="cy-kicker">Study guide 3 of 10</span>
+    <h1>Phishing &amp; Social Engineering</h1>
+    <p>Most successful attacks do not break a machine. They persuade a person. This guide covers how that persuasion works, the red flags that give fakes away, how email is authenticated, and exactly what to do after a mistake.</p>
+    <div class="meta"><span class="pill">About 40 minutes</span><span class="pill">Find-the-red-flags exercise</span><span class="pill">Lab: <a href="../lab.html?m=phishing">Phishing Inbox</a></span></div>
+  </header>
+
+  <div class="callout note"><span class="ct">By the end of this guide you will be able to</span>
+    <ul>
+      <li>Explain social engineering and the persuasion levers attackers use.</li>
+      <li>Name the main phishing types, from mass email to targeted executive fraud.</li>
+      <li>Find the red flags in a message and check a link's real destination.</li>
+      <li>Explain what SPF, DKIM, and DMARC check, and what they cannot prove.</li>
+      <li>Describe the right response when someone clicks or enters a password.</li>
+    </ul>
+  </div>
+
+  <ul class="toc">
+    <li><a href="#s1"><b>01</b>The attack that needs no hacking</a></li>
+    <li><a href="#s2"><b>02</b>The levers of persuasion</a></li>
+    <li><a href="#s3"><b>03</b>The kinds of phishing</a></li>
+    <li><a href="#s4"><b>04</b>Find the red flags</a></li>
+    <li><a href="#s5"><b>05</b>Lookalike domains and bad links</a></li>
+    <li><a href="#s6"><b>06</b>Email authentication: SPF, DKIM, DMARC</a></li>
+    <li><a href="#s7"><b>07</b>If someone clicks</a></li>
+    <li><a href="#s8"><b>08</b>Defenses that work</a></li>
+    <li><a href="#quiz"><b>09</b>Quiz</a></li>
+    <li><a href="#cheat"><b>10</b>Cheat sheet</a></li>
+  </ul>
+
+  <!-- 01 -->
+  <section id="s1">
+    <h2><span class="num">01</span>The attack that needs no hacking</h2>
+    <p class="story">A payroll clerk gets an email that looks like it came from the superintendent's office. It says the direct-deposit form has changed, and asks for the new bank details by 3 p.m. today. The clerk has been at the district for eleven years and has never questioned an email from the top. The bank details were not real, and the money goes somewhere it never should. No firewall was broken, no password was cracked, and nothing was malware. Someone just asked, convincingly.</p>
+    <p><strong>Social engineering</strong> is the art of getting a person to do something that helps the attacker, usually by tricking them about who is asking and why. <strong>Phishing</strong> is social engineering done through messages (email, text, chat, or a phone call). Because it uses people instead of software, it works against systems that are otherwise well protected.</p>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <h2><span class="num">02</span>The levers of persuasion</h2>
+    <p class="story">Good phishing is a performance. The attacker chooses what emotion to trigger and then makes the target act before they think. Researchers describe a set of persuasion levers, and attackers combine them on purpose. Knowing the levers lets you notice when someone is pulling one on you.</p>
+    <div class="flipgrid">
+      <button class="fc"><span class="k">Lever</span><span class="term">Authority</span><span class="def">The message seems to come from a boss, the principal, IT, or the bank. People defer to authority, even when the message is strange.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Lever</span><span class="term">Urgency</span><span class="def">&ldquo;Act within 2 hours or your account is closed.&rdquo; Urgency blocks careful thought. Real organizations rarely threaten immediate loss by email.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Lever</span><span class="term">Fear</span><span class="def">Threats of arrest, lost pay, or a deleted account make people act first and check later.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Lever</span><span class="term">Reciprocity</span><span class="def">&ldquo;We sent you a free gift card; claim it here.&rdquo; People feel they owe something in return for a favor.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Lever</span><span class="term">Familiarity and liking</span><span class="def">A message that uses a colleague's name, a school logo, or a shared project is easier to trust. Attackers scrape public pages to find these details.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Lever</span><span class="term">Pretext</span><span class="def">A made-up story that makes the request sound normal: &ldquo;I'm covering for the IT person who is out sick.&rdquo; The attacker invents a reason and then asks for the thing they want.</span><span class="hint">click</span></button>
+    </div>
+    <div class="callout tip"><span class="ct">A simple pause</span><p>When a message pushes on one lever, stop and ask: &ldquo;If this were a normal, boring request, would I still do it?&rdquo; If the answer is no, verify it through a channel you already trust, not one the message gives you.</p></div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <h2><span class="num">03</span>The kinds of phishing</h2>
+    <p class="story">A mass email to ten thousand people is a fishing net. A message to one accountant that mentions her boss's name and a real project is a spear. Security teams use different words for each, because each needs different defenses.</p>
+    <div class="tabbar" data-tabs>
+      <button data-tab="mass">Mass phishing</button><button data-tab="spear">Spear phishing</button><button data-tab="whale">Whaling</button><button data-tab="bec">Business email compromise</button><button data-tab="voice">Vishing, smishing, quishing</button><button data-tab="pretext">Pretexting and baiting</button>
+      <div class="tabpanel" data-panel="mass"><p>Sent in huge volumes to anyone. Low effort per message, low success rate, but enough victims make it pay. Example: a fake bank alert sent to a million addresses. Filters catch most of it.</p></div>
+      <div class="tabpanel" data-panel="spear"><p>Written for one target or a small group, using details that make it believable: a real project name, a real coworker, a real deadline. Much harder for filters and people to spot.</p></div>
+      <div class="tabpanel" data-panel="whale"><p>Spear phishing aimed at senior leaders (the &ldquo;big fish&rdquo;): the principal, the superintendent, or the chief financial officer. Their accounts often have the most access.</p></div>
+      <div class="tabpanel" data-panel="bec"><p><strong>Business email compromise</strong> is fraud that often starts with a real, hacked account. The attacker reads the mailbox, waits for a payment conversation, and then sends a convincing message with changed bank details. It is one of the costliest forms of fraud in the real world.</p></div>
+      <div class="tabpanel" data-panel="voice"><p><strong>Vishing</strong> is phishing by phone (a caller who says they are from the bank). <strong>Smishing</strong> is phishing by SMS text. <strong>Quishing</strong> hides a malicious link in a QR code, so the link never looks like a link at all.</p></div>
+      <div class="tabpanel" data-panel="pretext"><p><strong>Pretexting</strong> builds a false story and keeps it up across several messages or calls. <strong>Baiting</strong> leaves something tempting for the victim to pick up: a USB drive labeled &ldquo;Teacher salaries 2026&rdquo; left in the parking lot is a classic example. <strong>Tailgating</strong> is following an employee through a locked door, relying on politeness.</p></div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <h2><span class="num">04</span>Find the red flags</h2>
+    <p class="story">Here is a message that arrived in the school's staff inbox. Read it the way a careful person would: slowly, and with suspicion. Then click every part that looks wrong. Hovering over the parts is also a good habit: the words you see are not always the destination.</p>
+    <div class="flagset">
+      <div class="flagcount">Red flags found: 0 of 6</div>
+      <div style="font-family:var(--mono);font-size:14px;line-height:1.9;color:#cfdbe8">
+        <div><b>From:</b> <span class="flag" data-note="The display name says IT Help Desk, but the address uses a zero in place of the letter o (sch00l). Attackers use lookalike domains so that a quick glance looks right.">IT Help Desk &lt;helpdesk@sch00l-portal.net&gt;</span></div>
+        <div><b>Subject:</b> <span class="flag" data-note="Urgent and threatening subjects are designed to make you act before you think. Real IT notices rarely use this tone.">URGENT: your mailbox will be locked in 2 hours</span></div>
+        <div style="margin-top:10px">Dear user,</div>
+        <div><span class="flag" data-note="A greeting with no name suggests a mass mailing. A legitimate service that knows you would usually use your name.">(no name, just &ldquo;Dear user&rdquo;)</span></div>
+        <div style="margin-top:8px">Your account has been flagged for unusual sign-in activity. To keep access, verify your password within 2 hours at
+          <span class="flag" data-note="The link text says one site, but the address points to another. Always check where a link really goes before you click it.">https://sch00l-portal.net/verify-now</span>.</div>
+        <div style="margin-top:8px"><span class="flag" data-note="Threats of permanent loss are a fear lever. A legitimate IT team can reset your password; it does not threaten deletion to get you to type it into a web page.">Failure to respond will result in permanent deletion of your account.</span></div>
+        <div style="margin-top:8px">Attachment: <span class="flag" data-note="A ZIP file containing an HTML or script file is a common delivery trick: opening it runs code or opens a fake login page offline.">Payroll_update.html.zip</span></div>
+      </div>
+      <div class="flagout">Click each highlighted part. Each one explains a clue.</div>
+    </div>
+    <h3>The red-flag checklist</h3>
+    <ul>
+      <li><strong>The sender:</strong> check the full address, not just the display name. Look for extra letters, zeros for o, or a domain you do not recognize.</li>
+      <li><strong>The pressure:</strong> urgency, threats, or secrecy (&ldquo;don't tell anyone&rdquo;).</li>
+      <li><strong>The request:</strong> passwords, MFA codes, bank changes, gift cards, or money. Legitimate organizations almost never ask for a password by email.</li>
+      <li><strong>The greeting:</strong> generic greetings suggest a mass mailing.</li>
+      <li><strong>The links and attachments:</strong> check the real address. Be suspicious of ZIP files, HTML attachments, macro-enabled documents, and password-protected archives (which hide content from filters).</li>
+      <li><strong>The mismatch:</strong> a message that is out of character for the person it claims to come from.</li>
+    </ul>
+    <div class="callout warn"><span class="ct">Spelling is a weak clue</span><p>Old phishing was full of spelling mistakes. Modern phishing, often written with AI tools, can be flawless. Do not trust a message just because it reads well.</p></div>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <h2><span class="num">05</span>Lookalike domains and bad links</h2>
+    <p class="story">Your phone shows a link that says <i>paypal.com</i>. You tap it. The page is a perfect copy, but the address bar says <i>paypaI.com</i>, with a capital I where the lowercase L belongs. In some fonts those two letters look identical. Attackers register domains with these tricks because most people never look twice at a short address.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 260" role="img" aria-label="A real domain compared with three lookalike domains">
+        <text x="20" y="34" class="t" style="font-weight:700">Compare the characters carefully</text>
+        <g class="hot" data-title="Real domain" data-cap="The real domain ends in the organization's own name with no extra words. Check the part just before the .com or .org: that is the part that is registered.">
+          <rect x="20" y="50" width="680" height="44" rx="10" class="shape"/><text x="40" y="78" class="t">school-district.org/login</text><text x="520" y="78" class="sm">real</text>
+        </g>
+        <g class="hot" data-title="Zero for O" data-cap="The 0 (zero) looks almost like an o in many fonts. The domain is different, and the attacker controls it.">
+          <rect x="20" y="104" width="680" height="44" rx="10" class="warnshape"/><text x="40" y="132" class="t">school-d1str1ct.org/login</text><text x="520" y="132" class="sm">digits for letters</text>
+        </g>
+        <g class="hot" data-title="Extra words" data-cap="Adding words such as login, secure, or verify makes the address look official. Only the registered name before the slash matters. Here the real owner is secure-school-mail.net.">
+          <rect x="20" y="158" width="680" height="44" rx="10" class="warnshape"/><text x="40" y="186" class="t">school-district.org.secure-mail.net</text><text x="520" y="186" class="sm">the real owner is secure-mail.net</text>
+        </g>
+        <g class="hot" data-title="Capital I for lowercase l" data-cap="In sans-serif fonts, a capital I and a lowercase l look alike. Browsers and mail programs do not always warn you. Copy the address into a plain text box if you are unsure.">
+          <rect x="20" y="212" width="680" height="36" rx="10" class="warnshape"/><text x="40" y="234" class="t">schoolDistrIct.org (capital I, not l)</text>
+        </g>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">Lookalike domains. The part right before the top-level domain (.org, .net, .com) is the registered name. Click each to see the trick.</p>
+    </div>
+    <h3>Rules for links</h3>
+    <ol>
+      <li><strong>Hover before you click.</strong> Most mail programs show the real address at the bottom of the window or in a tooltip.</li>
+      <li><strong>Go to the site yourself.</strong> Type the address you know, or use a bookmark, instead of following an emailed link to sign in.</li>
+      <li><strong>Watch for shortened and redirected links.</strong> They hide the destination. Expand them with a preview tool before you open them.</li>
+      <li><strong>Check the padlock is not enough.</strong> HTTPS means the connection is encrypted, not that the site is the one you expect. Phishing sites use HTTPS too.</li>
+    </ol>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <h2><span class="num">06</span>Email authentication: SPF, DKIM, DMARC</h2>
+    <p class="story">Email was designed in an age when everyone trusted everyone, and the &ldquo;From&rdquo; line is just text anyone can type. Three standards were added to let a receiving server check whether a message really came from the domain it claims. Each one answers a different question.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 230" role="img" aria-label="Three checks: SPF asks which servers may send, DKIM checks a signature, DMARC sets the policy">
+        <g class="hot" data-title="SPF" data-cap="Sender Policy Framework. The domain publishes a list of the servers allowed to send mail for it. The receiving server checks that the sending server is on the list.">
+          <rect x="10" y="50" width="210" height="120" rx="14" class="shape2"/><text x="115" y="88" text-anchor="middle" class="t" style="font-weight:700">SPF</text><text x="115" y="112" text-anchor="middle" class="sm">Which servers may send</text><text x="115" y="132" text-anchor="middle" class="sm">for this domain?</text>
+        </g>
+        <g class="hot" data-title="DKIM" data-cap="DomainKeys Identified Mail. The sending server signs the message with a private key. The receiver checks the signature with the public key published in DNS. A changed message fails the check.">
+          <rect x="255" y="50" width="210" height="120" rx="14" class="shape"/><text x="360" y="88" text-anchor="middle" class="t" style="font-weight:700">DKIM</text><text x="360" y="112" text-anchor="middle" class="sm">Was the message signed</text><text x="360" y="132" text-anchor="middle" class="sm">and unchanged?</text>
+        </g>
+        <g class="hot" data-title="DMARC" data-cap="Domain-based Message Authentication, Reporting and Conformance. It ties SPF and DKIM to the visible From address, and tells the receiver what to do when they fail: do nothing, quarantine the message, or reject it. It also sends reports to the domain owner.">
+          <rect x="500" y="50" width="210" height="120" rx="14" class="shape2"/><text x="605" y="88" text-anchor="middle" class="t" style="font-weight:700">DMARC</text><text x="605" y="112" text-anchor="middle" class="sm">What to do when the</text><text x="605" y="132" text-anchor="middle" class="sm">checks fail</text>
+        </g>
+        <line x1="222" y1="110" x2="252" y2="110" class="arrowg"/>
+        <line x1="467" y1="110" x2="497" y2="110" class="arrowg"/>
+        <text x="360" y="208" text-anchor="middle" class="sm">A passing check proves who the mail server says it is, not that the sender is trustworthy.</text>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">The three email checks. Click each to see the question it answers.</p>
+    </div>
+    <div class="callout warn"><span class="ct">What these checks cannot do</span><p>A message from a real, hacked account passes SPF, DKIM, and DMARC, because it really came from that account. A passing check tells you about the route, not the intent. That is why the red-flag checklist still matters, and why business email compromise is so hard to stop with technology alone.</p></div>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <h2><span class="num">07</span>If someone clicks</h2>
+    <p class="story">It is Wednesday. A teacher realizes she typed her school password into a page that looked like the sign-in screen, and she did it ten minutes ago. Her heart drops. The next ten minutes decide whether this is a small embarrassment or a district-wide breach.</p>
+    <ol class="cy-steps">
+      <li><strong>Stop and disconnect.</strong> If malware may be running, disconnect the computer from the network. Do not shut it down, because memory may hold useful evidence.</li>
+      <li><strong>Report it right away</strong> to IT, even if you feel silly. Early reports save the most damage.</li>
+      <li><strong>Change the password</strong> on the real site, from a trusted device. If you used the same password anywhere else, change it there too.</li>
+      <li><strong>Turn on MFA</strong> if it is not already on, and sign out all sessions if the site allows it.</li>
+      <li><strong>Keep the message.</strong> Do not delete it. Forward it as an attachment to IT so they can check the sender, the links, and the logs.</li>
+      <li><strong>Watch for follow-up.</strong> Attackers often return with a second message that sounds like the first one was real.</li>
+    </ol>
+    <div class="callout tip"><span class="ct">No blame, fast reports</span><p>Organizations that punish people for clicking get fewer reports, and attackers win by staying hidden longer. Make reporting easy and safe, and reward the report, not the perfect record.</p></div>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <h2><span class="num">08</span>Defenses that work</h2>
+    <p class="story">No single defense stops every phishing message, so the defenses stack, the same way the layers did in the foundations guide. A filter catches most of the mass email. Training helps people notice the rest. MFA means a stolen password is not enough. A report button turns each person into a sensor.</p>
+    <div class="cheat">
+      <div class="card"><h4>Technology</h4><ul><li>Spam and malware filtering.</li><li>SPF, DKIM, and DMARC set to reject.</li><li>Link checks and attachment sandboxes.</li><li>Block macro documents from the internet.</li></ul></div>
+      <div class="card"><h4>Identity</h4><ul><li>MFA everywhere, especially email and admin accounts.</li><li>Phishing-resistant MFA (security keys) for the most sensitive accounts.</li><li>Verify payment changes by phone to a known number.</li></ul></div>
+      <div class="card"><h4>People</h4><ul><li>Short, regular training with realistic examples.</li><li>A one-click report button.</li><li>A rule: staff never type passwords after clicking an email link.</li></ul></div>
+      <div class="card"><h4>Process</h4><ul><li>Two people approve money movement.</li><li>A written, tested response plan.</li><li>Logs kept long enough to investigate.</li></ul></div>
+    </div>
+    <div class="reveal"><button class="cy-btn" data-reveal>Predict: which single control would have stopped the payroll clerk's bank-detail change in the opening story?</button>
+      <div class="rv">No single control was enough. A verification rule would have stopped it: any change to bank details must be confirmed by phone to a number already on file, not one from the message. Separation of duties (two people approve a change) and a report-and-pause habit would have caught it too. Layers, again.</div>
+    </div>
+  </section>
+
+  <!-- quiz -->
+  <section id="quiz">
+    <h2><span class="num">09</span>Check your understanding</h2>
+    <p>Ten questions. Pick one answer, then check.</p>
+    <script type="application/json" data-quiz="Phishing quiz">[
+      {"q":"What is social engineering?","choices":["Building secure networks","Tricking a person into doing something that helps the attacker","Encrypting data at rest","Scanning ports on a server"],"answer":1,"why":"Social engineering exploits people's trust, habits, and emotions instead of software flaws."},
+      {"q":"A message that threatens your account will be closed in 2 hours unless you act now uses which persuasion lever?","choices":["Reciprocity","Urgency and fear","Familiarity","Authority only"],"answer":1,"why":"The time limit creates urgency and the threat of loss creates fear. Both push people to act before checking."},
+      {"q":"A targeted phishing message written for a single accountant, with a real project name, is best described as:","choices":["Mass phishing","Spear phishing","Smishing","Quishing"],"answer":1,"why":"Spear phishing is targeted at one person or a small group, which makes it more believable."},
+      {"q":"Which is the best description of business email compromise?","choices":["Spam sent to millions of people","Fraud that uses a hacked real account to request payments or bank changes","A virus that spreads through email attachments","Email that a server rejects"],"answer":1,"why":"BEC often uses a real hacked mailbox, which is why it can pass authentication checks."},
+      {"q":"A link displays paypal.com but goes to a different address when you hover. What should you do?","choices":["Click it, because the text says paypal","Do not click it; go to the site yourself","Forward it to all friends","Enter the password quickly"],"answer":1,"why":"The visible text is not the destination. Go to the real site yourself, instead of following the link."},
+      {"q":"What does SPF check?","choices":["Whether a message was signed with a private key","Whether the sending server is on the domain's list of allowed senders","Whether the sender used a strong password","Whether the attachment is safe"],"answer":1,"why":"SPF checks the sending server against the domain's published list. DKIM checks signatures."},
+      {"q":"What does DKIM add that SPF does not?","choices":["A list of allowed servers","A cryptographic signature that proves the message was not changed","A policy for what to do with failed mail","A reporting address"],"answer":1,"why":"DKIM signs the message. A changed message fails the signature check."},
+      {"q":"A teacher realizes she entered her school password on a fake page ten minutes ago. What is the best first step?","choices":["Wait to see if anything happens","Report it to IT right away and change the password on the real site","Delete the email and say nothing","Shut the computer down to erase the evidence"],"answer":1,"why":"Fast reporting limits the damage. Deleting evidence or waiting makes the response slower and weaker."},
+      {"q":"Why is a passing SPF, DKIM, and DMARC result not proof that a message is safe?","choices":["They are never used","A hacked real account can send mail that passes all three","They only check spelling","They only work on phones"],"answer":1,"why":"Those checks confirm the route. A real account that was hacked still passes them."},
+      {"q":"Which statement is correct about spelling in phishing?","choices":["Perfect spelling proves a message is real","Spelling mistakes are a weak clue, since modern phishing can be flawless","Only foreign attackers make spelling mistakes","Spelling only matters in subject lines"],"answer":1,"why":"Spelling is an old, weak clue. Look at the sender, the requests, the links, and the pressure instead."}
+    ]</script>
+  </section>
+
+  <!-- cheat -->
+  <section id="cheat">
+    <h2><span class="num">10</span>Cheat sheet</h2>
+    <div class="cheat">
+      <div class="card"><h4>Persuasion levers</h4><ul><li>Authority, urgency, fear, reciprocity, familiarity, pretext.</li></ul></div>
+      <div class="card"><h4>Types</h4><ul><li>Mass, spear, whaling, BEC.</li><li>Vishing (phone), smishing (text), quishing (QR).</li><li>Pretexting, baiting, tailgating.</li></ul></div>
+      <div class="card"><h4>Red flags</h4><ul><li>Odd sender address, urgency, threats.</li><li>Requests for passwords or money.</li><li>Generic greetings, odd attachments.</li><li>Links that do not match their text.</li></ul></div>
+      <div class="card"><h4>Email checks</h4><ul><li><b>SPF:</b> allowed senders.</li><li><b>DKIM:</b> signature, unchanged.</li><li><b>DMARC:</b> policy when checks fail.</li><li>They prove the route, not intent.</li></ul></div>
+      <div class="card"><h4>If you click</h4><ul><li>Disconnect if malware is possible.</li><li>Report now. Keep the message.</li><li>Change the password on the real site, and anywhere reused.</li><li>Turn on MFA.</li></ul></div>
+    </div>
+  </section>
+
+  <div class="pager">
+    <a href="passwords.html"><span>Previous guide</span>2. Passwords &amp; Hashing</a>
+    <a href="web.html" style="text-align:right"><span>Next guide</span>4. Web Attacks →</a>
+  </div>
+  <div class="cy-foot"><a href="../lab.html?m=phishing">Open the Phishing Inbox lab →</a></div>
+</div>
+<script src="../../assets/nav.js"></script>
+<script>if (window.renderHeader) renderHeader();</script>
+<script src="assets/study.js"></script>
+</body>
+</html>

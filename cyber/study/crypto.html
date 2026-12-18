@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study guide: Cryptography | Cyber Lab</title>
+<link rel="icon" href="../../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../assets/cyber.css">
+<link rel="stylesheet" href="assets/study.css">
+</head>
+<body class="cy study">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9fb3c8"/></marker>
+  <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5ee6a8"/></marker>
+  <marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/></marker>
+</defs></svg>
+<div id="site-header-root"></div>
+<div class="cy-container">
+  <a class="cy-back" href="index.html">← All study guides</a>
+  <header class="cy-hero">
+    <span class="cy-kicker">Study guide 5 of 10</span>
+    <h1>Cryptography</h1>
+    <p>Cryptography is the mathematics of keeping secrets, proving identity, and detecting changes. This guide starts with a 2,000-year-old cipher to build intuition, then covers the ideas real systems depend on: keys, encryption, hashing, signatures, and TLS.</p>
+    <div class="meta"><span class="pill">About 60 minutes</span><span class="pill">3 live tools</span><span class="pill">3 diagrams</span><span class="pill">Lab: <a href="../lab.html?m=crypto">Cryptography</a></span></div>
+  </header>
+
+  <div class="callout note"><span class="ct">By the end of this guide you will be able to</span>
+    <ul>
+      <li>Tell encoding, encryption, and hashing apart, and say what each one is for.</li>
+      <li>Explain why Kerckhoffs' principle matters and why secret algorithms fail.</li>
+      <li>Describe symmetric and asymmetric encryption and the key problem each one solves.</li>
+      <li>Explain how hashing, HMAC, and digital signatures prove integrity and identity.</li>
+      <li>Describe what happens in a TLS connection, and what the padlock does and does not mean.</li>
+    </ul>
+  </div>
+
+  <ul class="toc">
+    <li><a href="#s1"><b>01</b>A secret message from Caesar's era</a></li>
+    <li><a href="#s2"><b>02</b>Encoding is not encryption</a></li>
+    <li><a href="#s3"><b>03</b>Breaking classical ciphers</a></li>
+    <li><a href="#s4"><b>04</b>Kerckhoffs' principle</a></li>
+    <li><a href="#s5"><b>05</b>Symmetric encryption and the key problem</a></li>
+    <li><a href="#s6"><b>06</b>Asymmetric encryption: two keys</a></li>
+    <li><a href="#s7"><b>07</b>Hashing, HMAC, and integrity</a></li>
+    <li><a href="#s8"><b>08</b>Digital signatures and certificates</a></li>
+    <li><a href="#s9"><b>09</b>TLS: how the padlock works</a></li>
+    <li><a href="#s10"><b>10</b>Rules for using cryptography</a></li>
+    <li><a href="#quiz"><b>11</b>Quiz</a></li>
+    <li><a href="#cheat"><b>12</b>Cheat sheet</a></li>
+  </ul>
+
+  <!-- 01 -->
+  <section id="s1">
+    <h2><span class="num">01</span>A secret message from Caesar's era</h2>
+    <p class="story">Suetonius, a Roman historian, wrote that Julius Caesar sent private letters in a code: every letter was replaced by the one three places further along the alphabet. A to D, B to E, and so on. Anyone who did not know the rule saw nonsense. Anyone who knew it could read the message in seconds. That simple shift is the Caesar cipher, and it is the first step toward every modern secret.</p>
+    <p>Try it yourself. Change the shift, and watch how the letters move. Then try the brute-force table, which shows every possible shift at once.</p>
+    <div class="tool" data-tool="caesar" style="padding:0;border:0;background:none"></div>
+    <div class="callout note"><span class="ct">Vocabulary you will use</span><p><b>Plaintext</b> is the original message. <b>Ciphertext</b> is the scrambled message. A <b>cipher</b> is the method. A <b>key</b> is the secret value that controls the method. <b>Decryption</b> reverses encryption for someone who holds the right key.</p></div>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <h2><span class="num">02</span>Encoding is not encryption</h2>
+    <p class="story">A student sends a password to a friend, written in Base64. The student thinks it is protected. It is not. Base64 is a way to write binary data using 64 safe characters, like a translation into a different alphabet. Anyone who knows it can translate it back in one step, and no secret is involved at all.</p>
+    <div class="flipgrid">
+      <button class="fc"><span class="k">Encoding</span><span class="term">Base64, hex, URL</span><span class="def">Changes the format of data so systems can carry it safely. Anyone can reverse it with no key. It hides nothing. Never treat encoded data as secret.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Encryption</span><span class="term">Scrambled with a key</span><span class="def">Turns plaintext into ciphertext using a secret key. Without the key, reversing it is designed to be infeasible. It protects confidentiality.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Hashing</span><span class="term">One-way fingerprint</span><span class="def">Turns data into a fixed-size digest that cannot be reversed. Used to check integrity and to store passwords. There is nothing to decrypt.</span><span class="hint">click</span></button>
+    </div>
+    <p>Use the encoding tool. Encode a message in Base64, then decode it. Notice that nothing needed a password.</p>
+    <div class="tool" data-tool="encode" style="padding:0;border:0;background:none"></div>
+    <div class="callout myth"><span class="ct">Myth</span><p>&ldquo;It looks random, so it must be encrypted.&rdquo; Encoded and even compressed data can look random. Only a real encryption algorithm with a secret key provides confidentiality.</p></div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <h2><span class="num">03</span>Breaking classical ciphers</h2>
+    <p class="story">An intercepted message reads &ldquo;WKLV LV VHFUHW.&rdquo; A reader with a pencil notices that the letter W shows up most often, and in English the most common letter is E. W is probably E. The shift is 18 places back. The next letter pattern confirms it. This idea, comparing letter frequencies with the language, is called <strong>frequency analysis</strong>, and it defeats every simple substitution cipher.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 210" role="img" aria-label="Letter frequency bars showing that in English, E is the most common letter">
+        <g class="hot" data-title="Common letters" data-cap="In typical English text, E, T, A, O, and I are the most frequent letters. A cipher that maps each letter to one other letter keeps this pattern, so the most common ciphertext letter is probably one of them.">
+          <rect x="40" y="40" width="40" height="120" class="shape"/><text x="60" y="180" text-anchor="middle" class="t">E</text>
+          <rect x="100" y="70" width="40" height="90" class="shape"/><text x="120" y="180" text-anchor="middle" class="t">T</text>
+          <rect x="160" y="78" width="40" height="82" class="shape"/><text x="180" y="180" text-anchor="middle" class="t">A</text>
+          <rect x="220" y="84" width="40" height="76" class="shape"/><text x="240" y="180" text-anchor="middle" class="t">O</text>
+          <rect x="280" y="92" width="40" height="68" class="shape"/><text x="300" y="180" text-anchor="middle" class="t">I</text>
+        </g>
+        <g class="hot" data-title="Rare letters" data-cap="Letters such as Q, X, and Z appear rarely. A ciphertext letter that is almost never used is a clue that it stands for one of these rare letters.">
+          <rect x="400" y="160" width="40" height="0" class="shape2"/>
+          <rect x="400" y="148" width="40" height="12" class="shape2"/><text x="420" y="180" text-anchor="middle" class="t">Q</text>
+          <rect x="460" y="150" width="40" height="10" class="shape2"/><text x="480" y="180" text-anchor="middle" class="t">X</text>
+          <rect x="520" y="152" width="40" height="8" class="shape2"/><text x="540" y="180" text-anchor="middle" class="t">Z</text>
+        </g>
+        <text x="360" y="200" text-anchor="middle" class="sm">Approximate letter frequency in English text (common letters left, rare letters right)</text>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">Frequency analysis. Click the common letters and the rare ones to see why the pattern gives the cipher away.</p>
+    </div>
+    <p><strong>Vigenère</strong> (a cipher from the 1500s) used a different shift for each letter of a keyword, which hid the frequencies for centuries. It was broken in the 1800s by looking for repeated patterns that revealed the length of the keyword. The lesson is always the same: a cipher with a small, predictable structure eventually falls to someone who looks hard enough.</p>
+    <div class="callout note"><span class="ct">Modern ciphers</span><p>Modern ciphers such as AES are not secret methods that somebody thought of once. They are public, heavily analyzed, and designed so that the only secret is the key. That is the next section's topic.</p></div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <h2><span class="num">04</span>Kerckhoffs' principle</h2>
+    <p class="story">A bank designs its own &ldquo;secret&rdquo; cipher, keeps the design hidden, and feels safe. Two years later a disgruntled former employee sells the design. Every account protected by it is suddenly exposed, and the bank has to replace everything at great cost. A different bank used a public, well-tested cipher. Its only secret was the key, which it changed when needed. Its customers were never exposed by a design leak.</p>
+    <p>In 1883 Auguste Kerckhoffs wrote the principle that every serious cryptographer now follows: <strong>a system should remain secure even if everything about it is public, except the key.</strong> Claude Shannon put it more bluntly: assume the enemy knows the system.</p>
+    <div class="callout tip"><span class="ct">What this means for you</span><p>Use standard, published algorithms from well-reviewed libraries. Keep the key secret, and make it long and random. Never rely on a secret algorithm or on hiding the source code.</p></div>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <h2><span class="num">05</span>Symmetric encryption and the key problem</h2>
+    <p class="story">Two students want to share secret notes. They both know one shared key, and the same key locks and unlocks each note. It works beautifully, until the key has to get to the other student. If they send it by email, anyone reading the email has the key. If they meet to hand it over, they have to meet first. Symmetric encryption is fast and strong, but it moves the problem to how the key gets there.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 240" role="img" aria-label="Symmetric encryption: one shared key locks and unlocks the message">
+        <g class="hot" data-title="Shared key" data-cap="One secret key is used for both encryption and decryption. Anyone who has it can read every message it protects, so the key must be kept secret and delivered safely.">
+          <rect x="250" y="20" width="220" height="60" rx="14" class="warnshape"/><text x="360" y="45" text-anchor="middle" class="t" style="font-weight:700">Shared secret key</text><text x="360" y="66" text-anchor="middle" class="sm">same key both ways</text>
+        </g>
+        <line x1="260" y1="82" x2="120" y2="140" class="arrowg"/>
+        <line x1="460" y1="82" x2="600" y2="140" class="arrowg"/>
+        <g class="hot" data-title="Sender encrypts" data-cap="The sender uses the key to turn the plaintext into ciphertext. AES is the standard algorithm; it works on 128-bit blocks with keys of 128, 192, or 256 bits.">
+          <rect x="20" y="140" width="200" height="80" rx="14" class="shape2"/><text x="120" y="172" text-anchor="middle" class="t" style="font-weight:700">Sender</text><text x="120" y="194" text-anchor="middle" class="sm">encrypt: plaintext → ciphertext</text>
+        </g>
+        <line x1="222" y1="180" x2="496" y2="180" class="arrow"/>
+        <text x="360" y="172" text-anchor="middle" class="sm">ciphertext travels over an open network</text>
+        <g class="hot" data-title="Receiver decrypts" data-cap="The receiver uses the same key to reverse the process. If the key were stolen during delivery, an eavesdropper could do the same.">
+          <rect x="500" y="140" width="200" height="80" rx="14" class="shape"/><text x="600" y="172" text-anchor="middle" class="t" style="font-weight:700">Receiver</text><text x="600" y="194" text-anchor="middle" class="sm">decrypt: ciphertext → plaintext</text>
+        </g>
+        <text x="360" y="232" text-anchor="middle" class="sm">Symmetric: fast, strong. Hard part: getting the key to the other side safely.</text>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">Symmetric encryption. One key does both jobs. Click each part.</p>
+    </div>
+    <h3>Modes matter</h3>
+    <p>A block cipher such as AES only encrypts one fixed-size block at a time. A <strong>mode of operation</strong> says how blocks are chained together. Older modes such as ECB leak patterns: identical blocks produce identical output, so you can see the shape of a picture even when you cannot read it. Modern systems use <strong>authenticated modes</strong> such as AES-GCM, which both encrypt and detect tampering. They also need a fresh random <strong>nonce</strong> (a number used once) for every message. Reusing a nonce with the same key is one of the most common real-world mistakes.</p>
+    <div class="callout warn"><span class="ct">Use a library, pick authenticated modes</span><p>Choosing the mode, the nonce, and the padding correctly is where most homemade crypto fails. Use a high-level library that makes these decisions for you.</p></div>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <h2><span class="num">06</span>Asymmetric encryption: two keys</h2>
+    <p class="story">Imagine a mailbox with a slot in the top. Anyone can post a letter through the slot, using a public address printed on the box. Only the person with the key to the box can open it and read the letters. The slot is the public key, and the box key is the private key. Asymmetric cryptography works like this, and it solves the key-delivery problem from the last section.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 230" role="img" aria-label="Asymmetric encryption: a public key encrypts and only the matching private key decrypts">
+        <g class="hot" data-title="Public key" data-cap="Shared openly, published, and safe to give to anyone. Anyone can use it to encrypt a message for you, or to check a signature you made. It cannot decrypt messages encrypted with itself.">
+          <rect x="250" y="16" width="220" height="60" rx="14" class="shape"/><text x="360" y="42" text-anchor="middle" class="t" style="font-weight:700">Public key</text><text x="360" y="62" text-anchor="middle" class="sm">shared openly</text>
+        </g>
+        <line x1="360" y1="76" x2="360" y2="110" class="arrowg"/>
+        <g class="hot" data-title="Encrypt with the public key" data-cap="A sender uses your public key to encrypt. Only your private key can reverse it. Anyone can do this step, so the sender needs no secret.">
+          <rect x="20" y="110" width="200" height="80" rx="14" class="shape2"/><text x="120" y="142" text-anchor="middle" class="t" style="font-weight:700">Sender</text><text x="120" y="164" text-anchor="middle" class="sm">encrypts with public key</text>
+        </g>
+        <line x1="222" y1="150" x2="496" y2="150" class="arrow"/>
+        <g class="hot" data-title="Private key" data-cap="Kept secret, only by you. This is the only key that can decrypt what the public key encrypted. Protecting it (on a device, in a hardware token) is the whole game.">
+          <rect x="500" y="110" width="200" height="80" rx="14" class="warnshape"/><text x="600" y="142" text-anchor="middle" class="t" style="font-weight:700">Your private key</text><text x="600" y="164" text-anchor="middle" class="sm">decrypts, kept secret</text>
+        </g>
+        <text x="360" y="218" text-anchor="middle" class="sm">Asymmetric: solves key delivery. It is much slower, so it is usually used to exchange a symmetric key.</text>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">Asymmetric encryption. The public key can be shared freely. Click each part to see who holds which key.</p>
+    </div>
+    <h3>Two families you will hear about</h3>
+    <div class="tabbar" data-tabs>
+      <button data-tab="rsa">RSA</button><button data-tab="ecc">Elliptic curve (ECC)</button><button data-tab="hybrid">Hybrid systems</button>
+      <div class="tabpanel" data-panel="rsa"><p><strong>RSA</strong> relies on the difficulty of factoring a very large number into its two prime factors. Modern RSA uses keys of at least 2048 bits. It is widely deployed, but it is slow and larger keys make it slower still.</p></div>
+      <div class="tabpanel" data-panel="ecc"><p><strong>Elliptic curve cryptography</strong> reaches similar strength with much shorter keys (for example 256 bits), so it is faster and smaller. It is used in phones, TLS, and modern messaging.</p></div>
+      <div class="tabpanel" data-panel="hybrid"><p>Real systems combine the two. The client uses asymmetric crypto to agree on a fresh symmetric key with the server, then uses fast symmetric crypto (AES-GCM) for the data. You get the key delivery of asymmetric and the speed of symmetric.</p></div>
+    </div>
+    <div class="callout note"><span class="ct">Forward secrecy</span><p>Modern key exchange creates a new temporary key for each session. If a long-term private key is stolen later, past recorded sessions still cannot be decrypted. This property is called forward secrecy.</p></div>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <h2><span class="num">07</span>Hashing, HMAC, and integrity</h2>
+    <p class="story">A school publishes the final exam answer key on its portal. A week before the test, a student edits the answer key and the file size looks the same. How would anyone know? A hash of the original file, published separately, would match the original and not the edited copy. The fingerprint catches the change, even when nothing else does.</p>
+    <p>Hashing was introduced in the foundations of password storage. Here it protects <em>integrity</em>. A plain hash only proves that the content matches the hash you were given. If an attacker can change both the file and its published hash, the check fails. The fix is <strong>HMAC</strong>: a hash that also uses a secret key, so only someone with the key can compute a valid tag.</p>
+    <div class="tool" data-tool="hash" style="padding:0;border:0;background:none"></div>
+    <div class="callout tip"><span class="ct">Which hash to use</span><p>SHA-256 or SHA-3 for file checks. HMAC-SHA-256 when both sides share a secret and need to detect tampering. Never use MD5 or SHA-1 for anything security-related, because attackers can create two different inputs with the same hash.</p></div>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <h2><span class="num">08</span>Digital signatures and certificates</h2>
+    <p class="story">A teacher posts a grade-change approval as a file. A principal needs to know that the file really came from the teacher, and was not changed on the way. A handwritten signature helps a little. A digital signature does much more, because the signature is mathematically tied to the exact content of the file.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 250" role="img" aria-label="Digital signature: sign with private key, verify with public key">
+        <g class="hot" data-title="Sign" data-cap="The signer hashes the document, then encrypts the hash with their private key. The result is the signature. Only the holder of the private key can produce it.">
+          <rect x="10" y="60" width="200" height="110" rx="14" class="shape2"/><text x="110" y="96" text-anchor="middle" class="t" style="font-weight:700">Sign</text><text x="110" y="120" text-anchor="middle" class="sm">hash the document</text><text x="110" y="140" text-anchor="middle" class="sm">then encrypt with private key</text>
+        </g>
+        <line x1="216" y1="115" x2="252" y2="115" class="arrowg"/>
+        <text x="234" y="104" text-anchor="middle" class="sm" style="font-size:10px">signature</text>
+        <g class="hot" data-title="Verify" data-cap="The receiver hashes the document again and decrypts the signature with the public key. If the two hashes match, the document is unchanged and the signature came from the private key's holder. This is authenticity and integrity together.">
+          <rect x="256" y="60" width="200" height="110" rx="14" class="shape"/><text x="356" y="96" text-anchor="middle" class="t" style="font-weight:700">Verify</text><text x="356" y="120" text-anchor="middle" class="sm">public key decrypts signature</text><text x="356" y="140" text-anchor="middle" class="sm">compare the two hashes</text>
+        </g>
+        <line x1="462" y1="115" x2="498" y2="115" class="arrowg"/>
+        <g class="hot" data-title="Result" data-cap="Match: valid. The document is unchanged and was signed by the owner of the private key. Mismatch: reject it. Non-repudiation means the signer cannot later deny having signed, because only they hold the key.">
+          <rect x="500" y="60" width="210" height="110" rx="14" class="shape"/><text x="605" y="106" text-anchor="middle" class="t" style="font-weight:700">Valid or invalid</text><text x="605" y="128" text-anchor="middle" class="sm">match = unchanged and signed</text>
+        </g>
+        <text x="360" y="208" text-anchor="middle" class="sm">The signature proves who signed and that nothing changed. It does not make the content true.</text>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">A digital signature. Click the steps to see the signer's role and the checker's role.</p>
+    </div>
+    <h3>Trusting a public key: certificates</h3>
+    <p>How do you know a public key belongs to your school's website and not to an impostor? A <strong>certificate</strong> binds a name to a public key and is signed by a <strong>certificate authority (CA)</strong>. Your browser ships with a list of trusted CAs. The browser checks the chain of signatures from the site's certificate up to a CA it trusts, checks that the name matches, and checks that the certificate has not expired or been revoked. This system is called the <strong>public key infrastructure (PKI)</strong>.</p>
+    <div class="callout warn"><span class="ct">What the padlock means</span><p>The padlock means the connection is encrypted, and that the server holds a valid certificate for the name in the address bar. It does not mean the site is honest or safe. Phishing sites can have valid certificates for their own fake domains.</p></div>
+  </section>
+
+  <!-- 09 -->
+  <section id="s9">
+    <h2><span class="num">09</span>TLS: how the padlock works</h2>
+    <p class="story">Every time you load a secure page, your browser and the server have a short, silent conversation before any of your data travels. They agree on the methods, check the certificate, agree on fresh keys, and only then start sending data. The whole conversation takes a fraction of a second, and it is called the TLS handshake.</p>
+    <ol class="cy-steps">
+      <li><strong>Hello.</strong> The browser sends the TLS versions and cipher suites it supports, plus a random value.</li>
+      <li><strong>Certificate.</strong> The server replies with its certificate chain and its own random value, and a choice of cipher.</li>
+      <li><strong>Check.</strong> The browser verifies the certificate: name, dates, and the chain up to a trusted CA.</li>
+      <li><strong>Key exchange.</strong> Both sides use asymmetric (usually ECDHE) math to agree on a shared secret that never crosses the network.</li>
+      <li><strong>Encrypted data.</strong> Both sides derive symmetric keys from that secret. All further data is encrypted and authenticated with them.</li>
+    </ol>
+    <div class="callout tip"><span class="ct">Why TLS 1.3 is better</span><p>TLS 1.3 removes old weak options, finishes the handshake faster, and always uses forward secrecy. Older versions such as TLS 1.0 and 1.1 are retired and should be disabled on any server you run.</p></div>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <h2><span class="num">10</span>Rules for using cryptography</h2>
+    <p class="story">Cryptography is one of the few security tools that becomes dangerous when it is used by someone who thinks they understand it. The rules below are simple, and they prevent most of the real-world failures.</p>
+    <div class="flipgrid">
+      <button class="fc"><span class="k">Rule</span><span class="term">Do not invent crypto</span><span class="def">Use standard, reviewed algorithms and libraries. Homemade ciphers and hashes almost always have flaws that experts find later.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Rule</span><span class="term">Generate keys with a secure source</span><span class="def">Keys and nonces must come from a cryptographically secure random generator, such as the operating system's. A predictable key is no key at all.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Rule</span><span class="term">Never reuse a nonce</span><span class="def">Reusing a nonce with the same key can reveal plaintext and break authentication in modern modes. Generate a fresh one for every message.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Rule</span><span class="term">Protect the keys</span><span class="def">Most real breaches of strong crypto come from stolen or exposed keys, not from breaking the algorithm. Store keys separately from the data they protect, with limited access.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Rule</span><span class="term">Plan for changing keys</span><span class="def">Keys and certificates expire. Rotate them, and have a plan for revoking a key that was exposed.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Rule</span><span class="term">Use TLS everywhere</span><span class="def">Protect data in transit with current TLS, and protect data at rest with authenticated encryption and proper key management.</span><span class="hint">click</span></button>
+    </div>
+    <div class="callout myth"><span class="ct">Myth: a long password makes this unbreakable</span><p>A password that becomes an encryption key is usually stretched through a key derivation function. If the password is weak, the derived key is weak too. Strong crypto cannot rescue a weak password.</p></div>
+  </section>
+
+  <!-- quiz -->
+  <section id="quiz">
+    <h2><span class="num">11</span>Check your understanding</h2>
+    <p>Eleven questions. Pick one answer, then check.</p>
+    <script type="application/json" data-quiz="Cryptography quiz">[
+      {"q":"Which statement about Base64 is correct?","choices":["It encrypts data with a secret key","It is an encoding; anyone can reverse it with no key","It is a hash function","It protects integrity"],"answer":1,"why":"Base64 changes the format only. It provides no confidentiality."},
+      {"q":"Frequency analysis works best against which kind of cipher?","choices":["AES-GCM","A simple letter-for-letter substitution such as Caesar","RSA with 2048-bit keys","SHA-256"],"answer":1,"why":"Substitution ciphers keep letter patterns, which frequency analysis reads."},
+      {"q":"Kerckhoffs' principle says a system should remain secure when:","choices":["Its design is kept secret","Everything about it is public except the key","The attacker is unaware of it","It uses a secret algorithm and a long key"],"answer":1,"why":"Security should depend on the key, not on secrecy of the design."},
+      {"q":"What is the main problem that symmetric encryption leaves unsolved?","choices":["Speed","Getting the shared key to the other party securely","Encrypting large files","Choosing a block size"],"answer":1,"why":"Both sides need the same key. Delivering it safely is the hard part, which asymmetric crypto helps solve."},
+      {"q":"In public key encryption, which key do you give to anyone who wants to send you a message?","choices":["Your private key","Your public key","The shared session key","Your password"],"answer":1,"why":"Senders encrypt with your public key. Only your private key decrypts."},
+      {"q":"Why do real systems combine asymmetric and symmetric encryption?","choices":["Asymmetric is faster for bulk data","Asymmetric solves key delivery, symmetric is fast for bulk data","Symmetric cannot be used at all","It is required by law"],"answer":1,"why":"Hybrid systems agree on a symmetric key with asymmetric math, then encrypt data quickly with it."},
+      {"q":"What does a plain hash of a file help detect?","choices":["Who created the file","Whether the file has changed, if the hash was delivered securely","The file's encryption key","The file's password"],"answer":1,"why":"A matching hash shows the content is unchanged, but only if the hash itself came through a trusted route."},
+      {"q":"Which property do digital signatures add that a plain hash does not?","choices":["Speed","Authenticity and non-repudiation, since only the private key holder can sign","Smaller files","Compression"],"answer":1,"why":"Signatures tie the content to a private key, so they prove who signed as well as that nothing changed."},
+      {"q":"What does a certificate do?","choices":["It encrypts the whole network","It binds a name to a public key, signed by a trusted authority","It stores passwords","It replaces HTTPS"],"answer":1,"why":"A certificate lets your browser check that a public key belongs to the name you typed."},
+      {"q":"A padlock in the browser means which of the following?","choices":["The site is honest and safe","The connection is encrypted and the certificate matches the name","The site cannot be phished","The data is stored encrypted on the server"],"answer":1,"why":"The padlock is about the connection and certificate, not the site's intentions. Fake sites can have valid certificates."},
+      {"q":"Why should a developer avoid reusing a nonce with the same key?","choices":["It makes the message longer","Reuse can reveal plaintext and break authentication in modern modes","It slows the server down","It is only a style issue"],"answer":1,"why":"Nonce reuse is a severe failure in modes such as AES-GCM."}
+    ]</script>
+  </section>
+
+  <!-- cheat -->
+  <section id="cheat">
+    <h2><span class="num">12</span>Cheat sheet</h2>
+    <div class="cheat">
+      <div class="card"><h4>Three things</h4><ul><li><b>Encoding:</b> format, no key, not secret.</li><li><b>Encryption:</b> confidentiality, with a key.</li><li><b>Hashing:</b> one-way fingerprint, for integrity.</li></ul></div>
+      <div class="card"><h4>Keys</h4><ul><li>Symmetric: one shared key, fast, key delivery is hard.</li><li>Asymmetric: public + private, solves delivery, slower.</li><li>Hybrid: asymmetric to agree, symmetric for data.</li></ul></div>
+      <div class="card"><h4>Integrity and identity</h4><ul><li>SHA-256 hash for file checks.</li><li>HMAC when a shared secret is involved.</li><li>Signatures prove who signed and that nothing changed.</li></ul></div>
+      <div class="card"><h4>Trust</h4><ul><li>Certificates bind names to keys.</li><li>CAs sign certificates; browsers trust CAs.</li><li>Padlock = encrypted connection and matching certificate.</li></ul></div>
+      <div class="card"><h4>Rules</h4><ul><li>Use standard libraries; never invent crypto.</li><li>Secure random keys; never reuse nonces.</li><li>Protect the keys.</li></ul></div>
+    </div>
+  </section>
+
+  <div class="pager">
+    <a href="web.html"><span>Previous guide</span>4. Web Attacks</a>
+    <a href="network.html" style="text-align:right"><span>Next guide</span>6. Networks &amp; Firewalls →</a>
+  </div>
+  <div class="cy-foot"><a href="../lab.html?m=crypto">Open the Cryptography lab →</a></div>
+</div>
+<script src="../../assets/nav.js"></script>
+<script>if (window.renderHeader) renderHeader();</script>
+<script src="assets/study.js"></script>
+</body>
+</html>

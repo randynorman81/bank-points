@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study guide: SSH &amp; Wargames | Cyber Lab</title>
+<link rel="icon" href="../../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../assets/cyber.css">
+<link rel="stylesheet" href="assets/study.css">
+</head>
+<body class="cy study">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9fb3c8"/></marker>
+  <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5ee6a8"/></marker>
+  <marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/></marker>
+</defs></svg>
+<div id="site-header-root"></div>
+<div class="cy-container">
+  <a class="cy-back" href="index.html">← All study guides</a>
+  <header class="cy-hero">
+    <span class="cy-kicker">Study guide 10 of 10</span>
+    <h1>SSH &amp; Wargames</h1>
+    <p>SSH is how administrators log in to servers, move files, and tunnel traffic, all encrypted. It is also one of the most attacked services on the internet. This guide explains how SSH proves identity with keys, how to check a server's identity, the commands you will use, how to harden a server, and how wargames such as OverTheWire teach these skills one level at a time.</p>
+    <div class="meta"><span class="pill">About 60 minutes</span><span class="pill">3 live tools</span><span class="pill">3 diagrams</span><span class="pill">Lab: <a href="../lab.html?m=ssh">SSH Wire Levels</a></span></div>
+  </header>
+
+  <div class="callout note"><span class="ct">By the end of this guide you will be able to</span>
+    <ul>
+      <li>Explain how SSH encrypts a session and proves who the server is.</li>
+      <li>Set up key-based login, and explain why the private key never leaves your computer.</li>
+      <li>Explain why SSH refuses a private key that others can read, and fix it with chmod 600.</li>
+      <li>Read a host-key warning and decide what to do about it.</li>
+      <li>Write the ssh commands for a port, a key, and a port forward.</li>
+      <li>Explain how wargame levels build skills, and why the Cyber Lab's wire levels follow that pattern.</li>
+    </ul>
+  </div>
+
+  <ul class="toc">
+    <li><a href="#s1"><b>01</b>Why SSH exists</a></li>
+    <li><a href="#s2"><b>02</b>Passwords and keys</a></li>
+    <li><a href="#s3"><b>03</b>Private keys and their permissions</a></li>
+    <li><a href="#s4"><b>04</b>Knowing the server: host keys</a></li>
+    <li><a href="#s5"><b>05</b>The commands you will use</a></li>
+    <li><a href="#s6"><b>06</b>Port forwarding and tunnels</a></li>
+    <li><a href="#s7"><b>07</b>Hardening an SSH server</a></li>
+    <li><a href="#s8"><b>08</b>Wargames: learning one level at a time</a></li>
+    <li><a href="#quiz"><b>09</b>Quiz</a></li>
+    <li><a href="#cheat"><b>10</b>Cheat sheet</a></li>
+  </ul>
+
+  <!-- 01 -->
+  <section id="s1">
+    <h2><span class="num">01</span>Why SSH exists</h2>
+    <p class="story">Before SSH, administrators logged in to remote machines with Telnet. Telnet sent the username and password across the network as plain text, and anyone on the same network could read them. SSH (Secure Shell) was designed to fix that: the same kind of remote command line, but every byte is encrypted and the server proves its identity before the password is sent.</p>
+    <p>SSH runs on TCP port 22 by default. It gives you a remote shell, file transfers (scp and sftp), and encrypted tunnels for other traffic. Because it is so powerful, it is also one of the first services attackers search for on the internet.</p>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <h2><span class="num">02</span>Passwords and keys</h2>
+    <p class="story">A password is something you type, and it can be guessed or phished. A key is something you hold. An SSH key pair is two mathematically linked files: a private key that stays on your computer, and a public key that you place on the server. Logging in means proving you hold the private key, without ever sending it.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 260" role="img" aria-label="Key login: the server sends a challenge, the client signs it with the private key, and the server checks the signature with the public key">
+        <g class="hot" data-title="Your computer" data-cap="Holds the private key, protected by its file permissions and optionally by a passphrase. The private key never crosses the network.">
+          <rect x="10" y="50" width="200" height="150" rx="14" class="shape2"/><text x="110" y="90" text-anchor="middle" class="t" style="font-weight:700">Your computer</text><text x="110" y="116" text-anchor="middle" class="sm">private key (secret)</text><text x="110" y="136" text-anchor="middle" class="sm">asks to log in</text>
+        </g>
+        <line x1="212" y1="95" x2="508" y2="95" class="arrowg"/><text x="360" y="86" text-anchor="middle" class="sm">1. I want to log in as alice</text>
+        <line x1="508" y1="130" x2="212" y2="130" class="arrow"/><text x="360" y="122" text-anchor="middle" class="sm">2. here is a random challenge</text>
+        <line x1="212" y1="165" x2="508" y2="165" class="arrowg"/><text x="360" y="156" text-anchor="middle" class="sm">3. signed challenge (made with the private key)</text>
+        <g class="hot" data-title="The server" data-cap="Holds your public key in authorized_keys. It checks the signature with that public key. A valid signature proves the sender holds the matching private key, without the private key ever being sent.">
+          <rect x="510" y="50" width="200" height="150" rx="14" class="shape"/><text x="610" y="90" text-anchor="middle" class="t" style="font-weight:700">Server</text><text x="610" y="116" text-anchor="middle" class="sm">public key in</text><text x="610" y="136" text-anchor="middle" class="sm">authorized_keys</text>
+        </g>
+        <text x="360" y="232" text-anchor="middle" class="sm">Only the owner of the private key can produce a valid signature. Passwords can be guessed; this proof cannot be guessed.</text>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">Key-based login. Click each side to see what it holds, and which numbered message does what.</p>
+    </div>
+    <div class="callout tip"><span class="ct">Why keys are stronger</span><p>A password can be typed by someone who learned it. A key must be held. Key login also blocks online guessing entirely, because there is no password to guess. This is why security guides recommend keys for every server administrator.</p></div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <h2><span class="num">03</span>Private keys and their permissions</h2>
+    <p class="story">A key is only as safe as the file it lives in. If your private key can be read by other users on the same computer, any of them can copy it and log in as you. SSH protects you from this: it refuses to use a private key that is readable by others, and it prints a warning that explains why.</p>
+    <div class="tool" data-tool="chmod" style="padding:0;border:0;background:none"></div>
+    <p>The rule is simple. The owner can read the private key (and write it, if needed). Nobody else can read it at all. In numbers, that is <code>600</code>, or <code>400</code> for a key you only read.</p>
+    <div class="callout warn"><span class="ct">The warning you will see</span><p>&ldquo;UNPROTECTED PRIVATE KEY FILE! Permissions 644 are too open. This private key will be ignored.&rdquo; Do not fix this by making the server accept the key anyway. Fix the permissions with <code>chmod 600</code>, which is what the Wire Levels lab asks you to do.</p></div>
+    <h3>Key types and passphrases</h3>
+    <div class="tabbar" data-tabs>
+      <button data-tab="ed">Ed25519 (recommended)</button><button data-tab="rsa">RSA</button><button data-tab="pass">Passphrase</button>
+      <div class="tabpanel" data-panel="ed"><p><strong>Ed25519</strong> keys are short, fast, and strong. Most current systems support them, and they are the usual choice for new keys.</p></div>
+      <div class="tabpanel" data-panel="rsa"><p><strong>RSA</strong> keys are still widely used. Choose at least 3072 bits for new keys, to match current guidance.</p></div>
+      <div class="tabpanel" data-panel="pass"><p>A <strong>passphrase</strong> encrypts the private key file itself. If someone copies the file, they still need the passphrase. Use a passphrase, and let an SSH agent hold the unlocked key during your session.</p></div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <h2><span class="num">04</span>Knowing the server: host keys</h2>
+    <p class="story">You connect to a server for the first time. SSH shows a fingerprint and asks whether to trust it. You say yes. A month later the warning appears: &ldquo;WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!&rdquo; Either the server was rebuilt, or someone is standing between you and the server, pretending to be it. You cannot tell which from the warning alone, and that uncertainty is exactly what the warning is for.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 230" role="img" aria-label="Host key check: the client compares the server's key with the one saved in known_hosts">
+        <g class="hot" data-title="Server host key" data-cap="Each SSH server has its own key pair. Its public half is the host key, and its fingerprint is a short summary you can compare.">
+          <rect x="10" y="60" width="190" height="110" rx="14" class="shape"/><text x="105" y="98" text-anchor="middle" class="t" style="font-weight:700">Server's host key</text><text x="105" y="122" text-anchor="middle" class="sm">SHA256:Qv4…</text>
+        </g>
+        <line x1="202" y1="115" x2="256" y2="115" class="arrowg"/>
+        <g class="hot" data-title="Compare" data-cap="Your computer checks the key the server presents against known_hosts. Same key: connect. New host: show the fingerprint and ask. Different key for a known host: stop and warn.">
+          <rect x="258" y="60" width="200" height="110" rx="14" class="shape2"/><text x="358" y="98" text-anchor="middle" class="t" style="font-weight:700">Compare</text><text x="358" y="122" text-anchor="middle" class="sm">known_hosts file</text>
+        </g>
+        <line x1="460" y1="115" x2="512" y2="115" class="arrowg"/>
+        <g class="hot" data-title="Decision" data-cap="A matching key continues the login. A changed key is the moment to stop, and verify with the server's administrator through a trusted channel before you accept the new key.">
+          <rect x="514" y="60" width="196" height="110" rx="14" class="warnshape"/><text x="612" y="98" text-anchor="middle" class="t" style="font-weight:700">Match? Continue.</text><text x="612" y="122" text-anchor="middle" class="sm">Changed? Stop and check.</text>
+        </g>
+        <text x="360" y="205" text-anchor="middle" class="sm">Trust on first use: you accept the key once, so verify its fingerprint when you can.</text>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">The host-key check. Click each box. The changed-key warning protects you from impostors, and it also appears after legitimate rebuilds.</p>
+    </div>
+    <div class="callout myth"><span class="ct">Myth: just accept the new key</span><p>Accepting a changed host key without checking is how many man-in-the-middle attacks succeed. Check with the administrator first. If they rebuilt the server, they can tell you the new fingerprint.</p></div>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <h2><span class="num">05</span>The commands you will use</h2>
+    <p class="story">Every SSH command is a sentence with a few parts: which program, which options, who you are, and where you are going. Use the builder below to see how the parts fit together.</p>
+    <div class="tool" data-tool="ssh" style="padding:0;border:0;background:none"></div>
+    <table class="cy-table"><tr><th>Command</th><th>What it does</th></tr>
+      <tr><td><code>ssh-keygen -t ed25519</code></td><td>Creates a new key pair. You choose the file name and a passphrase.</td></tr>
+      <tr><td><code>ssh-copy-id user@host</code></td><td>Adds your public key to the server's authorized_keys (after one password login).</td></tr>
+      <tr><td><code>ssh -i key user@host</code></td><td>Logs in using the named private key.</td></tr>
+      <tr><td><code>scp file user@host:path</code></td><td>Copies a file over the encrypted connection.</td></tr>
+      <tr><td><code>sftp user@host</code></td><td>Opens an interactive file transfer session.</td></tr>
+      <tr><td><code>ssh-add</code></td><td>Loads a private key into the agent, so you type the passphrase once per session.</td></tr>
+    </table>
+    <div class="callout note"><span class="ct">Where SSH keeps things</span><p>On your computer: <code>~/.ssh/</code> holds your keys, <code>known_hosts</code> records servers you trust, and <code>config</code> stores shortcuts. On the server: <code>~/.ssh/authorized_keys</code> lists the public keys allowed to log in as that user.</p></div>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <h2><span class="num">06</span>Port forwarding and tunnels</h2>
+    <p class="story">A school's database server is reachable only from inside the building. A teacher working from home needs it. SSH can carry one connection through an encrypted tunnel: the teacher connects to a server that is allowed in, and that server forwards the database traffic over the tunnel. The database never faces the internet, and the traffic is encrypted all the way.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 220" role="img" aria-label="Local port forwarding: traffic to a local port travels through an SSH tunnel to a server, which reaches the internal database">
+        <g class="hot" data-title="Your laptop" data-cap="You connect to a local port, such as 5432 on localhost. The application thinks it is talking to a local database.">
+          <rect x="10" y="70" width="170" height="90" rx="14" class="shape2"/><text x="95" y="104" text-anchor="middle" class="t" style="font-weight:700">Your laptop</text><text x="95" y="126" text-anchor="middle" class="sm">localhost:5432</text>
+        </g>
+        <line x1="182" y1="115" x2="262" y2="115" class="arrowg"/>
+        <text x="222" y="104" text-anchor="middle" class="sm" style="font-size:10px">encrypted</text>
+        <g class="hot" data-title="SSH tunnel" data-cap="The encrypted SSH connection carries the traffic. Anyone watching the network sees only encrypted SSH on port 22, not the database traffic.">
+          <rect x="264" y="70" width="170" height="90" rx="14" class="shape"/><text x="349" y="104" text-anchor="middle" class="t" style="font-weight:700">SSH server</text><text x="349" y="126" text-anchor="middle" class="sm">the jump point</text>
+        </g>
+        <line x1="436" y1="115" x2="516" y2="115" class="arrow"/>
+        <g class="hot" data-title="Internal database" data-cap="Reachable from the SSH server, but not from the internet. The tunnel gives the remote user access without opening the database to the world.">
+          <rect x="518" y="70" width="190" height="90" rx="14" class="warnshape"/><text x="613" y="104" text-anchor="middle" class="t" style="font-weight:700">Database</text><text x="613" y="126" text-anchor="middle" class="sm">inside only</text>
+        </g>
+        <text x="360" y="195" text-anchor="middle" class="sm">Command: ssh -L 5432:localhost:5432 user@jump-host   (the tunnel stays open while the session is running)</text>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">Local port forwarding. Click each part. The tunnel protects the path, not the endpoints: a compromised laptop can still misuse the tunnel.</p>
+    </div>
+    <div class="callout warn"><span class="ct">Tunnels are powerful and hidden</span><p>A forwarded port makes a service reachable that a firewall would otherwise block. Open tunnels are a common way attackers move through a network, so keep them short-lived, document them, and review them. Never open a tunnel to a service you are not authorized to use.</p></div>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <h2><span class="num">07</span>Hardening an SSH server</h2>
+    <p class="story">An internet-facing SSH server receives thousands of login attempts every day, from bots that try common usernames and passwords. Hardening does not stop the bots from trying. It makes sure they cannot succeed, and it records what they tried.</p>
+    <div class="flipgrid">
+      <button class="fc"><span class="k">Setting</span><span class="term">Keys only</span><span class="def">Turn off password logins in sshd_config (PasswordAuthentication no). Then guessing passwords cannot succeed at all.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Setting</span><span class="term">No direct root login</span><span class="def">Set PermitRootLogin no. Administrators log in as their own account and use sudo, so every action is tied to a person.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Setting</span><span class="term">Limit who may log in</span><span class="def">AllowUsers or AllowGroups lists exactly which accounts may connect. Anyone not listed is refused, even with a valid key.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Defense</span><span class="term">Rate limits and blocking</span><span class="def">Tools that watch the logs and temporarily block addresses after repeated failures. They reduce noise and slow attackers, but they are a supplement to keys, not a replacement.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Hygiene</span><span class="term">Update and monitor</span><span class="def">Keep OpenSSH updated, and review auth logs (see the Log Analysis guide). Watch for unknown keys in authorized_keys, which are a classic sign of compromise.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Scope</span><span class="term">Do not expose it</span><span class="def">Where possible, put SSH behind a VPN or a bastion host instead of on the open internet. Fewer exposed doors means fewer attempts.</span><span class="hint">click</span></button>
+    </div>
+    <div class="callout tip"><span class="ct">Change the setting, then test in a second session</span><p>Keep one working session open while you change sshd settings, and test a new login in another window before closing the first. A mistake in the configuration can lock you out of your own server.</p></div>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <h2><span class="num">08</span>Wargames: learning one level at a time</h2>
+    <p class="story">A wargame is a ladder. Each rung is a small machine or account with one problem to solve, and the password to the next rung is the reward. You do not learn SSH by reading a manual alone. You log in, look around, find the password, and log in as the next user. By the time you reach the top rung you have used every basic skill in this guide, in a safe place built for that purpose.</p>
+    <p>OverTheWire is a well-known set of wargames that teach these skills over SSH. The Cyber Lab's <strong>SSH Wire Levels</strong> follow the same idea on a simulated host, so you can practice safely in your browser. Each level teaches one skill, and the levels build on each other.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 300" role="img" aria-label="A ladder of eleven wire levels, each with its main skill">
+        <g class="hot" data-title="Levels 0 to 2: basics" data-cap="Read a readme, find a file with a strange name (a single dash), and handle a file name with spaces. Skills: cat, quoting, and the shell's special characters.">
+          <rect x="20" y="16" width="220" height="60" rx="12" class="shape2"/><text x="130" y="44" text-anchor="middle" class="t" style="font-weight:700">wire1 to wire3</text><text x="130" y="64" text-anchor="middle" class="sm">read, quote, special names</text>
+        </g>
+        <g class="hot" data-title="Levels 4 to 5: hidden and searching" data-cap="Hidden files (ls -a) and a readable file among binary ones (file and wildcards). Skills: dot files, file type checks, and wildcards.">
+          <rect x="260" y="16" width="220" height="60" rx="12" class="shape"/><text x="370" y="44" text-anchor="middle" class="t" style="font-weight:700">wire4 and wire5</text><text x="370" y="64" text-anchor="middle" class="sm">hidden files, wildcards</text>
+        </g>
+        <g class="hot" data-title="Levels 6 to 7: find by property" data-cap="A file of an exact size (find -size) and a file somewhere on the server (find /). Skills: find by size and by location.">
+          <rect x="500" y="16" width="200" height="60" rx="12" class="shape2"/><text x="600" y="44" text-anchor="middle" class="t" style="font-weight:700">wire6 and wire7</text><text x="600" y="64" text-anchor="middle" class="sm">find by size, location</text>
+        </g>
+        <g class="hot" data-title="Levels 8 to 9: text tools" data-cap="One marked line in a big file (grep) and the one line that appears only once (sort and uniq -u). Skills: grep, sort, and uniq.">
+          <rect x="20" y="110" width="330" height="60" rx="12" class="shape"/><text x="185" y="138" text-anchor="middle" class="t" style="font-weight:700">wire8 and wire9</text><text x="185" y="158" text-anchor="middle" class="sm">grep, sort, uniq -u</text>
+        </g>
+        <g class="hot" data-title="Level 10: binary data" data-cap="A password inside binary data. Skills: strings, and reading output that mixes text and noise.">
+          <rect x="370" y="110" width="330" height="60" rx="12" class="shape2"/><text x="535" y="138" text-anchor="middle" class="t" style="font-weight:700">wire10</text><text x="535" y="158" text-anchor="middle" class="sm">strings on binary data</text>
+        </g>
+        <g class="hot" data-title="Level 11: keys" data-cap="No password at all: log in with a private key. The key file must be 600 or SSH ignores it. Skills: ssh -i, chmod 600, and key-based login.">
+          <rect x="20" y="206" width="680" height="60" rx="12" class="warnshape"/><text x="360" y="234" text-anchor="middle" class="t" style="font-weight:700">wire11: log in with a key</text><text x="360" y="254" text-anchor="middle" class="sm">ssh -i, chmod 600, key-based login</text>
+        </g>
+        <line x1="130" y1="76" x2="185" y2="110" class="arrow"/><line x1="370" y1="76" x2="370" y2="110" class="arrow"/><line x1="600" y1="76" x2="535" y2="110" class="arrow"/>
+        <line x1="185" y1="170" x2="360" y2="206" class="arrowg"/><line x1="535" y1="170" x2="360" y2="206" class="arrowg"/>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">The ladder of levels. Each rung adds one skill, and each password unlocks the next rung. Click a rung to see its skill.</p>
+    </div>
+    <h3>How to work a wargame level</h3>
+    <ol class="cy-steps">
+      <li><strong>Log in</strong> with the password you have for this level.</li>
+      <li><strong>Look around first:</strong> <code>pwd</code>, <code>ls -la</code>, and <code>cat</code> on every file you see.</li>
+      <li><strong>Read the hint</strong> for the level and name the skill it points to.</li>
+      <li><strong>Try the skill on a small example</strong> before you apply it to the real target.</li>
+      <li><strong>Write down the password and the command</strong> that found it. Your notes are the lesson.</li>
+      <li><strong>Log out</strong> with <code>exit</code>, and move up the ladder.</li>
+    </ol>
+    <div class="callout note"><span class="ct">Why wargames are the right place to practice</span><p>The real attack and defense skills are the same ones the Cyber Lab uses. The difference is permission: a wargame server exists to be practiced on, and a school, bank, or stranger's server does not. Practice where you are invited, and you can be as curious as you like.</p></div>
+    <div class="callout warn"><span class="ct">Do not attack real hosts</span><p>Do not run these techniques against servers you do not own or have written permission to test, even if a tutorial mentions them. A wargame level and a live server look similar in the terminal, but only one of them is yours to test.</p></div>
+  </section>
+
+  <!-- quiz -->
+  <section id="quiz">
+    <h2><span class="num">09</span>Check your understanding</h2>
+    <p>Ten questions. Pick one answer, then check.</p>
+    <script type="application/json" data-quiz="SSH and wargames quiz">[
+      {"q":"What does SSH protect that Telnet did not?","choices":["Speed","Encryption of the session, including the password, and server identity checks","Free file storage","Automatic backups"],"answer":1,"why":"Telnet sent everything in plain text. SSH encrypts the whole session and checks the server's identity."},
+      {"q":"In key-based login, what is sent to the server?","choices":["The private key","A signature made with the private key, which the server checks with the public key","The password, encrypted","Nothing"],"answer":1,"why":"The private key never crosses the network. The server verifies a signature made with it."},
+      {"q":"Where does the public key go, and where does the private key stay?","choices":["Both on the server","Public key on the server; private key on your computer","Both on your computer","Private key on the server; public key on your computer"],"answer":1,"why":"Public keys go in the server's authorized_keys. Private keys stay with you."},
+      {"q":"SSH prints 'UNPROTECTED PRIVATE KEY FILE' with permissions 644. What is the right fix?","choices":["Force the key to load","Run chmod 600 on the key file so only you can read it","Make the file public","Rename the file to .txt"],"answer":1,"why":"SSH refuses keys that others can read. chmod 600 restricts the file to its owner."},
+      {"q":"What does the warning 'REMOTE HOST IDENTIFICATION HAS CHANGED' most mean?","choices":["The server has been turned off","The server's key differs from the one you saved, due to a rebuild or a possible impostor","Your password expired","Your internet is slow"],"answer":1,"why":"A changed host key may be legitimate, but it must be checked before you accept it."},
+      {"q":"Which command logs in as user alice to host example.org using a key file named mykey?","choices":["ssh -i mykey alice@example.org","ssh alice mykey example.org","scp mykey alice@example.org","ssh-keygen alice@example.org"],"answer":0,"why":"ssh -i selects the private key, and user@host names the target."},
+      {"q":"Which setting stops password guessing from working at all?","choices":["PermitRootLogin yes","PasswordAuthentication no","Port 2222","LogLevel quiet"],"answer":1,"why":"With password logins off, a guessed password is never accepted. Port changes only hide the service from casual scans."},
+      {"q":"Why should administrators avoid logging in directly as root?","choices":["Root cannot run commands","Actions are not tied to a person, and any mistake or attacker gets full rights","Root is slower","SSH does not support root"],"answer":1,"why":"Personal accounts with sudo keep actions traceable and limit mistakes."},
+      {"q":"A wargame level says 'log in with the key in this folder'. Which two skills are needed?","choices":["grep and sort","ssh -i with the key, and chmod 600 on the key file","find and uniq","ping and traceroute"],"answer":1,"why":"The key must be readable only by you (600), and then you log in with ssh -i."},
+      {"q":"Why do wargames like the Cyber Lab's SSH Wire Levels practice on a simulated host?","choices":["Because real servers are too fast","So you can learn the skills where you are invited to practice, with no risk to real systems","Because SSH does not exist in real life","So the password is never needed"],"answer":1,"why":"Practice belongs where it is permitted. Simulated and wargame hosts make that safe."}
+    ]</script>
+  </section>
+
+  <!-- cheat -->
+  <section id="cheat">
+    <h2><span class="num">10</span>Cheat sheet</h2>
+    <div class="cheat">
+      <div class="card"><h4>Login</h4><ul><li><code>ssh user@host</code> password.</li><li><code>ssh -i key user@host</code> key.</li><li><code>-p 2222</code> for a different port.</li></ul></div>
+      <div class="card"><h4>Keys</h4><ul><li>Private stays on your computer; public goes to the server.</li><li>Private key: 600. SSH ignores keys others can read.</li><li>Use ed25519; add a passphrase.</li></ul></div>
+      <div class="card"><h4>Host keys</h4><ul><li>Known hosts are remembered in known_hosts.</li><li>Changed key: stop and verify.</li></ul></div>
+      <div class="card"><h4>Tunnels</h4><ul><li><code>ssh -L local:host:port user@jump</code>.</li><li>Keep tunnels short; never open unauthorized ones.</li></ul></div>
+      <div class="card"><h4>Server</h4><ul><li>PasswordAuthentication no.</li><li>PermitRootLogin no; use sudo.</li><li>AllowUsers; update; review logs.</li></ul></div>
+      <div class="card"><h4>Wargames</h4><ul><li>Log in, look around, read the hint.</li><li>Try the skill on a small example first.</li><li>Write down the command that worked.</li></ul></div>
+    </div>
+  </section>
+
+  <div class="pager">
+    <a href="ctf.html"><span>Previous guide</span>9. Capture the Flag</a>
+    <a href="index.html" style="text-align:right"><span>All guides</span>Study guide index →</a>
+  </div>
+  <div class="cy-foot"><a href="../lab.html?m=ssh">Open the SSH Wire Levels lab →</a></div>
+</div>
+<script src="../../assets/nav.js"></script>
+<script>if (window.renderHeader) renderHeader();</script>
+<script src="assets/study.js"></script>
+</body>
+</html>

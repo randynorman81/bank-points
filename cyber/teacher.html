@@ -74,7 +74,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return rows.filter(function (r) { return !q || (r.name + " " + r.email).toLowerCase().indexOf(q) > -1; });
   }
   function draw() {
-    var total = keys.length || 23;
+    var total = keys.length || CYBER.MODULES.reduce(function (a, m) { return a + m.checks.length; }, 0);
     var full = rows.filter(function (r) { return r.done.length >= total; }).length;
     var avg = rows.length ? Math.round(100 * rows.reduce(function (a, r) { return a + r.done.length; }, 0) / (rows.length * total)) : 0;
     $("tc-stats").innerHTML = [[rows.length, "students signed in"], [avg + "%", "average completion"], [full, "finished every checkpoint"]]
@@ -117,7 +117,7 @@ document.addEventListener("DOMContentLoaded", function () {
     visible().forEach(function (r) {
       var have = {};
       r.done.forEach(function (k) { have[k] = true; });
-      lines.push([r.name, r.email, r.done.length, keys.length || 23, r.updated || ""].concat(keys.map(function (k) { return have[k] ? 1 : 0; })).map(csv).join(","));
+      lines.push([r.name, r.email, r.done.length, keys.length || CYBER.MODULES.reduce(function (a, m) { return a + m.checks.length; }, 0), r.updated || ""].concat(keys.map(function (k) { return have[k] ? 1 : 0; })).map(csv).join(","));
     });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/csv" }));

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study guide: Capture the Flag | Cyber Lab</title>
+<link rel="icon" href="../../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../assets/cyber.css">
+<link rel="stylesheet" href="assets/study.css">
+</head>
+<body class="cy study">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9fb3c8"/></marker>
+  <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5ee6a8"/></marker>
+  <marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/></marker>
+</defs></svg>
+<div id="site-header-root"></div>
+<div class="cy-container">
+  <a class="cy-back" href="index.html">← All study guides</a>
+  <header class="cy-hero">
+    <span class="cy-kicker">Study guide 9 of 10</span>
+    <h1>Capture the Flag</h1>
+    <p>Capture the Flag (CTF) competitions are puzzle contests where every challenge hides a secret string called a flag. They teach the skills of security work in a safe, legal setting: reading clues, spotting encodings, and thinking like an attacker so you can defend better. This guide gives you the categories, a method you can repeat, and the encodings behind the Cyber Lab's puzzles.</p>
+    <div class="meta"><span class="pill">About 55 minutes</span><span class="pill">3 live tools</span><span class="pill">2 diagrams</span><span class="pill">Lab: <a href="../lab.html?m=ctf">Capture the Flag</a></span></div>
+  </header>
+
+  <div class="callout note"><span class="ct">By the end of this guide you will be able to</span>
+    <ul>
+      <li>Describe the main CTF categories and the skills each one uses.</li>
+      <li>Follow a repeatable method from a challenge statement to a verified flag.</li>
+      <li>Recognize Base64, hexadecimal, URL encoding, and ROT13 by their look.</li>
+      <li>Identify a hash by its length and explain why cracking it works on weak passwords.</li>
+      <li>Write a short write-up that another student could follow.</li>
+    </ul>
+  </div>
+
+  <ul class="toc">
+    <li><a href="#s1"><b>01</b>What a flag is</a></li>
+    <li><a href="#s2"><b>02</b>The categories</a></li>
+    <li><a href="#s3"><b>03</b>A method you can repeat</a></li>
+    <li><a href="#s4"><b>04</b>Recognizing encodings</a></li>
+    <li><a href="#s5"><b>05</b>Hashes and cracking</a></li>
+    <li><a href="#s6"><b>06</b>Hidden data: files, metadata, and images</a></li>
+    <li><a href="#s7"><b>07</b>Web challenges</a></li>
+    <li><a href="#s8"><b>08</b>Rules of fair play, and write-ups</a></li>
+    <li><a href="#quiz"><b>09</b>Quiz</a></li>
+    <li><a href="#cheat"><b>10</b>Cheat sheet</a></li>
+  </ul>
+
+  <!-- 01 -->
+  <section id="s1">
+    <h2><span class="num">01</span>What a flag is</h2>
+    <p class="story">A challenge says: &ldquo;Somewhere in this file is the flag.&rdquo; You open it and see a long string of letters and symbols. It looks like nonsense. The flag is hidden in plain sight, but nobody has told you how it was written. Your job is to find the writing rule, apply it in reverse, and recognize the result when you see it.</p>
+    <p>A flag is a short secret, usually in a fixed format such as <code>SCS{something_readable}</code>. The format tells you the answer is correct when you see it, and it gives the scoring system something to check. In the Cyber Lab, flags are checked against stored fingerprints (hashes) so the answer is never sitting in plain text on the page.</p>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <h2><span class="num">02</span>The categories</h2>
+    <p class="story">A CTF is like a school fair with many booths. Each booth tests a different skill. Some are about reading code, some about decoding, some about finding hidden files, and some about breaking into a deliberately weak web app. Knowing the booths helps you decide where to look first.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 260" role="img" aria-label="Six CTF categories arranged around a center labeled flag">
+        <g class="hot" data-title="Web" data-cap="Find flaws in a web application: injection, broken access control, weak sessions. Tools: browser developer tools, a proxy, and reading the page source.">
+          <rect x="20" y="20" width="190" height="66" rx="12" class="shape2"/><text x="115" y="50" text-anchor="middle" class="t" style="font-weight:700">Web</text><text x="115" y="70" text-anchor="middle" class="sm">find the hole in the site</text>
+        </g>
+        <g class="hot" data-title="Cryptography" data-cap="Break or read an encoded or encrypted message. Often: recognize the encoding, then reverse it, or find a weak key or a repeated pattern.">
+          <rect x="265" y="20" width="190" height="66" rx="12" class="shape"/><text x="360" y="50" text-anchor="middle" class="t" style="font-weight:700">Cryptography</text><text x="360" y="70" text-anchor="middle" class="sm">decode and decrypt</text>
+        </g>
+        <g class="hot" data-title="Forensics" data-cap="Examine a file, disk, memory image, or network capture to find what was hidden or deleted. Hidden text in images and metadata are common here.">
+          <rect x="510" y="20" width="190" height="66" rx="12" class="shape"/><text x="605" y="50" text-anchor="middle" class="t" style="font-weight:700">Forensics</text><text x="605" y="70" text-anchor="middle" class="sm">dig through the evidence</text>
+        </g>
+        <g class="hot" data-title="Reverse engineering" data-cap="Work out what a compiled program does by reading its behavior or its instructions. The flag is often checked inside the program.">
+          <rect x="20" y="170" width="190" height="66" rx="12" class="shape"/><text x="115" y="200" text-anchor="middle" class="t" style="font-weight:700">Reverse engineering</text><text x="115" y="220" text-anchor="middle" class="sm">what does this program check?</text>
+        </g>
+        <g class="hot" data-title="Binary exploitation (pwn)" data-cap="Find a memory mistake in a program and use it to change what the program does. Advanced; usually taught after the basics here.">
+          <rect x="265" y="170" width="190" height="66" rx="12" class="warnshape"/><text x="360" y="200" text-anchor="middle" class="t" style="font-weight:700">Binary exploitation</text><text x="360" y="220" text-anchor="middle" class="sm">misuse a program's memory</text>
+        </g>
+        <g class="hot" data-title="OSINT and misc" data-cap="Open-source intelligence: finding public information with search engines and public records. Misc covers everything else, like puzzles, logic, and trivia. Only use public sources.">
+          <rect x="510" y="170" width="190" height="66" rx="12" class="shape2"/><text x="605" y="200" text-anchor="middle" class="t" style="font-weight:700">OSINT and misc</text><text x="605" y="220" text-anchor="middle" class="sm">public info and puzzles</text>
+        </g>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">The common CTF categories. Click each to see what it tests. Beginners usually start with web, cryptography, and forensics.</p>
+    </div>
+    <div class="tabbar" data-tabs>
+      <button data-tab="jeo">Jeopardy</button><button data-tab="ad">Attack-defense</button>
+      <div class="tabpanel" data-panel="jeo"><p><strong>Jeopardy</strong> is the most common format for learning. Challenges sit on a board with point values and categories. You solve a challenge, submit the flag, and earn the points. The Cyber Lab's Capture the Flag module works like a small jeopardy board.</p></div>
+      <div class="tabpanel" data-panel="ad"><p><strong>Attack-defense</strong> gives each team its own copy of a vulnerable service. You patch your service, attack others, and score by keeping your flags safe. It is far more advanced and needs a controlled environment with permission.</p></div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <h2><span class="num">03</span>A method you can repeat</h2>
+    <p class="story">A detective who solves a case every time follows a routine, not luck. Read the statement. Look at what you have. Try the simple things first. Write down what you tried. Change the approach when the current one stops producing clues. A CTF player works the same way, and the routine is what makes beginners fast.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 220" role="img" aria-label="A loop of six steps: read, look, identify, apply, verify, record, with a return arrow">
+        <g class="hot" data-title="1. Read the statement" data-cap="Read every word. The category, the format of the flag, and any hint about the tool or the cipher are all there. Most people miss something here.">
+          <rect x="10" y="20" width="150" height="54" rx="12" class="shape2"/><text x="85" y="52" text-anchor="middle" class="t" style="font-weight:700">1 Read</text>
+        </g>
+        <line x1="162" y1="47" x2="200" y2="47" class="arrow"/>
+        <g class="hot" data-title="2. Look at what you have" data-cap="Open the file. Check the obvious: strings, hidden files, comments in code, metadata, and the length and shape of the text.">
+          <rect x="202" y="20" width="150" height="54" rx="12" class="shape"/><text x="277" y="52" text-anchor="middle" class="t" style="font-weight:700">2 Look</text>
+        </g>
+        <line x1="354" y1="47" x2="392" y2="47" class="arrow"/>
+        <g class="hot" data-title="3. Identify the pattern" data-cap="Name what you see: Base64 (letters, digits, + and /, often ending in =), hex (0-9 and a-f), a 32- or 64-digit hash, or a shift cipher. Identification is most of the work.">
+          <rect x="394" y="20" width="150" height="54" rx="12" class="warnshape"/><text x="469" y="52" text-anchor="middle" class="t" style="font-weight:700">3 Identify</text>
+        </g>
+        <line x1="546" y1="47" x2="584" y2="47" class="arrow"/>
+        <g class="hot" data-title="4. Apply the reverse" data-cap="Use the right tool once: decode the Base64, convert the hex, shift the letters back. Do one step at a time so you can see the result of each step.">
+          <rect x="586" y="20" width="124" height="54" rx="12" class="shape"/><text x="648" y="52" text-anchor="middle" class="t" style="font-weight:700">4 Apply</text>
+        </g>
+        <path d="M648,74 L648,118 L85,118 L85,74" class="arrow" style="fill:none"/>
+        <g class="hot" data-title="5. Verify" data-cap="Does the output look like a flag? Does it match the format? If it reads as nonsense, return to step 3 with the new clue. Some puzzles need two decodings in a row.">
+          <rect x="230" y="140" width="130" height="50" rx="12" class="shape2"/><text x="295" y="170" text-anchor="middle" class="t" style="font-weight:700">5 Verify</text>
+        </g>
+        <g class="hot" data-title="6. Record" data-cap="Write down each step and what it produced. Your notes are your write-up, and they help when you get stuck and need to backtrack.">
+          <rect x="390" y="140" width="130" height="50" rx="12" class="shape"/><text x="455" y="170" text-anchor="middle" class="t" style="font-weight:700">6 Record</text>
+        </g>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">The solving loop. Stuck at step 3 is normal: go back to step 2 and look for a clue you missed. Click each step.</p>
+    </div>
+    <div class="callout tip"><span class="ct">Try the simple things first</span><p>Most beginner flags are in plain sight: a comment in the page source, a hidden file, a readable string in a binary. Check those before you reach for advanced tools.</p></div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <h2><span class="num">04</span>Recognizing encodings</h2>
+    <p class="story">A puzzle shows <code>U0NTe3ByYWN0aWNlX21ha2VzX3Byb2dyZXNzfQ==</code>. You do not need to memorize the answer. You need to recognize the shape. Every character is a letter, a digit, a plus, or a slash, and the text ends in an equals sign. That shape says Base64. The skill is recognition; the decoding is easy once you have named it.</p>
+    <div class="flipgrid">
+      <button class="fc"><span class="k">Look</span><span class="term">Base64</span><span class="def">Letters A-Z and a-z, digits, + and /, often ending with = padding. Length is a multiple of 4. Decodes to bytes, which may be text.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Look</span><span class="term">Hexadecimal</span><span class="def">Only 0-9 and a-f, in pairs (each pair is one byte). A string like 53 43 53 7b is the bytes of text, here S, C, S, and {. Even length is a good sign.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Look</span><span class="term">URL encoding</span><span class="def">Percent signs followed by two hex digits: %20 is a space, %7B is {. Common in web addresses. Decode it with a URL decoder.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Look</span><span class="term">ROT13</span><span class="def">A Caesar shift of 13. It is its own reverse: applying it twice returns the original. Letters and their case stay in place; other characters are unchanged.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Look</span><span class="term">Caesar and shifts</span><span class="def">Every letter moved by a fixed amount. Try all 25 shifts; the readable one is the answer. Frequency analysis helps when the text is long.</span><span class="hint">click</span></button>
+    </div>
+    <p>Practice with the encoder. Try the same text in several formats, and notice how each one looks.</p>
+    <div class="tool" data-tool="encode" style="padding:0;border:0;background:none"></div>
+    <h3>Nested encodings</h3>
+    <p>Some puzzles wrap a flag in two or three layers: Base64 of hex of ROT13, for example. Decode one layer, look at the result, identify the next layer, and repeat. Stop when the output reads like a flag. Your record from step 6 of the loop is what keeps you from losing track.</p>
+    <div class="callout warn"><span class="ct">Encoding is not a secret</span><p>A flag wrapped in Base64 is easy for anyone to unwrap. Real protection needs a key. This is exactly what the Cryptography guide teaches, and it is why &ldquo;it's encoded&rdquo; is never an answer to &ldquo;is it safe?&rdquo;</p></div>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <h2><span class="num">05</span>Hashes and cracking</h2>
+    <p class="story">A challenge gives you a fingerprint of a password, and says the password is a single common English word. You cannot reverse a hash, but you can guess a word, hash it, and compare. If the digests match, you have the password. That is cracking, and it works quickly when the password is weak, which is the whole point of the Passwords guide.</p>
+    <div class="reveal"><button class="cy-btn" data-reveal>Predict: a 64-character hex string is given. Which hash algorithm is it most likely, and why does that matter?</button>
+      <div class="rv">64 hex characters is 256 bits, the length of SHA-256. Because SHA-256 is fast, a dictionary attack can test very many guesses quickly. If the value were a password hashed with Argon2 or bcrypt, the same guessing would be far slower by design.</div>
+    </div>
+    <div class="tool" data-tool="hash" style="padding:0;border:0;background:none"></div>
+    <div class="callout tip"><span class="ct">Identify, then attack</span><p>Lengths: MD5 gives 32 hex characters, SHA-1 gives 40, SHA-256 gives 64. Knowing the algorithm tells you which tools will work and how fast they will be. In a CTF, hashes are almost always weak on purpose, so a dictionary of likely words is usually enough.</p></div>
+    <div class="callout warn"><span class="ct">Crack only what you are given</span><p>Cracking hashes from real systems you do not own is a crime, even when the password is weak. In a CTF or a class lab, the hash belongs to the challenge. Stay inside the challenge.</p></div>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <h2><span class="num">06</span>Hidden data: files, metadata, and images</h2>
+    <p class="story">A photograph of the school garden arrives in a challenge. It looks ordinary. Its file size is a little too large, and when you open it in a text viewer, a readable line appears near the end. The flag was appended after the picture data. Files are containers, and containers often hold more than they show.</p>
+    <ul>
+      <li><strong>Strings.</strong> Print readable runs of text from any file. A flag appended to a picture usually shows up here.</li>
+      <li><strong>File type.</strong> <code>file</code> tells you what a file really is, regardless of its name. A file called <i>notes.txt</i> that is really a ZIP archive is a common trick.</li>
+      <li><strong>Metadata.</strong> Photos, documents, and PDFs store details such as the camera, the author, and the time. Metadata tools (such as exiftool) read these fields, and challenge authors sometimes hide the flag there.</li>
+      <li><strong>Archives.</strong> A ZIP inside a ZIP, or an archive with a password in a comment, is a multi-step puzzle. Work through one layer at a time.</li>
+      <li><strong>Steganography.</strong> Hiding data inside another file, such as the lowest bits of pixels in an image. Steganography tools can detect and extract it, and the first clue is usually an unusual file size or a strange file type.</li>
+    </ul>
+    <div class="callout note"><span class="ct">Hidden in the bits</span><p>Each pixel stores numbers. Changing the lowest bit of a number barely changes the color, so a message can hide there without being visible. That is steganography. The technique is not secret magic; it is one more place to look.</p></div>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <h2><span class="num">07</span>Web challenges</h2>
+    <p class="story">A web challenge gives you a login page and a hint: &ldquo;the admin's secret is on the next page.&rdquo; You open the page source, which is always available to a browser user. A comment says <i>TODO: remove the debug link</i>. The link is there, and it leads to the flag. Web challenges often start with the things every browser already shows you.</p>
+    <div class="flipgrid">
+      <button class="fc"><span class="k">Start</span><span class="term">View the source</span><span class="def">Every page is sent to your browser, comments included. Look for hidden fields, commented-out links, and script files. Nothing in the page is secret from the user.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Watch</span><span class="term">Cookies and parameters</span><span class="def">Note the cookies a site sets and the numbers in its addresses (?id=17). Changing a parameter and seeing what changes is how access-control flaws are found.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Test</span><span class="term">Input behavior</span><span class="def">A quote mark that causes a database error hints at SQL injection. Text that appears back on the page unencoded hints at XSS. Both are covered in the Web Attacks guide.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Check</span><span class="term">Robots and hidden paths</span><span class="def">A file called robots.txt lists paths the site owner wants search engines to skip. Those paths are not protected; checking them is a standard first step in a web challenge.</span><span class="hint">click</span></button>
+    </div>
+    <div class="callout warn"><span class="ct">Only inside the challenge</span><p>Web challenges are on purpose-built targets. Testing a real website you do not own is unauthorized, even when the same technique is taught in a challenge. Know the boundary before you start.</p></div>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <h2><span class="num">08</span>Rules of fair play, and write-ups</h2>
+    <p class="story">After a competition, the best teams write up how they solved each challenge. The write-up teaches the next group, and it is the one part of a CTF that outlives the scoreboard. A good write-up lists the steps in order, shows the exact output of each step, and explains why each step made sense.</p>
+    <ul>
+      <li><strong>Attack only the targets you were given.</strong> Anything outside the challenge boundary is off limits.</li>
+      <li><strong>Do not share flags</strong> while a competition is still running. Sharing answers defeats the learning.</li>
+      <li><strong>Credit tools and people.</strong> Write up what you used and who helped.</li>
+      <li><strong>Write for a beginner.</strong> Assume the reader knows less than you, and explain each tool once.</li>
+    </ul>
+    <h3>A write-up template</h3>
+    <div class="cheat">
+      <div class="card"><h4>1. The statement</h4><p>Copy the challenge text and its category.</p></div>
+      <div class="card"><h4>2. What I found first</h4><p>The clues you looked at and why.</p></div>
+      <div class="card"><h4>3. The steps</h4><p>Each step, with the exact output it produced.</p></div>
+      <div class="card"><h4>4. The flag</h4><p>The final string, and how you checked its format.</p></div>
+      <div class="card"><h4>5. What I learned</h4><p>The one idea you would use next time.</p></div>
+    </div>
+  </section>
+
+  <!-- quiz -->
+  <section id="quiz">
+    <h2><span class="num">09</span>Check your understanding</h2>
+    <p>Ten questions. Pick one answer, then check.</p>
+    <script type="application/json" data-quiz="Capture the Flag quiz">[
+      {"q":"What is a flag in a CTF?","choices":["A country's symbol","A secret string, often in a fixed format, that proves you solved a challenge","A type of firewall","A file that deletes itself"],"answer":1,"why":"A flag is the secret you submit. Its format helps you recognize the correct answer."},
+      {"q":"Which category most often involves finding and decoding a hidden message in encrypted or encoded text?","choices":["Web","Cryptography","OSINT","Binary exploitation"],"answer":1,"why":"Cryptography challenges hide the flag behind an encoding or cipher that you have to recognize and reverse."},
+      {"q":"A string of only 0-9 and a-f in even-length pairs most likely is:","choices":["Base64","Hexadecimal","ROT13","A password"],"answer":1,"why":"Pairs of hex digits each represent one byte, which is the usual hex pattern."},
+      {"q":"A text ends with an equals sign and uses letters, digits, + and /. Which encoding is it most likely?","choices":["Base64","URL encoding","ROT13","Morse code"],"answer":0,"why":"The = is padding, which is typical of Base64."},
+      {"q":"What is special about ROT13?","choices":["It is an encryption with a secret key","Applying it twice returns the original text","It works only on numbers","It always adds a checksum"],"answer":1,"why":"ROT13 shifts by 13, and 13 is half of 26, so applying it twice returns to the start."},
+      {"q":"A challenge gives a 64-hex-character hash. Which algorithm is it most likely?","choices":["MD5","SHA-1","SHA-256","CRC-8"],"answer":2,"why":"SHA-256 produces 64 hex characters. MD5 has 32 and SHA-1 has 40."},
+      {"q":"Why is a fast hash used for a weak password a problem?","choices":["It makes the password longer","It lets a dictionary attack test many guesses quickly","It removes the salt","It encrypts the password"],"answer":1,"why":"Speed helps the guessing attacker, and a short common word is found in the dictionary quickly."},
+      {"q":"Which tool reveals readable text inside a binary or image file?","choices":["strings","chmod","ping","sudo"],"answer":0,"why":"strings prints readable runs of characters from any file, which can expose an appended flag."},
+      {"q":"A web page's source contains a comment mentioning a debug link. What is the best next step?","choices":["Ignore it, since comments are invisible","Check the link, since page source is visible to every browser user","Delete the page","Report it as a virus"],"answer":1,"why":"Everything sent to the browser can be read. Commented-out links are a standard web challenge clue."},
+      {"q":"Which statement about CTF rules is correct?","choices":["Attacking any website is fine if you find a flag","Attack only the targets the challenge provides; real systems you do not own are off limits","Sharing flags during a running competition is encouraged","Write-ups should hide the steps"],"answer":1,"why":"CTF skills are legal only inside the challenge boundary. Write-ups explain steps so others can learn."}
+    ]</script>
+  </section>
+
+  <!-- cheat -->
+  <section id="cheat">
+    <h2><span class="num">10</span>Cheat sheet</h2>
+    <div class="cheat">
+      <div class="card"><h4>Categories</h4><ul><li>Web, crypto, forensics, reverse engineering, pwn, OSINT/misc.</li><li>Jeopardy: solve, submit, score.</li></ul></div>
+      <div class="card"><h4>Method</h4><ul><li>Read, look, identify, apply, verify, record.</li><li>Simple things first: source, hidden files, strings.</li></ul></div>
+      <div class="card"><h4>Encodings</h4><ul><li>Base64: letters, digits, +/, ends in =.</li><li>Hex: pairs of 0-9a-f.</li><li>URL: %XX. ROT13: shift 13, twice = original.</li></ul></div>
+      <div class="card"><h4>Hashes</h4><ul><li>32 hex = MD5, 40 = SHA-1, 64 = SHA-256.</li><li>Weak passwords fall to dictionary guesses.</li></ul></div>
+      <div class="card"><h4>Fair play</h4><ul><li>Only the given targets.</li><li>No flag sharing during the contest.</li><li>Write up every step for a beginner.</li></ul></div>
+    </div>
+  </section>
+
+  <div class="pager">
+    <a href="terminal.html"><span>Previous guide</span>8. Linux Terminal</a>
+    <a href="ssh.html" style="text-align:right"><span>Next guide</span>10. SSH &amp; Wargames →</a>
+  </div>
+  <div class="cy-foot"><a href="../lab.html?m=ctf">Open the Capture the Flag lab →</a></div>
+</div>
+<script src="../../assets/nav.js"></script>
+<script>if (window.renderHeader) renderHeader();</script>
+<script src="assets/study.js"></script>
+</body>
+</html>

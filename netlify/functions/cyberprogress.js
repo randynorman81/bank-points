@@ -25,6 +25,7 @@ const CHECKS = {
   network: ["scan", "firewall"],
   logs: ["logs"],
   terminal: ["flag1", "flag2", "flag3"],
+  ssh: ["w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w10", "w11"],
   ctf: ["c1", "c2", "c3", "c4", "c5"]
 };
 const VALID = new Set(Object.keys(CHECKS).flatMap((m) => CHECKS[m].map((c) => m + "/" + c)));

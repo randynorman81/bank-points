@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study guide: Linux Terminal | Cyber Lab</title>
+<link rel="icon" href="../../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../assets/cyber.css">
+<link rel="stylesheet" href="assets/study.css">
+</head>
+<body class="cy study">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9fb3c8"/></marker>
+  <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5ee6a8"/></marker>
+  <marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/></marker>
+</defs></svg>
+<div id="site-header-root"></div>
+<div class="cy-container">
+  <a class="cy-back" href="index.html">← All study guides</a>
+  <header class="cy-hero">
+    <span class="cy-kicker">Study guide 8 of 10</span>
+    <h1>Linux Terminal</h1>
+    <p>Most servers have no screen, and most security work happens in a text shell. This guide teaches the parts of Linux that matter for security: the file system, who can read and change what, how to search and filter text, and how to chain small tools together into an investigation.</p>
+    <div class="meta"><span class="pill">About 60 minutes</span><span class="pill">2 live tools</span><span class="pill">3 diagrams</span><span class="pill">Lab: <a href="../lab.html?m=terminal">Linux Terminal</a></span></div>
+  </header>
+
+  <div class="callout note"><span class="ct">By the end of this guide you will be able to</span>
+    <ul>
+      <li>Move around the file system with absolute and relative paths.</li>
+      <li>Read the permission string of a file and change it with chmod.</li>
+      <li>Find files and search text with find and grep.</li>
+      <li>Use pipes and redirection to build a small, clear pipeline.</li>
+      <li>Explain why you should not work as root for everyday tasks.</li>
+    </ul>
+  </div>
+
+  <ul class="toc">
+    <li><a href="#s1"><b>01</b>A blinking cursor and a question</a></li>
+    <li><a href="#s2"><b>02</b>The file system: a tree of folders</a></li>
+    <li><a href="#s3"><b>03</b>Moving around and listing files</a></li>
+    <li><a href="#s4"><b>04</b>Permissions: who may read, write, or run</a></li>
+    <li><a href="#s5"><b>05</b>Hidden files and history</a></li>
+    <li><a href="#s6"><b>06</b>Reading and searching: cat, head, grep, find</a></li>
+    <li><a href="#s7"><b>07</b>Pipes and redirection</a></li>
+    <li><a href="#s8"><b>08</b>Who am I, and why root is dangerous</a></li>
+    <li><a href="#quiz"><b>09</b>Quiz</a></li>
+    <li><a href="#cheat"><b>10</b>Cheat sheet</a></li>
+  </ul>
+
+  <!-- 01 -->
+  <section id="s1">
+    <h2><span class="num">01</span>A blinking cursor and a question</h2>
+    <p class="story">A security analyst logs in to a server that has no graphical screen. There is only a blinking cursor and a prompt that says <code>user@server:~$</code>. A colleague says, &ldquo;Something is writing huge files in the temp folder. Find out what and who.&rdquo; No icons, no menus. Just commands, and each one is a small, precise question. This guide gives you the questions.</p>
+    <p>The <strong>shell</strong> is the program that reads your commands. Each command has a name, options (usually starting with a dash), and arguments. For example, <code>ls -l /var/log</code> runs the list command, with the long-format option, on the folder <code>/var/log</code>. When you are unsure what a command does, check its manual with <code>man ls</code> or ask for help with <code>ls --help</code>.</p>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <h2><span class="num">02</span>The file system: a tree of folders</h2>
+    <p class="story">Linux has one tree that starts at a single root, written as a slash <code>/</code>. Every disk, USB drive, and network share is attached somewhere in that tree. The security question is always the same: where is this, and who is allowed to touch it? Read the tree from the top, and the layout tells you a lot.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 280" role="img" aria-label="A file system tree with root and main folders, some clickable">
+        <line x1="360" y1="40" x2="110" y2="110" class="arrow"/><line x1="360" y1="40" x2="250" y2="110" class="arrow"/><line x1="360" y1="40" x2="390" y2="110" class="arrow"/><line x1="360" y1="40" x2="520" y2="110" class="arrow"/><line x1="360" y1="40" x2="650" y2="110" class="arrow"/>
+        <g class="hot" data-title="/ (root)" data-cap="The top of the tree. Everything else is inside it. You can never go above root.">
+          <rect x="290" y="14" width="140" height="40" rx="10" class="shape2"/><text x="360" y="40" text-anchor="middle" class="t" style="font-weight:700">/  (root)</text>
+        </g>
+        <g class="hot" data-title="/etc" data-cap="System configuration: settings for services and the password files (/etc/passwd lists accounts; /etc/shadow holds password hashes and should be readable only by root).">
+          <rect x="40" y="110" width="140" height="44" rx="10" class="shape"/><text x="110" y="138" text-anchor="middle" class="t">/etc</text>
+        </g>
+        <g class="hot" data-title="/home" data-cap="Each user's personal folder: /home/alice, /home/bob. Your own files normally live here, and ~ is a shortcut for your home folder.">
+          <rect x="180" y="110" width="140" height="44" rx="10" class="shape"/><text x="250" y="138" text-anchor="middle" class="t">/home</text>
+        </g>
+        <g class="hot" data-title="/var/log" data-cap="Log files live here (/var/log/auth.log on many Linux systems). This is where you go first when investigating what happened.">
+          <rect x="320" y="110" width="140" height="44" rx="10" class="warnshape"/><text x="390" y="138" text-anchor="middle" class="t">/var/log</text>
+        </g>
+        <g class="hot" data-title="/tmp" data-cap="A temporary folder that every user can write to, and that is often cleared at boot. Attackers like it for dropping files, so unusual files here are worth a look.">
+          <rect x="460" y="110" width="120" height="44" rx="10" class="shape2"/><text x="520" y="138" text-anchor="middle" class="t">/tmp</text>
+        </g>
+        <g class="hot" data-title="/srv" data-cap="Data served by this machine, such as web pages or file shares. What is here is usually exposed to users of that service.">
+          <rect x="600" y="110" width="110" height="44" rx="10" class="shape"/><text x="655" y="138" text-anchor="middle" class="t">/srv</text>
+        </g>
+        <text x="110" y="180" text-anchor="middle" class="sm">system settings</text>
+        <text x="250" y="180" text-anchor="middle" class="sm">people's files</text>
+        <text x="390" y="180" text-anchor="middle" class="sm">records of events</text>
+        <text x="520" y="180" text-anchor="middle" class="sm">scratch space</text>
+        <text x="655" y="180" text-anchor="middle" class="sm">served data</text>
+        <text x="360" y="230" text-anchor="middle" class="sm">Paths: /home/alice/notes.txt is absolute (starts at /). notes.txt on its own is relative to where you are.</text>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">The top levels of a Linux file system. Click each folder to see what belongs there.</p>
+    </div>
+    <div class="callout tip"><span class="ct">Two shortcuts</span><p><code>.</code> means this folder and <code>..</code> means the folder above. <code>~</code> means your home folder. So <code>cd ..</code> moves up one level, and <code>cd ~</code> goes home.</p></div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <h2><span class="num">03</span>Moving around and listing files</h2>
+    <p class="story">The three commands you will use in every session are the questions &ldquo;where am I?&rdquo;, &ldquo;what is here?&rdquo;, and &ldquo;take me there.&rdquo; Learn them until they are automatic.</p>
+    <table class="cy-table"><tr><th>Question</th><th>Command</th><th>What you get</th></tr>
+      <tr><td>Where am I?</td><td><code>pwd</code></td><td>The full path of the current folder.</td></tr>
+      <tr><td>What is here?</td><td><code>ls</code></td><td>Names in this folder.</td></tr>
+      <tr><td>Show everything, including hidden</td><td><code>ls -a</code></td><td>Also names starting with a dot.</td></tr>
+      <tr><td>Show details</td><td><code>ls -l</code></td><td>Permissions, owner, size, and name for each entry.</td></tr>
+      <tr><td>Take me there</td><td><code>cd folder</code></td><td>Changes the current folder.</td></tr>
+    </table>
+    <div class="callout note"><span class="ct">Spaces in names</span><p>Put quotes around a name with spaces: <code>cat "meeting notes.txt"</code>. Without the quotes, the shell treats each word as a separate file name.</p></div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <h2><span class="num">04</span>Permissions: who may read, write, or run</h2>
+    <p class="story">A shared folder holds the school's grades. Everyone in the class can open the folder, but only the teacher should be able to edit the grades, and nobody but the teacher should be able to read the answer key. Linux answers those questions with three sets of three permissions, one set each for the file's owner, its group, and everyone else.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 200" role="img" aria-label="A permission string split into owner, group and other, with read, write and execute">
+        <text x="20" y="40" class="t" style="font-weight:700">-rw-r-----  alice  students  notes.txt</text>
+        <g class="hot" data-title="The type" data-cap="The first character: - for a normal file, d for a folder.">
+          <rect x="20" y="58" width="60" height="50" rx="8" class="shape2"/><text x="50" y="90" text-anchor="middle" class="t" style="font-weight:700">-</text>
+        </g>
+        <g class="hot" data-title="Owner" data-cap="The owner (alice) can read (r) and write (w), but not run it (-). Owner rights apply to the one account that owns the file.">
+          <rect x="90" y="58" width="150" height="50" rx="8" class="shape"/><text x="165" y="90" text-anchor="middle" class="t" style="font-weight:700">rw-  owner</text>
+        </g>
+        <g class="hot" data-title="Group" data-cap="Members of the group (students) can read the file (r), but not change it. Group membership is how a class or team shares access.">
+          <rect x="250" y="58" width="150" height="50" rx="8" class="shape2"/><text x="325" y="90" text-anchor="middle" class="t" style="font-weight:700">r--  group</text>
+        </g>
+        <g class="hot" data-title="Others" data-cap="Everyone else on the system has no permissions at all (---). Anyone not in the group is locked out.">
+          <rect x="410" y="58" width="150" height="50" rx="8" class="warnshape"/><text x="485" y="90" text-anchor="middle" class="t" style="font-weight:700">---  others</text>
+        </g>
+        <text x="20" y="140" class="sm">In numbers: read = 4, write = 2, execute = 1. Owner 6 (4+2), group 4, others 0 = <tspan style="fill:#ffc857">640</tspan>.</text>
+        <text x="20" y="168" class="sm">For a folder, execute (x) means you may enter it, and read means you may list its contents.</text>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">Reading a permission string. Click each part. Try building a permission set below and check the result.</p>
+    </div>
+    <div class="tool" data-tool="chmod" style="padding:0;border:0;background:none"></div>
+    <div class="callout warn"><span class="ct">Private keys and secrets</span><p>Files that hold secrets, such as SSH private keys and password files, should be readable only by their owner (600 or 400). Many tools, including SSH, refuse to use a key that others can read, and that refusal is a security feature.</p></div>
+    <p><code>chown</code> changes the owner, and <code>chmod</code> changes the permissions. You can only change a file you own, unless you are root. Files with a permission such as <code>777</code> (everyone can write) are a common finding in security reviews, because anyone can change them.</p>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <h2><span class="num">05</span>Hidden files and history</h2>
+    <p class="story">Someone left a note on the desk, but it is in a drawer labeled with a dot. It does not show up in a normal look around the room, and an attentive investigator checks the drawers. In Linux, a file whose name starts with a dot is hidden from a plain <code>ls</code>. Config files and secrets often hide there, which makes them a favorite place for attackers, and for lab puzzles.</p>
+    <ul>
+      <li><code>ls -a</code> shows hidden files. <code>ls -la</code> shows them with details.</li>
+      <li><code>~/.bash_history</code> records commands a user typed, which can show what someone did. Its absence can also be suspicious.</li>
+      <li><code>~/.ssh/authorized_keys</code> lists the public keys allowed to log in as that user. A key you do not recognize there is a serious finding.</li>
+    </ul>
+    <div class="callout note"><span class="ct">Hidden is not secret</span><p>A hidden file is only hidden from a casual look. Anyone with access to the folder can read it. Protect files by permissions, not by their names.</p></div>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <h2><span class="num">06</span>Reading and searching: cat, head, grep, find</h2>
+    <p class="story">You have found a file with 20,000 lines, and you need one line that mentions a particular host. You do not scroll. You search. Four commands cover most of the searching you will do: one to read, one to look at the ends, one to match text, and one to find files.</p>
+    <div class="flipgrid">
+      <button class="fc"><span class="k">Read</span><span class="term">cat</span><span class="def">Prints a whole file. Good for small files. For big ones, use less (press q to quit) or head and tail.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Ends</span><span class="term">head and tail</span><span class="def">head shows the first lines (head -n 5 file). tail shows the last lines (tail -n 20 file). tail -f follows a log as new lines are added.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Match</span><span class="term">grep</span><span class="def">Prints only the lines that match a pattern: grep failed auth.log. Options change the behavior: -i ignores case, -n shows line numbers, -v shows lines that do not match.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Find</span><span class="term">find</span><span class="def">Searches the file system: find /home -name "*.txt" finds text files, find /tmp -size +10M finds big ones, find / -type f -newer file lists files changed after a point in time.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Type</span><span class="term">file and strings</span><span class="def">file guesses what a file is. strings prints readable text inside a binary file. Together they reveal secrets hidden inside files that look like pictures or programs.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Wild</span><span class="term">Wildcards</span><span class="def">The shell expands * to any text and ? to one character before the command runs: cat *.log reads every log in the folder. Quote a pattern to stop the shell from expanding it early.</span><span class="hint">click</span></button>
+    </div>
+    <div class="callout tip"><span class="ct">Read the man page</span><p>Every command has a manual. <code>man grep</code> lists every option. Learning to read the manual is the most important habit in the terminal, because the right option is almost always there.</p></div>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <h2><span class="num">07</span>Pipes and redirection</h2>
+    <p class="story">Each small tool does one thing well, and the terminal lets you connect them. Think of an assembly line. The first station sends out a stream of text. The next station takes that stream, does one job, and passes the result on. The pipe symbol <code>|</code> is the belt between stations.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 170" role="img" aria-label="Three commands joined by pipes: each passes its output to the next">
+        <g class="hot" data-title="Source" data-cap="The first command produces text: here, the lines of a log. The text goes to the output stream, called stdout.">
+          <rect x="10" y="50" width="170" height="70" rx="12" class="shape2"/><text x="95" y="82" text-anchor="middle" class="t" style="font-weight:700">cat auth.log</text><text x="95" y="104" text-anchor="middle" class="sm">produces lines</text>
+        </g>
+        <line x1="182" y1="85" x2="232" y2="85" class="arrowg"/><text x="207" y="76" text-anchor="middle" class="sm" style="font-size:20px;fill:#5ee6a8">|</text>
+        <g class="hot" data-title="Filter" data-cap="grep keeps only lines that match. Each line it does not match is dropped before the next station sees it.">
+          <rect x="234" y="50" width="170" height="70" rx="12" class="shape"/><text x="319" y="82" text-anchor="middle" class="t" style="font-weight:700">grep Failed</text><text x="319" y="104" text-anchor="middle" class="sm">keeps matching lines</text>
+        </g>
+        <line x1="406" y1="85" x2="456" y2="85" class="arrowg"/><text x="431" y="76" text-anchor="middle" class="sm" style="font-size:20px;fill:#5ee6a8">|</text>
+        <g class="hot" data-title="Count" data-cap="sort puts identical lines together, uniq -c counts each group, and sort -nr puts the biggest counts first. Together they answer which items appear most often.">
+          <rect x="458" y="50" width="250" height="70" rx="12" class="warnshape"/><text x="583" y="82" text-anchor="middle" class="t" style="font-weight:700">sort | uniq -c | sort -nr</text><text x="583" y="104" text-anchor="middle" class="sm">count and rank</text>
+        </g>
+        <text x="360" y="155" text-anchor="middle" class="sm">Redirection: command &gt; file writes output to a file (replacing it); &gt;&gt; adds to the end. 2&gt; sends errors to a file.</text>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">A pipeline: the output of each command becomes the input of the next. Click each station.</p>
+    </div>
+    <p>Build a pipeline yourself. Add a stage, and watch what happens to the sample data after each one. The unique-line stage is the one used in many puzzles.</p>
+    <div class="tool" data-tool="pipe" style="padding:0;border:0;background:none"></div>
+    <div class="callout note"><span class="ct">Errors go elsewhere</span><p>A program has three streams: input (stdin), normal output (stdout), and error output (stderr). A pipe only carries stdout. That is why an error message can appear on screen even when the rest of the output goes into a file.</p></div>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <h2><span class="num">08</span>Who am I, and why root is dangerous</h2>
+    <p class="story">The administrator account on Linux is called root. It can read, change, and delete anything. A career administrator uses root only for the few tasks that need it, and runs everything else as an ordinary user. The reason is simple: an ordinary mistake or an attacker's program inherits the rights of the account it runs as. A program running as root can do anything; a program running as an ordinary user can only do what that user can.</p>
+    <table class="cy-table"><tr><th>Command</th><th>What it tells you</th></tr>
+      <tr><td><code>whoami</code></td><td>The account you are currently using.</td></tr>
+      <tr><td><code>id</code></td><td>Your user number, your group numbers, and the groups you belong to.</td></tr>
+      <tr><td><code>sudo command</code></td><td>Runs one command with administrator rights, after your password, and records it in the logs.</td></tr>
+      <tr><td><code>ps aux</code></td><td>Lists running programs and who started them.</td></tr>
+      <tr><td><code>ss -tulpn</code></td><td>Lists listening network ports and the programs behind them (the newer replacement for netstat).</td></tr>
+    </table>
+    <div class="callout warn"><span class="ct">Least privilege applies here too</span><p>Use <code>sudo</code> for a single task, not a root shell for the whole afternoon. Every <code>sudo</code> use is recorded, which is useful evidence later, and it keeps accidental mistakes small.</p></div>
+  </section>
+
+  <!-- quiz -->
+  <section id="quiz">
+    <h2><span class="num">09</span>Check your understanding</h2>
+    <p>Ten questions. Pick one answer, then check.</p>
+    <script type="application/json" data-quiz="Linux terminal quiz">[
+      {"q":"Which command shows hidden files, including those whose names start with a dot?","choices":["ls","ls -a","pwd","cat -h"],"answer":1,"why":"ls -a lists every entry, including hidden ones that start with a dot."},
+      {"q":"A file has permissions -rw-r----- and owner alice. Who can write it?","choices":["Anyone","The owner alice only","The group","Nobody"],"answer":1,"why":"Only the owner has the w (write) bit. The group has r and others have nothing."},
+      {"q":"Which chmod number is the standard for a private SSH key file?","choices":["777","644","600","755"],"answer":2,"why":"600 gives the owner read and write, and gives group and others nothing. SSH refuses keys that others can read."},
+      {"q":"What does the pipe symbol | do?","choices":["Deletes the output","Sends the output of one command to the input of the next","Runs two commands at the same time, in separate windows","Saves output to a file"],"answer":1,"why":"A pipe connects stdout of one command to stdin of the next."},
+      {"q":"Which command prints only lines that contain the word failed?","choices":["head failed","grep failed auth.log","find failed","file failed"],"answer":1,"why":"grep keeps only the lines that match the pattern."},
+      {"q":"Which command finds files larger than 10 megabytes in /tmp?","choices":["grep -size /tmp","find /tmp -size +10M","ls -big /tmp","cat /tmp/*"],"answer":1,"why":"find can filter by size with -size. The plus sign means larger than."},
+      {"q":"What does > do in a command such as sort data.txt > sorted.txt?","choices":["Compares two files","Writes the output to a file, replacing its contents","Adds output to the end of an existing file","Runs the command in the background"],"answer":1,"why":"> redirects output into a file, replacing the file. >> appends."},
+      {"q":"Why should you avoid working as root for everyday tasks?","choices":["Root is slower","Any mistake or malicious program inherits full administrator rights","Root cannot read files","The shell disables root"],"answer":1,"why":"Processes inherit the rights of their account. Least privilege keeps mistakes and attacks small."},
+      {"q":"Which command lists the listening network ports on a Linux server and the programs behind them?","choices":["ss -tulpn","cat /etc/passwd","chmod -R 777 /","grep -n port"],"answer":0,"why":"ss -tulpn lists listening TCP and UDP sockets with the owning program (newer tools replace netstat)."},
+      {"q":"What is the most useful first step when a file looks like a picture but may hide text?","choices":["Delete it","Run strings on it to see the readable text inside","Change its permissions to 777","Rename it to .txt and open it in a browser"],"answer":1,"why":"strings prints readable runs of text, which can reveal content hidden in binary files."}
+    ]</script>
+  </section>
+
+  <!-- cheat -->
+  <section id="cheat">
+    <h2><span class="num">10</span>Cheat sheet</h2>
+    <div class="cheat">
+      <div class="card"><h4>Moving</h4><ul><li><code>pwd</code> where, <code>ls -la</code> what, <code>cd</code> go.</li><li><code>.</code> here, <code>..</code> up, <code>~</code> home.</li></ul></div>
+      <div class="card"><h4>Permissions</h4><ul><li>rwx for owner, group, others.</li><li>r=4 w=2 x=1. Keys and secrets: 600.</li><li><code>chmod</code> changes, <code>chown</code> owner.</li></ul></div>
+      <div class="card"><h4>Searching</h4><ul><li><code>cat</code>, <code>head</code>, <code>tail</code>, <code>less</code>.</li><li><code>grep pattern file</code> lines that match.</li><li><code>find /path -name "*.txt"</code>.</li><li><code>strings</code> readable text in binaries.</li></ul></div>
+      <div class="card"><h4>Pipes</h4><ul><li><code>a | b</code> output of a into b.</li><li><code>&gt;</code> replace file, <code>&gt;&gt;</code> append.</li><li><code>sort | uniq -c | sort -nr</code> rank items.</li></ul></div>
+      <div class="card"><h4>Privilege</h4><ul><li><code>whoami</code>, <code>id</code>.</li><li><code>sudo</code> for one task, not a root shell.</li><li><code>ss -tulpn</code> listening ports.</li></ul></div>
+    </div>
+  </section>
+
+  <div class="pager">
+    <a href="logs.html"><span>Previous guide</span>7. Log Analysis</a>
+    <a href="ctf.html" style="text-align:right"><span>Next guide</span>9. Capture the Flag →</a>
+  </div>
+  <div class="cy-foot"><a href="../lab.html?m=terminal">Open the Linux Terminal lab →</a></div>
+</div>
+<script src="../../assets/nav.js"></script>
+<script>if (window.renderHeader) renderHeader();</script>
+<script src="assets/study.js"></script>
+</body>
+</html>

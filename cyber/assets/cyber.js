@@ -29,6 +29,9 @@
     { id: "terminal", title: "Linux Terminal", icon: "\u{1F4BB}", level: "Hands-on",
       blurb: "A simulated Linux shell. Use ls, cd, cat, grep, and base64 to find three flags.",
       checks: [{ id: "flag1", label: "Find flag 1 (hidden files)" }, { id: "flag2", label: "Find flag 2 (grep)" }, { id: "flag3", label: "Find flag 3 (decode)" }] },
+    { id: "ssh", title: "SSH Wire Levels", icon: "\u{1F5A7}", level: "Hands-on",
+      blurb: "Wargame levels in the style of OverTheWire. Log in over SSH, find each password on the server, and log in as the next user.",
+      checks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(function (n) { return { id: "w" + n, label: "Log in as wire" + n }; }) },
     { id: "ctf", title: "Capture the Flag", icon: "\u{1F3F4}", level: "Challenge",
       blurb: "Five puzzles that use encodings and hashes. Submit each flag in the format SCS{...}.",
       checks: [{ id: "c1", label: "Challenge 1: Base64" }, { id: "c2", label: "Challenge 2: Hex" }, { id: "c3", label: "Challenge 3: URL encoding" }, { id: "c4", label: "Challenge 4: ROT13" }, { id: "c5", label: "Challenge 5: Crack a hash" }] }
@@ -249,6 +252,7 @@
     main.innerHTML = '<p class="cy-loading">Loading lab...</p>';
     def.render(main, api);
     renderChecklist(mod, side);
+    side.insertAdjacentHTML("afterend", '<a class="cy-study" href="study/' + mod.id + '.html">📖 Study guide for this lab →</a>');
   }
 
   function boot() {

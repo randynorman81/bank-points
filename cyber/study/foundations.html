@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study guide: Security Foundations | Cyber Lab</title>
+<link rel="icon" href="../../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../assets/cyber.css">
+<link rel="stylesheet" href="assets/study.css">
+</head>
+<body class="cy study">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9fb3c8"/></marker>
+  <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5ee6a8"/></marker>
+  <marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/></marker>
+</defs></svg>
+<div id="site-header-root"></div>
+<div class="cy-container">
+  <a class="cy-back" href="index.html">← All study guides</a>
+  <header class="cy-hero">
+    <span class="cy-kicker">Study guide 1 of 10</span>
+    <h1>Security Foundations</h1>
+    <p>The language and the big ideas that every later lab depends on: what we protect, who attacks, how attacks unfold, how defenders respond, and what the law expects of you.</p>
+    <div class="meta"><span class="pill">About 45 minutes</span><span class="pill">3 interactive diagrams</span><span class="pill">Quiz with 12 questions</span><span class="pill">Lab: <a href="../lab.html?m=foundations">Security Foundations</a></span></div>
+  </header>
+
+  <div class="callout note"><span class="ct">By the end of this guide you will be able to</span>
+    <ul>
+      <li>Explain the CIA triad and give an example of each goal failing.</li>
+      <li>Use the words <i>threat</i>, <i>vulnerability</i>, <i>exploit</i>, <i>asset</i>, <i>risk</i>, and <i>control</i> correctly.</li>
+      <li>Describe the stages of an attack and the stages of incident response.</li>
+      <li>Apply least privilege, defense in depth, and default deny to a real situation.</li>
+      <li>Explain the difference between authentication and authorization, and why MFA helps.</li>
+      <li>State the ethical and legal rules for testing security on a system.</li>
+    </ul>
+  </div>
+
+  <ul class="toc">
+    <li><a href="#s1"><b>01</b>Why security exists</a></li>
+    <li><a href="#s2"><b>02</b>The CIA triad</a></li>
+    <li><a href="#s3"><b>03</b>Threats, vulnerabilities, and risk</a></li>
+    <li><a href="#s4"><b>04</b>Who attacks, and why</a></li>
+    <li><a href="#s5"><b>05</b>Attack surface and defense in depth</a></li>
+    <li><a href="#s6"><b>06</b>How an attack unfolds</a></li>
+    <li><a href="#s7"><b>07</b>Core design principles</a></li>
+    <li><a href="#s8"><b>08</b>Controls: what they are and how to classify them</a></li>
+    <li><a href="#s9"><b>09</b>Proving who you are</a></li>
+    <li><a href="#s10"><b>10</b>When something goes wrong: incident response</a></li>
+    <li><a href="#s11"><b>11</b>Law, ethics, and permission</a></li>
+    <li><a href="#quiz"><b>12</b>Quiz</a></li>
+    <li><a href="#cheat"><b>13</b>Cheat sheet</a></li>
+  </ul>
+
+  <!-- 01 -->
+  <section id="s1">
+    <h2><span class="num">01</span>Why security exists</h2>
+    <p class="story">It is 7:40 on a Monday morning. The front office at a high school opens the attendance system and gets a red box: <i>your files have been encrypted, pay to get them back.</i> Nobody can take attendance. Parents are calling about a field trip. A teacher's laptop was the door, and an email attachment was the key. Nothing about the attacker was magic. A few predictable mistakes gave them a path, and nobody noticed the path until it was too late.</p>
+    <p>Cybersecurity is the practice of making that story less likely, and of making the damage smaller when it still happens. A security professional asks three questions over and over:</p>
+    <ol>
+      <li><strong>What are we protecting?</strong> (Data, systems, money, reputation, people.)</li>
+      <li><strong>What could go wrong?</strong> (Who would attack it, and how.)</li>
+      <li><strong>What are we doing about it, and is it enough?</strong> (Controls, and what is left over.)</li>
+    </ol>
+    <p>Every topic in this course is an answer to one of those questions. This guide gives you the vocabulary for all of them.</p>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <h2><span class="num">02</span>The CIA triad</h2>
+    <p class="story">A hospital keeps patient records. A nurse must read a patient's chart, a billing clerk must not change a diagnosis, and the record must be there at 3 a.m. when an emergency arrives. Those three needs are the whole field in miniature, and they have names.</p>
+    <p>The three core security goals are <strong>confidentiality</strong>, <strong>integrity</strong>, and <strong>availability</strong>. Together they are called the <strong>CIA triad</strong>. (The name has nothing to do with the spy agency.) Click each corner of the triangle.</p>
+
+    <div class="figure">
+      <svg viewBox="0 0 720 320" role="img" aria-label="The CIA triad triangle with three clickable corners">
+        <polygon points="360,58 150,246 570,246" fill="none" stroke="#2b5c86" stroke-width="2"/>
+        <g class="hot" data-title="Confidentiality" data-cap="Only the people who are allowed to see data can see it. A student's grades are visible to the student and the teacher, not to classmates. Encryption and access control protect confidentiality.">
+          <circle cx="360" cy="58" r="40" class="shape"/>
+          <text x="360" y="64" text-anchor="middle" class="t" style="font-size:22px;font-weight:700">C</text>
+          <text x="418" y="63" class="t">Confidentiality</text>
+        </g>
+        <g class="hot" data-title="Integrity" data-cap="Data is accurate and has not been changed without permission. A grade that a student edits in a spreadsheet has lost integrity. Hashes, digital signatures, and permissions protect it.">
+          <circle cx="150" cy="246" r="40" class="shape2"/>
+          <text x="150" y="252" text-anchor="middle" class="t" style="font-size:22px;font-weight:700">I</text>
+          <text x="150" y="306" text-anchor="middle" class="t">Integrity</text>
+        </g>
+        <g class="hot" data-title="Availability" data-cap="Systems and data are there when people need them. A ransomware attack that locks the attendance system attacks availability, even if no data is stolen. Backups, redundancy, and DDoS protection protect it.">
+          <circle cx="570" cy="246" r="40" class="shape"/>
+          <text x="570" y="252" text-anchor="middle" class="t" style="font-size:22px;font-weight:700">A</text>
+          <text x="570" y="306" text-anchor="middle" class="t">Availability</text>
+        </g>
+        <text x="360" y="170" text-anchor="middle" class="sm">the three goals of security</text>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">The CIA triad. Each corner is one goal. A single attack often hits more than one corner.</p>
+    </div>
+
+    <h3>Each goal, with a failure</h3>
+    <div class="flipgrid">
+      <button class="fc"><span class="k">Confidentiality</span><span class="term">Lost secret</span><span class="def">A laptop with unencrypted files is stolen and the files are read on another computer. Nothing was changed, but the secret left.</span><span class="hint">click to reveal</span></button>
+      <button class="fc"><span class="k">Integrity</span><span class="term">Changed data</span><span class="def">An attacker quietly changes a bank transfer amount from 50 to 5,000. The data is still there and still readable, but it is no longer true.</span><span class="hint">click to reveal</span></button>
+      <button class="fc"><span class="k">Availability</span><span class="term">Locked out</span><span class="def">A flood of junk traffic (a denial-of-service attack) keeps the school website from answering anyone. The data is safe and correct, and nobody can reach it.</span><span class="hint">click to reveal</span></button>
+    </div>
+
+    <div class="callout tip"><span class="ct">Two more goals you will meet</span>
+      <p><strong>Authenticity</strong> means you can check who sent something. <strong>Non-repudiation</strong> means the sender cannot later deny having sent it, because the evidence (such as a digital signature) is strong. Many courses add these to the triad as extra goals.</p>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <h2><span class="num">03</span>Threats, vulnerabilities, and risk</h2>
+    <p class="story">A window is a vulnerability: it can be opened from outside. A burglar is a threat: someone who wants what is inside. The house is the asset. The chance of a loss, and how bad it would be, is the risk. Notice that the risk is only real when all three meet: an unlocked window with no burglar nearby is a weakness, not an emergency.</p>
+    <p>Security vocabulary is precise, and the words are often mixed up in news stories. Learn these five:</p>
+    <ul>
+      <li><strong>Asset:</strong> something of value (a database, a password, a reputation, a person's time).</li>
+      <li><strong>Vulnerability:</strong> a weakness that could be used to cause harm (an unpatched server, a password written on a sticky note).</li>
+      <li><strong>Threat:</strong> a person, group, or event that could take advantage of a vulnerability.</li>
+      <li><strong>Exploit:</strong> the actual method or code that takes advantage of a vulnerability.</li>
+      <li><strong>Risk:</strong> the likelihood that a threat uses a vulnerability to harm an asset, multiplied by how bad the harm would be.</li>
+    </ul>
+    <div class="figure">
+      <svg viewBox="0 0 720 300" role="img" aria-label="Three overlapping circles: threat, vulnerability and asset, meeting at risk">
+        <g class="hot" data-title="Threat" data-cap="Someone or something that could cause harm: a criminal group, an angry insider, a storm, a careless employee. A threat needs an opening to act.">
+          <circle cx="250" cy="150" r="115" class="shape2" fill-opacity=".55"/>
+          <text x="170" y="112" class="t" style="font-size:17px;font-weight:700">Threat</text>
+          <text x="165" y="132" class="sm">who could attack</text>
+        </g>
+        <g class="hot" data-title="Vulnerability" data-cap="A weakness in a system, a process, or a person. An unpatched web server, a shared password, or a rushed employee who clicks everything are all vulnerabilities.">
+          <circle cx="470" cy="150" r="115" class="warnshape" fill-opacity=".55"/>
+          <text x="500" y="112" class="t" style="font-size:17px;font-weight:700">Vulnerability</text>
+          <text x="500" y="132" class="sm">the opening</text>
+        </g>
+        <g class="hot" data-title="Asset" data-cap="Something worth protecting. The asset defines how much risk matters: a public poster and the grade database are both systems, but they carry very different risk.">
+          <circle cx="360" cy="150" r="48" class="shape" fill-opacity="1"/>
+          <text x="360" y="146" text-anchor="middle" class="t" style="font-size:15px;font-weight:700">Asset</text>
+          <text x="360" y="164" text-anchor="middle" class="sm">what we protect</text>
+        </g>
+        <text x="360" y="284" text-anchor="middle" class="t" style="font-size:15px;fill:#ffc857">Risk = the place where a threat, a vulnerability, and an asset meet</text>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">Click the circles. Risk is not a thing you can point at. It is the overlap: a threat, an opening, and something valuable, all at once.</p>
+    </div>
+
+    <h3>A quick risk calculation</h3>
+    <p>Security teams often use a simple score: <code>risk = likelihood × impact</code>. Both are rated on a scale (for example 1 to 5). A phishing email that could expose every student's data is likely (4) and high impact (5), so its score is 20 out of 25. A printer that could be turned off for an afternoon is less likely (3) and low impact (2): a score of 6. The score tells you what to fix first. It is a judgment tool, not a precise measurement.</p>
+    <div class="reveal"><button class="cy-btn" data-reveal>Predict: a laptop with a known, unpatched flaw sits in a locked office, and nobody can reach it from outside. Is the risk high or low?</button>
+      <div class="rv">Lower than an internet-facing server with the same flaw. Likelihood is what makes the difference here: a flaw that no threat can reach is much less likely to be used. Risk still exists, because the laptop could be stolen or a visitor could plug into it, so the flaw still deserves a fix.</div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <h2><span class="num">04</span>Who attacks, and why</h2>
+    <p class="story">Two people find the same unlocked school website. One is a curious 15-year-old who wants to see if they can. Another is a criminal gang that wants to sell the email addresses of 3,000 parents. The first one might do a little damage and get caught. The second one plans for months. Defenders need to know both, because they need different defenses.</p>
+    <p>Security people call the people who attack <strong>threat actors</strong>. Click each card to learn how they usually work and what drives them.</p>
+    <div class="flipgrid">
+      <button class="fc"><span class="k">Unskilled / curious</span><span class="term">Script kiddies</span><span class="def">Use tools other people wrote, often without understanding them. Motive: curiosity, a dare, or bragging. Mostly noise, but their tools are still dangerous when run carelessly.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Organized</span><span class="term">Criminal groups</span><span class="def">Run ransomware, card fraud, and data theft as a business. Motive: money. They attack at scale, often choosing easy targets over important ones, and they sell what they steal.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Ideological</span><span class="term">Hacktivists</span><span class="def">Attack organizations to make a political point: defacing websites, leaking documents, or flooding a site. Motive: a cause. Their methods range from simple to serious.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Well-funded</span><span class="term">Nation-state actors</span><span class="def">Government-linked groups that run espionage and sometimes sabotage. Motive: information, influence, or disruption. They are patient, skilled, and often hide for months.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Inside</span><span class="term">Insiders</span><span class="def">People who already have access: an employee who is angry, a contractor who is careless, or someone who is simply tricked. Insiders often do the most damage because they already have the keys.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Accidental</span><span class="term">Careless users</span><span class="def">Not attackers at all. They send the wrong file to the wrong person, reuse a password, or leave a laptop open. Many real incidents start this way, which is why training matters.</span><span class="hint">click</span></button>
+    </div>
+    <div class="callout myth"><span class="ct">Myth</span><p>&ldquo;Hackers are always strangers in a dark room.&rdquo; In practice, many incidents involve insiders, careless staff, or vendors. A plan that only guards the outside door misses them.</p></div>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <h2><span class="num">05</span>Attack surface and defense in depth</h2>
+    <p class="story">Picture a castle. The moat is the first thing an attacker meets. Behind it is the wall, then the gate guard, then the keep with the treasure inside. Every layer slows the attacker down and gives the defenders another chance to notice. A castle with only a moat has no backup plan when the moat is crossed.</p>
+    <p>The <strong>attack surface</strong> is everything an attacker could try to touch: every open port, every login page, every employee, every file share. You shrink it by removing what you do not need. You make the rest harder to reach by stacking several independent layers of protection. That stacking is called <strong>defense in depth</strong>. Click the rings from the outside in.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 340" role="img" aria-label="Concentric rings showing six layers of defense in depth">
+        <g class="hot" data-title="Policies and people" data-cap="The outermost layer: written rules, training, and staff who notice when something is off. A phishing drill belongs here. So does a rule that says passwords are never shared.">
+          <circle cx="360" cy="170" r="160" class="shape2"/>
+        </g>
+        <g class="hot" data-title="Perimeter" data-cap="The edge between the school and the internet: firewalls, email filters, and the web proxy. It stops the common traffic before it reaches the inside.">
+          <circle cx="360" cy="170" r="130" class="shape"/>
+        </g>
+        <g class="hot" data-title="Network" data-cap="Segmentation: the student network, the staff network, and the server network are separate. If one segment is compromised, the attacker does not automatically reach the others.">
+          <circle cx="360" cy="170" r="100" class="shape2"/>
+        </g>
+        <g class="hot" data-title="Host" data-cap="Each computer and server: patches, antivirus or endpoint protection, and locked-down settings. A computer that is fully patched is harder to break into even if it is reachable.">
+          <circle cx="360" cy="170" r="72" class="shape"/>
+        </g>
+        <g class="hot" data-title="Application" data-cap="The software itself: checking input, safe database queries, and login systems that resist guessing. Most web attacks in the Cyber Lab are about this layer.">
+          <circle cx="360" cy="170" r="46" class="shape2"/>
+        </g>
+        <g class="hot" data-title="Data" data-cap="The innermost layer: the data itself. Encryption at rest and in transit, backups, and strict access control. If an attacker gets this far, encryption can still keep the contents unreadable.">
+          <circle cx="360" cy="170" r="22" class="warnshape"/>
+        </g>
+        <text x="360" y="45" text-anchor="middle" class="t">policies &amp; people</text>
+        <text x="360" y="72" text-anchor="middle" class="t">perimeter</text>
+        <text x="360" y="101" text-anchor="middle" class="t">network</text>
+        <text x="360" y="133" text-anchor="middle" class="t">host</text>
+        <text x="360" y="167" text-anchor="middle" class="sm">app</text>
+        <text x="360" y="174" text-anchor="middle" class="sm">data</text>
+        <text x="600" y="175" class="sm">outside →</text>
+        <text x="600" y="190" class="sm">← inside</text>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">Defense in depth. The attacker must get through every ring. Each ring is a separate chance to detect or stop the attack. Click a ring to see its job.</p>
+    </div>
+    <div class="callout warn"><span class="ct">Watch out</span><p>Layers only help if they are independent. Three firewalls from the same vendor with the same misconfiguration are one layer, not three. Also, a layer you never check is a layer you cannot count on.</p></div>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <h2><span class="num">06</span>How an attack unfolds</h2>
+    <p class="story">Attacks are rarely a single moment. Think of a burglary: the burglar watches the house for days, finds a way in, moves through the rooms, takes something, and leaves a trail. Security models break a cyberattack into stages the same way. Knowing the stages tells defenders where they can catch the attacker, and every stage is an opportunity to stop it.</p>
+    <p>One popular model is the <strong>cyber kill chain</strong>. Click each stage to see what the attacker is doing and where a defender can interrupt.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 230" role="img" aria-label="Six stages of an attack shown as boxes joined by arrows">
+        <g class="hot" data-title="1. Reconnaissance" data-cap="The attacker studies the target: public web pages, job postings, employee names, and open ports. Defenders can reduce what is public, and watch for unusual scanning.">
+          <rect x="8" y="60" width="106" height="80" rx="12" class="shape2"/><text x="61" y="96" text-anchor="middle" class="t" style="font-weight:700">Recon</text><text x="61" y="116" text-anchor="middle" class="sm">study the target</text>
+        </g>
+        <line x1="116" y1="100" x2="132" y2="100" class="arrow"/>
+        <g class="hot" data-title="2. Weaponize" data-cap="The attacker prepares the tool: a malicious document, a booby-trapped file, or an exploit matched to a known flaw.">
+          <rect x="134" y="60" width="106" height="80" rx="12" class="shape2"/><text x="187" y="96" text-anchor="middle" class="t" style="font-weight:700">Weaponize</text><text x="187" y="116" text-anchor="middle" class="sm">prepare the tool</text>
+        </g>
+        <line x1="242" y1="100" x2="258" y2="100" class="arrow"/>
+        <g class="hot" data-title="3. Deliver" data-cap="The tool reaches a person or a system: a phishing email, a USB drive, or a vulnerable web service. Email filtering and user training are the defenses at this stage.">
+          <rect x="260" y="60" width="106" height="80" rx="12" class="shape2"/><text x="313" y="96" text-anchor="middle" class="t" style="font-weight:700">Deliver</text><text x="313" y="116" text-anchor="middle" class="sm">email, USB, web</text>
+        </g>
+        <line x1="368" y1="100" x2="384" y2="100" class="arrow"/>
+        <g class="hot" data-title="4. Exploit" data-cap="The flaw is used: code runs, or a login is bypassed. Patching and least privilege limit what an exploit can do.">
+          <rect x="386" y="60" width="106" height="80" rx="12" class="warnshape"/><text x="439" y="96" text-anchor="middle" class="t" style="font-weight:700">Exploit</text><text x="439" y="116" text-anchor="middle" class="sm">use the flaw</text>
+        </g>
+        <line x1="494" y1="100" x2="510" y2="100" class="arrow"/>
+        <g class="hot" data-title="5. Install and persist" data-cap="The attacker makes sure they can come back: a hidden account, a scheduled task, or a backdoor. Detecting new accounts and unusual startup items catches this stage.">
+          <rect x="512" y="60" width="106" height="80" rx="12" class="warnshape"/><text x="565" y="96" text-anchor="middle" class="t" style="font-weight:700">Persist</text><text x="565" y="116" text-anchor="middle" class="sm">come back later</text>
+        </g>
+        <path d="M618,140 L618,176 L61,176 L61,146" class="arrow" style="fill:none"/>
+        <g class="hot" data-title="6. Act on objectives" data-cap="The attacker finally does the damage: steals data, encrypts files, or uses the system for spam or attacks on others. Logs and backups are the last line of evidence and recovery.">
+          <rect x="260" y="182" width="200" height="34" rx="12" class="warnshape"/><text x="360" y="204" text-anchor="middle" class="t" style="font-weight:700">Act: steal, lock, or misuse</text>
+        </g>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">The cyber kill chain, simplified. The arrows show the order. Red stages are where the damage is done. The loop back shows that the attacker is still busy after the first success.</p>
+    </div>
+    <div class="callout note"><span class="ct">Why the stages matter</span><p>An attack that is stopped at stage 3 never reaches stage 4. Email filtering at stage 3 protects every machine behind it. Good defense interrupts the chain early, and good detection notices the chain even when it is not interrupted.</p></div>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <h2><span class="num">07</span>Core design principles</h2>
+    <p class="story">Imagine a school that gives every teacher the master key to the building. It is convenient, until one teacher's stolen key opens everything. Security principles are rules of thumb that stop that kind of problem before it starts. Experienced designers repeat them because they keep working.</p>
+    <div class="flipgrid">
+      <button class="fc"><span class="k">Principle</span><span class="term">Least privilege</span><span class="def">Give every user and program only the access it needs for its job, and no more. A grading program does not need permission to delete the whole server.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Principle</span><span class="term">Default deny</span><span class="def">Block everything unless it is explicitly allowed. A firewall that allows everything except a list of bad ports will miss the next bad port nobody listed.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Principle</span><span class="term">Defense in depth</span><span class="def">Several independent layers of protection, so one failure is not a total failure. See section 05.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Principle</span><span class="term">Separation of duties</span><span class="def">No single person controls a whole critical process. The person who creates a payment should not also approve it. Two people must agree before the money moves.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Principle</span><span class="term">Fail securely</span><span class="def">When something breaks, the system should stay locked, not open. A door that fails open during a power cut is a security failure.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Principle</span><span class="term">Keep it simple</span><span class="def">Complex systems have more places to hide mistakes. A simple design is easier to check, and checking is how mistakes get caught.</span><span class="hint">click</span></button>
+    </div>
+    <div class="callout myth"><span class="ct">Myth: security by obscurity</span><p>Hiding how a system works is not real protection. Secret designs get reverse-engineered, and a system that only works while its design is secret fails the moment it leaks. The strong version of this idea is Kerckhoffs' principle, which you will meet in the cryptography guide: a system should stay secure even when everything about it except the key is public.</p></div>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <h2><span class="num">08</span>Controls: what they are and how to classify them</h2>
+    <p class="story">A control is any measure that reduces risk. A lock on a door is a control. So is a camera, a policy that says visitors must sign in, and a training course that teaches staff to spot a fake invoice. Naming the kind of control helps you see what your plan is missing.</p>
+    <p>Controls are described two ways. The first asks <em>when</em> the control acts. The second asks <em>what kind of thing</em> it is.</p>
+    <div class="tabbar" data-tabs>
+      <button data-tab="pre">Preventive</button><button data-tab="det">Detective</button><button data-tab="cor">Corrective</button><button data-tab="kinds">Technical, admin, physical</button>
+      <div class="tabpanel" data-panel="pre"><p><strong>Preventive</strong> controls stop an event before it happens. Examples: a firewall rule that blocks port 23, a password policy, MFA, and locking the server room.</p></div>
+      <div class="tabpanel" data-panel="det"><p><strong>Detective</strong> controls notice that something happened. Examples: log monitoring that flags 500 failed logins, an alarm when a door is propped open, and a file-integrity checker that reports a changed system file.</p></div>
+      <div class="tabpanel" data-panel="cor"><p><strong>Corrective</strong> controls repair the damage and bring things back. Examples: restoring from backups, isolating an infected laptop, and patching the flaw that was used.</p></div>
+      <div class="tabpanel" data-panel="kinds"><p><strong>Technical</strong> controls are built into software or hardware: encryption, firewalls, and access control lists. <strong>Administrative</strong> controls are rules and people: policies, training, background checks, and incident plans. <strong>Physical</strong> controls protect places and devices: locks, badges, cameras, and guards.</p><p>A strong plan uses all of the kinds. A firewall with no training fails at the email stage. Training with no firewall fails when a user is distracted for one second.</p></div>
+    </div>
+    <h3>Try the classification</h3>
+    <p>Sort a control by its two labels. Name the control and decide the type before you reveal the answer.</p>
+    <div class="reveal"><button class="cy-btn" data-reveal>A guard checks visitor badges at the front desk. What kind of control is it, and when does it act?</button>
+      <div class="rv">Physical (the guard and the badge check protect a place) and preventive (it stops an unauthorized visitor from entering). If the guard also reviewed the sign-in log each day to spot a pattern, that review would be a detective control.</div>
+    </div>
+  </section>
+
+  <!-- 09 -->
+  <section id="s9">
+    <h2><span class="num">09</span>Proving who you are</h2>
+    <p class="story">A new student walks into the computer lab and says, &ldquo;I'm Jordan from period 3.&rdquo; Nothing has been proven yet. The teacher checks the roster, asks for an ID, and then decides what that student may do: which computers, which files, and which websites. Computers do the same four steps, and each step has its own name.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 200" role="img" aria-label="Four boxes: identification, authentication, authorization, accounting, joined by arrows">
+        <g class="hot" data-title="Identification" data-cap="The claim: I am jordan.lopez. Anyone can type a name, so the claim alone proves nothing.">
+          <rect x="8" y="50" width="150" height="90" rx="14" class="shape2"/><text x="83" y="90" text-anchor="middle" class="t" style="font-weight:700">Identify</text><text x="83" y="112" text-anchor="middle" class="sm">&ldquo;I am jordan&rdquo;</text>
+        </g>
+        <line x1="160" y1="95" x2="186" y2="95" class="arrowg"/>
+        <g class="hot" data-title="Authentication" data-cap="The proof: a password, a code from a phone, or a fingerprint. The system checks the proof against what it has stored. This is the step the Passwords guide is about.">
+          <rect x="188" y="50" width="150" height="90" rx="14" class="shape"/><text x="263" y="90" text-anchor="middle" class="t" style="font-weight:700">Authenticate</text><text x="263" y="112" text-anchor="middle" class="sm">prove it</text>
+        </g>
+        <line x1="340" y1="95" x2="366" y2="95" class="arrowg"/>
+        <g class="hot" data-title="Authorization" data-cap="The permission: now that the system knows who you are, what may you do? Read the grades, but not change them. This is where least privilege is enforced.">
+          <rect x="368" y="50" width="150" height="90" rx="14" class="shape"/><text x="443" y="90" text-anchor="middle" class="t" style="font-weight:700">Authorize</text><text x="443" y="112" text-anchor="middle" class="sm">what is allowed</text>
+        </g>
+        <line x1="520" y1="95" x2="546" y2="95" class="arrowg"/>
+        <g class="hot" data-title="Accounting (auditing)" data-cap="The record: the system writes down who did what and when. Those logs are how you find out what happened after the fact. The Log Analysis guide starts here.">
+          <rect x="548" y="50" width="164" height="90" rx="14" class="shape2"/><text x="630" y="90" text-anchor="middle" class="t" style="font-weight:700">Account</text><text x="630" y="112" text-anchor="middle" class="sm">write it down</text>
+        </g>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">The four A-words of access control: identify, authenticate, authorize, account. Click each step. Many textbooks call the whole set AAA.</p>
+    </div>
+    <h3>Three kinds of proof</h3>
+    <ul>
+      <li><strong>Something you know:</strong> a password or PIN. Easy to use, easy to guess, easy to steal by phishing.</li>
+      <li><strong>Something you have:</strong> a phone, a security key, or a card. Harder to copy, but it can be lost or stolen.</li>
+      <li><strong>Something you are:</strong> a fingerprint or face. Convenient, but it cannot be changed if it is stolen, so it is usually one factor among several.</li>
+    </ul>
+    <p><strong>Multi-factor authentication (MFA)</strong> asks for two or more different kinds. Its power comes from independence: a stolen password alone is not enough when the attacker does not also have the phone. Two factors of the same kind (two passwords) are not really MFA.</p>
+    <div class="callout tip"><span class="ct">Best practice</span><p>Turn MFA on for email, banking, school accounts, and anything with administrator rights. Prefer an authenticator app or a security key over text messages, because text messages can be redirected by an attacker who tricks the phone company (called SIM swapping).</p></div>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <h2><span class="num">10</span>When something goes wrong: incident response</h2>
+    <p class="story">At 2:10 a.m. an alert fires: a server is sending data to an address in another country. The on-call person has a choice. Pull the plug now and lose evidence? Wait and let the attacker keep going? Incident response is the plan that answers those questions before the alarm rings, so the team does not have to invent the answers in a panic.</p>
+    <p>The United States National Institute of Standards and Technology (NIST) describes incident response as a cycle. Click each stage.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 330" role="img" aria-label="Six incident response stages arranged in a loop with arrows">
+        <line x1="360" y1="165" x2="360" y2="75" class="arrow"/>
+        <line x1="360" y1="165" x2="546" y2="110" class="arrow"/>
+        <line x1="360" y1="165" x2="546" y2="220" class="arrow"/>
+        <line x1="360" y1="165" x2="360" y2="255" class="arrow"/>
+        <line x1="360" y1="165" x2="174" y2="220" class="arrow"/>
+        <line x1="360" y1="165" x2="174" y2="110" class="arrow"/>
+        <text x="360" y="170" text-anchor="middle" class="sm">the cycle</text>
+        <g class="hot" data-title="Preparation" data-cap="Before any alarm: a written plan, a contact list, backups that have been tested, and practice drills. Most of incident response is done here, long before the incident.">
+          <rect x="290" y="28" width="140" height="46" rx="12" class="shape2"/><text x="360" y="56" text-anchor="middle" class="t" style="font-weight:700">1 Prepare</text>
+        </g>
+        <g class="hot" data-title="Detection and analysis" data-cap="Find the signal (an alert, a report, a strange log line) and decide whether it is real, how big it is, and what it touches. This is where log analysis and monitoring matter most.">
+          <rect x="478" y="86" width="168" height="46" rx="12" class="shape"/><text x="562" y="114" text-anchor="middle" class="t" style="font-weight:700">2 Detect and analyze</text>
+        </g>
+        <g class="hot" data-title="Containment" data-cap="Stop the damage from spreading: isolate the machine from the network, disable the stolen account, block the address. Good containment keeps the evidence while it stops the attacker.">
+          <rect x="478" y="196" width="168" height="46" rx="12" class="warnshape"/><text x="562" y="224" text-anchor="middle" class="t" style="font-weight:700">3 Contain</text>
+        </g>
+        <g class="hot" data-title="Eradication" data-cap="Remove the attacker completely: delete the backdoor, remove the malware, close the flaw that was used. Changing one password is often not enough.">
+          <rect x="290" y="256" width="140" height="46" rx="12" class="warnshape"/><text x="360" y="284" text-anchor="middle" class="t" style="font-weight:700">4 Eradicate</text>
+        </g>
+        <g class="hot" data-title="Recovery" data-cap="Return to normal safely: restore from known-good backups, rebuild machines, and watch them closely for a while. Restoring an infected backup starts the whole cycle again.">
+          <rect x="94" y="196" width="168" height="46" rx="12" class="shape"/><text x="178" y="224" text-anchor="middle" class="t" style="font-weight:700">5 Recover</text>
+        </g>
+        <g class="hot" data-title="Lessons learned" data-cap="Write down what happened, how it was found, and what would have stopped it. The lessons feed back into preparation, so the next incident is smaller.">
+          <rect x="94" y="86" width="168" height="46" rx="12" class="shape2"/><text x="178" y="114" text-anchor="middle" class="t" style="font-weight:700">6 Learn</text>
+        </g>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">The incident response cycle. Lessons from step 6 go back into step 1. Click each stage to read what it means in practice.</p>
+    </div>
+    <div class="callout warn"><span class="ct">Preserve the evidence</span><p>Before you wipe or rebuild a compromised machine, record what it is doing. Save its logs, note the time, and keep a copy of anything you change. A fixed machine with no record teaches nothing and proves nothing to a court or an insurer.</p></div>
+  </section>
+
+  <!-- 11 -->
+  <section id="s11">
+    <h2><span class="num">11</span>Law, ethics, and permission</h2>
+    <p class="story">A student finds a weakness on the school's login page and wants to show a friend. Is that a learning moment, a crime, or a thank-you letter to the principal? The answer depends on one thing that is easy to forget: permission.</p>
+    <ul>
+      <li><strong>Authorized testing has written permission.</strong> A signed scope document says which systems may be tested, when, and how. Without it, testing someone else's computer is unauthorized access, even with good intentions.</li>
+      <li><strong>Unauthorized access is a crime</strong> in the United States under federal law (the Computer Fraud and Abuse Act) and in every state, and in most other countries too.</li>
+      <li><strong>Stay within scope.</strong> Testing a system you are allowed to test is one thing. Following a link from it into a system you are not allowed to test is another.</li>
+      <li><strong>Report, do not exploit.</strong> When you find a flaw in a system you do not own, stop, record what you saw, and tell the owner through their reporting channel. Many organizations run a responsible disclosure policy for this purpose.</li>
+      <li><strong>Protect the data you see.</strong> Even authorized testers must not copy, keep, or share personal data they find.</li>
+    </ul>
+    <div class="callout tip"><span class="ct">Practice safely</span><p>The Cyber Lab is built so that every target is simulated inside your browser. The practice you do here is safe to try, which is exactly why it exists. Use the same habit everywhere: practice on what you own or what your teacher gives you, and never on a real system you have no permission to test.</p></div>
+  </section>
+
+  <!-- quiz -->
+  <section id="quiz">
+    <h2><span class="num">12</span>Check your understanding</h2>
+    <p>Twelve questions. Read each choice, pick one, then press &ldquo;Check my answers.&rdquo; Each explanation tells you why.</p>
+    <script type="application/json" data-quiz="Foundations quiz">[
+      {"q":"A ransomware attack locks every file so that the school cannot use its records for two days. Which part of the CIA triad was attacked?","choices":["Confidentiality","Integrity","Availability","Authenticity"],"answer":2,"why":"The data is still correct and private, but nobody can use it. That is an availability failure."},
+      {"q":"An attacker changes a grade from 65 to 95 in the database without anyone noticing. Which goal failed?","choices":["Confidentiality","Integrity","Availability","Least privilege"],"answer":1,"why":"Integrity means data is accurate and unchanged without permission. The grade was changed, so integrity failed."},
+      {"q":"In the risk vocabulary, what is a weakness that an attacker could use, such as an unpatched server?","choices":["A threat","An asset","A vulnerability","An exploit"],"answer":2,"why":"A vulnerability is the weakness. The threat is who uses it, the exploit is the method, and the asset is what is harmed."},
+      {"q":"Which person is most likely to cause harm even though they never intended to attack anything?","choices":["A nation-state operative","A careless employee who reuses a password","A hacktivist defacing a website","A criminal group selling stolen cards"],"answer":1,"why":"Careless users are not attackers, yet many real incidents start with a reused password or a misdirected email."},
+      {"q":"A firewall allows any traffic that is not on a list of known-bad ports. Which principle does this violate?","choices":["Default deny","Separation of duties","Defense in depth","Fail securely"],"answer":0,"why":"Default deny blocks everything not explicitly allowed. A list of bad ports always misses the next bad port."},
+      {"q":"A student's school account has permission to read every class, change grades, and delete the server. Which principle is broken?","choices":["Least privilege","Keep it simple","Kerckhoffs' principle","Availability"],"answer":0,"why":"Least privilege means each account gets only the access its job needs."},
+      {"q":"Log monitoring that raises an alert when 500 logins fail is which kind of control?","choices":["Preventive","Detective","Corrective","Physical"],"answer":1,"why":"It notices that something happened. It does not stop the attack itself, so it is detective."},
+      {"q":"Which is the best description of multi-factor authentication?","choices":["Two passwords for the same account","A password plus a code from a separate device","Asking the same question twice","Using a long password with symbols"],"answer":1,"why":"MFA uses different kinds of proof. Two passwords are the same kind of proof, so they are not MFA."},
+      {"q":"Which stage of incident response happens before any alarm rings?","choices":["Containment","Eradication","Preparation","Recovery"],"answer":2,"why":"Preparation (plans, contact lists, tested backups, drills) is done long before an incident."},
+      {"q":"A student finds a flaw in the school's public website and tests it further without permission. Which statement is correct?","choices":["It is fine if the student only wants to help","It is fine if the student does not copy any data","It is unauthorized access, even with good intentions","It is fine if the student tells a friend first"],"answer":2,"why":"Permission is what makes testing legal and ethical. Good intentions and no copied data do not change that."},
+      {"q":"Which control kind best describes a locked server room door?","choices":["Technical, preventive","Administrative, detective","Physical, preventive","Physical, corrective"],"answer":2,"why":"It protects a place (physical) and stops someone from entering (preventive)."},
+      {"q":"Which best describes the attack surface?","choices":["The number of firewall rules","Everything an attacker could try to touch","The amount of money a company spends on security","The physical size of a data center"],"answer":1,"why":"The attack surface is every entry point an attacker could reach: ports, logins, people, and file shares."}
+    ]</script>
+  </section>
+
+  <!-- cheat -->
+  <section id="cheat">
+    <h2><span class="num">13</span>Cheat sheet</h2>
+    <div class="cheat">
+      <div class="card"><h4>The CIA triad</h4><ul><li><b>Confidentiality:</b> only allowed people read.</li><li><b>Integrity:</b> data is accurate and unchanged without permission.</li><li><b>Availability:</b> systems and data are there when needed.</li></ul></div>
+      <div class="card"><h4>Risk words</h4><ul><li><b>Asset:</b> what you protect.</li><li><b>Vulnerability:</b> the weakness.</li><li><b>Threat:</b> who or what uses it.</li><li><b>Exploit:</b> the method.</li><li><b>Risk:</b> likelihood × impact.</li></ul></div>
+      <div class="card"><h4>Design principles</h4><ul><li>Least privilege</li><li>Default deny</li><li>Defense in depth</li><li>Separation of duties</li><li>Fail securely</li><li>Keep it simple</li></ul></div>
+      <div class="card"><h4>Control types</h4><ul><li><b>When:</b> preventive, detective, corrective.</li><li><b>Kind:</b> technical, administrative, physical.</li></ul></div>
+      <div class="card"><h4>AAA of access</h4><ul><li><b>Identify:</b> claim who you are.</li><li><b>Authenticate:</b> prove it.</li><li><b>Authorize:</b> decide what is allowed.</li><li><b>Account:</b> record what happened.</li></ul></div>
+      <div class="card"><h4>Incident response</h4><ul><li>Prepare, detect and analyze, contain, eradicate, recover, learn.</li><li>Preserve evidence before you wipe.</li></ul></div>
+      <div class="card"><h4>Law and ethics</h4><ul><li>Written permission and a defined scope.</li><li>Report flaws, do not exploit them.</li><li>Practice only on what you own or are given.</li></ul></div>
+    </div>
+  </section>
+
+  <div class="pager">
+    <a href="index.html"><span>All guides</span>Study guide index</a>
+    <a href="passwords.html" style="text-align:right"><span>Next guide</span>2. Passwords &amp; Hashing →</a>
+  </div>
+  <div class="cy-foot"><a href="../lab.html?m=foundations">Open the Security Foundations lab →</a></div>
+</div>
+<script src="../../assets/nav.js"></script>
+<script>if (window.renderHeader) renderHeader();</script>
+<script src="assets/study.js"></script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study guide: Networks &amp; Firewalls | Cyber Lab</title>
+<link rel="icon" href="../../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../assets/cyber.css">
+<link rel="stylesheet" href="assets/study.css">
+</head>
+<body class="cy study">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9fb3c8"/></marker>
+  <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5ee6a8"/></marker>
+  <marker id="arrr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/></marker>
+</defs></svg>
+<div id="site-header-root"></div>
+<div class="cy-container">
+  <a class="cy-back" href="index.html">← All study guides</a>
+  <header class="cy-hero">
+    <span class="cy-kicker">Study guide 6 of 10</span>
+    <h1>Networks &amp; Firewalls</h1>
+    <p>Every attack eventually crosses a network. This guide explains how computers find each other, what IP addresses and ports mean, how a TCP connection starts, how DNS turns names into addresses, and how firewalls decide which packets get through.</p>
+    <div class="meta"><span class="pill">About 65 minutes</span><span class="pill">3 live tools</span><span class="pill">4 diagrams</span><span class="pill">Lab: <a href="../lab.html?m=network">Networks &amp; Firewalls</a></span></div>
+  </header>
+
+  <div class="callout note"><span class="ct">By the end of this guide you will be able to</span>
+    <ul>
+      <li>Read an IPv4 address and a CIDR prefix, and work out the network, broadcast, and host range.</li>
+      <li>Explain ports, and name the services behind the common ones.</li>
+      <li>Describe the TCP three-way handshake and what a SYN scan observes.</li>
+      <li>Explain how DNS resolves a name, and why caching matters.</li>
+      <li>Predict a firewall's decision using first-match and default-deny rules.</li>
+      <li>Explain NAT, VPNs, segmentation, IDS, and IPS at an intro level.</li>
+    </ul>
+  </div>
+
+  <ul class="toc">
+    <li><a href="#s1"><b>01</b>The school's network, from the inside</a></li>
+    <li><a href="#s2"><b>02</b>Layers: how the pieces stack</a></li>
+    <li><a href="#s3"><b>03</b>IP addresses and subnets</a></li>
+    <li><a href="#s4"><b>04</b>Ports: doors on a computer</a></li>
+    <li><a href="#s5"><b>05</b>The TCP handshake</a></li>
+    <li><a href="#s6"><b>06</b>DNS: names to numbers</a></li>
+    <li><a href="#s7"><b>07</b>Firewalls and rule order</a></li>
+    <li><a href="#s8"><b>08</b>NAT, VPNs, segmentation, and detection</a></li>
+    <li><a href="#s9"><b>09</b>Scanning: what it reveals, and the ethics</a></li>
+    <li><a href="#quiz"><b>10</b>Quiz</a></li>
+    <li><a href="#cheat"><b>11</b>Cheat sheet</a></li>
+  </ul>
+
+  <!-- 01 -->
+  <section id="s1">
+    <h2><span class="num">01</span>The school's network, from the inside</h2>
+    <p class="story">A new smart display appears in the cafeteria one morning. Nobody remembers installing it. The IT team sees it on the network map, sending data to an address overseas at 3 a.m. Where did it come from? What is it allowed to reach? Which other devices can it see? Those three questions are what network security is about, and they all depend on understanding addresses, ports, and the rules that connect them.</p>
+    <p>A network is many devices that agree on how to send messages. Each message is cut into packets. Each packet carries an address for where it is going and an address for where it came from. Routers and firewalls read those addresses and decide what happens next.</p>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <h2><span class="num">02</span>Layers: how the pieces stack</h2>
+    <p class="story">Sending a letter involves several helpers. You write the words. A clerk puts it in an envelope and writes the address. The post office sorts it and picks a truck. The truck drives on roads. Each helper only worries about one job. Network protocols are built the same way, in layers, so that a web browser does not need to know how a fiber cable works.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 300" role="img" aria-label="Network layers from application at the top to physical at the bottom">
+        <g class="hot" data-title="Application" data-cap="The program you use: a web browser, email, or a game. Protocols here include HTTP, HTTPS, DNS, SMTP, and SSH. Most attacks in this course live at this layer.">
+          <rect x="20" y="10" width="680" height="44" rx="10" class="shape2"/><text x="40" y="38" class="t" style="font-weight:700">Application</text><text x="480" y="38" class="sm">HTTP, DNS, SSH, email</text>
+        </g>
+        <g class="hot" data-title="Transport" data-cap="Delivers data between two programs. TCP makes a reliable connection with a handshake. UDP sends without a handshake, which is faster and used for DNS queries and video.">
+          <rect x="20" y="62" width="680" height="44" rx="10" class="shape"/><text x="40" y="90" class="t" style="font-weight:700">Transport</text><text x="480" y="90" class="sm">TCP and UDP, with ports</text>
+        </g>
+        <g class="hot" data-title="Network (Internet)" data-cap="Moves packets between networks using IP addresses. Routers choose the path. This is where IPv4 and IPv6 live, and where most firewall rules look at source and destination addresses.">
+          <rect x="20" y="114" width="680" height="44" rx="10" class="shape2"/><text x="40" y="142" class="t" style="font-weight:700">Network</text><text x="480" y="142" class="sm">IP addresses, routing</text>
+        </g>
+        <g class="hot" data-title="Data link" data-cap="Moves frames across one local network, using MAC addresses. Switches work at this layer. Wi-Fi and Ethernet both live here.">
+          <rect x="20" y="166" width="680" height="44" rx="10" class="shape"/><text x="40" y="194" class="t" style="font-weight:700">Data link</text><text x="480" y="194" class="sm">MAC addresses, Ethernet, Wi-Fi</text>
+        </g>
+        <g class="hot" data-title="Physical" data-cap="The actual signals: electricity on copper, light in fiber, radio waves in the air. Attacks here include tapping a cable or jamming a radio link.">
+          <rect x="20" y="218" width="680" height="44" rx="10" class="shape2"/><text x="40" y="246" class="t" style="font-weight:700">Physical</text><text x="480" y="246" class="sm">cables, radio, light</text>
+        </g>
+        <text x="360" y="284" text-anchor="middle" class="sm">The OSI model has seven layers. The TCP/IP model used on the internet groups them into four. Click a layer.</text>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">The layers, top to bottom. Each layer adds its own header to the message before passing it down, and the receiver strips the headers off in reverse order.</p>
+    </div>
+    <div class="callout note"><span class="ct">Why layers help security</span><p>A firewall at the network layer can block an address without knowing what the application is. A web application firewall works at the application layer. Each layer offers its own point of control.</p></div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <h2><span class="num">03</span>IP addresses and subnets</h2>
+    <p class="story">Picture a building with street numbers. The street part tells the mail carrier which neighborhood to go to. The apartment number tells the carrier which door. An IPv4 address has the same two halves. The subnet mask says where the street ends and the apartment begins.</p>
+    <p>An IPv4 address is 32 bits, written as four numbers from 0 to 255, like <code>192.168.10.77</code>. The <strong>CIDR prefix</strong> (for example <code>/24</code>) says how many leading bits are the network. The remaining bits are for hosts. A <code>/24</code> network has 8 host bits, so 2<sup>8</sup> = 256 addresses, and two of them are reserved (the network address and the broadcast address), leaving 254 usable hosts.</p>
+    <div class="tabbar" data-tabs>
+      <button data-tab="private">Private ranges</button><button data-tab="special">Special addresses</button><button data-tab="netcalc">How to calculate</button>
+      <div class="tabpanel" data-panel="private"><p>Three ranges are reserved for private networks and are not routed on the internet: <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, and <code>192.168.0.0/16</code>. Your home router and most school networks use them. Public addresses are everything else.</p></div>
+      <div class="tabpanel" data-panel="special"><p><code>127.0.0.1</code> is the loopback address, meaning this computer. <code>0.0.0.0</code> means &ldquo;all addresses&rdquo; when a program listens. <code>203.0.113.0/24</code> and <code>198.51.100.0/24</code> are reserved for documentation and examples, which is why this course uses them.</p></div>
+      <div class="tabpanel" data-panel="netcalc"><p>Network address = IP AND mask (a bit-by-bit AND). Broadcast = network OR the inverted mask. The first usable host is the network address plus one, and the last is the broadcast minus one. Use the calculator below to check your work.</p></div>
+    </div>
+    <div class="tool" data-tool="cidr" style="padding:0;border:0;background:none"></div>
+    <div class="callout tip"><span class="ct">Why subnets matter for security</span><p>Two devices on the same subnet can talk to each other directly, without passing a firewall. That is why school networks put students, staff, and servers in separate subnets, so one infected device does not see everything.</p></div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <h2><span class="num">04</span>Ports: doors on a computer</h2>
+    <p class="story">A single computer has one address but thousands of doors. The web server answers at the door labeled 443. The email server answers at 25. The remote login service waits at 22. When a packet arrives, the computer uses the port number to choose which program should receive it. A port that is open is a service that is listening, and every listening service is something an attacker can try.</p>
+    <p>Ports run from 0 to 65535. Numbers 0 to 1023 are the <strong>well-known ports</strong>. Programs that connect out use temporary ports called ephemeral ports, usually in the 49152 to 65535 range. Use the lookup to learn the common ones.</p>
+    <div class="tool" data-tool="ports" style="padding:0;border:0;background:none"></div>
+    <div class="callout warn"><span class="ct">Open does not mean safe</span><p>A port that is open for a good reason (443, for the website) can still be attacked. Think of each open port as a door you chose to unlock: know why it is open, who should use it, and whether it should face the internet at all. Databases such as port 3306 or 5432 should almost never face the internet.</p></div>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <h2><span class="num">05</span>The TCP handshake</h2>
+    <p class="story">Before two programs talk over TCP, they agree that both are ready. It is like a phone call where each person checks the line: &ldquo;Hello, can you hear me?&rdquo; &ldquo;Yes, can you hear me?&rdquo; &ldquo;Yes, let's talk.&rdquo; Those three messages are the three-way handshake. Each one carries a flag, and the flags are the clues security tools look for.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 280" role="img" aria-label="TCP three-way handshake between a client and a server: SYN, SYN-ACK, ACK">
+        <line x1="150" y1="40" x2="150" y2="260" stroke="#2b5c86" stroke-dasharray="6 6" stroke-width="2"/>
+        <line x1="570" y1="40" x2="570" y2="260" stroke="#2b5c86" stroke-dasharray="6 6" stroke-width="2"/>
+        <g class="hot" data-title="Client" data-cap="The computer that starts the connection, such as your browser. It picks a random starting number and sends SYN to say: I would like to connect.">
+          <rect x="90" y="8" width="120" height="30" rx="8" class="shape2"/><text x="150" y="28" text-anchor="middle" class="t" style="font-weight:700">Client</text>
+        </g>
+        <g class="hot" data-title="Server" data-cap="The computer listening on a port, such as a web server on 443. If something is listening, it answers SYN-ACK. If nothing is listening, it replies with a reset (RST), which tells a scanner the port is closed.">
+          <rect x="510" y="8" width="120" height="30" rx="8" class="shape"/><text x="570" y="28" text-anchor="middle" class="t" style="font-weight:700">Server</text>
+        </g>
+        <g class="hot" data-title="1. SYN" data-cap="SYN means: I want to open a connection, and my starting number is X. A port scanner often stops here, reading the reply to learn whether the port is open.">
+          <line x1="150" y1="90" x2="570" y2="90" class="arrowg"/><text x="360" y="82" text-anchor="middle" class="t">1. SYN  (seq = X)</text>
+        </g>
+        <g class="hot" data-title="2. SYN-ACK" data-cap="SYN-ACK means: yes, I'm listening, my starting number is Y, and I acknowledge your X+1. Its arrival proves the port is open.">
+          <line x1="570" y1="150" x2="150" y2="150" class="arrowg"/><text x="360" y="142" text-anchor="middle" class="t">2. SYN-ACK  (seq = Y, ack = X+1)</text>
+        </g>
+        <g class="hot" data-title="3. ACK" data-cap="ACK completes the handshake: I acknowledge your Y+1. Now data can flow in both directions, and the connection is established.">
+          <line x1="150" y1="210" x2="570" y2="210" class="arrowg"/><text x="360" y="202" text-anchor="middle" class="t">3. ACK  (ack = Y+1)</text>
+        </g>
+        <text x="360" y="252" text-anchor="middle" class="sm">Data can now flow. A half-open scan sends SYN and never sends the final ACK.</text>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">The three-way handshake. Click each message to see its meaning.</p>
+    </div>
+    <h3>TCP and UDP side by side</h3>
+    <div class="flipgrid">
+      <button class="fc"><span class="k">Transport</span><span class="term">TCP</span><span class="def">Connection-oriented, with a handshake, acknowledgments, and retransmission of lost data. Used by web pages, email, and SSH, where every byte must arrive.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Transport</span><span class="term">UDP</span><span class="def">Connectionless. Sends datagrams with no handshake and no guarantee. Used for DNS lookups, video, and games. Harder to track, and easier to spoof.</span><span class="hint">click</span></button>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <h2><span class="num">06</span>DNS: names to numbers</h2>
+    <p class="story">You type <code>school.example</code> into your browser. Your computer has no idea where that is. It asks a DNS resolver, which asks a chain of servers, each pointing toward the answer. The first server knows who handles <code>.example</code>. That server knows who handles <code>school.example</code>. The last one has the address. Each answer is saved (cached) so the next lookup is instant.</p>
+    <div class="flipgrid">
+      <button class="fc"><span class="k">Step 1</span><span class="term">Recursive resolver</span><span class="def">Your network's DNS server. It does the work of asking the other servers on your behalf, and caches the answers.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Step 2</span><span class="term">Root and top-level servers</span><span class="def">The root servers point to the servers for each top-level domain, such as .org or .com, which point to the organization's own name servers.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Step 3</span><span class="term">Authoritative server</span><span class="def">The organization's own server, which holds the final answer for its name, such as the IP address for the website.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Caching</span><span class="term">TTL</span><span class="def">Each answer carries a time to live. Resolvers keep it for that long. Short TTLs let a site move quickly; long TTLs reduce load and also keep a bad answer around longer.</span><span class="hint">click</span></button>
+    </div>
+    <div class="callout warn"><span class="ct">DNS attacks</span><p>Because DNS is old and often unauthenticated, attackers try to <b>spoof</b> answers (send a fake reply first) or <b>poison</b> caches (put a fake answer into a resolver), so that a real name leads to a fake server. DNSSEC adds signatures so resolvers can check answers. Watch for DNS requests to unusual servers and sudden changes in where a name points.</p></div>
+    <div class="callout note"><span class="ct">DNS is also a signal</span><p>Logs of DNS lookups show what a device tried to reach. A device that suddenly looks up hundreds of unfamiliar names, or regularly looks up a strange domain, is worth investigating.</p></div>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <h2><span class="num">07</span>Firewalls and rule order</h2>
+    <p class="story">A school guard checks each visitor against a list at the front desk. The list is read from the top. The first line that matches decides what happens, and if nothing matches, the answer is no. A firewall works the same way, and the order of its rules is one of the most common ways they go wrong.</p>
+    <div class="figure">
+      <svg viewBox="0 0 720 220" role="img" aria-label="Internet traffic passes a firewall into the internal network, with a DMZ for public servers">
+        <g class="hot" data-title="Internet" data-cap="Everything outside the school. Treat it as hostile by default: any address can send a packet to any public service.">
+          <rect x="10" y="80" width="130" height="60" rx="12" class="warnshape"/><text x="75" y="116" text-anchor="middle" class="t" style="font-weight:700">Internet</text>
+        </g>
+        <line x1="142" y1="110" x2="232" y2="110" class="arrow"/>
+        <g class="hot" data-title="Firewall" data-cap="Reads each packet against its rules, top to bottom. The first match decides allow or deny. If no rule matches, the default rule applies. Good firewalls end with default deny.">
+          <rect x="234" y="70" width="130" height="80" rx="12" class="shape"/><text x="299" y="108" text-anchor="middle" class="t" style="font-weight:700">Firewall</text><text x="299" y="128" text-anchor="middle" class="sm">first match wins</text>
+        </g>
+        <line x1="366" y1="90" x2="446" y2="50" class="arrowg"/>
+        <line x1="366" y1="130" x2="446" y2="170" class="arrowg"/>
+        <g class="hot" data-title="DMZ" data-cap="A demilitarized zone: a small network for public servers (the school website, for example). Internet users can reach it, but if it is compromised, the attacker still has to pass another firewall to reach the internal network.">
+          <rect x="448" y="20" width="250" height="60" rx="12" class="shape2"/><text x="573" y="50" text-anchor="middle" class="t" style="font-weight:700">DMZ: public servers</text>
+        </g>
+        <g class="hot" data-title="Internal network" data-cap="Staff computers, grades, and records. Traffic from the internet should never reach it directly. Only the DMZ's narrow, deliberate paths are opened.">
+          <rect x="448" y="140" width="250" height="60" rx="12" class="shape"/><text x="573" y="170" text-anchor="middle" class="t" style="font-weight:700">Internal network</text>
+        </g>
+        <text x="360" y="210" text-anchor="middle" class="sm">Green arrows are the paths the rules allow. Nothing else gets through.</text>
+      </svg>
+      <div class="figcap-live"></div>
+      <p class="figcap">A firewall with a DMZ. Click each zone. The lesson: public servers sit outside the inside network, so a compromise there does not give direct access to the inside.</p>
+    </div>
+    <div class="tabbar" data-tabs>
+      <button data-tab="stateless">Packet filter</button><button data-tab="stateful">Stateful</button><button data-tab="app">Application and next-gen</button>
+      <div class="tabpanel" data-panel="stateless"><p>A <strong>packet filter</strong> looks at each packet alone: source address, destination address, port, and protocol. It is fast, but it cannot tell whether a packet belongs to a connection that was actually started.</p></div>
+      <div class="tabpanel" data-panel="stateful"><p>A <strong>stateful</strong> firewall tracks connections. It allows the reply to a connection you started, and blocks unsolicited packets that pretend to be replies. Almost every modern firewall works this way.</p></div>
+      <div class="tabpanel" data-panel="app"><p><strong>Application-layer and next-generation firewalls</strong> understand protocols. They can see what is inside web and email traffic, and block known attack patterns. A web application firewall (WAF) sits in front of a web app and filters requests such as SQL injection attempts.</p></div>
+    </div>
+    <h3>Try the rules</h3>
+    <p>This firewall has four rules, checked top to bottom. Send each packet and see which rule decides its fate. Then think about what would change if rule 4 were moved to the top.</p>
+    <div class="tool" data-tool="firewall" style="padding:0;border:0;background:none"></div>
+    <div class="callout warn"><span class="ct">The most common firewall mistake</span><p>A broad &ldquo;allow any&rdquo; rule placed above a specific &ldquo;deny&rdquo; rule. The specific rule never matches, because the earlier rule already decided. Always read rules top to bottom, and test them with real examples.</p></div>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <h2><span class="num">08</span>NAT, VPNs, segmentation, and detection</h2>
+    <p class="story">Your house has one mailing address, but every person inside has a name. The mail carrier only sees the house. Network Address Translation works this way: many devices with private addresses share one public address, and the router remembers which device asked for which reply. Attackers outside usually cannot reach a device behind NAT unless the router was told to forward a port to it.</p>
+    <div class="flipgrid">
+      <button class="fc"><span class="k">Hiding</span><span class="term">NAT</span><span class="def">Translates private addresses to a shared public address. Helpful for hiding internal layout, but NAT is not a firewall. Security comes from the rules, not from the translation.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Tunnel</span><span class="term">VPN</span><span class="def">A virtual private network encrypts traffic between your device and a trusted network, so it can cross the public internet safely. It protects the path, not the device at either end.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Separation</span><span class="term">Segmentation</span><span class="def">Dividing a network into zones (students, staff, servers, cameras) so that a compromised device has a small blast radius. Rules between zones are the control.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Watching</span><span class="term">IDS</span><span class="def">An intrusion detection system watches traffic and raises alerts when it sees known attack patterns or unusual behavior. It does not stop anything by itself.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Stopping</span><span class="term">IPS</span><span class="def">An intrusion prevention system sits in the traffic path and blocks what it detects. It can stop an attack, but a false positive can also block legitimate work, so tuning matters.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Recording</span><span class="term">Logs and flow data</span><span class="def">Firewalls and routers record connections. Those records answer &ldquo;what talked to what, and when?&rdquo; which is often the first question in an investigation.</span><span class="hint">click</span></button>
+    </div>
+  </section>
+
+  <!-- 09 -->
+  <section id="s9">
+    <h2><span class="num">09</span>Scanning: what it reveals, and the ethics</h2>
+    <p class="story">A port scan is like walking around a building and trying every door handle. Some are locked, some open, some answer with a sign. The scanner learns which doors exist, and which ones answer. That information is valuable to defenders who want to know what is exposed, and valuable to attackers who want to know where to go next.</p>
+    <p>Scanning a network you own, or one you have written permission to test, is a normal part of security work, and tools such as Nmap do it all the time. Scanning someone else's network is unauthorized. Many networks treat scanning as hostile activity, and some laws treat unauthorized probing as a crime even when no damage is done. In the Cyber Lab, the scanner only talks to a simulated target inside the browser.</p>
+    <div class="callout warn"><span class="ct">Rule</span><p>Scan only systems you own or are explicitly allowed to test, within the agreed scope and time window, and report findings to the owner. The same technique is legal in one setting and a crime in another; permission is the difference.</p></div>
+  </section>
+
+  <!-- quiz -->
+  <section id="quiz">
+    <h2><span class="num">10</span>Check your understanding</h2>
+    <p>Ten questions. Pick one answer, then check.</p>
+    <script type="application/json" data-quiz="Networks quiz">[
+      {"q":"How many usable host addresses does a /24 network have?","choices":["256","254","255","128"],"answer":1,"why":"A /24 leaves 8 host bits, which is 256 addresses. Two are reserved for the network and broadcast addresses, leaving 254."},
+      {"q":"Which address range is a private range that is not routed on the public internet?","choices":["8.8.8.0/24","192.168.0.0/16","203.0.113.0/24 as a live server","1.1.1.0/24"],"answer":1,"why":"192.168.0.0/16 is one of the three private ranges. 203.0.113.0/24 is reserved for documentation examples."},
+      {"q":"What is the broadcast address of 192.168.10.0/24?","choices":["192.168.10.0","192.168.10.1","192.168.10.254","192.168.10.255"],"answer":3,"why":"The broadcast address is the last address in the network, which is .255 for a /24."},
+      {"q":"A server answers a SYN packet with a SYN-ACK. What does that tell a scanner?","choices":["The port is closed","The port is open and listening","The server is offline","The client is blocked"],"answer":1,"why":"A SYN-ACK means something is listening on that port. A closed port replies with RST."},
+      {"q":"Which pair of TCP flags completes the handshake after the SYN-ACK?","choices":["RST","FIN","ACK","URG"],"answer":2,"why":"The client sends the final ACK, and then data can flow."},
+      {"q":"What is the job of a recursive DNS resolver?","choices":["Blocking all web traffic","Asking other DNS servers on your behalf and caching the answers","Encrypting web pages","Assigning IP addresses with DHCP"],"answer":1,"why":"The resolver walks the chain of DNS servers for you and keeps answers until their TTL expires."},
+      {"q":"A firewall has an 'allow any' rule above a specific 'deny port 3389' rule. What happens to packets for port 3389?","choices":["They are denied by the specific rule","They are allowed, because the first match wins","They are dropped by the default rule","They are logged and then denied"],"answer":1,"why":"Rules are checked top to bottom, and the first match decides. The broad allow rule matches first."},
+      {"q":"Which best describes default deny?","choices":["Block only the bad addresses on a list","Block everything not explicitly allowed","Allow everything and log it","Deny only on weekends"],"answer":1,"why":"Default deny blocks everything not explicitly permitted, so unknown traffic cannot get in."},
+      {"q":"Which device would most likely block an attack in the traffic path?","choices":["An IDS in passive mode","An IPS in the traffic path","A log file","A DNS cache"],"answer":1,"why":"An IPS sits in the path and can block what it detects. An IDS alerts but does not block."},
+      {"q":"Why is a DMZ useful for a school website?","choices":["It makes the website faster","If the public server is compromised, the attacker still has to pass another firewall to reach the internal network","It hides the website from search engines","It encrypts the DNS queries"],"answer":1,"why":"The DMZ separates public servers from the inside, so a compromise there does not give direct access to internal systems."},
+      {"q":"A student scans the school's network without permission to see which ports are open. Which statement is correct?","choices":["It is fine because no data is taken","It is unauthorized, so it can be illegal even without damage","It is fine on school networks","It is only illegal if the scan causes a crash"],"answer":1,"why":"Permission defines legal testing. Unauthorized scanning can be a crime even without damage."}
+    ]</script>
+  </section>
+
+  <!-- cheat -->
+  <section id="cheat">
+    <h2><span class="num">11</span>Cheat sheet</h2>
+    <div class="cheat">
+      <div class="card"><h4>Addresses</h4><ul><li>IPv4: 32 bits, four numbers 0-255.</li><li>Private: 10/8, 172.16/12, 192.168/16.</li><li>/n: n network bits. /24 = 254 hosts.</li><li>Network = IP AND mask. Broadcast = last address.</li></ul></div>
+      <div class="card"><h4>Ports</h4><ul><li>22 SSH, 23 Telnet, 25 SMTP, 53 DNS.</li><li>80 HTTP, 443 HTTPS, 445 SMB, 3389 RDP.</li><li>3306 MySQL, 5432 PostgreSQL: keep internal.</li></ul></div>
+      <div class="card"><h4>TCP</h4><ul><li>SYN, SYN-ACK, ACK.</li><li>RST means closed. No reply means filtered.</li><li>UDP: no handshake, used by DNS and video.</li></ul></div>
+      <div class="card"><h4>DNS</h4><ul><li>Resolver, root, TLD, authoritative.</li><li>TTL controls caching.</li><li>Spoofing and poisoning. DNSSEC signs answers.</li></ul></div>
+      <div class="card"><h4>Firewalls</h4><ul><li>First match wins; default deny last.</li><li>Stateful tracks connections.</li><li>DMZ for public servers; segment the rest.</li><li>IDS alerts; IPS blocks.</li></ul></div>
+    </div>
+  </section>
+
+  <div class="pager">
+    <a href="crypto.html"><span>Previous guide</span>5. Cryptography</a>
+    <a href="logs.html" style="text-align:right"><span>Next guide</span>7. Log Analysis →</a>
+  </div>
+  <div class="cy-foot"><a href="../lab.html?m=network">Open the Networks &amp; Firewalls lab →</a></div>
+</div>
+<script src="../../assets/nav.js"></script>
+<script>if (window.renderHeader) renderHeader();</script>
+<script src="assets/study.js"></script>
+</body>
+</html>
