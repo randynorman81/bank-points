@@ -41,6 +41,7 @@
   function isDone(mod, check) { return !!load().done[mod + "/" + check]; }
   function markDone(mod, check) {
     var s = load(); s.done[mod + "/" + check] = true; save(s);
+    scheduleSync();
   }
   function progressOf(m) {
     var n = m.checks.filter(function (c) { return isDone(m.id, c.id); }).length;
@@ -64,6 +65,112 @@
     if (!t) { t = document.createElement("div"); t.id = "cy-toast"; t.className = "cy-toast"; document.body.appendChild(t); }
     t.textContent = msg; t.classList.add("on");
     clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("on"); }, 2600);
+  }
+
+  // ---- Save to the teacher (optional). Students sign in with their school Google account; the saved list is
+  // ---- sent to /api/cyberprogress, which checks the sign-in and the school domain. Without signing in, progress
+  // ---- stays in this browser only.
+  var API = "/api/cyberprogress";
+  var CLIENT_ID = "735895076358-adequmqdfpmis3vnvvfksepf19oj5nut.apps.googleusercontent.com";
+  var CRED_KEY = "cyber:cred";
+  var SCHOOL = "socialcircleschools.org";
+  var who = { cred: null, name: "", email: "", msg: "", bad: false, syncTimer: null };
+
+  function decodeJwt(t) {
+    try { var p = t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(decodeURIComponent(escape(atob(p)))); } catch (e) { return {}; }
+  }
+  function credLeft(t) { return (decodeJwt(t).exp || 0) - Math.floor(Date.now() / 1000); }
+  function signedIn() { return !!who.cred; }
+  function setIdentity(cred) {
+    var p = decodeJwt(cred);
+    who.cred = cred; who.name = p.name || ""; who.email = (p.email || "").toLowerCase();
+  }
+  function paintSignIn(box) {
+    var text = box.querySelector(".cy-si-text"), btn = box.querySelector(".cy-si-btn"), out = box.querySelector(".cy-si-out");
+    var note = who.msg ? '<br><span class="' + (who.bad ? "cy-warn" : "cy-ok") + '">' + esc(who.msg) + "</span>" : "";
+    if (who.cred) {
+      text.innerHTML = 'Signed in as <strong>' + esc(who.name || who.email) + '</strong>. Your progress saves to your teacher automatically.' + note;
+      btn.style.display = "none"; out.style.display = "";
+    } else {
+      text.innerHTML = 'Sign in with your school Google account to save your progress for your teacher. Without signing in, progress stays in this browser only.' + note;
+      btn.style.display = ""; out.style.display = "none";
+      if (window.google && google.accounts && google.accounts.id && !btn.hasChildNodes()) {
+        google.accounts.id.renderButton(btn, { theme: "filled_blue", size: "large", text: "signin_with", shape: "rectangular" });
+      }
+    }
+  }
+  function refreshSignIn() {
+    document.querySelectorAll("[data-cy-signin]").forEach(paintSignIn);
+    window.dispatchEvent(new Event("cyber:signin"));
+  }
+  function setMsg(msg, bad) { who.msg = msg; who.bad = !!bad; refreshSignIn(); }
+  function expire() {
+    who.cred = null; localStorage.removeItem(CRED_KEY);
+    setMsg("Your sign-in expired. Sign in again to keep saving.", true);
+  }
+  function signOut() {
+    who.cred = null; who.name = ""; who.email = ""; localStorage.removeItem(CRED_KEY);
+    setMsg("Signed out. Progress is saved in this browser only.");
+  }
+  function onCredential(resp) {
+    var p = decodeJwt(resp.credential);
+    if ((p.hd || "").toLowerCase() !== SCHOOL) { setMsg("Please sign in with your school account (@" + SCHOOL + ").", true); return; }
+    setIdentity(resp.credential);
+    localStorage.setItem(CRED_KEY, resp.credential);
+    setMsg("Signed in. Saving your progress...");
+    scheduleSync(0);
+  }
+  // Sends one request to the progress API with the student's sign-in attached.
+  function post(body) {
+    if (!who.cred) return Promise.resolve({ ok: false, needLogin: true, error: "Sign in first." });
+    body.credential = who.cred;
+    return fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, error: "The server sent an unreadable reply." }; }); })
+      .then(function (j) { if (j && j.needLogin) expire(); return j; });
+  }
+  function scheduleSync(delay) {
+    if (!who.cred) return;
+    clearTimeout(who.syncTimer);
+    who.syncTimer = setTimeout(doSync, delay == null ? 800 : delay);
+  }
+  // Sends this browser's checkpoints, then takes back the full saved list (so a second browser catches up too).
+  function doSync() {
+    if (!who.cred) return;
+    var done = {};
+    Object.keys(load().done).forEach(function (k) { done[k] = true; });
+    post({ action: "sync", done: done }).then(function (j) {
+      if (!j || j.needLogin) return;
+      if (!j.ok) { setMsg(j.error || "Could not save yet. Your progress is still kept in this browser.", true); return; }
+      var s = load();
+      Object.keys(j.done || {}).forEach(function (k) { s.done[k] = true; });
+      save(s);
+      who.name = j.name || who.name;
+      setMsg("Saved for your teacher at " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ".");
+      window.dispatchEvent(new Event("cyber:progress"));
+    }).catch(function () {
+      setMsg("You seem to be offline. Progress will save to your teacher when you reconnect.", true);
+    });
+  }
+  function initSignIn() {
+    var kept = localStorage.getItem(CRED_KEY) || "";
+    if (kept && credLeft(kept) > 120) setIdentity(kept);
+    else if (kept) localStorage.removeItem(CRED_KEY);
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest(".cy-si-out")) signOut();
+    });
+    refreshSignIn();
+    var tries = 0;
+    (function wait() {
+      if (window.google && google.accounts && google.accounts.id) {
+        google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onCredential, hd: SCHOOL });
+        refreshSignIn();
+        if (who.cred) scheduleSync(300);
+        setInterval(function () { if (who.cred && credLeft(who.cred) < 600) { try { google.accounts.id.prompt(); } catch (e) {} } }, 60000);
+        return;
+      }
+      if (++tries < 40) setTimeout(wait, 250);
+      else setMsg("Google sign-in could not load here. Progress is still kept in this browser.", true);
+    })();
   }
 
   // Lab pages: the lab file calls CYBER.register(...). The loader mounts it once the file has run.
@@ -92,6 +199,8 @@
       }).join("");
     }
     renderNav();
+    // A save from the teacher sync can finish checkpoints in another tab or on another device: refresh the menus.
+    window.addEventListener("cyber:progress", function () { renderNav(); renderChecklist(mod, side); });
     var api = {
       el: main,
       done: function (check) {
@@ -160,9 +269,16 @@
     progressOf: progressOf,
     isDone: isDone,
     resetProgress: function () { save({ done: {} }); },
+    signedIn: signedIn,
+    who: function () { return { name: who.name, email: who.email }; },
+    post: post,
+    signOut: signOut,
     boot: boot
   };
   window.CYBER_ESC = esc;
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-  else boot();
+  function ready(fn) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
+    else fn();
+  }
+  ready(function () { boot(); initSignIn(); });
 })();

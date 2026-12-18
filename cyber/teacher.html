@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Lab: Class progress | Teacher</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="assets/cyber.css">
+</head>
+<body class="cy">
+<div id="site-header-root"></div>
+<div class="cy-container">
+  <section class="cy-hero">
+    <span class="cy-kicker">Teacher view</span>
+    <h1>Cyber Lab: class progress</h1>
+    <p>Each student who signs in with their school account saves their checkpoints here. Only the teacher account can open this page. Students see only their own progress.</p>
+  </section>
+
+  <div class="cy-signin" data-cy-signin>
+    <div class="cy-si-text"></div>
+    <div class="cy-si-btn"></div>
+    <button class="cy-btn cy-si-out" type="button" style="display:none">Sign out</button>
+  </div>
+
+  <div class="cy-panel" id="tc-status" style="display:none"></div>
+
+  <div id="tc-main" style="display:none">
+    <div class="cy-stats" id="tc-stats"></div>
+    <div class="cy-row" style="margin:6px 0 12px">
+      <input class="cy-in" id="tc-q" placeholder="Search by name or email" autocomplete="off">
+      <button class="cy-btn" id="tc-refresh" type="button">Refresh</button>
+      <button class="cy-btn go" id="tc-csv" type="button">Download CSV</button>
+    </div>
+    <div class="cy-tbl-wrap"><table class="cy-table" id="tc-table"></table></div>
+    <p class="cy-note">A student's earlier checkpoints are sent as soon as they sign in. "Clear" restarts one student (after you confirm); the student can then build progress again.</p>
+  </div>
+</div>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="../assets/nav.js"></script>
+<script>if (window.renderHeader) renderHeader();</script>
+<script src="assets/cyber.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var rows = [], keys = [], wasIn = null, MOD = CYBER.MODULES;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function show(msg, bad) {
+    $("tc-main").style.display = "none";
+    $("tc-status").style.display = "";
+    $("tc-status").innerHTML = '<p class="' + (bad ? "cy-warn" : "cy-note") + '" style="margin:0">' + CYBER_ESC(msg) + "</p>";
+  }
+  function load() {
+    if (!CYBER.signedIn()) { show("Sign in with your school Google account above. Only the teacher account can open the class progress."); return; }
+    show("Loading class progress...");
+    CYBER.post({ action: "roster" }).then(function (j) {
+      if (!j || !j.ok) { show((j && j.error) || "Could not load the class progress. Try Refresh.", true); return; }
+      rows = j.rows || []; keys = j.checkpoints || [];
+      $("tc-status").style.display = "none";
+      $("tc-main").style.display = "";
+      draw();
+    });
+  }
+  function doneIn(r, m) { return r.done.filter(function (k) { return k.indexOf(m.id + "/") === 0; }).length; }
+  function when(s) {
+    if (!s) return "-";
+    return new Date(s).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  }
+  function visible() {
+    var q = $("tc-q").value.trim().toLowerCase();
+    return rows.filter(function (r) { return !q || (r.name + " " + r.email).toLowerCase().indexOf(q) > -1; });
+  }
+  function draw() {
+    var total = keys.length || 23;
+    var full = rows.filter(function (r) { return r.done.length >= total; }).length;
+    var avg = rows.length ? Math.round(100 * rows.reduce(function (a, r) { return a + r.done.length; }, 0) / (rows.length * total)) : 0;
+    $("tc-stats").innerHTML = [[rows.length, "students signed in"], [avg + "%", "average completion"], [full, "finished every checkpoint"]]
+      .map(function (s) { return '<div class="cy-stat"><b>' + s[0] + "</b><span>" + s[1] + "</span></div>"; }).join("");
+    var head = "<tr><th>Student</th><th>Done</th>" +
+      MOD.map(function (m) { return "<th>" + CYBER_ESC(m.title) + ' <small style="color:#9fb3c8">(' + m.checks.length + ")</small></th>"; }).join("") +
+      "<th>Last saved</th><th></th></tr>";
+    var body = visible().map(function (r) {
+      var cells = MOD.map(function (m) {
+        var n = doneIn(r, m), t = m.checks.length;
+        return '<td><span class="cy-pill ' + (n === t ? "full" : n > 0 ? "some" : "none") + '">' + n + "/" + t + "</span></td>";
+      }).join("");
+      return "<tr><td><strong>" + CYBER_ESC(r.name || "(no name)") + '</strong><br><span class="cy-note">' + CYBER_ESC(r.email) + "</span></td>" +
+        "<td><strong>" + r.done.length + "/" + total + "</strong></td>" + cells + "<td>" + when(r.updated) + "</td>" +
+        '<td><button class="cy-btn warn" type="button" data-clear="' + CYBER_ESC(r.email) + '">Clear</button></td></tr>';
+    }).join("");
+    $("tc-table").innerHTML = head + (body || '<tr><td colspan="' + (MOD.length + 5) + '">No students have saved progress yet.</td></tr>');
+  }
+
+  $("tc-q").addEventListener("input", draw);
+  $("tc-refresh").addEventListener("click", load);
+  $("tc-table").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-clear]");
+    if (!b) return;
+    var email = b.getAttribute("data-clear");
+    if (!confirm("Clear all saved Cyber Lab progress for " + email + "? This cannot be undone.")) return;
+    CYBER.post({ action: "clear", email: email }).then(function (j) {
+      if (j && j.ok) load(); else alert((j && j.error) || "Could not clear that progress.");
+    });
+  });
+
+  // CSV for the gradebook. Cells that start with = + - @ get a quote mark so a spreadsheet does not run them as formulas.
+  function csv(v) {
+    var s = String(v == null ? "" : v);
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  $("tc-csv").addEventListener("click", function () {
+    var lines = [["Name", "Email", "Checkpoints done", "Total", "Last saved"].concat(keys).map(csv).join(",")];
+    visible().forEach(function (r) {
+      var have = {};
+      r.done.forEach(function (k) { have[k] = true; });
+      lines.push([r.name, r.email, r.done.length, keys.length || 23, r.updated || ""].concat(keys.map(function (k) { return have[k] ? 1 : 0; })).map(csv).join(","));
+    });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/csv" }));
+    a.download = "cyber-lab-progress.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  // Reload the table when someone signs in or out here.
+  window.addEventListener("cyber:signin", function () {
+    var now = CYBER.signedIn();
+    if (now !== wasIn) { wasIn = now; load(); }
+  });
+  wasIn = CYBER.signedIn();
+  load();
+});
+</script>
+</body>
+</html>

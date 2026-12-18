@@ -21,40 +21,57 @@
     <div class="cy-rules"><strong>Lab rules.</strong> Only practice on systems you own or that your teacher gives you. Never scan, log into, or test a real website, school network, or another person's account, even to "see if it works." Those actions are illegal without written permission, and they can get you in serious trouble.</div>
   </section>
 
+  <div class="cy-signin" data-cy-signin>
+    <div class="cy-si-text"></div>
+    <div class="cy-si-btn"></div>
+    <button class="cy-btn cy-si-out" type="button" style="display:none">Sign out</button>
+  </div>
+
   <div class="cy-grid" id="cy-cards"></div>
 
   <div class="cy-foot">
     <span id="cy-overall" class="cy-prog"></span>
     <span style="flex:1"></span>
-    <button class="cy-btn" id="cy-reset" type="button">Reset my progress</button>
+    <a href="teacher.html">Teacher: class progress</a>
+    <button class="cy-btn" id="cy-reset" type="button">Reset progress in this browser</button>
   </div>
 </div>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="../assets/nav.js"></script>
 <script>if (window.renderHeader) renderHeader();</script>
 <script src="assets/cyber.js"></script>
 <script>
 (function () {
-  var box = document.getElementById("cy-cards");
-  var totalDone = 0, totalAll = 0;
-  CYBER.MODULES.forEach(function (m) {
-    var p = CYBER.progressOf(m);
-    totalDone += p.n; totalAll += p.total;
-    var pct = Math.round(100 * p.n / p.total);
-    var a = document.createElement("a");
-    a.className = "cy-card";
-    a.href = "lab.html?m=" + m.id;
-    a.innerHTML =
-      '<span class="ic">' + m.icon + '</span>' +
-      '<span class="cy-tag">' + CYBER_ESC(m.level) + '</span>' +
-      '<h3>' + CYBER_ESC(m.title) + '</h3>' +
-      '<p>' + CYBER_ESC(m.blurb) + '</p>' +
-      '<div class="cy-bar"><i style="width:' + pct + '%"></i></div>' +
-      '<span class="cy-prog">' + p.n + ' of ' + p.total + ' checkpoints</span>';
-    box.appendChild(a);
-  });
-  document.getElementById("cy-overall").textContent = "Overall: " + totalDone + " of " + totalAll + " checkpoints complete (saved in this browser)";
+  function drawCards() {
+    var box = document.getElementById("cy-cards");
+    var totalDone = 0, totalAll = 0;
+    box.innerHTML = "";
+    CYBER.MODULES.forEach(function (m) {
+      var p = CYBER.progressOf(m);
+      totalDone += p.n; totalAll += p.total;
+      var pct = Math.round(100 * p.n / p.total);
+      var a = document.createElement("a");
+      a.className = "cy-card";
+      a.href = "lab.html?m=" + m.id;
+      a.innerHTML =
+        '<span class="ic">' + m.icon + '</span>' +
+        '<span class="cy-tag">' + CYBER_ESC(m.level) + '</span>' +
+        '<h3>' + CYBER_ESC(m.title) + '</h3>' +
+        '<p>' + CYBER_ESC(m.blurb) + '</p>' +
+        '<div class="cy-bar"><i style="width:' + pct + '%"></i></div>' +
+        '<span class="cy-prog">' + p.n + ' of ' + p.total + ' checkpoints</span>';
+      box.appendChild(a);
+    });
+    document.getElementById("cy-overall").textContent = "Overall: " + totalDone + " of " + totalAll + " checkpoints complete" +
+      (CYBER.signedIn() ? " (saved for your teacher)" : " (saved in this browser)");
+  }
+  drawCards();
+  window.addEventListener("cyber:progress", drawCards);
+  window.addEventListener("cyber:signin", drawCards);
   document.getElementById("cy-reset").addEventListener("click", function () {
-    if (confirm("Reset all Cyber Lab progress in this browser?")) { CYBER.resetProgress(); location.reload(); }
+    var msg = "Reset your progress in this browser?";
+    if (CYBER.signedIn()) msg += " Your saved progress for your teacher stays until your teacher clears it.";
+    if (confirm(msg)) { CYBER.resetProgress(); location.reload(); }
   });
 })();
 </script>
