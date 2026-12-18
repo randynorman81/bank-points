@@ -71,3 +71,14 @@ def meter(x, y, letter, color=AMB):
 
 def label(x, y, s, color=INK, size=13, anchor="middle", weight=600):
     return text(x, y, s, size, color, anchor, weight)
+
+
+def gnd(x, y):
+    """ground symbol hanging below (x, y)"""
+    return wire([(x, y), (x, y + 8)]) + wire([(x - 12, y + 8), (x + 12, y + 8)]) + wire([(x - 8, y + 14), (x + 8, y + 14)]) + wire([(x - 4, y + 20), (x + 4, y + 20)])
+
+def switch_v(x, y, closed=False, color=AMB):
+    """vertical pushbutton from (x, y) to (x, y + 50); open unless closed"""
+    o = wire([(x, y), (x, y + 14)]) + dot(x, y + 14) + dot(x, y + 36) + wire([(x, y + 36), (x, y + 50)])
+    o += wire([(x, y + 36), (x, y + 14)] if closed else [(x, y + 36), (x - 14, y + 18)], color, 2.6)
+    return o
