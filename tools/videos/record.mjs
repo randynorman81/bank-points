@@ -73,6 +73,7 @@ async function main() {
   const flags = process.argv.slice(2).filter((a) => a.startsWith('--'));
   const argv = process.argv.slice(2).filter((a) => !a.startsWith('--'));
   const CHECK = flags.includes('--check');
+  const MOTION = flags.includes('--motion');
   const META = flags.includes('--meta');
   const setKey = argv[0];
   if (!setKey && !META) throw new Error('usage: node tools/videos/record.mjs [--check|--meta] <set> [clip ...]');
@@ -172,6 +173,32 @@ async function main() {
       await sleep(250);
 
       const duration = await evaluate('window.__duration');
+      if (MOTION) {
+        const r = await evaluate(`(function () {
+          var box = document.getElementById('code'), prev = null, ups = [], jit = [], downs = 0, hs = {};
+          var panes = document.querySelectorAll('.pane, main, footer, #code');
+          for (var ms = 0; ms <= ${duration}; ms += 1000 / 30) {
+            window.renderAt(ms);
+            var rows = box.children, tops = [], txt = box.textContent;
+            var bt = box.getBoundingClientRect().top;
+            for (var i = 0; i < rows.length; i++) tops.push(Math.round(rows[i].getBoundingClientRect().top - bt));
+            for (var q = 0; q < panes.length; q++) { var hh = Math.round(panes[q].getBoundingClientRect().height * 10) / 10, tt = Math.round(panes[q].getBoundingClientRect().top); var kk = q + ':' + (panes[q].id || panes[q].className || panes[q].tagName); (hs[kk] = hs[kk] || {}); hs[kk][hh + '@' + tt] = 1; }
+            var st = box.scrollTop;
+            if (prev) {
+              if (st < prev.st - 0.5) ups.push([Math.round(ms), prev.st, st, prev.dbg, JSON.stringify(window.__dbg)]);
+              if (st > prev.st + 0.5) downs++;
+              if (txt === prev.txt && st === prev.st) {
+                for (var j = 0; j < tops.length; j++) if (tops[j] !== prev.tops[j]) { jit.push([Math.round(ms), j, prev.tops[j], tops[j]]); break; }
+              }
+            }
+            prev = { st: st, txt: txt, tops: tops, n: rows.length, dbg: JSON.stringify(window.__dbg) };
+          }
+          var lay = []; Object.keys(hs).forEach(function (k) { if (Object.keys(hs[k]).length > 1) lay.push(k + ' ' + Object.keys(hs[k]).join('|')); });
+          return { ups: ups, jit: jit, downs: downs, lay: lay };
+        })()`);
+        console.log((r.ups.length || r.jit.length || r.lay.length ? 'BOUNCE ' : 'steady ') + setKey + ' clip ' + id + ' scrollUps=' + r.ups.length + ' jitter=' + r.jit.length + ' scrollDowns=' + r.downs + (r.ups.length ? ' ' + JSON.stringify(r.ups.slice(0, 3)) : '') + (r.jit.length ? ' ' + JSON.stringify(r.jit.slice(0, 3)) : '') + (r.lay.length ? ' LAYOUT ' + JSON.stringify(r.lay) : ''));
+        continue;
+      }
       if (CHECK) {
         const bad = set.max && duration > set.max;
         if (bad) over++;
@@ -180,7 +207,7 @@ async function main() {
           Array.prototype.forEach.call(box.querySelectorAll('.src'), function (el) { widest = Math.max(widest, el.scrollWidth); });
           return { widest: widest, room: box.clientWidth - 70 }; })()`);
         if (w.widest > w.room) { console.log('WIDE  ' + setKey + ' clip ' + id + ': ' + w.widest + 'px in ' + w.room + 'px'); over++; }
-        if (await evaluate("document.getElementById('code').classList.contains('wrapcode')")) console.log('WRAP  ' + setKey + ' ' + id);
+        if (await evaluate("document.getElementById('code').classList.contains('wrapcode')")) console.log('WRAP  ' + setKey + ' ' + id + ' needs ' + (await evaluate('window.__fit')).toFixed(1) + 'px');
         console.log((bad ? 'OVER  ' : 'ok    ') + setKey + ' clip ' + id + ': ' + (duration / 1000).toFixed(1) + 's  ' + set.slugs[id]);
         continue;
       }

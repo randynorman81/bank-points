@@ -31,7 +31,7 @@
   .clipno, .count { font: 700 12px/1 "JetBrains Mono", monospace; letter-spacing: 0.13em; color: #93A0B8; }
   .count { color: #FB923C; }
 
-  main { position: relative; display: grid; grid-template-columns: 1.42fr 1fr; gap: 20px; padding: 20px 0; min-height: 0; }
+  main { position: relative; display: grid; grid-template-columns: 1.42fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 20px; padding: 20px 0; min-height: 0; }
   .pane { background: #121722; border: 1px solid #26304A; border-radius: 14px; overflow: hidden;
     display: flex; flex-direction: column; min-width: 0; min-height: 0; transition: border-color 0.2s; }
   .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; height: 40px;
@@ -60,8 +60,9 @@
   .cv { color: #A3E635; font-weight: 800; }
   .dt { color: #C4B5FD; font-weight: 800; }
   .tx { color: #FFFFFF; font-weight: 500; }
-  .caret { display: inline-block; width: 10px; height: 22px; background: #FB923C;
-    vertical-align: -4px; border-radius: 1px; }
+  .caret { display: inline-block; width: 0; height: 0; position: relative; vertical-align: baseline; }
+  .caret::after { content: ''; position: absolute; left: -1px; bottom: -4px; width: 3px; height: 22px;
+    background: #FB923C; border-radius: 1px; }
 
   .pane.view { background: #171D2B; }
   .pane.view.flash { border-color: rgba(251, 146, 60, 0.75); }
@@ -292,7 +293,7 @@
   var fullCode = prevCode;
   /* code size: if the clip does not set one, shrink from 18.5px only as far as the widest final line needs */
   if (!clip.codeSize) {
-    var allLines = (fullCode + (clip.suffix ? '\n' + clip.suffix : '')).split('\n'), widestLine = '';
+    var allLines = ((codeAt || [fullCode]).join('\n') + '\n' + fullCode + (clip.suffix ? '\n' + clip.suffix : '')).split('\n'), widestLine = '';
     allLines.forEach(function (l) { if (l.length > widestLine.length) widestLine = l; });
     codeEl.style.fontSize = '18.5px';
     var probe = document.createElement('div'); probe.className = 'line'; probe.style.visibility = 'hidden';
@@ -302,10 +303,54 @@
     var roomPx = srcP.clientWidth; srcP.style.flex = 'none'; var naturalPx = srcP.offsetWidth;
     codeEl.removeChild(probe);
     if (naturalPx > roomPx) {
-      var fitPx = 18.5 * roomPx / naturalPx * 0.97;
+      var fitPx = 18.5 * roomPx / naturalPx * 0.97; window.__fit = fitPx;
       if (fitPx >= 13.5) codeEl.style.fontSize = fitPx.toFixed(2) + 'px';
       else { codeEl.style.fontSize = '13.5px'; codeEl.className += ' wrapcode'; }
     }
+  }
+
+
+  /* ---- code pane rows + scroll table ---- */
+  function rowsFor(code, caretPos, showCaret, showCur) {
+    var lines = code.split('\n');
+    var caretLine = caretPos == null ? -1 : (code.slice(0, caretPos).match(/\n/g) || []).length;
+    if (clip.suffix) lines = lines.concat(clip.suffix.split('\n'));
+    var rows = '';
+    for (var n = 0; n < lines.length; n++) {
+      var body;
+      if (n === caretLine && caretPos != null) {
+        var ls = code.slice(0, caretPos).lastIndexOf('\n') + 1, col = caretPos - ls;
+        body = col >= lines[n].length ? hlLine(lines[n]) : hlLine(lines[n].slice(0, col));
+        if (showCaret) body += '<span class="caret"></span>';
+        if (col < lines[n].length) body += hlLine(lines[n].slice(col));
+      } else body = hlLine(lines[n]);
+      rows += '<div class="line' + (n === caretLine && showCur ? ' cur' : '') + '"><span class="num">' + (n + 1) + '</span><span class="src">' + (lines[n] ? '' : ' ') + body + '</span></div>';
+    }
+    return rows;
+  }
+  function codeReserve() { return (clip.steps || []).some(function (s) { return s.pop; }) ? 300 : 14; }
+  var __tbl = null;
+  function scrollTable() {
+    if (__tbl && document.fonts.status === 'loaded') return __tbl;
+    var reserve = codeReserve();
+    codeEl.style.paddingBottom = reserve + 'px';
+    function needFor(code, caretPos) {
+      codeEl.innerHTML = rowsFor(code, caretPos, false, true);
+      codeEl.scrollTop = 0;
+      var caretLine = caretPos == null ? -1 : (code.slice(0, caretPos).match(/\n/g) || []).length;
+      var rowEls = codeEl.children, ln = caretLine >= 0 ? caretLine : rowEls.length - 1;
+      if (!rowEls[ln]) return 0;
+      var cr = codeEl.getBoundingClientRect(), rr = rowEls[ln].getBoundingClientRect();
+      return (rr.bottom - cr.top) + reserve - codeEl.clientHeight;
+    }
+    var tbl = [Math.max(0, needFor(clip.base, clip.base.length))];
+    for (var k = 0; k < events.length; k++) {
+      var m = tbl[k], ev = events[k];
+      for (var j = 0; j < ev.states.length; j++) m = Math.max(m, needFor(ev.states[j], ev.carets[j]));
+      tbl.push(Math.max(0, m));
+    }
+    __tbl = tbl;
+    return tbl;
   }
 
   function esc(s) {
@@ -456,32 +501,16 @@
     count.textContent = idx < 0 ? 'STEP 0 / ' + events.length
       : (t >= outroAt ? 'DONE' : 'STEP ' + (idx + 1) + ' / ' + events.length);
 
-    var lines = code.split('\n');
-    var caretLine = caretPos == null ? -1 : (code.slice(0, caretPos).match(/\n/g) || []).length;
-    if (clip.suffix) lines = lines.concat(clip.suffix.split('\n'));
     var blink = Math.floor(t / 520) % 2 === 0;
     var typing = idx >= 0 && t < events[idx].typedEnd && !events[idx].paste;
     var showCaret = !(t >= outroAt) && (typing || blink);
-    var rows = '';
-    for (var n = 0; n < lines.length; n++) {
-      var body;
-      if (n === caretLine && caretPos != null) {
-        var ls = code.slice(0, caretPos).lastIndexOf('\n') + 1, col = caretPos - ls;
-        body = col >= lines[n].length ? hlLine(lines[n]) : hlLine(lines[n].slice(0, col));
-        if (showCaret) body += '<span class="caret"></span>';
-        if (col < lines[n].length) body += hlLine(lines[n].slice(col));
-      } else body = hlLine(lines[n]);
-      rows += '<div class="line' + (n === caretLine && !(t >= outroAt) ? ' cur' : '') + '"><span class="num">' + (n + 1) + '</span><span class="src">' + (lines[n] ? '' : ' ') + body + '</span></div>';
-    }
-    codeEl.innerHTML = rows;
-    /* steady scroll: only move when the active line would fall under the bottom edge (or the popup band) */
-    var reserve = (clip.steps || []).some(function (s) { return s.pop; }) ? 300 : 14;
-    codeEl.style.paddingBottom = reserve + 'px';
-    var rowEls = codeEl.children, ln = caretLine >= 0 ? caretLine : rowEls.length - 1;
-    var need = 0;
-    codeEl.scrollTop = 0; /* measure from the top so the result never depends on where it was scrolled last frame */
-    if (rowEls[ln]) { var cr = codeEl.getBoundingClientRect(), rr = rowEls[ln].getBoundingClientRect(); need = (rr.bottom - cr.top) + reserve - codeEl.clientHeight; }
-    codeEl.scrollTop = Math.max(0, need);
+    codeEl.innerHTML = rowsFor(code, caretPos, showCaret, !(t >= outroAt));
+    /* steady scroll: a table measured once for every state of every step, then made non-decreasing.
+       The scroll can only move down, and only when a new step begins, never because of the blink or typing. */
+    var tbl = scrollTable();
+    codeEl.style.paddingBottom = (codeReserve() + Math.ceil(Math.max.apply(null, tbl))) + 'px'; /* room to hold the scroll even when the code gets shorter */
+    codeEl.scrollTop = tbl[t >= outroAt ? tbl.length - 1 : idx + 1];
+    window.__dbg = { st: codeEl.scrollTop, idx: idx };
 
     if (chapters.length) {
       var cur = -1;

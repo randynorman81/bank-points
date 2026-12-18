@@ -7,7 +7,7 @@ from bs4 import BeautifulSoup
 
 ROOT = "ist/downloads/videos"
 SETKEYS = ["n31", "n32", "n33", "n34", "n35", "n36", "n37", "n38", "n39", "n41", "n42", "n43", "n44", "n45", "n51", "n52", "n53", "n54", "n55", "n56"]
-VER = "20261216"  # bump when videos are re-recorded: a new address bypasses cached copies
+VER = "20261218"  # bump when videos are re-recorded: a new address bypasses cached copies
 UNIT_LABEL = {"Unit 3": "Unit 3: HTML", "Unit 4": "Unit 4: Advanced HTML", "Unit 5": "Unit 5: Intro to CSS"}
 LESSON_PAGES = {  # lesson number -> notes page, title
 }
