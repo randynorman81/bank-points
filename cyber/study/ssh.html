@@ -10,6 +10,25 @@
 <link rel="stylesheet" href="../../assets/style.css">
 <link rel="stylesheet" href="../assets/cyber.css">
 <link rel="stylesheet" href="assets/study.css">
+<style>
+.sim{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px;margin:14px 0}
+.sim label.lb{display:block;font:700 12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 6px}
+.sim select{width:100%;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:10px 12px;font:600 14px var(--mono);box-sizing:border-box}
+.sim .out{margin-top:12px;border-radius:10px;padding:12px 14px;background:var(--panel2);font:500 13px/1.6 var(--mono);color:#cfdbe8;white-space:pre-wrap;word-break:break-word}
+.sim .verdict{margin-top:10px;font-size:15px;line-height:1.5}
+.sim .ok{color:var(--green)} .sim .bad{color:#ff8a8a} .sim .mid{color:#ffc857}
+.sim button{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:8px 14px;font:700 13px var(--mono);cursor:pointer;margin:4px 6px 4px 0}
+.sim button:hover{border-color:var(--green2)}
+.sim .chk{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:15px;line-height:1.5}
+.sim .chk input{margin-top:4px;width:18px;height:18px}
+.sorter{display:grid;gap:10px;margin:14px 0}
+.sorter .si{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px;font-size:15px;line-height:1.5}
+.sorter .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sorter button{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:7px 12px;font:700 13px var(--mono);cursor:pointer}
+.sorter button:hover{border-color:var(--green2)}
+.sorter .fb{margin-top:8px;font-size:14px;color:var(--muted);min-height:1em}
+.sorter .fb.ok{color:var(--green)} .sorter .fb.no{color:#ff8a8a}
+</style>
 </head>
 <body class="cy study">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -23,8 +42,8 @@
   <header class="cy-hero">
     <span class="cy-kicker">Study guide 10 of 10</span>
     <h1>SSH &amp; Wargames</h1>
-    <p>SSH is how administrators log in to servers, move files, and tunnel traffic, all encrypted. It is also one of the most attacked services on the internet. This guide explains how SSH proves identity with keys, how to check a server's identity, the commands you will use, how to harden a server, and how wargames such as OverTheWire teach these skills one level at a time.</p>
-    <div class="meta"><span class="pill">About 60 minutes</span><span class="pill">2 live tools</span><span class="pill">3 diagrams</span><span class="pill">Lab: <a href="../lab.html?m=ssh">SSH Wire Levels</a></span></div>
+    <p>SSH is how administrators log in to servers, move files, and tunnel traffic, all encrypted. It is also one of the most attacked services on the internet. This guide explains how SSH proves identity with keys, how to check a server's identity, how to harden a server, and how wargames such as OverTheWire teach these skills one level at a time. Every simulator here runs in your browser and talks to no real server.</p>
+    <div class="meta"><span class="pill">About 75 minutes</span><span class="pill">4 simulators</span><span class="pill">3 diagrams</span><span class="pill">Quiz: 12 questions</span><span class="pill">Lab: <a href="../lab.html?m=ssh">SSH Wire Levels</a></span></div>
   </header>
 
   <div class="callout note"><span class="ct">By the end of this guide you will be able to</span>
@@ -33,7 +52,7 @@
       <li>Set up key-based login, and explain why the private key never leaves your computer.</li>
       <li>Explain why SSH refuses a private key that others can read, and fix it with chmod 600.</li>
       <li>Read a host-key warning and decide what to do about it.</li>
-      <li>Write the ssh commands for a port, a key, and a port forward.</li>
+      <li>Explain which server settings stop password guessing, and why.</li>
       <li>Explain how wargame levels build skills, and why the Cyber Lab's wire levels follow that pattern.</li>
     </ul>
   </div>
@@ -87,6 +106,21 @@
     <p class="story">A key is only as safe as the file it lives in. If your private key can be read by other users on the same computer, any of them can copy it and log in as you. SSH protects you from this: it refuses to use a private key that is readable by others, and it prints a warning that explains why.</p>
     <div class="tool" data-tool="chmod" style="padding:0;border:0;background:none"></div>
     <p>The rule is simple. The owner can read the private key (and write it, if needed). Nobody else can read it at all. In numbers, that is <code>600</code>, or <code>400</code> for a key you only read.</p>
+    <h3>Try it: will SSH accept this key file?</h3>
+    <p>Pick the permission number on your private key file. The checker applies SSH's rule: any permission for the group or for others means SSH refuses the key.</p>
+    <div class="sim">
+      <label class="lb" for="keyperm">Key file permissions</label>
+      <select id="keyperm">
+        <option value="600">600 (owner can read and write)</option>
+        <option value="400">400 (owner can read only)</option>
+        <option value="640">640 (group can read)</option>
+        <option value="644" selected>644 (everyone can read)</option>
+        <option value="664">664 (group and everyone else can read, group can write)</option>
+        <option value="777">777 (everyone can read, write, and run)</option>
+      </select>
+      <div style="margin-top:8px"><button id="keyfix">Fix it: chmod 600</button></div>
+      <div class="out" id="keyout"></div>
+    </div>
     <div class="callout warn"><span class="ct">The warning you will see</span><p>&ldquo;UNPROTECTED PRIVATE KEY FILE! Permissions 644 are too open. This private key will be ignored.&rdquo; Do not fix this by making the server accept the key anyway. Fix the permissions with <code>chmod 600</code>, which is what the Wire Levels lab asks you to do.</p></div>
     <h3>Key types and passphrases</h3>
     <div class="tabbar" data-tabs>
@@ -118,6 +152,13 @@
       </svg>
       <div class="figcap-live"></div>
       <p class="figcap">The host-key check. Click each box. The changed-key warning protects you from impostors, and it also appears after legitimate rebuilds.</p>
+    </div>
+    <h3>Try it: what do you do?</h3>
+    <div class="sorter" id="hostsort">
+      <div class="si" data-ans="connect"><p>You have connected to this server before. The fingerprint shown matches the one you saved.</p><div class="btns"><button data-v="connect">Connect</button><button data-v="check">Check the fingerprint, then save</button><button data-v="stop">Stop and verify first</button></div><div class="fb"></div></div>
+      <div class="si" data-ans="check"><p>It is your first visit. The administrator emailed you the server's fingerprint through the school's system.</p><div class="btns"><button data-v="connect">Connect</button><button data-v="check">Check the fingerprint, then save</button><button data-v="stop">Stop and verify first</button></div><div class="fb"></div></div>
+      <div class="si" data-ans="stop"><p>The warning says the host key changed. Nobody has told you the server was rebuilt.</p><div class="btns"><button data-v="connect">Connect</button><button data-v="check">Check the fingerprint, then save</button><button data-v="stop">Stop and verify first</button></div><div class="fb"></div></div>
+      <div class="si" data-ans="check"><p>The warning says the host key changed. The administrator says they rebuilt the server this morning, and they sent the new fingerprint by phone.</p><div class="btns"><button data-v="connect">Connect</button><button data-v="check">Check the fingerprint, then save</button><button data-v="stop">Stop and verify first</button></div><div class="fb"></div></div>
     </div>
     <div class="callout myth"><span class="ct">Myth: just accept the new key</span><p>Accepting a changed host key without checking is how many man-in-the-middle attacks succeed. Check with the administrator first. If they rebuilt the server, they can tell you the new fingerprint.</p></div>
   </section>
@@ -169,12 +210,22 @@
     <h2><span class="num">07</span>Hardening an SSH server</h2>
     <p class="story">An internet-facing SSH server receives thousands of login attempts every day, from bots that try common usernames and passwords. Hardening does not stop the bots from trying. It makes sure they cannot succeed, and it records what they tried.</p>
     <div class="flipgrid">
-      <button class="fc"><span class="k">Setting</span><span class="term">Keys only</span><span class="def">Turn off password logins in sshd_config (PasswordAuthentication no). Then guessing passwords cannot succeed at all.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Setting</span><span class="term">No direct root login</span><span class="def">Set PermitRootLogin no. Administrators log in as their own account and use sudo, so every action is tied to a person.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Setting</span><span class="term">Limit who may log in</span><span class="def">AllowUsers or AllowGroups lists exactly which accounts may connect. Anyone not listed is refused, even with a valid key.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Defense</span><span class="term">Rate limits and blocking</span><span class="def">Tools that watch the logs and temporarily block addresses after repeated failures. They reduce noise and slow attackers, but they are a supplement to keys, not a replacement.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Hygiene</span><span class="term">Update and monitor</span><span class="def">Keep OpenSSH updated, and review auth logs (see the Log Analysis guide). Watch for unknown keys in authorized_keys, which are a classic sign of compromise.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Scope</span><span class="term">Do not expose it</span><span class="def">Where possible, put SSH behind a VPN or a bastion host instead of on the open internet. Fewer exposed doors means fewer attempts.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Setting</span><span class="term">Keys only</span><span class="def">Turn off password logins in sshd_config (PasswordAuthentication no). Then guessing passwords cannot succeed at all.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Setting</span><span class="term">No direct root login</span><span class="def">Set PermitRootLogin no. Administrators log in as their own account and use sudo, so every action is tied to a person.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Setting</span><span class="term">Limit who may log in</span><span class="def">AllowUsers or AllowGroups lists exactly which accounts may connect. Anyone not listed is refused, even with a valid key.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Defense</span><span class="term">Rate limits and blocking</span><span class="def">Tools that watch the logs and temporarily block addresses after repeated failures. They reduce noise and slow attackers, but they are a supplement to keys, not a replacement.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Hygiene</span><span class="term">Update and monitor</span><span class="def">Keep OpenSSH updated, and review auth logs (see the Log Analysis guide). Watch for unknown keys in authorized_keys, which are a classic sign of compromise.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Scope</span><span class="term">Do not expose it</span><span class="def">Where possible, put SSH behind a VPN or a bastion host instead of on the open internet. Fewer exposed doors means fewer attempts.</span><span class="hint">click to flip</span></button>
+    </div>
+    <h3>Try it: change the settings, see who gets in</h3>
+    <p>This server is a simulation. Turn settings on and off, and watch which login attempts would succeed. Start with everything as it is now, then harden it step by step.</p>
+    <div class="sim">
+      <label class="chk"><input type="checkbox" id="hPass" checked> Password logins allowed (PasswordAuthentication yes)</label>
+      <label class="chk"><input type="checkbox" id="hRoot" checked> Direct root login allowed (PermitRootLogin yes)</label>
+      <label class="chk"><input type="checkbox" id="hAllow"> Only listed users may log in (AllowUsers alice)</label>
+      <label class="chk"><input type="checkbox" id="hKeys" checked> Key logins allowed</label>
+      <div class="out" id="hOut"></div>
+      <div class="verdict" id="hVerdict"></div>
     </div>
     <div class="callout tip"><span class="ct">Change the setting, then test in a second session</span><p>Keep one working session open while you change sshd settings, and test a new login in another window before closing the first. A mistake in the configuration can lock you out of your own server.</p></div>
   </section>
@@ -210,6 +261,13 @@
       <div class="figcap-live"></div>
       <p class="figcap">The ladder of levels. Each rung adds one skill, and each password unlocks the next rung. Click a rung to see its skill.</p>
     </div>
+    <h3>Try it: which skill does this level need?</h3>
+    <div class="sorter" id="skillsort">
+      <div class="si" data-ans="ls"><p>The password file has a name that starts with a dot, so a plain ls does not show it.</p><div class="btns"><button data-v="ls">ls -a</button><button data-v="grep">grep</button><button data-v="strings">strings</button></div><div class="fb"></div></div>
+      <div class="si" data-ans="find"><p>The file you need is exactly a certain number of bytes, and you do not know where it is.</p><div class="btns"><button data-v="find">find with -size</button><button data-v="cat">cat</button><button data-v="uniq">uniq -u</button></div><div class="fb"></div></div>
+      <div class="si" data-ans="uniq"><p>The answer is the one line in a long list that appears exactly once.</p><div class="btns"><button data-v="uniq">sort then uniq -u</button><button data-v="find">find</button><button data-v="ls">ls -a</button></div><div class="fb"></div></div>
+      <div class="si" data-ans="key"><p>No password is given. You are told to log in with the key file in the folder.</p><div class="btns"><button data-v="key">ssh -i with chmod 600</button><button data-v="grep">grep</button><button data-v="sort">sort</button></div><div class="fb"></div></div>
+    </div>
     <h3>How to work a wargame level</h3>
     <ol class="cy-steps">
       <li><strong>Log in</strong> with the password you have for this level.</li>
@@ -226,7 +284,7 @@
   <!-- quiz -->
   <section id="quiz">
     <h2><span class="num">09</span>Check your understanding</h2>
-    <p>Ten questions. Pick one answer, then check.</p>
+    <p>Twelve questions. Pick one answer, then check.</p>
     <script type="application/json" data-quiz="SSH and wargames quiz">[
       {"q":"What does SSH protect that Telnet did not?","choices":["Speed","Encryption of the session, including the password, and server identity checks","Free file storage","Automatic backups"],"answer":1,"why":"Telnet sent everything in plain text. SSH encrypts the whole session and checks the server's identity."},
       {"q":"In key-based login, what is sent to the server?","choices":["The private key","A signature made with the private key, which the server checks with the public key","The password, encrypted","Nothing"],"answer":1,"why":"The private key never crosses the network. The server verifies a signature made with it."},
@@ -237,7 +295,9 @@
       {"q":"Which setting stops password guessing from working at all?","choices":["PermitRootLogin yes","PasswordAuthentication no","Port 2222","LogLevel quiet"],"answer":1,"why":"With password logins off, a guessed password is never accepted. Port changes only hide the service from casual scans."},
       {"q":"Why should administrators avoid logging in directly as root?","choices":["Root cannot run commands","Actions are not tied to a person, and any mistake or attacker gets full rights","Root is slower","SSH does not support root"],"answer":1,"why":"Personal accounts with sudo keep actions traceable and limit mistakes."},
       {"q":"A wargame level says 'log in with the key in this folder'. Which two skills are needed?","choices":["grep and sort","ssh -i with the key, and chmod 600 on the key file","find and uniq","ping and traceroute"],"answer":1,"why":"The key must be readable only by you (600), and then you log in with ssh -i."},
-      {"q":"Why do wargames like the Cyber Lab's SSH Wire Levels practice on a simulated host?","choices":["Because real servers are too fast","So you can learn the skills where you are invited to practice, with no risk to real systems","Because SSH does not exist in real life","So the password is never needed"],"answer":1,"why":"Practice belongs where it is permitted. Simulated and wargame hosts make that safe."}
+      {"q":"Why do wargames like the Cyber Lab's SSH Wire Levels practice on a simulated host?","choices":["Because real servers are too fast","So you can learn the skills where you are invited to practice, with no risk to real systems","Because SSH does not exist in real life","So the password is never needed"],"answer":1,"why":"Practice belongs where it is permitted. Simulated and wargame hosts make that safe."},
+      {"q":"Your first visit to a server shows a fingerprint, and your administrator sent you the same fingerprint through a trusted channel. What should you do?","choices":["Accept without checking","Compare the fingerprints, and save the key only if they match","Email the fingerprint to a stranger","Turn off host checking"],"answer":1,"why":"Checking the fingerprint through a channel you trust is how first-visit trust is verified."},
+      {"q":"A server allows password logins, direct root login, and any user. Which change blocks guessing of root's password?","choices":["Turn on PermitRootLogin yes","Set PermitRootLogin no and PasswordAuthentication no","Make the server faster","Rename the root account to admin"],"answer":1,"why":"Turning off root login and password logins means a guessed password cannot get in. Renaming the account does not stop attempts."}
     ]</script>
   </section>
 
@@ -263,5 +323,84 @@
 <script src="../../assets/nav.js"></script>
 <script>if (window.renderHeader) renderHeader();</script>
 <script src="assets/study.js"></script>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+
+  // 1. Key permission checker: SSH refuses a key if group or others have any permission bits.
+  var keyperm = $('keyperm'), keyout = $('keyout');
+  function bitsToString(n) {
+    var digits = String(n).split('').map(Number), out = '';
+    digits.forEach(function (d) { out += (d & 4 ? 'r' : '-') + (d & 2 ? 'w' : '-') + (d & 1 ? 'x' : '-'); });
+    return out;
+  }
+  function runKey() {
+    var p = keyperm.value;
+    var group = Number(p.charAt(1)), other = Number(p.charAt(2));
+    var refuse = group !== 0 || other !== 0;
+    var txt = 'Permissions: ' + p + '  (' + bitsToString(p) + ')\n';
+    if (refuse) txt += 'SSH verdict: REFUSE. The group or others can access this key, so SSH ignores it.\nWarning shown: UNPROTECTED PRIVATE KEY FILE!';
+    else txt += 'SSH verdict: ACCEPT. Only the owner can read this key.';
+    keyout.textContent = txt;
+  }
+  keyperm.addEventListener('change', runKey);
+  $('keyfix').addEventListener('click', function () {
+    keyperm.value = '600';
+    runKey();
+  });
+  runKey();
+
+  // 2. Hardening simulator: which login attempts succeed under the current settings
+  var hPass = $('hPass'), hRoot = $('hRoot'), hAllow = $('hAllow'), hKeys = $('hKeys');
+  var hOut = $('hOut'), hVerdict = $('hVerdict');
+  function runHard() {
+    var pass = hPass.checked, root = hRoot.checked, allow = hAllow.checked, keys = hKeys.checked;
+    var rows = [
+      { who: 'a bot guessing root\u2019s password', ok: pass && root },
+      { who: 'a bot guessing alice\u2019s password (alice is listed)', ok: pass },
+      { who: 'a bot guessing admin\u2019s password (not a listed user)', ok: pass && !allow },
+      { who: 'you logging in with your key', ok: keys }
+    ];
+    var lines = rows.map(function (r) { return (r.ok ? 'ALLOWED  ' : 'refused  ') + r.who; });
+    hOut.textContent = lines.join('\n');
+    var guessers = rows.slice(0, 3).filter(function (r) { return r.ok; }).length;
+    if (guessers === 0) hVerdict.innerHTML = '<span class="ok">No guessed password gets in.</span> Your key login still works.';
+    else if (!keys) hVerdict.innerHTML = '<span class="bad">Warning: you have locked out key logins too.</span> Turn key logins back on before you test.';
+    else hVerdict.innerHTML = '<span class="mid">' + guessers + ' of 3 password guesses would succeed.</span> Turn off password logins (PasswordAuthentication no) to stop them all.';
+  }
+  [hPass, hRoot, hAllow, hKeys].forEach(function (el) { el.addEventListener('change', runHard); });
+  runHard();
+
+  // 3. Host-key decision sorter
+  var labels = { connect: 'Connect', check: 'Check the fingerprint, then save', stop: 'Stop and verify first' };
+  var why = {
+    connect: 'Right. A matching key means the same server, so you continue.',
+    check: 'Right. Compare the fingerprint through a channel you trust, then save it.',
+    stop: 'Right. A changed key for a known host is a stop-and-verify moment.'
+  };
+  document.querySelectorAll('#hostsort .si').forEach(function (row) {
+    var ans = row.getAttribute('data-ans'), fb = row.querySelector('.fb');
+    row.querySelectorAll('button[data-v]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-v');
+        if (v === ans) { fb.className = 'fb ok'; fb.textContent = why[ans]; }
+        else { fb.className = 'fb no'; fb.textContent = 'Not quite. The best move here is: ' + labels[ans] + '.'; }
+      });
+    });
+  });
+
+  // 4. Wargame skill sorter
+  var skillName = { ls: 'ls -a', find: 'find with -size', uniq: 'sort then uniq -u', key: 'ssh -i with chmod 600' };
+  document.querySelectorAll('#skillsort .si').forEach(function (row) {
+    var ans = row.getAttribute('data-ans'), fb = row.querySelector('.fb');
+    row.querySelectorAll('button[data-v]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (b.getAttribute('data-v') === ans) { fb.className = 'fb ok'; fb.textContent = 'Right: ' + skillName[ans] + '.'; }
+        else { fb.className = 'fb no'; fb.textContent = 'Not quite. This level needs ' + skillName[ans] + '.'; }
+      });
+    });
+  });
+})();
+</script>
 </body>
 </html>
