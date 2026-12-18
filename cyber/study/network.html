@@ -10,6 +10,33 @@
 <link rel="stylesheet" href="../../assets/style.css">
 <link rel="stylesheet" href="../assets/cyber.css">
 <link rel="stylesheet" href="assets/study.css">
+<style>
+.sim{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px;margin:14px 0}
+.sim label.lb{display:block;font:700 12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 6px}
+.sim select{width:100%;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:10px 12px;font:600 14px var(--mono)}
+.sim .opts{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px}
+.sim .opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.sim .out{margin-top:12px;border-radius:10px;padding:12px 14px;background:var(--panel2);font:500 13px/1.6 var(--mono);color:#cfdbe8;white-space:pre-wrap;word-break:break-word}
+.sim .verdict{margin-top:10px;font-size:15px;line-height:1.5}
+.sim .ok{color:var(--green)} .sim .bad{color:#ff8a8a} .sim .mid{color:#ffc857}
+.stepper{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px;margin:14px 0}
+.stepper .dots{display:flex;gap:6px;margin-bottom:10px}
+.stepper .dots i{flex:1;height:6px;border-radius:4px;background:var(--panel2)}
+.stepper .dots i.on{background:var(--green2)}
+.stepper .msg{font-size:16px;line-height:1.55;min-height:4.5em}
+.stepper .msg b{color:var(--green)}
+.stepper .ctrl{display:flex;gap:8px;margin-top:10px}
+.stepper button{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:8px 14px;font:700 13px var(--mono);cursor:pointer}
+.stepper button:hover{border-color:var(--green2)}
+.stepper button:disabled{opacity:.4;cursor:default}
+.sorter{display:grid;gap:10px;margin:14px 0}
+.sorter .si{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px;font-size:15px;line-height:1.5}
+.sorter .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sorter button{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:7px 12px;font:700 13px var(--mono);cursor:pointer}
+.sorter button:hover{border-color:var(--green2)}
+.sorter .fb{margin-top:8px;font-size:14px;color:var(--muted);min-height:1em}
+.sorter .fb.ok{color:var(--green)} .sorter .fb.no{color:#ff8a8a}
+</style>
 </head>
 <body class="cy study">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -23,18 +50,18 @@
   <header class="cy-hero">
     <span class="cy-kicker">Study guide 6 of 10</span>
     <h1>Networks &amp; Firewalls</h1>
-    <p>Every attack eventually crosses a network. This guide explains how computers find each other, what IP addresses and ports mean, how a TCP connection starts, how DNS turns names into addresses, and how firewalls decide which packets get through.</p>
-    <div class="meta"><span class="pill">About 65 minutes</span><span class="pill">3 live tools</span><span class="pill">4 diagrams</span><span class="pill">Lab: <a href="../lab.html?m=network">Networks &amp; Firewalls</a></span></div>
+    <p>Every attack eventually crosses a network. This guide explains how computers find each other, what IP addresses and ports mean, how a TCP connection starts, how DNS turns names into addresses, and how firewalls decide which packets get through. You will walk through each process one step at a time, and test the rules yourself.</p>
+    <div class="meta"><span class="pill">About 80 minutes</span><span class="pill">6 simulators</span><span class="pill">4 diagrams</span><span class="pill">Quiz: 12 questions</span><span class="pill">Lab: <a href="../lab.html?m=network">Networks &amp; Firewalls</a></span></div>
   </header>
 
   <div class="callout note"><span class="ct">By the end of this guide you will be able to</span>
     <ul>
       <li>Read an IPv4 address and a CIDR prefix, and work out the network, broadcast, and host range.</li>
       <li>Explain ports, and name the services behind the common ones.</li>
-      <li>Describe the TCP three-way handshake and what a SYN scan observes.</li>
-      <li>Explain how DNS resolves a name, and why caching matters.</li>
+      <li>Describe the TCP three-way handshake and what a SYN probe reveals.</li>
+      <li>Walk through how DNS resolves a name, and why caching matters.</li>
       <li>Predict a firewall's decision using first-match and default-deny rules.</li>
-      <li>Explain NAT, VPNs, segmentation, IDS, and IPS at an intro level.</li>
+      <li>Explain NAT, VPNs, segmentation, IDS, and IPS, and when each one helps.</li>
     </ul>
   </div>
 
@@ -43,7 +70,7 @@
     <li><a href="#s2"><b>02</b>Layers: how the pieces stack</a></li>
     <li><a href="#s3"><b>03</b>IP addresses and subnets</a></li>
     <li><a href="#s4"><b>04</b>Ports: doors on a computer</a></li>
-    <li><a href="#s5"><b>05</b>The TCP handshake</a></li>
+    <li><a href="#s5"><b>05</b>The TCP handshake and the probe</a></li>
     <li><a href="#s6"><b>06</b>DNS: names to numbers</a></li>
     <li><a href="#s7"><b>07</b>Firewalls and rule order</a></li>
     <li><a href="#s8"><b>08</b>NAT, VPNs, segmentation, and detection</a></li>
@@ -57,6 +84,7 @@
     <h2><span class="num">01</span>The school's network, from the inside</h2>
     <p class="story">A new smart display appears in the cafeteria one morning. Nobody remembers installing it. The IT team sees it on the network map, sending data to an address overseas at 3 a.m. Where did it come from? What is it allowed to reach? Which other devices can it see? Those three questions are what network security is about, and they all depend on understanding addresses, ports, and the rules that connect them.</p>
     <p>A network is many devices that agree on how to send messages. Each message is cut into packets. Each packet carries an address for where it is going and an address for where it came from. Routers and firewalls read those addresses and decide what happens next.</p>
+    <div class="callout tip"><span class="ct">The three questions to ask about any device</span><p>Where did it come from (its address and its network)? What may it reach (the firewall rules)? Who can see it (the subnet and the segment it sits in)? Keep asking these three and most network puzzles become simple.</p></div>
   </section>
 
   <!-- 02 -->
@@ -114,7 +142,7 @@
 
   <!-- 05 -->
   <section id="s5">
-    <h2><span class="num">05</span>The TCP handshake</h2>
+    <h2><span class="num">05</span>The TCP handshake and the probe</h2>
     <p class="story">Before two programs talk over TCP, they agree that both are ready. It is like a phone call where each person checks the line: &ldquo;Hello, can you hear me?&rdquo; &ldquo;Yes, can you hear me?&rdquo; &ldquo;Yes, let's talk.&rdquo; Those three messages are the three-way handshake. Each one carries a flag, and the flags are the clues security tools look for.</p>
     <div class="figure">
       <svg viewBox="0 0 720 280" role="img" aria-label="TCP three-way handshake between a client and a server: SYN, SYN-ACK, ACK">
@@ -140,10 +168,28 @@
       <div class="figcap-live"></div>
       <p class="figcap">The three-way handshake. Click each message to see its meaning.</p>
     </div>
+    <h3>Try it: step through a handshake</h3>
+    <div class="stepper" id="tcpstep">
+      <div class="dots" id="tcpdots"></div>
+      <div class="msg" id="tcpmsg"></div>
+      <div class="ctrl"><button id="tcpprev">← Back</button><button id="tcpnext">Next →</button></div>
+    </div>
+    <h3>Try it: what does a probe reveal?</h3>
+    <p>A scanner sends a SYN to one port of a made-up host. Choose the state of that port on the host and see what the scanner receives and concludes.</p>
+    <div class="sim">
+      <label class="lb" for="probestate">Port state on the host</label>
+      <select id="probestate">
+        <option value="open">Open: a service is listening</option>
+        <option value="closed">Closed: nothing is listening</option>
+        <option value="filtered">Filtered: a firewall drops the probe</option>
+      </select>
+      <div class="out" id="probeout"></div>
+      <div class="verdict" id="probeverdict"></div>
+    </div>
     <h3>TCP and UDP side by side</h3>
     <div class="flipgrid">
-      <button class="fc"><span class="k">Transport</span><span class="term">TCP</span><span class="def">Connection-oriented, with a handshake, acknowledgments, and retransmission of lost data. Used by web pages, email, and SSH, where every byte must arrive.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Transport</span><span class="term">UDP</span><span class="def">Connectionless. Sends datagrams with no handshake and no guarantee. Used for DNS lookups, video, and games. Harder to track, and easier to spoof.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Transport</span><span class="term">TCP</span><span class="def">Connection-oriented, with a handshake, acknowledgments, and retransmission of lost data. Used by web pages, email, and SSH, where every byte must arrive.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Transport</span><span class="term">UDP</span><span class="def">Connectionless. Sends datagrams with no handshake and no guarantee. Used for DNS lookups, video, and games. Harder to track, and easier to spoof.</span><span class="hint">click to flip</span></button>
     </div>
   </section>
 
@@ -151,11 +197,17 @@
   <section id="s6">
     <h2><span class="num">06</span>DNS: names to numbers</h2>
     <p class="story">You type <code>school.example</code> into your browser. Your computer has no idea where that is. It asks a DNS resolver, which asks a chain of servers, each pointing toward the answer. The first server knows who handles <code>.example</code>. That server knows who handles <code>school.example</code>. The last one has the address. Each answer is saved (cached) so the next lookup is instant.</p>
+    <h3>Try it: follow one lookup</h3>
+    <div class="stepper" id="dnsstep">
+      <div class="dots" id="dnsdots"></div>
+      <div class="msg" id="dnsmsg"></div>
+      <div class="ctrl"><button id="dnsprev">← Back</button><button id="dnsnext">Next →</button></div>
+    </div>
     <div class="flipgrid">
-      <button class="fc"><span class="k">Step 1</span><span class="term">Recursive resolver</span><span class="def">Your network's DNS server. It does the work of asking the other servers on your behalf, and caches the answers.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Step 2</span><span class="term">Root and top-level servers</span><span class="def">The root servers point to the servers for each top-level domain, such as .org or .com, which point to the organization's own name servers.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Step 3</span><span class="term">Authoritative server</span><span class="def">The organization's own server, which holds the final answer for its name, such as the IP address for the website.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Caching</span><span class="term">TTL</span><span class="def">Each answer carries a time to live. Resolvers keep it for that long. Short TTLs let a site move quickly; long TTLs reduce load and also keep a bad answer around longer.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Step 1</span><span class="term">Recursive resolver</span><span class="def">Your network's DNS server. It does the work of asking the other servers on your behalf, and caches the answers.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Step 2</span><span class="term">Root and top-level servers</span><span class="def">The root servers point to the servers for each top-level domain, such as .org or .com, which point to the organization's own name servers.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Step 3</span><span class="term">Authoritative server</span><span class="def">The organization's own server, which holds the final answer for its name, such as the IP address for the website.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Caching</span><span class="term">TTL</span><span class="def">Each answer carries a time to live. Resolvers keep it for that long. Short TTLs let a site move quickly; long TTLs reduce load and also keep a bad answer around longer.</span><span class="hint">click to flip</span></button>
     </div>
     <div class="callout warn"><span class="ct">DNS attacks</span><p>Because DNS is old and often unauthenticated, attackers try to <b>spoof</b> answers (send a fake reply first) or <b>poison</b> caches (put a fake answer into a resolver), so that a real name leads to a fake server. DNSSEC adds signatures so resolvers can check answers. Watch for DNS requests to unusual servers and sudden changes in where a name points.</p></div>
     <div class="callout note"><span class="ct">DNS is also a signal</span><p>Logs of DNS lookups show what a device tried to reach. A device that suddenly looks up hundreds of unfamiliar names, or regularly looks up a strange domain, is worth investigating.</p></div>
@@ -203,13 +255,34 @@
   <section id="s8">
     <h2><span class="num">08</span>NAT, VPNs, segmentation, and detection</h2>
     <p class="story">Your house has one mailing address, but every person inside has a name. The mail carrier only sees the house. Network Address Translation works this way: many devices with private addresses share one public address, and the router remembers which device asked for which reply. Attackers outside usually cannot reach a device behind NAT unless the router was told to forward a port to it.</p>
+    <h3>Try it: can a compromised laptop reach the grades server?</h3>
+    <p>Each row is a zone. Tick the connections the school allows. Then see whether a laptop in the Student zone, which has been infected, can reach the grades server.</p>
+    <div class="sim">
+      <div class="opts" id="segopts">
+        <label><input type="checkbox" data-r="stu-stu" checked> Students talk to other students</label>
+        <label><input type="checkbox" data-r="stu-srv"> Students reach the web server (port 443)</label>
+        <label><input type="checkbox" data-r="stu-grd"> Students reach the grades server</label>
+        <label><input type="checkbox" data-r="stf-grd" checked> Staff reach the grades server</label>
+        <label><input type="checkbox" data-r="stu-stf"> Students reach staff computers</label>
+      </div>
+      <div class="out" id="segout"></div>
+      <div class="verdict" id="segverdict"></div>
+    </div>
+    <p>Two cards in the grid below are the most important terms in this section.</p>
     <div class="flipgrid">
-      <button class="fc"><span class="k">Hiding</span><span class="term">NAT</span><span class="def">Translates private addresses to a shared public address. Helpful for hiding internal layout, but NAT is not a firewall. Security comes from the rules, not from the translation.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Tunnel</span><span class="term">VPN</span><span class="def">A virtual private network encrypts traffic between your device and a trusted network, so it can cross the public internet safely. It protects the path, not the device at either end.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Separation</span><span class="term">Segmentation</span><span class="def">Dividing a network into zones (students, staff, servers, cameras) so that a compromised device has a small blast radius. Rules between zones are the control.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Watching</span><span class="term">IDS</span><span class="def">An intrusion detection system watches traffic and raises alerts when it sees known attack patterns or unusual behavior. It does not stop anything by itself.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Stopping</span><span class="term">IPS</span><span class="def">An intrusion prevention system sits in the traffic path and blocks what it detects. It can stop an attack, but a false positive can also block legitimate work, so tuning matters.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Recording</span><span class="term">Logs and flow data</span><span class="def">Firewalls and routers record connections. Those records answer &ldquo;what talked to what, and when?&rdquo; which is often the first question in an investigation.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Hiding</span><span class="term">NAT</span><span class="def">Translates private addresses to a shared public address. Helpful for hiding internal layout, but NAT is not a firewall. Security comes from the rules, not from the translation.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Tunnel</span><span class="term">VPN</span><span class="def">A virtual private network encrypts traffic between your device and a trusted network, so it can cross the public internet safely. It protects the path, not the device at either end.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Separation</span><span class="term">Segmentation</span><span class="def">Dividing a network into zones (students, staff, servers, cameras) so that a compromised device has a small blast radius. Rules between zones are the control.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Watching</span><span class="term">IDS</span><span class="def">An intrusion detection system watches traffic and raises alerts when it sees known attack patterns or unusual behavior. It does not stop anything by itself.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Stopping</span><span class="term">IPS</span><span class="def">An intrusion prevention system sits in the traffic path and blocks what it detects. It can stop an attack, but a false positive can also block legitimate work, so tuning matters.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Recording</span><span class="term">Logs and flow data</span><span class="def">Firewalls and routers record connections. Those records answer &ldquo;what talked to what, and when?&rdquo; which is often the first question in an investigation.</span><span class="hint">click to flip</span></button>
+    </div>
+    <h3>Try it: which tool does this job?</h3>
+    <div class="sorter" id="netsort">
+      <div class="si" data-ans="vpn"><p>A teacher works from home and needs to reach the school's grade system safely over a public Wi-Fi network.</p><div class="btns"><button data-v="nat">NAT</button><button data-v="vpn">VPN</button><button data-v="ids">IDS</button></div><div class="fb"></div></div>
+      <div class="si" data-ans="ids"><p>A security team wants an alert whenever a device starts scanning many ports, but does not want anything blocked automatically yet.</p><div class="btns"><button data-v="ips">IPS</button><button data-v="ids">IDS</button><button data-v="seg">Segmentation</button></div><div class="fb"></div></div>
+      <div class="si" data-ans="ips"><p>A system must stop a known exploit as it crosses the network, not just report it.</p><div class="btns"><button data-v="ids">IDS</button><button data-v="ips">IPS</button><button data-v="nat">NAT</button></div><div class="fb"></div></div>
+      <div class="si" data-ans="seg"><p>A cafeteria display is infected and should not be able to reach the staff file server, even if it is on the same building network.</p><div class="btns"><button data-v="nat">NAT</button><button data-v="seg">Segmentation</button><button data-v="vpn">VPN</button></div><div class="fb"></div></div>
     </div>
   </section>
 
@@ -224,13 +297,14 @@
   <!-- quiz -->
   <section id="quiz">
     <h2><span class="num">10</span>Check your understanding</h2>
-    <p>Ten questions. Pick one answer, then check.</p>
+    <p>Twelve questions. Pick one answer, then check.</p>
     <script type="application/json" data-quiz="Networks quiz">[
       {"q":"How many usable host addresses does a /24 network have?","choices":["256","254","255","128"],"answer":1,"why":"A /24 leaves 8 host bits, which is 256 addresses. Two are reserved for the network and broadcast addresses, leaving 254."},
       {"q":"Which address range is a private range that is not routed on the public internet?","choices":["8.8.8.0/24","192.168.0.0/16","203.0.113.0/24 as a live server","1.1.1.0/24"],"answer":1,"why":"192.168.0.0/16 is one of the three private ranges. 203.0.113.0/24 is reserved for documentation examples."},
       {"q":"What is the broadcast address of 192.168.10.0/24?","choices":["192.168.10.0","192.168.10.1","192.168.10.254","192.168.10.255"],"answer":3,"why":"The broadcast address is the last address in the network, which is .255 for a /24."},
       {"q":"A server answers a SYN packet with a SYN-ACK. What does that tell a scanner?","choices":["The port is closed","The port is open and listening","The server is offline","The client is blocked"],"answer":1,"why":"A SYN-ACK means something is listening on that port. A closed port replies with RST."},
       {"q":"Which pair of TCP flags completes the handshake after the SYN-ACK?","choices":["RST","FIN","ACK","URG"],"answer":2,"why":"The client sends the final ACK, and then data can flow."},
+      {"q":"A probe gets no reply at all. What is the most likely explanation?","choices":["The port is open","The port is closed and sent a reset","A firewall is filtering the probe","The probe was accepted"],"answer":2,"why":"Closed ports answer with RST. Silence usually means a filter is dropping packets."},
       {"q":"What is the job of a recursive DNS resolver?","choices":["Blocking all web traffic","Asking other DNS servers on your behalf and caching the answers","Encrypting web pages","Assigning IP addresses with DHCP"],"answer":1,"why":"The resolver walks the chain of DNS servers for you and keeps answers until their TTL expires."},
       {"q":"A firewall has an 'allow any' rule above a specific 'deny port 3389' rule. What happens to packets for port 3389?","choices":["They are denied by the specific rule","They are allowed, because the first match wins","They are dropped by the default rule","They are logged and then denied"],"answer":1,"why":"Rules are checked top to bottom, and the first match decides. The broad allow rule matches first."},
       {"q":"Which best describes default deny?","choices":["Block only the bad addresses on a list","Block everything not explicitly allowed","Allow everything and log it","Deny only on weekends"],"answer":1,"why":"Default deny blocks everything not explicitly permitted, so unknown traffic cannot get in."},
@@ -261,5 +335,107 @@
 <script src="../../assets/nav.js"></script>
 <script>if (window.renderHeader) renderHeader();</script>
 <script src="assets/study.js"></script>
+<script>
+(function () {
+  // 1. TCP handshake stepper
+  var tcpSteps = [
+    'Start. The <b>client</b> wants a connection to the server on port 443. Nothing has been sent yet.',
+    '<b>SYN</b> from the client: "I want to open a connection. My starting number is X." This is the first packet a scanner sends.',
+    '<b>SYN-ACK</b> from the server: "I am listening on this port. My starting number is Y, and I acknowledge your X+1." If this arrives, the port is open.',
+    '<b>ACK</b> from the client: "I acknowledge your Y+1." The connection is now established, and data can flow in both directions.',
+    'Note: a <b>half-open scan</b> stops after the SYN-ACK and never sends the final ACK. That is why it is quieter, and why logs may show a pile of unfinished handshakes.'
+  ];
+  var ti = 0;
+  var tcpdots = document.getElementById('tcpdots'), tcpmsg = document.getElementById('tcpmsg');
+  function drawTcp() {
+    var d = '';
+    for (var i = 0; i < tcpSteps.length; i++) d += '<i class="' + (i <= ti ? 'on' : '') + '"></i>';
+    tcpdots.innerHTML = d;
+    tcpmsg.innerHTML = tcpSteps[ti];
+    document.getElementById('tcpprev').disabled = ti === 0;
+    document.getElementById('tcpnext').disabled = ti === tcpSteps.length - 1;
+  }
+  document.getElementById('tcpprev').addEventListener('click', function () { if (ti > 0) { ti--; drawTcp(); } });
+  document.getElementById('tcpnext').addEventListener('click', function () { if (ti < tcpSteps.length - 1) { ti++; drawTcp(); } });
+  drawTcp();
+
+  // 2. Probe simulator
+  var probeout = document.getElementById('probeout'), probeverdict = document.getElementById('probeverdict');
+  var probes = {
+    open: { reply: 'SYN-ACK received', conclude: 'The port is open. A service is listening, so it is worth checking further.', cls: 'mid' },
+    closed: { reply: 'RST received', conclude: 'The port is closed. Nothing is listening, and the host is reachable.', cls: 'ok' },
+    filtered: { reply: 'No reply (timeout)', conclude: 'The port is filtered. A firewall is dropping the probe, so the scanner cannot tell whether a service exists behind it.', cls: 'mid' }
+  };
+  function runProbe() {
+    var s = document.getElementById('probestate').value, p = probes[s];
+    probeout.textContent = 'Scanner sends: SYN to port 443\nScanner receives: ' + p.reply + '\n';
+    probeverdict.innerHTML = '<span class="' + p.cls + '">Conclusion:</span> ' + p.conclude;
+  }
+  document.getElementById('probestate').addEventListener('change', runProbe);
+  runProbe();
+
+  // 3. DNS stepper
+  var dnsSteps = [
+    'You type <b>school.example</b>. Your computer asks its <b>recursive resolver</b>: "What is the address?" The resolver checks its cache first.',
+    'Cache miss. The resolver asks a <b>root server</b>: "Who handles .example?" The root replies with the .example server.',
+    'The resolver asks the <b>.example top-level server</b>: "Who handles school.example?" It replies with the school\'s name server.',
+    'The resolver asks the <b>school\'s authoritative server</b>: "What is the address of school.example?" It answers with the final IP address, plus a <b>TTL</b>.',
+    'The resolver gives the answer to your computer and <b>caches it</b> for the TTL. The next lookup in that time is instant, and it does not travel the chain again.'
+  ];
+  var di = 0;
+  var dnsdots = document.getElementById('dnsdots'), dnsmsg = document.getElementById('dnsmsg');
+  function drawDns() {
+    var d = '';
+    for (var i = 0; i < dnsSteps.length; i++) d += '<i class="' + (i <= di ? 'on' : '') + '"></i>';
+    dnsdots.innerHTML = d;
+    dnsmsg.innerHTML = dnsSteps[di];
+    document.getElementById('dnsprev').disabled = di === 0;
+    document.getElementById('dnsnext').disabled = di === dnsSteps.length - 1;
+  }
+  document.getElementById('dnsprev').addEventListener('click', function () { if (di > 0) { di--; drawDns(); } });
+  document.getElementById('dnsnext').addEventListener('click', function () { if (di < dnsSteps.length - 1) { di++; drawDns(); } });
+  drawDns();
+
+  // 4. Segmentation simulator
+  var segout = document.getElementById('segout'), segverdict = document.getElementById('segverdict');
+  function runSeg() {
+    var on = {};
+    document.querySelectorAll('#segopts input').forEach(function (c) { on[c.getAttribute('data-r')] = c.checked; });
+    var reachGrades = on['stu-grd'];
+    var lines = [
+      'Infected laptop: zone = Students',
+      'Can reach other students: ' + (on['stu-stu'] ? 'yes' : 'no'),
+      'Can reach web server (443): ' + (on['stu-srv'] ? 'yes' : 'no'),
+      'Can reach staff computers: ' + (on['stu-stf'] ? 'yes' : 'no'),
+      'Can reach grades server: ' + (reachGrades ? 'YES' : 'no')
+    ];
+    segout.textContent = lines.join('\n');
+    if (reachGrades) segverdict.innerHTML = '<span class="bad">The infected laptop can reach the grades server.</span> A single rule opened the path. Remove it unless students truly need it.';
+    else segverdict.innerHTML = '<span class="ok">Contained.</span> The infected laptop cannot reach the grades server. Its blast radius is limited to what the student zone is allowed to touch.';
+  }
+  document.querySelectorAll('#segopts input').forEach(function (c) { c.addEventListener('change', runSeg); });
+  runSeg();
+
+  // 5. Network sorter
+  document.querySelectorAll('#netsort .si').forEach(function (row) {
+    var ans = row.getAttribute('data-ans'), fb = row.querySelector('.fb');
+    var names = { vpn: 'a VPN', ids: 'an IDS', ips: 'an IPS', seg: 'segmentation', nat: 'NAT' };
+    var why = {
+      vpn: 'A VPN encrypts the path across the public network.',
+      ids: 'An IDS watches and alerts without blocking.',
+      ips: 'An IPS sits in the path and blocks what it detects.',
+      seg: 'Segmentation limits what a compromised device can reach.',
+      nat: 'NAT hides addresses but is not a control on its own.'
+    };
+    row.querySelectorAll('button[data-v]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-v');
+        if (v === ans) { fb.className = 'fb ok'; fb.textContent = 'Right: ' + names[ans] + '. ' + why[ans]; }
+        else { fb.className = 'fb no'; fb.textContent = 'Not the best fit. The answer is ' + names[ans] + '. ' + why[ans]; }
+      });
+    });
+  });
+})();
+</script>
 </body>
 </html>
