@@ -3,123 +3,170 @@
 <title>Selectors and Specificity | Unit 5 Notes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="icon" href="../../assets/logo.png"><link rel="stylesheet" href="../unit-4/notes.css"><link rel="stylesheet" href="notes8.css">
+<link rel="icon" href="../../assets/logo.png"><link rel="stylesheet" href="../unit-4/notes.css"><link rel="stylesheet" href="../unit-6/notes3.css">
+<style>:root{--acc:#38BDF8;--acc-tint:rgba(56,189,248,.14);--acc-ink:#BAE6FD}
+.part{padding:56px 0 8px}
+.lab{background:#FFF7E0;color:#1f2430;border-radius:10px;padding:16px 20px;font:500 15px/1.6 Manrope,sans-serif;margin:12px 0}
+.lab p{margin:0 0 8px}
+.codeblk{background:#05070B;border:1px solid var(--rule);border-radius:8px;padding:12px 16px;font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.7;color:#E8ECF3;overflow-x:auto;white-space:pre;margin:10px 0 16px}
+.codeblk .p{color:#93C5FD}.codeblk .v{color:#86EFAC}.codeblk .c{color:#7B8799}
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.ladder div{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font:600 13px Manrope,sans-serif;color:var(--ink)}
+.ladder b{display:block;font:700 12px "JetBrains Mono",monospace;color:var(--acc-ink);margin-bottom:4px}
+</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="n3arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7DD3FC"/></marker></defs></svg>
 <nav class="pillnav"><a href="index.html">&larr; Unit 5</a><a href="specificity-notes.html" class="current">Notes</a></nav>
 
 <header class="hero"><div class="wrap">
   <div class="brief-no">Unit 5 Notes &nbsp;/&nbsp; Lesson 5.3</div>
   <h1>Selectors and Specificity</h1>
-  <p class="deck">When two rules fight over the same element, the more specific one wins. Learn the ranking, and how to aim a selector precisely.</p>
-  <span class="stdchip">tag @CHIP@lt; class @CHIP@lt; id @CHIP@lt; inline</span>
+  <p class="deck">Two rules say different things about the same paragraph: one says &ldquo;all paragraphs are black,&rdquo; the other says &ldquo;this one is red.&rdquo; Which one wins? The browser has a fixed answer, called specificity. In this lesson you learn the order, how to combine selectors so you aim precisely, and how to tell when a rule is really going to land.</p>
+  <span class="stdchip">specificity &middot; combined selectors &middot; two classes</span>
 </div></header>
 <div class="wrap"><div id="istassign" class="ist-assign-root" data-lesson="5.3"></div></div>
 
 <section class="part"><div class="wrap">
-  <div class="part-head"><div class="part-tag">01</div><h2>When Two Rules Disagree</h2></div>
-  <p class="story">A teacher says "everyone wear a uniform." Your coach says "wear the team jersey today." Who do you listen to? The more specific instruction wins. CSS settles arguments the same way. When two rules both style the same thing, the <b>more specific</b> one wins, no matter which came first. This ranking is called <b>specificity</b>.</p>
-  <div class="steps">
-    <div class="st"><b>WEAKEST</b>Tag rule: <code>p</code> speaks to every paragraph.</div>
-    <div class="st"><b>STRONGER</b>Class rule: <code>.name</code> speaks to a group.</div>
-    <div class="st"><b>STRONGER STILL</b>Id rule: <code>#name</code> speaks to one element.</div>
-    <div class="st"><b>STRONGEST</b>Inline style written right on the tag.</div>
-  </div>
-  <p class="lede">Build the fight. Switch rules on and off and see which color the paragraph ends up with.</p>
-  <div class="pickrow">
-    <label><input type="checkbox" id="rTag" checked> tag rule (blue)</label>
-    <label><input type="checkbox" id="rClass"> class rule (green)</label>
-    <label><input type="checkbox" id="rId"> id rule (red)</label>
-    <label><input type="checkbox" id="rInl"> inline style (purple)</label>
-  </div>
-  <div class="stage"><div class="cap">One paragraph, up to four rules aiming at it</div><div class="sheet"><p id="fight" style="font-weight:700;font-size:18px;margin:0">I am the paragraph being styled</p></div>
-  <div class="out" id="outF"></div></div>
-  <div class="callout">The winner is decided by who is more specific, not who is written last.<span>Even if the tag rule sits at the bottom of the file, a class rule above it still wins.</span></div>
-</div></section>
-
-<section class="part"><div class="wrap">
-  <div class="part-head"><div class="part-tag">02</div><h2>Two Classes on One Element</h2></div>
-  <p class="story">Think of a locker with two stickers: one for your team, one for your grade. Each sticker adds its own meaning. An element can wear more than one class too. List them in the same class attribute, separated by a <b>space</b>, and every class rule that matches applies.</p>
-  <p class="lede">Click the stickers to add or remove classes from the card.</p>
-  <div class="pickrow"><label><input type="checkbox" id="cA"> class one: background color</label><label><input type="checkbox" id="cB"> class two: border</label></div>
-  <div class="stage"><div class="cap">The element's class attribute</div><div class="codeblk" id="clsCode" style="margin:0 0 12px"></div><div class="sheet"><p id="two" style="margin:0;padding:10px;border-radius:6px">This paragraph is wearing...</p></div></div>
-  <div class="wrongright">
-    <div class="w"><h4>Wrong: two class attributes</h4><div class="codeblk"><span class="t">&lt;p</span> <span class="at">class</span>=<span class="vl">"big"</span> <span class="at">class</span>=<span class="vl">"red"</span><span class="t">&gt;</span></div><p>The second one gets ignored.</p></div>
-    <div class="r"><h4>Right: one attribute, names separated by a space</h4><div class="codeblk"><span class="t">&lt;p</span> <span class="at">class</span>=<span class="vl">"big red"</span><span class="t">&gt;</span></div><p>Both rules apply. No commas.</p></div>
+  <div class="part-head"><div class="part-tag">Your checklist</div><h2>What 5.3 Asks You to Build</h2></div>
+  <div class="n3-need">
+    <div class="head">Lesson 5.3 checklist: "Combining Selectors + Specificity"</div>
+    <ul>
+      <li>A class rule <b>overrides</b> a tag rule on the same element: for example, a rule for all paragraphs sets a color, and a class rule gives one special paragraph a different color.</li>
+      <li><b>At least 2 elements</b> each use <b>two classes</b> at once, separated by a space (like class="note framed").</li>
+      <li>style.css has <b>at least 2 combined selectors</b>: a tag stuck to a class (p.tip), or one tag inside another (ul li).</li>
+      <li>Both classes on a two-class element have rules in style.css.</li>
+      <li>Add a <b>#id</b> margin and padding on the banner, and the <b>.framed</b> border and padding from the assignment.</li>
+    </ul>
+    <div class="sub">The grader checks that a class beats a tag on the same element. You need the class rule to set the same property as the tag rule for this to show.</div>
   </div>
 </div></section>
 
 <section class="part"><div class="wrap">
-  <div class="part-head"><div class="part-tag">03</div><h2>Combining Selectors</h2></div>
-  <p class="story">Sometimes one selector is too broad. "Every student" is too many people, but "every student <em>on the soccer team</em>" is exactly who the coach means. Selectors can be combined to aim more precisely.</p>
-  <p class="lede">Pick a selector and watch which items light up.</p>
-  <div class="pickrow" id="selPick"></div>
-  <div class="stage"><div class="cap">The page: two lists and some paragraphs</div>
-    <div class="sheet" id="selPage">
-      <p class="warning">Paragraph with class warning</p>
-      <p>Plain paragraph</p>
-      <ul><li class="warning">List item with class warning</li><li>Plain list item</li></ul>
-      <ol><li>Item in an ordered list</li></ol>
-    </div>
-    <div class="out" id="selOut"></div></div>
-  <div class="tblwrap"><div class="tblscroll"><table class="cmp"><thead><tr><th>Written as</th><th>Means</th></tr></thead><tbody>
-    <tr><td><code>p.warning</code></td><td>Only paragraphs that also have the class warning (no space)</td></tr>
-    <tr><td><code>ul li</code></td><td>Any li <em>inside</em> a ul (a space means "inside")</td></tr>
-    <tr><td><code>.warning</code></td><td>Anything at all with that class</td></tr>
-  </tbody></table></div></div>
+  <div class="part-head"><div class="part-tag">01</div><h2>The Strength Ladder</h2></div>
+  <p class="story">Imagine three teachers each giving a rule for the same student. The school-wide rule covers everyone. The room rule is more specific: it covers one room. The rule written just for this one student beats both. The browser works the same way, with a fixed ladder of strength.</p>
+  <div class="n3-fig">
+    <svg viewBox="0 0 720 280" role="img" aria-label="Three rung ladder: tag at the bottom (weakest), class in the middle, id at the top (strongest)">
+      <g class="hot" data-title="Tag rule (weakest)" data-cap="A rule for a tag name, like p, is the broadest. It loses to a class or an id on the same element.">
+        <rect class="box" x="60" y="180" width="600" height="60" rx="10"/><text class="lbl" x="90" y="216">tag  (p)</text><text class="sm" x="620" y="216" text-anchor="end">weakest</text>
+      </g>
+      <g class="hot" data-title="Class rule (middle)" data-cap="A class rule, like .note, is more specific than a tag rule. It beats the tag rule on the same element.">
+        <rect class="blu" x="60" y="108" width="600" height="60" rx="10"/><text class="lbl" x="90" y="144">class  (.note)</text><text class="sm" x="620" y="144" text-anchor="end">beats a tag</text>
+      </g>
+      <g class="hot" data-title="Id rule (strongest)" data-cap="An id rule, like #banner, is the most specific. It beats a class and a tag on the same element.">
+        <rect class="hl" x="60" y="36" width="600" height="60" rx="10"/><text class="lbl" x="90" y="72">id  (#banner)</text><text class="sm" x="620" y="72" text-anchor="end">strongest</text>
+      </g>
+      <line class="ar" x1="20" y1="210" x2="20" y2="66" marker-end="url(#n3arr)"/>
+      <text class="sm" x="20" y="262">Stronger rules sit higher. The strongest rule on an element wins its property.</text>
+    </svg>
+    <div class="n3-cap">Tap a rung of the ladder.</div>
+    <figcaption><b>Figure 1.</b> The strength ladder: a tag rule is weakest, a class beats a tag, and an id beats a class.</figcaption>
+  </div>
 </div></section>
 
 <section class="part"><div class="wrap">
-  <div class="part-head"><div class="part-tag">04</div><h2>Why Inline Styles Are Avoided</h2></div>
-  <p class="story">An inline style is a trump card. It beats class rules and id rules in your stylesheet. That sounds powerful, but it is a trap: if one element has an inline color, your CSS file can never change it again without hunting it down in the HTML. Real teams keep style rules in the stylesheet so one file stays in charge.</p>
-  <div class="hint-panel"><b>Rule of thumb:</b> use tag rules for the basics, classes for looks you reuse, ids for the one-of-a-kind element, and skip inline styles.</div>
+  <div class="part-head"><div class="part-tag">02</div><h2>Battle on One Paragraph</h2></div>
+  <p class="n3-lede">The paragraph below is the battleground. It has the class note and the id battle. Switch each rule on and off. The color shown is what the browser really computes, not what we predict.</p>
+  <div class="n3-ctl">
+    <label class="chk"><input type="checkbox" id="bt" checked> Tag rule: p { color: navy }</label>
+    <label class="chk"><input type="checkbox" id="bc" checked> Class rule: .note { color: tomato }</label>
+    <label class="chk"><input type="checkbox" id="bi" checked> Id rule: #battle { color: green }</label>
+  </div>
+  <div class="lab">
+    <p id="battle" class="note" style="margin:0 0 10px">This is the battle paragraph. It has the class note and the id battle.</p>
+    <p style="margin:0">Another ordinary paragraph: only the tag rule can reach it.</p>
+  </div>
+  <div class="n3-out" id="battleout"></div>
+  <div class="n3-verdict" id="battleverd"></div>
 </div></section>
 
 <section class="part"><div class="wrap">
-  <div class="part-head"><div class="part-tag">05</div><h2>Vocab You Need</h2></div>
-  <div class="tblwrap"><div class="tblscroll"><table class="cmp">
-    <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
-    <tbody>
-      <tr><td><b>Specificity</b></td><td>The ranking that decides which rule wins when rules disagree</td></tr>
-      <tr><td><b>Combined selector</b></td><td>Two selectors joined to aim more precisely, like p.warning</td></tr>
-      <tr><td><b>Descendant selector</b></td><td>Two selectors with a space between: the second inside the first</td></tr>
-      <tr><td><b>Multiple classes</b></td><td>Several class names in one attribute, separated by spaces</td></tr>
-    </tbody></table></div></div>
+  <div class="part-head"><div class="part-tag">03</div><h2>Two Classes at Once</h2></div>
+  <p class="story">Sometimes a sticky note is also a framed card. An element can wear two jerseys at once: class=&ldquo;note framed&rdquo;, with a space between the names. Both rules apply. If the two rules fight over the same property, the one listed later in style.css wins, because they are equally strong.</p>
+  <div class="n3-ctl">
+    <label class="chk"><input type="checkbox" id="ord"> Put the .framed rule after the .note rule</label>
+  </div>
+  <div class="lab">
+    <p id="two" class="note framed" style="margin:0">A paragraph with two classes: note and framed.</p>
+  </div>
+  <div class="n3-out" id="twoout"></div>
+  <div class="n3-verdict" id="twoverd"></div>
 </div></section>
 
-<footer class="final"><div class="wrap"><h2>More specific wins, every time.</h2><p>Ready to build? Head back to 5.3 and follow the steps in the Assignment tab.</p><a class="back" href="index.html">Unit 5</a><p class="sig">Unit 5 Notes / Lesson 5.3 / end of file</p></div></footer>
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">04</div><h2>Aim Precisely With Combined Selectors</h2></div>
+  <div class="codeblk"><span class="c">p.tip: only paragraphs that are BOTH a p AND have class tip</span>
+<span class="p">p.tip</span> { <span class="p">background-color</span>: <span class="v">#FEF3C7</span>; }
+
+<span class="c">ul li: only list items that sit inside a ul</span>
+<span class="p">ul li</span> { <span class="p">margin</span>: <span class="v">4px 0</span>; }</div>
+  <div class="n3-sort">
+    <div class="si" data-ans="ptip" data-why="p.tip is the precise aim: a paragraph that also has the tip class." data-hint="Which selector needs both a tag AND a class to match?"><p>You want only paragraphs with class tip to get a background. Which selector?</p><div class="btns"><button data-v="tip">.tip</button><button data-v="ptip">p.tip</button><button data-v="ul">ul li</button></div><div class="fb"></div></div>
+    <div class="si" data-ans="ulli" data-why="ul li reaches a list item only when it sits inside a ul." data-hint="Which selector is one tag inside another?"><p>You want only the list items inside a bulleted list to get a margin. Which selector?</p><div class="btns"><button data-v="li">li</button><button data-v="ulli">ul li</button><button data-v="ptip">p.tip</button></div><div class="fb"></div></div>
+  </div>
+</div></section>
+
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">Check yourself</div><h2>Quick Quiz</h2></div>
+  <script type="application/json" class="n3quiz">[
+    {"q":"Which rule wins on one element: a tag rule p or a class rule .note, both setting color?","choices":["The tag rule","The class rule","Neither, they cancel"],"answer":1,"why":"A class is stronger than a tag, so the class rule beats the tag rule on that element."},
+    {"q":"Which is the strongest of these on one element?","choices":[".note","p","#banner"],"answer":2,"why":"An id is the strongest, then a class, then a tag."},
+    {"q":"An element has class=\"note framed\". What does that mean?","choices":["It can only be styled by one of the classes","It wears both classes, so both rules apply","It is an id"],"answer":1,"why":"Two classes separated by a space: both sets of rules apply to the element."},
+    {"q":"Which selector matches only list items inside a ul?","choices":["li","ul li","li ul"],"answer":1,"why":"ul li means one tag inside another, so only items inside a ul match."}
+  ]</script>
+</div></section>
+
+<footer class="final"><div class="wrap"><h2>The most specific rule wins. Aim as precisely as you can.</h2><p>Ready to combine selectors? Use the assignment box at the top of this page.</p><a class="back" href="index.html">Unit 5</a><p class="sig">Unit 5 Notes / Lesson 5.3 / end of file</p></div></footer>
 
 <script src="../unit-4/notes.js"></script>
+<script src="../unit-6/notes3.js"></script>
 <script>
-(function(){
-  var f = document.getElementById("fight"), o = document.getElementById("outF");
-  var ids = ["rTag","rClass","rId","rInl"], col = ["#1d4ed8","#15803d","#b91c1c","#7c3aed"], nm = ["tag rule","class rule","id rule","inline style"];
-  function upd(){
-    var win = -1; ids.forEach(function(id, i){ if (document.getElementById(id).checked) win = i; });
-    f.style.color = win < 0 ? "#111" : col[win];
-    o.textContent = win < 0 ? "No rule is on, so the paragraph keeps the default black." : "Winner: the " + nm[win] + ". It is the most specific one switched on.";
-  }
-  ids.forEach(function(id){ document.getElementById(id).onchange = upd; }); upd();
+(function () {
+  function $(id) { return document.getElementById(id); }
+  var NAME = { "rgb(0, 0, 128)": "navy", "rgb(255, 99, 71)": "tomato", "rgb(0, 128, 0)": "green", "rgb(0, 0, 0)": "black" };
+  var styleEl = document.createElement("style");
+  document.head.appendChild(styleEl);
 
-  var cA = document.getElementById("cA"), cB = document.getElementById("cB"), two = document.getElementById("two"), cc = document.getElementById("clsCode");
-  function upd2(){
-    var n = []; if (cA.checked) n.push("tint"); if (cB.checked) n.push("outline");
-    cc.innerHTML = '<span class="t">&lt;p</span> <span class="at">class</span>=<span class="vl">"' + n.join(" ") + '"</span><span class="t">&gt;</span>';
-    two.style.background = cA.checked ? "#FEF08A" : ""; two.style.border = cB.checked ? "3px solid #0F172A" : "3px solid transparent";
-    two.textContent = n.length === 0 ? "This paragraph is wearing no classes" : "This paragraph is wearing " + n.length + " class" + (n.length > 1 ? "es" : "");
+  /* battle */
+  function battle() {
+    var t = $("bt").checked, c = $("bc").checked, i = $("bi").checked;
+    var css = "";
+    if (t) css += "p{color:navy}";
+    if (c) css += ".note{color:tomato}";
+    if (i) css += "#battle{color:green}";
+    styleEl.textContent = css;
+    var el = $("battle"), other = document.querySelectorAll(".lab p")[1];
+    var got = NAME[getComputedStyle(el).color] || getComputedStyle(el).color;
+    var expected = i ? "green" : (c ? "tomato" : (t ? "navy" : "black"));
+    var reason = i ? "the id rule (#battle): an id is the strongest" : (c ? "the class rule (.note) beats the tag rule" : (t ? "only the tag rule is left" : "no rule is on, so the default black shows"));
+    $("battleout").textContent = "battle paragraph: " + got + "\nordinary paragraph: " + (NAME[getComputedStyle(other).color] || "other");
+    if (!t && !c && !i) {
+      $("battleverd").innerHTML = '<span class="mid">No rule is on.</span> The paragraph falls back to the page\'s default text color.';
+      return;
+    }
+    $("battleverd").innerHTML = got === expected
+      ? '<span class="ok">The paragraph is ' + got + ".</span> It won because " + reason + "."
+      : '<span class="bad">Unexpected color: ' + got + ".</span>";
   }
-  cA.onchange = cB.onchange = upd2; upd2();
+  ["bt", "bc", "bi"].forEach(function (id) { $(id).addEventListener("change", battle); });
+  battle();
 
-  var sels = [["p", "p"], ["p.warning", "p.warning"], [".warning", ".warning"], ["ul li", "ul li"], ["li", "li"]];
-  var pick = document.getElementById("selPick"), page = document.getElementById("selPage"), so = document.getElementById("selOut");
-  function show(sel, btn){
-    Array.prototype.forEach.call(pick.children, function(b){ b.classList.toggle("on", b === btn); });
-    page.querySelectorAll("*").forEach(function(e){ e.style.outline = ""; e.style.background = ""; });
-    var hit = page.querySelectorAll(sel); hit.forEach(function(e){ e.style.background = "#FDE68A"; e.style.outline = "2px solid #B45309"; });
-    so.textContent = "Selector " + sel + " matches " + hit.length + " element" + (hit.length === 1 ? "" : "s") + ".";
+  /* two classes */
+  var two = $("two");
+  function order() {
+    var framedLast = $("ord").checked;
+    /* scoped to #two so these rules never reach the battle paragraph, which also has class note */
+    var css = framedLast ? "#two.note{color:tomato}#two.framed{color:navy}" : "#two.framed{color:navy}#two.note{color:tomato}";
+    var extra = "#two{border:2px solid gray;padding:6px}";
+    twoStyle.textContent = css + extra;
+    var got = NAME[getComputedStyle(two).color] || getComputedStyle(two).color;
+    $("twoout").textContent = "class=\"note framed\"\ncolor: " + got + "\nlisted order: " + (framedLast ? ".note first, then .framed" : ".framed first, then .note");
+    $("twoverd").innerHTML = '<span class="ok">The later rule wins.</span> Both classes have the same strength, so the one listed last in style.css decides the color.';
   }
-  sels.forEach(function(s){ var b = document.createElement("button"); b.textContent = s[0]; b.onclick = function(){ show(s[1], b); }; pick.appendChild(b); });
-  show("p.warning", pick.children[1]);
+  var twoStyle = document.createElement("style");
+  document.head.appendChild(twoStyle);
+  $("ord").addEventListener("change", order);
+  order();
 })();
 </script>
 <script src="../../assets/ist-assign-data.js"></script>

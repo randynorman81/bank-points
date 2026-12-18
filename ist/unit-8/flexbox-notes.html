@@ -3,112 +3,139 @@
 <title>Flexbox Basics | Unit 5 Notes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="icon" href="../../assets/logo.png"><link rel="stylesheet" href="../unit-4/notes.css"><link rel="stylesheet" href="notes8.css">
+<link rel="icon" href="../../assets/logo.png"><link rel="stylesheet" href="../unit-4/notes.css"><link rel="stylesheet" href="../unit-6/notes3.css">
+<style>:root{--acc:#38BDF8;--acc-tint:rgba(56,189,248,.14);--acc-ink:#BAE6FD}
+.part{padding:56px 0 8px}
+.flexbox{display:flex;background:#0F1420;border:2px dashed #334155;border-radius:10px;height:190px;padding:10px;margin:12px 0;gap:0}
+.flexbox div.item{background:#2563EB;color:#fff;font:700 14px Manrope,sans-serif;padding:10px 14px;border-radius:8px;min-width:70px;text-align:center;margin:4px}
+.codeblk{background:#05070B;border:1px solid var(--rule);border-radius:8px;padding:12px 16px;font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.7;color:#E8ECF3;overflow-x:auto;white-space:pre;margin:10px 0 16px}
+.codeblk .p{color:#93C5FD}.codeblk .v{color:#86EFAC}.codeblk .c{color:#7B8799}
+.menu{display:flex;justify-content:space-around;align-items:center;list-style:none;background:#142030;margin:0;padding:12px;border-radius:10px}
+.menu li{text-transform:uppercase;font:700 13px Manrope,sans-serif;color:#E8ECF3}
+</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="n3arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7DD3FC"/></marker></defs></svg>
 <nav class="pillnav"><a href="index.html">&larr; Unit 5</a><a href="flexbox-notes.html" class="current">Notes</a></nav>
 
 <header class="hero"><div class="wrap">
   <div class="brief-no">Unit 5 Notes &nbsp;/&nbsp; Lesson 5.5</div>
   <h1>Flexbox Basics</h1>
-  <p class="deck">Turn a container into a flex container and let the browser handle the spacing math for you.</p>
-  <span class="stdchip">display: flex</span>
+  <p class="deck">Think of a row of lockers in a hallway. The hall decides how the lockers spread out, and the lockers decide how tall they stand. Flexbox gives a container that same power: you set the layout on the container, and the items line up on their own. It is how a menu bar sits evenly across the top of a page.</p>
+  <span class="stdchip">display: flex &middot; justify-content &middot; align-items</span>
 </div></header>
 <div class="wrap"><div id="istassign" class="ist-assign-root" data-lesson="5.5"></div></div>
 
 <section class="part"><div class="wrap">
-  <div class="part-head"><div class="part-tag">01</div><h2>A Shelf That Arranges Itself</h2></div>
-  <p class="story">Picture a bookshelf with a helpful robot. You tell the robot "line them up with equal gaps" or "push everything to the middle," and it handles the measuring. <b>Flexbox</b> is that robot. You put it on a <b>container</b>, and it arranges the container's direct children, the <b>items</b>, in a row or a column.</p>
-  <div class="cards">
-    <div class="cardx"><div class="num">Container</div><h4>The parent</h4><p>The div that holds the items. It gets display: flex. This is where you write the layout rules.</p></div>
-    <div class="cardx"><div class="num">Items</div><h4>The direct children</h4><p>The things inside the container. They never get the flex rules themselves.</p></div>
-    <div class="cardx"><div class="num">Default</div><h4>Side by side</h4><p>The moment a container turns flex, its items jump into one row.</p></div>
-  </div>
-  <p class="lede">Flip the switch. Notice how nothing changes on the items themselves, only on the container.</p>
-  <div class="pickrow"><button id="fxOff" class="on">display: block (normal)</button><button id="fxOn">display: flex</button></div>
-  <div class="stage"><div id="fxDemo" style="display:block;border:2px dashed #475569;padding:8px"><div class="fitem" style="margin-bottom:6px">Item 1</div><div class="fitem" style="margin-bottom:6px">Item 2</div><div class="fitem">Item 3</div></div></div>
-</div></section>
-
-<section class="part"><div class="wrap">
-  <div class="part-head"><div class="part-tag">02</div><h2>The Flex Playground</h2></div>
-  <p class="story">Two properties do most of the work. <b>justify-content</b> controls spacing along the main direction (left to right in a row). <b>align-items</b> controls the other direction (top to bottom in a row). Build your own layout and watch the code write itself.</p>
-  <div class="demo">
-    <div class="box"><h4>justify-content</h4><div class="pickrow" id="pJ"></div></div>
-    <div class="box"><h4>align-items</h4><div class="pickrow" id="pA"></div></div>
-    <div class="box"><h4>flex-direction</h4><div class="pickrow" id="pD"></div></div>
-  </div>
-  <div class="pickrow"><span class="pk" style="cursor:default">gap</span><input type="range" id="gp" min="0" max="40" value="10"><span id="gpv" style="font:600 13px JetBrains Mono,monospace;color:var(--ink-soft)">10px</span>
-  <span class="pk" style="cursor:default;margin-left:10px">items</span><button id="addI">+ item</button><button id="remI">- item</button></div>
-  <div class="stage"><div class="cap">Your flex container (dashed line)</div><div id="fx" style="display:flex;height:190px;border:2px dashed #475569;padding:8px"></div></div>
-  <div class="codeblk" id="fxCode"></div>
-  <div class="hint-panel"><b>Remember the flip:</b> in a <code>row</code>, justify-content works left to right and align-items works top to bottom. Switch to <code>column</code> and the two swap jobs.</div>
-</div></section>
-
-<section class="part"><div class="wrap">
-  <div class="part-head"><div class="part-tag">03</div><h2>The Classic Trick: Perfect Centering</h2></div>
-  <p class="story">For years, centering something both ways was famously annoying. With flexbox it takes two properties. Set both to center and whatever is inside lands in the middle, every time.</p>
-  <div class="pickrow"><button id="ctr">Center it</button><button id="ctr2">Undo</button></div>
-  <div class="stage"><div id="cbox" style="display:flex;height:130px;border:2px dashed #475569;transition:.3s"><div class="fitem">Centered?</div></div></div>
-</div></section>
-
-<section class="part"><div class="wrap">
-  <div class="part-head"><div class="part-tag">04</div><h2>Common Mistakes</h2></div>
-  <div class="wrongright">
-    <div class="w"><h4>Wrong: flex on the items</h4><div class="codeblk"><span class="sl">.item</span> { <span class="pt">display</span>: <span class="vl">flex</span>; }</div><p>Nothing arranges, because the container never got the rule.</p></div>
-    <div class="r"><h4>Right: flex on the parent</h4><div class="codeblk"><span class="sl">.row</span> { <span class="pt">display</span>: <span class="vl">flex</span>; }</div><p>The class on the div holding the items gets the flex rules.</p></div>
-    <div class="w"><h4>Wrong: items nested deeper</h4><p style="margin:0">Putting each item inside its own extra div inside the container. Only the <em>direct</em> children are flex items.</p></div>
-    <div class="r"><h4>Right: items directly inside</h4><p style="margin:0">The three paragraphs or links sit right inside the container div, no extra wrappers.</p></div>
+  <div class="part-head"><div class="part-tag">Your checklist</div><h2>What 5.5 Asks You to Build</h2></div>
+  <div class="n3-need">
+    <div class="head">Lesson 5.5 checklist: "Flexbox Basics"</div>
+    <ul>
+      <li><b>At least 2 different sections</b> are flex containers, each set with <b>display: flex</b> in its own class rule.</li>
+      <li>Each flex container also sets <b>justify-content</b> or <b>align-items</b>.</li>
+      <li>The flex containers are <b>classes or ids</b>, not the whole body.</li>
+      <li>The assignment's version: a <b>.menu</b> class with display flex, justify-content (try space-around), align-items center, and a background; the menu items get <b>text-transform</b> uppercase. Then a <b>.stats</b> class with display flex, justify-content space-between, align-items center, a background, a border, and padding.</li>
+    </ul>
+    <div class="sub">Set flex on the container, not on the items. The items then line up without any help.</div>
   </div>
 </div></section>
 
 <section class="part"><div class="wrap">
-  <div class="part-head"><div class="part-tag">05</div><h2>Vocab You Need</h2></div>
-  <div class="tblwrap"><div class="tblscroll"><table class="cmp">
-    <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
-    <tbody>
-      <tr><td><b>Flexbox</b></td><td>A layout system for arranging items in a row or column</td></tr>
-      <tr><td><b>Flex container</b></td><td>The parent element with display: flex</td></tr>
-      <tr><td><b>Flex item</b></td><td>A direct child of a flex container</td></tr>
-      <tr><td><b>justify-content</b></td><td>Spacing along the main direction</td></tr>
-      <tr><td><b>align-items</b></td><td>Alignment across the other direction</td></tr>
-      <tr><td><b>gap</b></td><td>Even space between items</td></tr>
-    </tbody></table></div></div>
+  <div class="part-head"><div class="part-tag">01</div><h2>Two Directions: Main and Cross</h2></div>
+  <p class="story">A row of lockers has two directions. Across the hallway, from left to right, is the main line. Up and down the locker's door is the cross line. Flexbox has a setting for each. Learn which one is which, and the rest is easy.</p>
+  <div class="n3-fig">
+    <svg viewBox="0 0 720 260" role="img" aria-label="A flex container with three boxes in a row, an arrow along the main axis left to right, and an arrow along the cross axis top to bottom">
+      <g class="hot" data-title="The flex container" data-cap="The box that holds the items. Give it display: flex, and it decides how its children line up.">
+        <rect class="box" x="40" y="40" width="520" height="170" rx="10"/><text class="lbl" x="56" y="66">flex container</text>
+      </g>
+      <g class="hot" data-title="Three items" data-cap="The items inside the container. Once the container is flex, they line up in a row by themselves.">
+        <rect class="blu" x="90" y="100" width="100" height="60" rx="6"/><rect class="blu" x="230" y="100" width="100" height="60" rx="6"/><rect class="blu" x="370" y="100" width="100" height="60" rx="6"/>
+      </g>
+      <line class="ar" x1="90" y1="190" x2="520" y2="190" marker-end="url(#n3arr)"/><text class="lbl" x="300" y="216" text-anchor="middle">main axis: justify-content</text>
+      <line class="ar" x1="600" y1="50" x2="600" y2="200" marker-end="url(#n3arr)"/><text class="lbl" x="620" y="130">cross axis: align-items</text>
+      <text class="sm" x="20" y="252">justify-content moves items along the main line. align-items moves them along the cross line.</text>
+    </svg>
+    <div class="n3-cap">Tap a part of the flex box.</div>
+    <figcaption><b>Figure 1.</b> A flex container with items in a row. justify-content works along the main line; align-items works along the cross line.</figcaption>
+  </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="justify" data-why="justify-content spreads items along the main line, like space-between." data-hint="Which setting works along the row, from left to right?"><p>You want the items spread out across the row, with space between them. Which setting?</p><div class="btns"><button data-v="align">align-items</button><button data-v="justify">justify-content</button><button data-v="display">display</button></div><div class="fb"></div></div>
+    <div class="si" data-ans="align" data-why="align-items moves items up and down, across the cross line." data-hint="Which setting moves items up and down, not along the row?"><p>You want items centered up and down inside a tall box. Which setting?</p><div class="btns"><button data-v="justify">justify-content</button><button data-v="align">align-items</button><button data-v="flex">flex-direction</button></div><div class="fb"></div></div>
+  </div>
 </div></section>
 
-<footer class="final"><div class="wrap"><h2>The parent decides the layout.</h2><p>Ready to build? Head back to 5.5 and follow the steps in the Assignment tab.</p><a class="back" href="index.html">Unit 5</a><p class="sig">Unit 5 Notes / Lesson 5.5 / end of file</p></div></footer>
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">02</div><h2>Move the Lockers</h2></div>
+  <p class="n3-lede">Change the two settings below. The container is real flexbox, so the items move exactly the way the browser lays them out. Try space-between with align-items center.</p>
+  <div class="n3-ctl">
+    <label>justify-content (along the row)<select id="jc"><option value="flex-start">flex-start</option><option value="center">center</option><option value="space-between">space-between</option><option value="space-around">space-around</option></select></label>
+    <label>align-items (up and down)<select id="ai"><option value="stretch">stretch</option><option value="flex-start">flex-start</option><option value="center">center</option><option value="flex-end">flex-end</option></select></label>
+  </div>
+  <div class="flexbox" id="fb">
+    <div class="item" style="height:40px">one</div>
+    <div class="item" style="height:70px">two</div>
+    <div class="item" style="height:55px">three</div>
+    <div class="item" style="height:90px">four</div>
+  </div>
+  <div class="codeblk" id="fbcode"></div>
+  <div class="n3-verdict" id="fbverd"></div>
+</div></section>
+
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">03</div><h2>A Menu Bar in Two Lines</h2></div>
+  <p class="story">A menu bar has to sit evenly across the page, with each item the same distance apart, no matter how long the words are. In old layouts that took a lot of fiddling. With flexbox, it takes two lines on the container.</p>
+  <ul class="menu"><li>Home</li><li>Trips</li><li>Photos</li><li>Contact</li></ul>
+  <div class="codeblk"><span class="c">the container (a class named menu) does the work</span>
+<span class="p">display</span>: <span class="v">flex</span>;
+<span class="p">justify-content</span>: <span class="v">space-around</span>;   <span class="c">spreads the items along the row</span>
+<span class="p">align-items</span>: <span class="v">center</span>;           <span class="c">centers them up and down</span></div>
+  <p class="n3-lede">Want to practice with no code? <a href="play-5-5-flex-lab.html">Open The Flex Lab</a> and move the items yourself.</p>
+</div></section>
+
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">Check yourself</div><h2>Quick Quiz</h2></div>
+  <script type="application/json" class="n3quiz">[
+    {"q":"Which property turns a container into a flex container?","choices":["display: flex","flex: true","layout: flex"],"answer":0,"why":"display: flex on the container lets its items line up on their own."},
+    {"q":"Which setting spreads items out along the row?","choices":["align-items","justify-content","margin"],"answer":1,"why":"justify-content works along the main line, the row, from left to right."},
+    {"q":"Which setting centers items up and down?","choices":["align-items: center","justify-content: center","padding: center"],"answer":0,"why":"align-items works along the cross line, up and down. center puts them in the middle."},
+    {"q":"Where should display: flex go?","choices":["On the container, in its class rule","On every single item","In the head"],"answer":0,"why":"Flex belongs on the container. The items then line up automatically."}
+  ]</script>
+</div></section>
+
+<footer class="final"><div class="wrap"><h2>Set the container, and the items line up.</h2><p>Ready to add a flex menu? Use the assignment box at the top of this page.</p><a class="back" href="index.html">Unit 5</a><p class="sig">Unit 5 Notes / Lesson 5.5 / end of file</p></div></footer>
 
 <script src="../unit-4/notes.js"></script>
+<script src="../unit-6/notes3.js"></script>
 <script>
-(function(){
-  var fx = document.getElementById("fx"), code = document.getElementById("fxCode"), n = 3;
-  var S = { j: "flex-start", a: "stretch", d: "row" }, gap = 10, flexOn = true;
-  function opts(id, key, list){
-    var row = document.getElementById(id);
-    list.forEach(function(v){ var b = document.createElement("button"); b.textContent = v; b.onclick = function(){ S[key] = v; draw(); }; row.appendChild(b); });
+(function () {
+  function $(id) { return document.getElementById(id); }
+  var fb = $("fb");
+  var JC_TEXT = {
+    "flex-start": "items gather at the start of the row",
+    "center": "items gather in the middle",
+    "space-between": "the first item touches the start, the last touches the end, and the gaps are equal",
+    "space-around": "each item gets equal space on both sides"
+  };
+  var AI_TEXT = {
+    "stretch": "items stretch to fill the height",
+    "flex-start": "items sit at the top",
+    "center": "items sit in the middle, up and down",
+    "flex-end": "items sit at the bottom"
+  };
+  function run() {
+    var jc = $("jc").value, ai = $("ai").value;
+    fb.style.display = "flex";
+    fb.style.justifyContent = jc;
+    fb.style.alignItems = ai;
+    Array.prototype.forEach.call(fb.children, function (c) {
+      if (!c.dataset.h) c.dataset.h = parseInt(c.style.height, 10);
+      c.style.height = ai === "stretch" ? "" : c.dataset.h + "px";
+    });
+    $("fbcode").textContent = ".row {\n  display: flex;\n  justify-content: " + jc + ";\n  align-items: " + ai + ";\n}";
+    $("fbverd").innerHTML = '<span class="ok">Along the row: ' + JC_TEXT[jc] + '.</span> <span class="ok">Up and down: ' + AI_TEXT[ai] + ".</span>";
   }
-  opts("pJ", "j", ["flex-start","center","flex-end","space-between","space-around"]);
-  opts("pA", "a", ["stretch","flex-start","center","flex-end"]);
-  opts("pD", "d", ["row","column"]);
-  function draw(){
-    fx.innerHTML = "";
-    for (var i = 1; i <= n; i++){ var d = document.createElement("div"); d.className = "fitem"; d.textContent = "Item " + i; fx.appendChild(d); }
-    fx.style.flexDirection = S.d; fx.style.justifyContent = S.j; fx.style.alignItems = S.a; fx.style.gap = gap + "px";
-    ["pJ","pA","pD"].forEach(function(id, k){ var key = ["j","a","d"][k]; Array.prototype.forEach.call(document.getElementById(id).children, function(b){ b.classList.toggle("on", b.textContent === S[key]); }); });
-    code.innerHTML = '<span class="sl">.container</span> {\n  <span class="pt">display</span>: <span class="vl">flex</span>;\n  <span class="pt">flex-direction</span>: <span class="vl">' + S.d + '</span>;\n  <span class="pt">justify-content</span>: <span class="vl">' + S.j + '</span>;\n  <span class="pt">align-items</span>: <span class="vl">' + S.a + '</span>;\n  <span class="pt">gap</span>: <span class="vl">' + gap + 'px</span>;\n}';
-  }
-  document.getElementById("gp").oninput = function(){ gap = this.value; document.getElementById("gpv").textContent = gap + "px"; draw(); };
-  document.getElementById("addI").onclick = function(){ if (n < 6) n++; draw(); };
-  document.getElementById("remI").onclick = function(){ if (n > 1) n--; draw(); };
-  draw();
-
-  var cbox = document.getElementById("cbox");
-  document.getElementById("ctr").onclick = function(){ cbox.style.justifyContent = "center"; cbox.style.alignItems = "center"; };
-  document.getElementById("ctr2").onclick = function(){ cbox.style.justifyContent = ""; cbox.style.alignItems = ""; };
-})();
-(function(){
-  var d = document.getElementById("fxDemo"), off = document.getElementById("fxOff"), on = document.getElementById("fxOn");
-  function set(f){ d.style.display = f ? "flex" : "block"; d.style.gap = f ? "8px" : ""; Array.prototype.forEach.call(d.children, function(c, i){ c.style.marginBottom = f ? "0" : (i < 2 ? "6px" : "0"); }); off.classList.toggle("on", !f); on.classList.toggle("on", f); }
-  off.onclick = function(){ set(false); }; on.onclick = function(){ set(true); };
+  ["jc", "ai"].forEach(function (id) { $(id).addEventListener("change", run); $(id).addEventListener("input", run); });
+  run();
 })();
 </script>
 <script src="../../assets/ist-assign-data.js"></script>
