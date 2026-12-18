@@ -1,178 +1,178 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Deep Web | Computing Basics Notes</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="icon" href="../../assets/logo.png">
-<style>
-:root{
-  --bg:#08101F; --panel:#0C1628; --card:#101B31; --ink:#EAEFF6; --ink-soft:#8FA3C4; --rule:#1E2E4C;
-  --acc:#60A5FA; --acc-tint:rgba(96,165,250,.14); --acc-ink:#A9CDFB;
-  --wrap:1080px;
-}
-*{box-sizing:border-box}
-body{margin:0; background:var(--bg); color:var(--ink); font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif; font-size:16.5px; line-height:1.62; -webkit-font-smoothing:antialiased;}
-h1,h2,h3,h4{font-family:"Fraunces",Georgia,serif; line-height:1.14; margin:0; text-wrap:balance}
-p{margin:0 0 1em} p:last-child{margin-bottom:0}
-strong,b{font-weight:700}
-a{color:var(--acc-ink)}
-.wrap{max-width:1080px;margin:0 auto;padding:0 26px}
-
-.pillnav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 26px;background:var(--panel);border-bottom:1px solid var(--rule)}
-.pillnav a{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;text-decoration:none;color:var(--ink-soft);background:var(--card);border:1px solid var(--rule);border-radius:100px;padding:7px 14px;letter-spacing:.02em}
-.pillnav a:hover{color:var(--ink);border-color:#2E4570}
-.pillnav a.current{background:var(--acc);color:#bfdbfe;border-color:var(--acc)}
-
-.hero{padding:58px 0 42px;border-bottom:1px solid var(--rule);position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 14% 20%, var(--acc-tint), transparent 45%);}
-.hero .wrap{position:relative}
-.brief-no{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--ink-soft);letter-spacing:.08em;margin-bottom:16px;text-transform:uppercase}
-.hero h1{font-size:clamp(32px,5.6vw,50px);font-weight:600;max-width:20ch;color:var(--hd)}
-.hero .deck{color:var(--ink-soft);font-size:clamp(16px,2vw,18.5px);line-height:1.6;max-width:64ch;margin-top:18px}
-
-.part{padding:54px 0 8px}
-.part-head{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:26px}
-.part-tag{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--acc-ink);letter-spacing:.05em;text-transform:uppercase;flex:none}
-.part-head h2{font-size:clamp(22px,7.6vw,30px);font-weight:600;color:var(--hd)}
-.lede{font-size:17.5px;line-height:1.6;max-width:68ch;margin-bottom:26px;color:var(--tx)}
-.story{font-family:"Fraunces",Georgia,serif;font-style:italic;font-size:19px;line-height:1.55;max-width:62ch;color:var(--tx);margin-bottom:22px;padding-left:18px;border-left:3px solid rgba(96,165,250,.4)}
-
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:8px}
-.cardx{background:var(--card);border:1px solid var(--rule);border-radius:5px;padding:18px 20px 20px;border-top:3px solid var(--acc)}
-.cardx h4{font-size:15.5px;font-weight:600;color:var(--hd);margin-bottom:8px;font-family:"Fraunces",serif}
-.cardx p{font-size:13px;color:var(--ink-soft);margin:0}
-
-.example{background:var(--acc-tint);border-left:4px solid var(--acc);border-radius:0 5px 5px 0;padding:14px 18px;margin:16px 0;font-size:13.5px;color:#DEEBFE}
-.example b{color:var(--hd)}
-
-.stats{display:flex;gap:16px;flex-wrap:wrap;margin:18px 0}
-.stat{flex:1;min-width:180px;background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px;text-align:center}
-.stat .num{font-family:"Fraunces",serif;font-size:28px;font-weight:700;color:var(--acc-ink)}
-.stat .lbl{font-size:12.5px;color:var(--ink-soft);margin-top:4px}
-
-.final{background:var(--panel);border-top:1px solid var(--rule);margin-top:56px;padding:52px 0 60px}
-.final h2{font-size:clamp(22px,7.2vw,30px);font-weight:600;max-width:30ch;line-height:1.25;color:var(--hd)}
-.final p{margin-top:16px;color:var(--ink-soft);font-size:16px;line-height:1.6;max-width:62ch}
-.final .back{display:inline-block;margin-top:20px;margin-right:8px;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:600;color:var(--acc-ink);text-decoration:none;border:1px solid var(--acc);border-radius:100px;padding:9px 18px}
-.final .back:hover{background:var(--acc-tint)}
-.final .sig{margin-top:26px;font-family:"JetBrains Mono",monospace;font-size:12px;color:#5D7099;border-top:1px solid var(--rule);padding-top:14px}
-
-@media (max-width:820px){ .cards{grid-template-columns:1fr} }
-
-/* t18-light */
-:root{--bg:#0d141c;--panel:#142030;--card:#142030;--ink:#e6edf5;--ink-soft:#9fb3c8;--rule:#2b3f57;--hd:#e6edf5;--tx:#c3cfdc;
- --acc:#9b1c2c;--acc-tint:rgba(155,28,44,.07);--acc-ink:#ff8fa0;
- --bad:#b91c1c;--bad-tint:rgba(185,28,28,.07);--good:#15803d;--good-tint:rgba(21,128,61,.08);
- --ard:#00747b;--ard-tint:rgba(0,116,123,.08);--ard-ink:#00747b;--red:#b91c1c;--red-tint:rgba(185,28,28,.07);--red-ink:#b91c1c;
- --hi:#b7791f;--hi-tint:rgba(183,121,31,.1);--hi-ink:#fcd34d;--lo:#2563eb;--lo-tint:rgba(37,99,235,.08);--lo-ink:#93c5fd;--ok:#15803d}
-body{font-family:'Plus Jakarta Sans',"Manrope",system-ui,sans-serif;background:#0d141c;color:var(--ink)}
-h1,h2,h3,h4{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
-.pillnav{background:#142030;border-bottom:1px solid var(--rule)}
-.pillnav a,.tabs button,.btnrow button,.stepnav button{background:#142030}
-.box,.cardx,.tblwrap,.tabpanel,.guesscard,.stepper,.callout{border-radius:16px;box-shadow:0 2px 10px #16202e0d}
-a{color:#ff8fa0}
-code{background:#16202e12;color:#e6edf5}
-.code,.codeblock,pre{background:#16202e;color:#e6ebf2}
-.code code,pre code{background:none;color:inherit}
-.hero{background:#142030;border-bottom:1px solid var(--rule)}
-.hero::before{background:radial-gradient(circle at 12% 15%,rgba(155,28,44,.08),transparent 45%)}
-.pillnav a.current{background:#9b1c2c;color:#fff;border-color:#9b1c2c}
-.btn.on,.tabs button.active,.stepnav button.active,.btnrow button.on{background:#9b1c2c;color:#fff;border-color:#9b1c2c}
-.stdchip{color:#ff8fa0;background:rgba(155,28,44,.07);border-color:rgba(155,28,44,.35)}
-.story,.lede{color:var(--tx)}.vb h4{color:#e6edf5}.vb p{color:var(--tx)}.vn{color:#ff8fa0}
-.asgw,.asg8,.asg{background:#142030!important;border:1px solid var(--rule)!important;border-top:4px solid #9b1c2c!important;border-radius:16px!important;box-shadow:0 2px 10px #16202e0d}
-.asgw .card,.asg8 .card{background:#17263a!important}.asgw a.go,.asg8 a.go{border-radius:99px;background:#9b1c2c;color:#fff}
-.hint-panel{background:#17263a}
-.final{background:#131c29}.final h2,.final p,.final .sig{color:#fff}.final p{color:#cbd5e1}.final .back{color:#fff;border-color:#e08b95}
+<link rel="icon" href="../../assets/logo.png"><link rel="stylesheet" href="../unit-4/notes.css"><link rel="stylesheet" href="../unit-6/notes3.css">
+<style>:root{--acc:#2DD4BF;--acc-tint:rgba(45,212,191,.14);--acc-ink:#99F6E4}
+.part{padding:56px 0 8px}
+.callout{background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.45);border-left:4px solid #2DD4BF;border-radius:8px;padding:12px 16px;margin:14px 0}
+.warn{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.45);border-left:4px solid #F87171;border-radius:8px;padding:12px 16px;margin:14px 0}
+.partbtns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.partbtns button{font:600 13px/1 Manrope,sans-serif;padding:9px 12px;border-radius:8px;border:1px solid #2A3345;background:#131a26;color:#E8ECF3;cursor:pointer}
+.partbtns button.on{background:var(--acc);color:#0B0E14;border-color:transparent}
+.readout{background:#0F1420;border:1px solid #2A3345;border-radius:10px;padding:14px 16px;margin:12px 0;font-size:15px;line-height:1.55;min-height:58px}
+.lab{margin:12px 0}
+.tblwrap{overflow-x:auto;margin:12px 0}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="n3arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7DD3FC"/></marker></defs></svg>
+<nav class="pillnav"><a href="three-parts-of-the-internet-notes.html">&larr; 8.5: The 3 Parts</a><a href="tim-berners-lee-notes.html">Tim Berners-Lee</a><a href="surface-web-notes.html">Surface</a><a href="deep-web-notes.html" class="current">Deep</a><a href="dark-web-notes.html">Dark</a></nav>
 
-<nav class="pillnav">
-  <a href="index.html">&larr; Unit 8</a>
-  <a href="three-parts-of-the-internet-notes.html">3 Parts Overview</a>
-  <a href="surface-web-notes.html">Surface Web</a>
-  <a href="deep-web-notes.html" class="current">Deep Web</a>
-  <a href="dark-web-notes.html">Dark Web</a>
-</nav>
+<header class="hero"><div class="wrap">
+  <div class="brief-no">Unit 8 Notes &nbsp;/&nbsp; Lesson 8.5 &nbsp;/&nbsp; Layer 2 of 3</div>
+  <h1>The Deep Web</h1>
+  <p class="deck">The largest part of the internet, and you are already using it right now. It is not hiding from you on purpose. It is just not built to be publicly searched.</p>
+  <span class="stdchip">not indexed &middot; access, not secrecy &middot; over 90% &middot; logins &middot; databases</span>
+</div></header>
+<div class="wrap"><div id="istassign" class="ist-assign-root" data-lesson="8.5"></div></div>
 
-<header class="hero">
-  <div class="wrap">
-    <div class="brief-no">COMPUTING BASICS NOTES &nbsp;/&nbsp; LAYER 2 OF 3</div>
-    <h1>The Deep Web</h1>
-    <p class="deck">The engine of the digital world &mdash; by far the largest part of the internet, and you're already using it right now.</p>
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">Your checklist</div><h2>What the Walkthrough and Assignment Check</h2></div>
+  <div class="n3-need">
+    <div class="head">Lesson 8.5: The Birth of the Internet (this page is one of five)</div>
+    <ul>
+      <li>What the deep web is: everything not indexed by a standard search engine.</li>
+      <li>The four reasons content is not indexed: access control, dynamic content, unlinked content, and technical barriers.</li>
+      <li>Your daily life in the deep web: email, banking, health records, and work storage.</li>
+      <li>Academic databases, like JSTOR.</li>
+    </ul>
+    <div class="sub">The walkthrough opens each section one step at a time. Read the headings it names, then answer the questions.</div>
   </div>
-</header>
+</div></section>
 
-<div class="wrap"><div class="ist-assign-root" data-lesson="8.5"></div></div>
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">00</div><h2>What It Is</h2></div>
+  <p class="story">Everything on the internet that a standard search engine does not index. This is, by far, the largest part of the internet, and almost none of it is scary or secret.</p>
+  <div class="tblwrap"><table class="cmp">
+    <thead><tr><th>Fact</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td><b>90%+</b></td><td>Of all internet content, according to most estimates</td></tr>
+      <tr><td><b>About 550x</b></td><td>Larger than the surface web, in one 2003 study</td></tr>
+    </tbody>
+  </table></div>
+  <div class="n3-sort">
+    <div class="si" data-ans="90" data-why="Most estimates say the deep web is at least around 90% of internet content." data-hint="The stat boxes in part 00."><p>Most estimates say the deep web is at least roughly what percent of all internet content?</p><div class="btns"><button data-v="10">10%</button><button data-v="50">50%</button><button data-v="90">90%</button></div><div class="fb"></div></div>
+  </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="notscary" data-why="The deep web is about access, not secrecy. Most of it is ordinary and private." data-hint="The first paragraph of part 00."><p>Is the deep web mostly scary or secret, according to the notes?</p><div class="btns"><button data-v="scary">Yes, most of it is used for crime</button><button data-v="notscary">No, it is about access, not secrecy</button><button data-v="tor">Yes, it can only be reached with Tor</button></div><div class="fb"></div></div>
+  </div>
+</div></section>
 
-
-<section class="part">
-  <div class="wrap">
-    <div class="part-head"><div class="part-tag">00</div><h2>What It Is</h2></div>
-    <p class="lede">Everything on the internet that's <b>not</b> indexed by a standard search engine. This is, by far, the largest part of the internet &mdash; and almost none of it is scary or secret.</p>
-    <div class="stats">
-      <div class="stat"><div class="num">90%+</div><div class="lbl">of all internet content (most estimates)</div></div>
-      <div class="stat"><div class="num">~550x</div><div class="lbl">larger than the Surface Web (one 2003 study)</div></div>
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">01</div><h2>Why Is It "Deep"? It's About Access</h2></div>
+  <p class="story">Content is not indexed for several completely legitimate reasons. None of them is malicious. A search crawler simply cannot see it.</p>
+  <div class="tblwrap"><table class="cmp">
+    <thead><tr><th>Reason</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><b>Access control</b></td><td>Behind a password, a subscription paywall, or a login, like your email or a streaming account</td></tr>
+      <tr><td><b>Dynamic content</b></td><td>Pages built from a database when you search, like flight results</td></tr>
+      <tr><td><b>Unlinked content</b></td><td>Pages no indexed page links to, so a crawler has no path to find them</td></tr>
+      <tr><td><b>Technical barriers</b></td><td>A robots.txt file asks crawlers to stay out of some pages or the whole site</td></tr>
+    </tbody>
+  </table></div>
+  <div class="lab">
+    <p class="n3-lede">Lab: tap a reason to see why a crawler cannot see it.</p>
+    <div class="partbtns" id="reasonbtns">
+      <button type="button" data-r="access" class="on">Access control</button>
+      <button type="button" data-r="dynamic">Dynamic content</button>
+      <button type="button" data-r="unlinked">Unlinked content</button>
+      <button type="button" data-r="tech">Technical barriers</button>
     </div>
+    <div class="readout" id="reasonout"></div>
   </div>
-</section>
-
-<section class="part">
-  <div class="wrap">
-    <div class="part-head"><div class="part-tag">01</div><h2>Why Is It "Deep"? It's About Access, Not Secrecy</h2></div>
-    <p class="lede">Content isn't indexed for several completely legitimate reasons &mdash; none of them inherently malicious. A search crawler simply can't "see" it.</p>
-    <div class="cards">
-      <div class="cardx"><h4>Access Control</h4><p>Protected behind a password, a subscription paywall, or other login &mdash; like your email or a Netflix account.</p></div>
-      <div class="cardx"><h4>Dynamic Content</h4><p>Pages generated in response to a specific query. The content lives in a database, not as a static page a crawler can find &mdash; like flight search results.</p></div>
-      <div class="cardx"><h4>Unlinked Content</h4><p>Pages not linked to from any other indexed page. A crawler has no path to ever discover them.</p></div>
-      <div class="cardx"><h4>Technical Barriers</h4><p>A site's robots.txt file can ask crawlers to stay out of certain pages, or the entire site.</p></div>
-    </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="access" data-why="Access control is a password or paywall, like your email." data-hint="Part 01."><p>Which reason is content behind a password or a paywall?</p><div class="btns"><button data-v="dynamic">Dynamic content</button><button data-v="access">Access control</button><button data-v="unlinked">Unlinked content</button></div><div class="fb"></div></div>
   </div>
-</section>
-
-<section class="part">
-  <div class="wrap">
-    <div class="part-head"><div class="part-tag">02</div><h2>Your Daily Life in the Deep Web</h2></div>
-    <p class="lede">You use it every single day &mdash; it's the private, personalized web running in the background of your digital life.</p>
-    <div class="cards">
-      <div class="cardx"><h4>Communications</h4><p>Your personal email inbox and private social media messages.</p></div>
-      <div class="cardx"><h4>Finance</h4><p>Online banking portals, transaction histories, financial records.</p></div>
-      <div class="cardx"><h4>Health</h4><p>Medical records stored in secure patient portals.</p></div>
-      <div class="cardx"><h4>Work &amp; Storage</h4><p>Private company intranets and documents in cloud services like Dropbox or Google Drive.</p></div>
-    </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="tech" data-why="A robots.txt file is a technical barrier that asks crawlers to stay out." data-hint="Part 01: the last reason."><p>Which reason is a robots.txt file asking crawlers to stay out?</p><div class="btns"><button data-v="tech">Technical barriers</button><button data-v="access">Access control</button><button data-v="dynamic">Dynamic content</button></div><div class="fb"></div></div>
   </div>
-</section>
+</div></section>
 
-<section class="part">
-  <div class="wrap">
-    <div class="part-head"><div class="part-tag">03</div><h2>The Powerhouse: Professional &amp; Academic Content</h2></div>
-    <p class="lede">Beyond personal accounts, the Deep Web holds vast, high-quality databases essential to professionals and researchers worldwide.</p>
-    <div class="cards">
-      <div class="cardx"><h4>Academic &amp; Scholarly Research</h4><p>Subscription journals like JSTOR, plus the search results inside databases like PubMed, which are generated only when you search.</p></div>
-      <div class="cardx"><h4>Government Archives</h4><p>Massive searchable databases from government agencies, like census data and patent libraries, where each result page is built when you search.</p></div>
-      <div class="cardx"><h4>Legal &amp; Financial Databases</h4><p>Professional services like LexisNexis, containing legal documents and case law.</p></div>
-      <div class="cardx"><h4>Corporate Data</h4><p>Internal corporate networks (intranets) with proprietary documents, research, and employee information.</p></div>
-    </div>
-    <div class="example"><b>The takeaway:</b> the Deep Web isn't hiding from you on purpose &mdash; it's just not built to be publicly crawled. It's the private, working half of the internet that makes modern life function.</div>
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">02</div><h2>Your Daily Life in the Deep Web</h2></div>
+  <p class="story">You use it every day. It is the private, personalized web running in the background of your digital life.</p>
+  <div class="n3-fig">
+    <svg viewBox="0 0 720 180" role="img" aria-label="Four locked boxes for daily life: communications, finance, health, and work storage, all behind logins">
+      <g class="hot" data-title="Communications" data-cap="Your personal email inbox and private messages. Behind your login.">
+        <rect class="box" x="30" y="40" width="150" height="100" rx="12"/><text class="lbl" x="105" y="95" text-anchor="middle">Communications</text>
+      </g>
+      <g class="hot" data-title="Finance" data-cap="Online banking portals and transaction histories. Behind your login.">
+        <rect x="200" y="40" width="150" height="100" rx="12" fill="#1E3A4A" stroke="#7DD3FC"/><text class="lbl" x="275" y="95" text-anchor="middle">Finance</text>
+      </g>
+      <g class="hot" data-title="Health" data-cap="Medical records in secure patient portals. Behind your login.">
+        <rect x="370" y="40" width="150" height="100" rx="12" fill="#14301F" stroke="#5FE0A6"/><text class="lbl" x="445" y="95" text-anchor="middle">Health</text>
+      </g>
+      <g class="hot" data-title="Work and storage" data-cap="Private company intranets and cloud storage like Dropbox or Google Drive.">
+        <rect x="540" y="40" width="150" height="100" rx="12" fill="#2E2A14" stroke="#F0B94A"/><text class="lbl" x="615" y="95" text-anchor="middle">Work &amp; storage</text>
+      </g>
+      <text class="sm" x="20" y="170">Each box is behind a login. Tap a box to see what is inside.</text>
+    </svg>
+    <figcaption><b>Figure 1.</b> Four parts of daily life that live in the deep web, each behind a login.</figcaption>
   </div>
-</section>
-
-<footer class="final">
-  <div class="wrap">
-    <h2>Not secret. Just not public.</h2>
-    <p>Hidden inside this massive private layer is one much smaller, much stranger corner &mdash; built specifically to hide who's using it.</p>
-    <a class="back" href="dark-web-notes.html">Dark Web &rarr;</a>
-    <a class="back" href="three-parts-of-the-internet-notes.html">&larr; 3 Parts Overview</a>
-    <p class="sig">Computing Basics Notes &nbsp;/&nbsp; The Deep Web &nbsp;/&nbsp; end of file</p>
+  <div class="tblwrap"><table class="cmp">
+    <thead><tr><th>Part of life</th><th>Deep-web example</th></tr></thead>
+    <tbody>
+      <tr><td>Communications</td><td>Your personal email inbox and private messages</td></tr>
+      <tr><td>Finance</td><td>Online banking portals and transaction histories</td></tr>
+      <tr><td>Health</td><td>Medical records in secure patient portals</td></tr>
+      <tr><td>Work and storage</td><td>Private company intranets and cloud storage like Dropbox</td></tr>
+    </tbody>
+  </table></div>
+  <div class="n3-sort">
+    <div class="si" data-ans="health" data-why="Medical records are kept in secure patient portals, which are deep web." data-hint="Part 02: the health row."><p>Where do medical records live on the web?</p><div class="btns"><button data-v="surface">Public search results</button><button data-v="health">Secure patient portals</button><button data-v="dark">The dark web</button></div><div class="fb"></div></div>
   </div>
-</footer>
+</div></section>
 
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">03</div><h2>The Powerhouse: Professional and Academic Content</h2></div>
+  <p class="story">Beyond personal accounts, the deep web holds vast, high-quality databases that professionals and researchers depend on.</p>
+  <ul>
+    <li><b>Academic and scholarly research.</b> Subscription journals like JSTOR, plus search results inside databases like PubMed, built only when you search.</li>
+    <li><b>Government archives.</b> Searchable databases like census data and patent libraries, where each result page is built when you search.</li>
+    <li><b>Legal and financial databases.</b> Professional services like LexisNexis, with legal documents and case law.</li>
+    <li><b>Corporate data.</b> Internal networks (intranets) with proprietary documents and research.</li>
+  </ul>
+  <div class="n3-sort">
+    <div class="si" data-ans="jstor" data-why="JSTOR is a subscription database of academic journals." data-hint="Part 03: academic and scholarly research."><p>Which of these is a subscription database from the professional and academic section?</p><div class="btns"><button data-v="bbc">BBC News</button><button data-v="jstor">JSTOR</button><button data-v="blog">A public blog about cooking</button></div><div class="fb"></div></div>
+  </div>
+  <div class="warn"><b>The takeaway.</b> The deep web is not hiding from you on purpose. It is the private, working half of the internet that makes modern life function. Not secret. Just not public.</div>
+  <div class="callout">Hidden inside this massive private layer is one much smaller, much stranger corner, built to hide who is using it. <span>Next: <a href="dark-web-notes.html">the Dark Web</a>.</span></div>
+</div></section>
+
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">Check yourself</div><h2>Quick Quiz</h2></div>
+  <script type="application/json" class="n3quiz">[
+    {"q":"Why is your email inbox part of the deep web?","choices":["It is secret","It is behind a login, so crawlers cannot index it","It uses the Tor browser"],"answer":1,"why":"Access control keeps it behind a login, so it is not indexed."},
+    {"q":"Which reason means the page has no link from any indexed page?","choices":["Access control","Unlinked content","Dynamic content"],"answer":1,"why":"A crawler has no path to find a page that no other page links to."},
+    {"q":"Is the deep web mostly secret?","choices":["Yes","No, it is mostly about access, not secrecy","Only the banks are secret"],"answer":1,"why":"Most of it is ordinary private data behind logins and databases."},
+    {"q":"What is JSTOR?","choices":["A news site","A subscription database of academic journals","A dark web marketplace"],"answer":1,"why":"JSTOR is a subscription database of academic journals."}
+  ]</script>
+</div></section>
+
+<footer class="final"><div class="wrap"><h2>The deep web is not secret. It is just not public.</h2><p>It is the private, working half of the internet that makes modern life function.</p><a class="back" href="dark-web-notes.html">The Dark Web</a><p class="sig">Computing Basics Notes / Lesson 8.5 / The Deep Web / end of file</p></div></footer>
+
+<script src="../unit-4/notes.js"></script>
+<script src="../unit-6/notes3.js"></script>
+<script>
+(function () {
+  var R = {
+    access: "<b>Access control.</b> Behind a password, a paywall, or a login, like your email or a streaming account. A crawler cannot get past the login.",
+    dynamic: "<b>Dynamic content.</b> The page is built from a database when you search, like flight results. There is no static page for a crawler to find.",
+    unlinked: "<b>Unlinked content.</b> No indexed page links to it, so a crawler has no path to ever discover it.",
+    tech: "<b>Technical barriers.</b> A robots.txt file asks crawlers to stay out of some pages, or the entire site."
+  };
+  var box = document.getElementById("reasonbtns"), out = document.getElementById("reasonout");
+  Array.prototype.forEach.call(box.querySelectorAll("button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(box.querySelectorAll("button"), function (x) { x.classList.remove("on"); });
+      b.classList.add("on"); out.innerHTML = R[b.getAttribute("data-r")];
+    });
+  });
+  out.innerHTML = R.access;
+})();
+</script>
 <script src="../../assets/ist-assign-data.js"></script>
 <script src="../../assets/ist-assign.js"></script>
-</body>
-</html>
+</body></html>

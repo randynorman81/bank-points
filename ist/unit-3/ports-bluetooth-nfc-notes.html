@@ -1,657 +1,335 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ports, Bluetooth &amp; NFC | Computing Basics Notes</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="icon" href="../../assets/logo.png">
-<style>
-:root{
-  --bg:#0B0E14; --panel:#10141C; --card:#151A24; --ink:#EAEFF6; --ink-soft:#8B9AAE; --rule:#232B38;
-  --acc:#38BDF8; --acc-tint:rgba(56,189,248,.13); --acc-ink:#9FE0FB;
-  --gold:#F0B94A; --gold-tint:rgba(240,185,74,.13); --gold-ink:#FBD68A;
-  --bad:#F87171; --bad-tint:rgba(248,113,113,.13); --bad-ink:#FCA5A5;
-  --wrap:1080px;
-}
-*{box-sizing:border-box}
-body{margin:0; background:var(--bg); color:var(--ink); font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif; font-size:16.5px; line-height:1.62; -webkit-font-smoothing:antialiased;}
-h1,h2,h3,h4{font-family:"Fraunces",Georgia,serif; line-height:1.14; margin:0; text-wrap:balance}
-p{margin:0 0 1em} p:last-child{margin-bottom:0}
-strong,b{font-weight:700}
-a{color:var(--acc-ink)}
-code{font-family:"JetBrains Mono",monospace;background:rgba(255,255,255,.08);padding:1px 6px;border-radius:3px;font-size:.9em}
-.wrap{max-width:var(--wrap);margin:0 auto;padding:0 26px}
-
-.pillnav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 26px;background:var(--panel);border-bottom:1px solid var(--rule)}
-.pillnav a{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;text-decoration:none;color:var(--ink-soft);background:var(--card);border:1px solid var(--rule);border-radius:100px;padding:7px 14px;letter-spacing:.02em}
-.pillnav a:hover{color:var(--ink);border-color:#9aa5b4}
-.pillnav a.current{background:var(--acc);color:#bae6fd;border-color:var(--acc)}
-
-.hero{padding:58px 0 42px;border-bottom:1px solid var(--rule);position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 14% 20%, var(--acc-tint), transparent 42%),radial-gradient(circle at 88% 10%, var(--gold-tint), transparent 40%);}
-.hero .wrap{position:relative}
-.brief-no{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--ink-soft);letter-spacing:.08em;margin-bottom:16px;text-transform:uppercase}
-.hero h1{font-size:clamp(34px,6vw,54px);font-weight:600;max-width:20ch;color:var(--hd)}
-.hero .deck{color:var(--ink-soft);font-size:clamp(16px,2vw,18.5px);line-height:1.6;max-width:64ch;margin-top:18px}
-
-.halfnote{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-.chip{font-family:"JetBrains Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:6px 14px;border-radius:100px;display:inline-flex;align-items:center;gap:8px}
-.chip.a{color:var(--acc-ink);background:var(--acc-tint);border:1px solid rgba(56,189,248,.35)}
-.chip.g{color:var(--gold-ink);background:var(--gold-tint);border:1px solid rgba(240,185,74,.35)}
-.chip .dot{width:7px;height:7px;border-radius:50%}
-.chip.a .dot{background:var(--acc)} .chip.g .dot{background:var(--gold)}
-
-.part{padding:54px 0 8px}
-.part-head{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:26px}
-.part-tag{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--acc-ink);letter-spacing:.05em;text-transform:uppercase;flex:none}
-.part.gold .part-tag{color:var(--gold-ink)}
-.part-head h2{font-size:clamp(22px,7.6vw,30px);font-weight:600;color:var(--hd)}
-.lede{font-size:17.5px;line-height:1.6;max-width:68ch;margin-bottom:26px;color:var(--tx)}
-.story{font-family:"Fraunces",Georgia,serif;font-style:italic;font-size:19px;line-height:1.55;max-width:62ch;color:var(--tx);margin-bottom:22px;padding-left:18px;border-left:3px solid var(--rule)}
-.part.gold .story{border-left-color:rgba(240,185,74,.4)}
-.part:not(.gold) .story{border-left-color:rgba(56,189,248,.4)}
-
-.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
-.box{background:var(--card);border:1px solid var(--rule);border-radius:5px;padding:24px;border-top:3px solid var(--rule)}
-.box.ok{border-top-color:var(--acc)}
-.box.gold{border-top-color:var(--gold)}
-.box.bad{border-top-color:var(--bad)}
-.box h3{font-size:18px;font-weight:600;margin-bottom:12px;color:var(--hd);font-family:"Fraunces",serif}
-.box p{font-size:15px;line-height:1.55;color:var(--tx);margin:0 0 10px}
-.box p:last-child{margin-bottom:0}
-.box ul{margin:0;padding-left:20px}
-.box li{font-size:14.5px;line-height:1.6;color:var(--tx);margin-bottom:6px}
-.box li:last-child{margin-bottom:0}
-
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:8px}
-.cardx{background:var(--card);border:1px solid var(--rule);border-radius:5px;padding:20px 22px 22px;border-top:3px solid var(--acc)}
-.cardx.gold{border-top-color:var(--gold)}
-.cardx .num{font-family:"JetBrains Mono",monospace;font-size:11.5px;font-weight:600;color:var(--acc-ink);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}
-.cardx.gold .num{color:var(--gold-ink)}
-.cardx h4{font-size:16px;font-weight:600;color:var(--hd);margin-bottom:10px;font-family:"Fraunces",serif}
-.cardx p{font-size:13.5px;color:var(--ink-soft);margin:0}
-
-.tblwrap{background:var(--card);border:1px solid var(--rule);border-radius:5px;overflow:hidden;margin-bottom:8px}
-.tblscroll{overflow-x:auto}
-table.cmp{width:100%;border-collapse:collapse;font-size:13.5px}
-table.cmp th,table.cmp td{text-align:left;padding:13px 18px;border-bottom:1px solid var(--rule);vertical-align:top}
-table.cmp tr:last-child td{border-bottom:0}
-table.cmp th{font-family:"JetBrains Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);font-weight:600}
-table.cmp td b{color:var(--hd)}
-
-.hint-panel{background:rgba(255,255,255,.03);border:1px dashed var(--rule);border-radius:5px;padding:16px 20px;font-size:13.5px;color:var(--ink-soft);margin:18px 0}
-.hint-panel b{color:var(--ink)}
-.example{background:var(--acc-tint);border-left:4px solid var(--acc);border-radius:0 5px 5px 0;padding:14px 18px;margin:16px 0;font-size:13.5px;color:#DEF3FC}
-.example b{color:var(--hd)}
-.example.gold{background:var(--gold-tint);border-left-color:var(--gold);color:#FCEBC7}
-.warn{background:var(--bad-tint);border-left:4px solid var(--bad);border-radius:0 5px 5px 0;padding:14px 18px;margin:16px 0;font-size:13.5px;color:var(--tx)}
-.warn b{color:var(--hd)}
-
-.callout{background:var(--panel);border:1px solid var(--rule);color:var(--hd);padding:28px 30px;border-radius:5px;margin:10px 0 30px;font-size:19px;line-height:1.5;font-family:"Fraunces",serif;font-weight:500}
-.callout span{color:var(--ink-soft);font-weight:400;font-family:"Manrope",sans-serif;font-size:16px;display:block;margin-top:10px}
-
-/* --- port picker (interactive) --- */
-.picker{margin-bottom:18px}
-.picker-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-.picker-tabs button{font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:700;letter-spacing:.03em;color:var(--ink-soft);background:var(--card);border:1px solid var(--rule);border-radius:100px;padding:9px 18px;cursor:pointer;transition:.15s}
-.picker-tabs button:hover{color:var(--ink);border-color:#9aa5b4}
-.picker-tabs button.active{background:var(--acc);color:#bae6fd;border-color:var(--acc)}
-.picker-tabs button.active.gold{background:var(--gold);color:#fde68a;border-color:var(--gold)}
-.picker-panel{display:none;background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:28px;grid-template-columns:220px 1fr;gap:28px}
-.picker-panel.active{display:grid}
-.portgfx{display:flex;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:14px}
-.portgfx svg{width:100%;height:auto;max-width:200px;color:#ff8fa0}
-.picker-panel.gold-shape .portgfx svg{color:var(--gold)}
-.picker-body h3{font-size:19px;font-weight:600;color:var(--hd);margin-bottom:10px;font-family:"Fraunces",serif}
-.picker-body p{font-size:14.5px;line-height:1.6;color:var(--tx);margin:0 0 8px}
-@media (max-width:640px){.picker-panel.active{grid-template-columns:1fr}}
-
-/* --- guess the port (interactive recall) --- */
-.guessgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:8px 0 8px}
-.guesscard{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px;cursor:pointer;text-align:center;transition:.15s;position:relative;min-height:150px}
-.guesscard:hover{border-color:#9aa5b4}
-.guesscard svg{width:70px;height:auto;color:var(--ink-soft);margin-bottom:6px}
-.guesscard .prompt{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-soft);letter-spacing:.04em;text-transform:uppercase}
-.guesscard .answer{display:none;font-family:"Manrope",sans-serif}
-.guesscard .answer h4{font-size:15px;color:var(--hd);margin-bottom:4px;font-family:"Fraunces",serif}
-.guesscard .answer p{font-size:12.5px;color:var(--ink-soft);margin:0}
-.guesscard.revealed svg,.guesscard.revealed .prompt{display:none}
-.guesscard.revealed .answer{display:block}
-.guesscard.revealed{border-color:var(--acc);background:var(--acc-tint)}
-
-/* --- bluetooth rune reveal --- */
-.runewrap{display:flex;gap:28px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:28px;margin:18px 0}
-.runebox{width:150px;flex:none;text-align:center;cursor:pointer;user-select:none}
-.runebox svg{width:100%;height:auto;color:var(--gold-ink)}
-.runebox .tap{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-soft);margin-top:8px;letter-spacing:.03em;text-transform:uppercase}
-.runemeta{flex:1;min-width:220px}
-.runemeta .before{display:block}
-.runemeta .after{display:none}
-.runewrap.revealed .runemeta .before{display:none}
-.runewrap.revealed .runemeta .after{display:block}
-.runewrap.revealed .rune-h{color:#5FE0A6}
-.runewrap.revealed .rune-b{color:var(--gold)}
-.rune-legend{display:flex;gap:18px;margin-top:12px;flex-wrap:wrap}
-.rune-legend span{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;padding:4px 10px;border-radius:100px}
-.rune-legend .h{color:#5FE0A6;background:rgba(95,224,166,.13);border:1px solid rgba(95,224,166,.35)}
-.rune-legend .b{color:var(--gold-ink);background:var(--gold-tint);border:1px solid rgba(240,185,74,.35)}
-
-.kingblock{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
-.kingicon{flex:none;width:90px}
-.kingicon svg{width:100%;height:auto;color:var(--gold-ink)}
-.kingtext{flex:1;min-width:240px}
-
-/* --- apple pay spotlight (biggest element in the NFC section) --- */
-.paybig{display:flex;gap:32px;align-items:center;background:linear-gradient(160deg, var(--gold-tint), var(--card) 55%);border:1.5px solid rgba(240,185,74,.45);border-radius:10px;padding:32px;margin:22px 0 18px;flex-wrap:wrap}
-.paybig-gfx{flex:none;width:130px;display:flex;justify-content:center}
-.paybig-gfx svg{width:100%;height:auto;color:var(--gold-ink)}
-.paybig-body{flex:1;min-width:280px}
-.paybig-tag{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--gold-ink);text-transform:uppercase;margin-bottom:8px}
-.paybig-body h3{font-size:clamp(24px,7.4vw,30px);font-weight:600;color:var(--hd);margin-bottom:12px;font-family:"Fraunces",serif}
-.paybig-body p{font-size:15px;line-height:1.6;color:var(--tx);margin:0 0 14px}
-.paybig-body ul{margin:0;padding-left:20px}
-.paybig-body li{font-size:14.5px;line-height:1.65;color:var(--tx);margin-bottom:9px}
-.paybig-body li:last-child{margin-bottom:0}
-.paybig-body b{color:var(--hd)}
-
-.alsorow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
-.alsolabel{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink-soft);letter-spacing:.03em;text-transform:uppercase}
-.alsobadge{display:inline-flex;align-items:center;gap:7px;font-family:"Manrope",sans-serif;font-size:13px;font-weight:600;color:var(--ink-soft);background:var(--card);border:1px solid var(--rule);border-radius:100px;padding:6px 14px 6px 10px}
-.alsobadge svg{width:16px;height:16px;color:var(--ink-soft)}
-
-@media (max-width:640px){.paybig{padding:22px}}
-
-.final{background:var(--panel);border-top:1px solid var(--rule);margin-top:56px;padding:52px 0 60px}
-.final h2{font-size:clamp(22px,7.2vw,30px);font-weight:600;max-width:30ch;line-height:1.25;color:var(--hd)}
-.final p{margin-top:16px;color:var(--ink-soft);font-size:16px;line-height:1.6;max-width:62ch}
-.final .back{display:inline-block;margin-top:20px;margin-right:8px;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:600;color:var(--acc-ink);text-decoration:none;border:1px solid var(--acc);border-radius:100px;padding:9px 18px}
-.final .back:hover{background:var(--acc-tint)}
-.final .sig{margin-top:26px;font-family:"JetBrains Mono",monospace;font-size:12px;color:#9fb3c8;border-top:1px solid var(--rule);padding-top:14px}
-
-@media (max-width:820px){
-  .two,.cards{grid-template-columns:1fr}
-  table.cmp th,table.cmp td{padding:10px 12px}
-}
-
-/* t18-light */
-:root{--bg:#0d141c;--panel:#142030;--card:#142030;--ink:#e6edf5;--ink-soft:#9fb3c8;--rule:#2b3f57;--hd:#e6edf5;--tx:#c3cfdc;
- --acc:#9b1c2c;--acc-tint:rgba(155,28,44,.07);--acc-ink:#ff8fa0;
- --bad:#b91c1c;--bad-tint:rgba(185,28,28,.07);--good:#15803d;--good-tint:rgba(21,128,61,.08);
- --ard:#00747b;--ard-tint:rgba(0,116,123,.08);--ard-ink:#00747b;--red:#b91c1c;--red-tint:rgba(185,28,28,.07);--red-ink:#b91c1c;
- --hi:#b7791f;--hi-tint:rgba(183,121,31,.1);--hi-ink:#fcd34d;--lo:#2563eb;--lo-tint:rgba(37,99,235,.08);--lo-ink:#93c5fd;--ok:#15803d}
-body{font-family:'Plus Jakarta Sans',"Manrope",system-ui,sans-serif;background:#0d141c;color:var(--ink)}
-h1,h2,h3,h4{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
-.pillnav{background:#142030;border-bottom:1px solid var(--rule)}
-.pillnav a,.tabs button,.btnrow button,.stepnav button{background:#142030}
-.box,.cardx,.tblwrap,.tabpanel,.guesscard,.stepper,.callout{border-radius:16px;box-shadow:0 2px 10px #16202e0d}
-a{color:#ff8fa0}
-code{background:#16202e12;color:#e6edf5}
-.code,.codeblock,pre{background:#16202e;color:#e6ebf2}
-.code code,pre code{background:none;color:inherit}
-.hero{background:#142030;border-bottom:1px solid var(--rule)}
-.hero::before{background:radial-gradient(circle at 12% 15%,rgba(155,28,44,.08),transparent 45%)}
-.pillnav a.current{background:#9b1c2c;color:#fff;border-color:#9b1c2c}
-.btn.on,.tabs button.active,.stepnav button.active,.btnrow button.on{background:#9b1c2c;color:#fff;border-color:#9b1c2c}
-.stdchip{color:#ff8fa0;background:rgba(155,28,44,.07);border-color:rgba(155,28,44,.35)}
-.story,.lede{color:var(--tx)}.vb h4{color:#e6edf5}.vb p{color:var(--tx)}.vn{color:#ff8fa0}
-.asgw,.asg8,.asg{background:#142030!important;border:1px solid var(--rule)!important;border-top:4px solid #9b1c2c!important;border-radius:16px!important;box-shadow:0 2px 10px #16202e0d}
-.asgw .card,.asg8 .card{background:#17263a!important}.asgw a.go,.asg8 a.go{border-radius:99px;background:#9b1c2c;color:#fff}
-.hint-panel{background:#17263a}
-.final{background:#131c29}.final h2,.final p,.final .sig{color:#fff}.final p{color:#cbd5e1}.final .back{color:#fff;border-color:#e08b95}
+<link rel="icon" href="../../assets/logo.png"><link rel="stylesheet" href="../unit-4/notes.css"><link rel="stylesheet" href="../unit-6/notes3.css">
+<style>:root{--acc:#2DD4BF;--acc-tint:rgba(45,212,191,.14);--acc-ink:#99F6E4}
+.part{padding:56px 0 8px}
+.callout{background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.45);border-left:4px solid #2DD4BF;border-radius:8px;padding:12px 16px;margin:14px 0}
+.warn{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.45);border-left:4px solid #F87171;border-radius:8px;padding:12px 16px;margin:14px 0}
+.partbtns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.partbtns button,.lab button{font:600 13px/1 Manrope,sans-serif;padding:9px 12px;border-radius:8px;border:1px solid #2A3345;background:#131a26;color:#E8ECF3;cursor:pointer}
+.partbtns button.on,.lab button.on{background:var(--acc);color:#0B0E14;border-color:transparent}
+.readout{background:#0F1420;border:1px solid #2A3345;border-radius:10px;padding:14px 16px;margin:12px 0;font-size:15px;line-height:1.55;min-height:58px}
+.lab{margin:12px 0}
+.plugs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
+.plugs button{background:#131a26;border:1px solid #2A3345;border-radius:10px;padding:12px;color:#E8ECF3;cursor:pointer;font:600 13px Manrope,sans-serif}
+.plugs button.on{border-color:#2DD4BF;background:rgba(45,212,191,.12)}
+.plugs svg{width:100%;height:70px;display:block;margin-bottom:6px}
+.tblwrap{overflow-x:auto;margin:12px 0}
+.rangebar{position:relative;height:56px;background:#0F1420;border:1px solid #2A3345;border-radius:10px;margin:12px 0}
+.rangebar .fill{position:absolute;left:0;top:0;bottom:0;background:rgba(45,212,191,.2);border-right:2px solid #2DD4BF;transition:width .3s}
+.rangebar span{position:absolute;top:50%;transform:translateY(-50%);font:600 12px JetBrains Mono,monospace;color:#E8ECF3}
+.textwrap{margin:12px 0}
+.textwrap textarea{width:100%;min-height:90px;background:#0F1420;color:#E8ECF3;border:1px solid #2A3345;border-radius:10px;padding:12px;font:15px/1.5 Manrope,sans-serif}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="n3arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7DD3FC"/></marker></defs></svg>
+<nav class="pillnav"><a href="index.html">&larr; Unit 8: Computing Basics</a><a href="ports-bluetooth-nfc-notes.html" class="current">Notes</a></nav>
 
-<nav class="pillnav">
-  <a href="index.html">&larr; Unit 8: Computing Basics</a>
-  <a href="ports-bluetooth-nfc-notes.html" class="current">Ports, Bluetooth &amp; NFC</a>
-</nav>
+<header class="hero"><div class="wrap">
+  <div class="brief-no">Unit 8 Notes &nbsp;/&nbsp; Lesson 8.2 &nbsp;/&nbsp; How devices actually connect</div>
+  <h1>Ports, Bluetooth &amp; NFC</h1>
+  <p class="deck">Every device you own connects to the world two ways: a cable you plug in, or a signal in the air. The cable has a shape for every job. The air has two tricks, Bluetooth for nearby friends and NFC for the one-tap moment at the checkout line.</p>
+  <span class="stdchip">USB-A &middot; USB-B &middot; USB-C &middot; HDMI &middot; Bluetooth &middot; NFC</span>
+</div></header>
+<div class="wrap"><div id="istassign" class="ist-assign-root" data-lesson="8.2"></div></div>
 
-<header class="hero">
-  <div class="wrap">
-    <div class="brief-no">COMPUTING BASICS NOTES &nbsp;/&nbsp; SUBJECT: HOW DEVICES ACTUALLY CONNECT</div>
-    <h1>Ports, Bluetooth &amp; NFC</h1>
-    <p class="deck">Every device you own connects to the world two ways: through a physical cable, or over the air. This page covers both halves of 8.2 &mdash; the wired ports you plug in every day, and the two wireless technologies (Bluetooth and NFC) that quietly run your earbuds, your smartwatch, and every tap-to-pay you've ever done.</p>
-    <div class="halfnote">
-      <span class="chip a"><span class="dot"></span>8.2a &mdash; Ports (wired)</span>
-      <span class="chip g"><span class="dot"></span>8.2b &mdash; Bluetooth &amp; NFC (wireless)</span>
-    </div>
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">Your checklist</div><h2>What the Walkthrough and Assignment Check</h2></div>
+  <div class="n3-need">
+    <div class="head">Lesson 8.2: Peripheral Devices</div>
+    <ul>
+      <li>The two jobs every cable does (power and data), and what USB and HDMI each do best.</li>
+      <li>The four plugs: USB-A, USB-B, USB-C, and HDMI, and which device uses which one.</li>
+      <li>Bluetooth: its story, the Viking king, the runes in its logo, its range, and what it cannot do.</li>
+      <li>NFC: its short range, how Apple Pay keeps your card number safe, and how NFC and Bluetooth differ.</li>
+    </ul>
+    <div class="sub">The walkthrough opens each section one step at a time. Read the headings it names, then answer the questions.</div>
   </div>
-</header>
+</div></section>
 
-<div class="wrap"><div class="ist-assign-root" data-lesson="8.2"></div></div>
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">00</div><h2>What Cables Actually Do</h2></div>
+  <p class="story">Somewhere in a drawer right now is a tangle of cables you can't identify. One charges your phone. One definitely doesn't. By the end of this page you will be able to tell which is which on sight, and why each shape looks the way it does.</p>
+  <p>Every cable on the back of every device does one of two jobs, and usually both. It moves <b>power</b> (electricity from a wall, a battery, or a computer, so a device can run or charge). It moves <b>data</b> (files, video, audio, button presses, so devices can talk to each other).</p>
+  <p>If the job is just "move power and data," why are there so many shapes? Cables were invented at different times, for different jobs, by different companies. Each new shape solved a problem the old ones couldn't. Think of sports gear: a bat, a racket, and a hockey stick all hit something, but each is shaped for its game.</p>
 
-
-<!-- PART 00: WHAT CABLES DO -->
-<section class="part">
-  <div class="wrap">
-    <div class="part-head"><div class="part-tag">00</div><h2>What Cables Actually Do</h2></div>
-    <p class="story">Somewhere in a drawer, right now, is a tangle of cables you can't identify. One of them charges your phone. One of them definitely doesn't. You're about to be able to tell which is which on sight &mdash; and why each shape looks the way it does.</p>
-    <p class="lede">Every cable on the back of every device on Earth does one of two jobs &mdash; and usually a combination of both: it moves <b>power</b> (electricity from a wall outlet, battery, or computer, so a device can run or charge), and it moves <b>data</b> (files, video, audio, button presses, so devices can talk to each other).</p>
-
-    <div class="hint-panel">If the job is just "move power and data," why are there so many shaped plugs? Cables were invented at different times, for different jobs, by different companies &mdash; each new shape solved a problem the old ones couldn't. Think of it like sports equipment: a bat, a racket, and a hockey stick all do a similar thing (hit something), but each is shaped for its specific game.</div>
-
-    <div class="two">
-      <div class="box ok">
-        <h3>USB &mdash; Universal Serial Bus</h3>
-        <p>The all-purpose cable. Charges your phone, connects your keyboard, transfers files, plugs in your headphones &mdash; a little of everything.</p>
-      </div>
-      <div class="box ok">
-        <h3>HDMI &mdash; High-Definition Multimedia Interface</h3>
-        <p>The TV cable. One job: send high-quality video and audio from a source to a screen. That's pretty much all it does.</p>
-      </div>
-    </div>
-
-    <div class="tblwrap" style="margin-top:20px">
-      <div class="tblscroll">
-        <table class="cmp">
-          <thead><tr><th>Question</th><th>USB</th><th>HDMI</th></tr></thead>
-          <tbody>
-            <tr><td><b>What does it do?</b></td><td>Power and data &mdash; anything from charging a phone to transferring files.</td><td>One job: send video + audio from a source to a display.</td></tr>
-            <tr><td><b>How many shapes?</b></td><td>Three main shapes: USB-A, USB-B, USB-C.</td><td>Basically one shape &mdash; a flat trapezoid.</td></tr>
-            <tr><td><b>Carries power?</b></td><td>Yes &mdash; a huge part of what USB does.</td><td>Not really &mdash; only tiny amounts for the cable itself.</td></tr>
-            <tr><td><b>Carries video?</b></td><td>Sometimes &mdash; USB-C can. USB-A/B usually don't.</td><td>Always &mdash; that's the main job, up to 8K.</td></tr>
-            <tr><td><b>Where you find it</b></td><td>Phones, laptops, keyboards, mice, controllers, printers &mdash; everywhere.</td><td>TVs, consoles, streaming boxes, monitors, projectors.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-    <div class="example"><b>Simplest way to remember it:</b> USB is the everyday all-purpose cable. HDMI is the cable that connects to a screen.</div>
+  <div class="tblwrap"><table class="cmp">
+    <thead><tr><th>Question</th><th>USB</th><th>HDMI</th></tr></thead>
+    <tbody>
+      <tr><td>What does it do?</td><td>Power and data: charging a phone to moving files</td><td>One job: send video and audio from a source to a screen</td></tr>
+      <tr><td>Carries meaningful power?</td><td><b>Yes</b>, a huge part of what it does</td><td>No, it is mainly a video cable and is not a charger</td></tr>
+      <tr><td>Carries video?</td><td>Sometimes (USB-C can)</td><td>Always, that is its main job</td></tr>
+      <tr><td>Where you find it</td><td>Phones, laptops, keyboards, mice, printers</td><td>TVs, consoles, streaming boxes, monitors</td></tr>
+    </tbody>
+  </table></div>
+  <div class="n3-sort">
+    <div class="si" data-ans="hdmi" data-why="HDMI is the video cable. Its one job is sending video and audio to a screen." data-hint="Which cable's one job is sending video and audio to a screen?"><p>Which cable has one job: sending video and audio from a source to a screen?</p><div class="btns"><button data-v="usb">USB</button><button data-v="hdmi">HDMI</button><button data-v="bt">Bluetooth</button></div><div class="fb"></div></div>
   </div>
-</section>
-
-<!-- PART 01: USB SHAPES - INTERACTIVE PICKER -->
-<section class="part">
-  <div class="wrap">
-    <div class="part-head"><div class="part-tag">01</div><h2>Four Shapes, Four Jobs</h2></div>
-    <p class="lede">Same USB name, three completely different plugs, plus HDMI &mdash; each built for a different job and a different era. Click a shape below to see it up close.</p>
-
-    <div class="picker">
-      <div class="picker-tabs">
-        <button class="active" onclick="showPort('a')" id="tab-a">USB-A</button>
-        <button onclick="showPort('b')" id="tab-b">USB-B</button>
-        <button onclick="showPort('c')" id="tab-c">USB-C</button>
-        <button onclick="showPort('h')" id="tab-h">HDMI</button>
-      </div>
-
-      <div class="picker-panel active" id="panel-a">
-        <div class="portgfx">
-          <svg viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="50" y="45" width="120" height="50" rx="3" stroke="currentColor" stroke-width="4"/>
-            <rect x="64" y="57" width="92" height="26" fill="currentColor" opacity="0.18"/>
-            <line x1="64" y1="57" x2="156" y2="57" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
-            <path d="M50,95 L38,107 M170,95 L182,107" stroke="currentColor" stroke-width="2" opacity="0.4"/>
-          </svg>
-        </div>
-        <div class="picker-body">
-          <h3>USB-A &mdash; The Classic Rectangle</h3>
-          <p>The original USB plug, invented in 1996 &mdash; the flat rectangle on the side of most laptops and desktops for 25 years. It only fits <b>one way</b>; flip it and it won't go in (the classic "USB flip").</p>
-          <p><b>Connects:</b> computers, keyboards/mice/controllers, flash drives, wall chargers.</p>
-          <p><b>Can't:</b> charge most modern laptops, send video to a screen reliably, fit in upside-down.</p>
-        </div>
-      </div>
-
-      <div class="picker-panel" id="panel-b">
-        <div class="portgfx">
-          <svg viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M70,112 L70,58 L95,32 L135,32 L160,58 L160,112 Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
-            <rect x="86" y="66" width="58" height="30" fill="currentColor" opacity="0.18"/>
-          </svg>
-        </div>
-        <div class="picker-body">
-          <h3>USB-B &mdash; The Square-ish Printer Plug</h3>
-          <p>A chunky, almost-square plug that looks like a tiny house with a sloped roof. Built thicker and sturdier on purpose, for devices that don't move around &mdash; most famously printers.</p>
-          <p><b>Connects:</b> printers, scanners, older external hard drives, audio/MIDI gear.</p>
-          <p><b>Can't:</b> plug into phones or most laptops directly, charge modern devices.</p>
-        </div>
-      </div>
-
-      <div class="picker-panel" id="panel-c">
-        <div class="portgfx">
-          <svg viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="45" y="48" width="130" height="44" rx="22" stroke="currentColor" stroke-width="4"/>
-            <rect x="60" y="62" width="100" height="16" rx="8" fill="currentColor" opacity="0.18"/>
-            <path d="M110,30 Q120,20 130,30 M110,110 Q100,120 90,110" stroke="currentColor" stroke-width="2.5" opacity="0.55" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div class="picker-body">
-          <h3>USB-C &mdash; The Modern Oval</h3>
-          <p>The newest shape, slowly replacing all the others. <b>Symmetrical</b> &mdash; no upside-down, flip it any direction. One USB-C port can charge a laptop, send video to a 4K monitor, transfer huge files, and connect headphones, all at once.</p>
-          <p><b>Connects:</b> modern phones, many laptops since the mid-2010s, tablets, headphones, the Nintendo Switch.</p>
-          <p><b>Catch:</b> the shape is identical on every device, but not every USB-C port does every trick.</p>
-        </div>
-      </div>
-
-      <div class="picker-panel gold-shape" id="panel-h">
-        <div class="portgfx">
-          <svg viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M65,38 L155,38 L172,56 L172,104 L48,104 L48,56 Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
-            <circle cx="65" cy="65" r="2.4" fill="currentColor"/><circle cx="80" cy="65" r="2.4" fill="currentColor"/><circle cx="95" cy="65" r="2.4" fill="currentColor"/><circle cx="110" cy="65" r="2.4" fill="currentColor"/><circle cx="125" cy="65" r="2.4" fill="currentColor"/><circle cx="140" cy="65" r="2.4" fill="currentColor"/><circle cx="155" cy="65" r="2.4" fill="currentColor"/>
-            <circle cx="72" cy="82" r="2.4" fill="currentColor"/><circle cx="87" cy="82" r="2.4" fill="currentColor"/><circle cx="102" cy="82" r="2.4" fill="currentColor"/><circle cx="117" cy="82" r="2.4" fill="currentColor"/><circle cx="132" cy="82" r="2.4" fill="currentColor"/><circle cx="147" cy="82" r="2.4" fill="currentColor"/>
-          </svg>
-        </div>
-        <div class="picker-body">
-          <h3>HDMI &mdash; The Video &amp; Audio Specialist</h3>
-          <p>A flat, 6-sided trapezoid built for one job: moving high-quality video and sound from a source to a screen. It bundles picture <b>and</b> sound into a single cable &mdash; older TV setups needed two separate cables for that.</p>
-          <p><b>Connects:</b> game consoles, streaming boxes, external monitors, Blu-ray players, projectors.</p>
-          <p><b>Can't:</b> charge anything, plug into a USB port, carry data files like USB does.</p>
-        </div>
-      </div>
-    </div>
-
-    <h3 style="margin-top:36px;">Guess the Port</h3>
-    <p class="lede" style="font-size:15px;margin-bottom:16px;">Four shapes, no labels. Click each one &mdash; can you name it before you flip it?</p>
-    <div class="guessgrid">
-      <div class="guesscard" onclick="this.classList.toggle('revealed')">
-        <svg viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="50" y="45" width="120" height="50" rx="3" stroke="currentColor" stroke-width="4"/><rect x="64" y="57" width="92" height="26" fill="currentColor" opacity="0.18"/></svg>
-        <div class="prompt">Tap to reveal</div>
-        <div class="answer"><h4>USB-A</h4><p>Flat rectangle, one-way fit</p></div>
-      </div>
-      <div class="guesscard" onclick="this.classList.toggle('revealed')">
-        <svg viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M70,112 L70,58 L95,32 L135,32 L160,58 L160,112 Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>
-        <div class="prompt">Tap to reveal</div>
-        <div class="answer"><h4>USB-B</h4><p>Chunky "house" shape, printers</p></div>
-      </div>
-      <div class="guesscard" onclick="this.classList.toggle('revealed')">
-        <svg viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="45" y="48" width="130" height="44" rx="22" stroke="currentColor" stroke-width="4"/></svg>
-        <div class="prompt">Tap to reveal</div>
-        <div class="answer"><h4>USB-C</h4><p>Small oval, reversible</p></div>
-      </div>
-      <div class="guesscard" onclick="this.classList.toggle('revealed')">
-        <svg viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M65,38 L155,38 L172,56 L172,104 L48,104 L48,56 Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>
-        <div class="prompt">Tap to reveal</div>
-        <div class="answer"><h4>HDMI</h4><p>6-sided trapezoid, screens</p></div>
-      </div>
-    </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="power" data-why="USB carries meaningful power. HDMI does not, so it is never a charger." data-hint="The table: which one carries meaningful power?"><p>Which cable carries meaningful power, a huge part of what it does?</p><div class="btns"><button data-v="hdmi">HDMI, which is mainly a charger</button><button data-v="power">USB</button><button data-v="neither">Neither</button></div><div class="fb"></div></div>
   </div>
-</section>
+</div></section>
 
-<!-- PART 02: BIG PICTURE + REAL DEVICES -->
-<section class="part">
-  <div class="wrap">
-    <div class="part-head"><div class="part-tag">02</div><h2>The Big Picture &amp; Real Devices</h2></div>
-    <p class="lede">Side by side, then a real-world cheat sheet for the devices you actually own.</p>
-
-    <div class="tblwrap">
-      <div class="tblscroll">
-        <table class="cmp">
-          <thead><tr><th>Cable</th><th>Shape</th><th>Main Job</th><th>Where You See It</th></tr></thead>
-          <tbody>
-            <tr><td><b>USB-A</b></td><td>Flat rectangle</td><td>All-purpose data &amp; charging</td><td>Computers, wall chargers, flash drives</td></tr>
-            <tr><td><b>USB-B</b></td><td>Chunky "house" shape</td><td>Connecting big stationary devices</td><td>Printers, audio gear, scanners</td></tr>
-            <tr><td><b>USB-C</b></td><td>Small oval, reversible</td><td>Modern do-everything port</td><td>Phones, laptops, tablets, controllers</td></tr>
-            <tr><td><b>HDMI</b></td><td>Flat trapezoid</td><td>Video + audio to a screen</td><td>TVs, monitors, consoles, projectors</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="tblwrap" style="margin-top:16px">
-      <div class="tblscroll">
-        <table class="cmp">
-          <thead><tr><th>Device</th><th>Port It Uses</th></tr></thead>
-          <tbody>
-            <tr><td>iPhone (2023+, iPhone 15 and later)</td><td>USB-C</td></tr>
-            <tr><td>Older iPhones (2012&ndash;2023)</td><td>Lightning (Apple's own proprietary port)</td></tr>
-            <tr><td>Most modern Android phones (Samsung, Pixel, OnePlus)</td><td>USB-C</td></tr>
-            <tr><td>PS5 / Xbox Series X/S controllers</td><td>USB-C</td></tr>
-            <tr><td>PS4 / Xbox One controllers (older)</td><td>Micro-USB</td></tr>
-            <tr><td>Any console, laptop, or streaming box &rarr; TV/monitor</td><td>HDMI</td></tr>
-            <tr><td>Most printers and scanners</td><td>USB-B (or USB-C on newer models)</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <h3 style="margin-top:26px;">Common Mistakes to Avoid</h3>
-    <div class="cards">
-      <div class="cardx"><div class="num">01</div><h4>Forcing it in upside down</h4><p>If a USB-A or HDMI cable doesn't fit, don't push harder &mdash; flip it. The pins inside are delicate and bend easily.</p></div>
-      <div class="cardx"><div class="num">02</div><h4>Assuming all USB-C is equal</h4><p>The shape is identical everywhere, but capabilities vary &mdash; one port might charge AND carry video, another (cheaper) might only trickle-charge.</p></div>
-      <div class="cardx"><div class="num">03</div><h4>Trying to charge with HDMI</h4><p>HDMI doesn't carry meaningful power &mdash; it's a video cable, not a charger.</p></div>
-      <div class="cardx"><div class="num">04</div><h4>Mixing up USB-B and USB-C</h4><p>Both are "not USB-A," but they're completely different &mdash; USB-B is big and chunky for printers, USB-C is small and oval for modern devices.</p></div>
-    </div>
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">01</div><h2>Four Shapes, Four Jobs</h2></div>
+  <p class="story">Same name, different plugs. USB has three shapes, and HDMI is a fourth plug built for a different era. Tap a plug to see its shape and job.</p>
+  <div class="plugs" id="plugs">
+    <button type="button" data-k="usba"><svg viewBox="0 0 120 70"><rect x="30" y="20" width="60" height="30" rx="3" fill="#94A3B8"/><rect x="40" y="28" width="40" height="14" fill="#0F1420"/></svg>USB-A</button>
+    <button type="button" data-k="usbb"><svg viewBox="0 0 120 70"><path d="M40 14 L80 14 L80 44 L70 56 L50 56 L40 44 Z" fill="#94A3B8"/><path d="M48 24 L72 24 L72 40 L48 40 Z" fill="#0F1420"/></svg>USB-B</button>
+    <button type="button" data-k="usbc"><svg viewBox="0 0 120 70"><rect x="34" y="20" width="52" height="30" rx="15" fill="#94A3B8"/><rect x="46" y="29" width="28" height="12" rx="6" fill="#0F1420"/></svg>USB-C</button>
+    <button type="button" data-k="hdmi"><svg viewBox="0 0 120 70"><path d="M30 24 L90 24 L100 46 L20 46 Z" fill="#94A3B8"/><path d="M40 30 L80 30 L86 40 L34 40 Z" fill="#0F1420"/></svg>HDMI</button>
   </div>
-</section>
-
-<!-- PART 03: BLUETOOTH -->
-<section class="part gold">
-  <div class="wrap">
-    <div class="part-head"><div class="part-tag">03 &middot; 8.2b</div><h2>Bluetooth: The Story Behind the Name</h2></div>
-    <p class="story">It's 1996&ndash;97. Three rival tech companies &mdash; Intel, Ericsson, and Nokia &mdash; are stuck in a meeting, unable to agree on a single wireless standard so their devices can finally talk to each other. An Intel engineer named Jim Kardach needs a placeholder name for the project. He's been reading a book about Vikings.</p>
-    <p class="lede">He suggests a temporary code name: <b>Bluetooth.</b> It was only ever supposed to be a placeholder &mdash; something to call the project until marketing came up with the "real" name. Thirty years later, it's the only name anyone remembers.</p>
-
-    <div class="kingblock">
-      <div class="kingicon">
-        <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="60" cy="52" r="24" stroke="currentColor" stroke-width="4"/>
-          <path d="M38,38 Q18,14 12,28 Q10,40 26,40" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"/>
-          <path d="M82,38 Q102,14 108,28 Q110,40 94,40" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"/>
-          <path d="M42,66 Q60,102 78,66 Q60,80 42,66 Z" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
-          <circle cx="51" cy="50" r="2.6" fill="currentColor"/><circle cx="69" cy="50" r="2.6" fill="currentColor"/>
-        </svg>
-      </div>
-      <div class="kingtext">
-        <div class="example gold"><b>Why "Bluetooth"?</b> The name comes from King Harald "Bluetooth" Gormsson, a 10th-century Viking king who united Denmark and Norway under his rule. Kardach saw the parallel: just as King Harald united rival tribes, this technology would unite rival communication protocols &mdash; and the placeholder name stuck for good.</div>
-        <p style="font-size:13px;color:var(--ink-soft);"><em>Fun fact:</em> the horned helmet is actually a myth &mdash; real Viking-era helmets never had horns. Historians think the image was invented centuries later by 19th-century opera costume designers. It's here purely as a recognizable symbol, not a history lesson.</p>
-      </div>
+  <div class="readout" id="plugout">Tap a plug above.</div>
+  <div class="lab">
+    <p class="n3-lede">Guess the port. Think of the shape, then tap the answer.</p>
+    <div class="partbtns" id="guessbtns">
+      <button type="button" data-v="usba">Flat rectangle, fits one way</button>
+      <button type="button" data-v="usbb">Chunky, almost-square printer plug</button>
+      <button type="button" data-v="usbc">Small, reversible oval</button>
+      <button type="button" data-v="hdmi">Flat six-sided trapezoid for screens</button>
     </div>
-
-    <h3 style="margin-top:30px;">The Logo Is Literally His Initials</h3>
-    <p class="lede" style="margin-bottom:14px;">Even the Bluetooth logo isn't a modern invention &mdash; it's two ancient Nordic runes, fused into one symbol. Click it to see the two letters hiding inside.</p>
-    <div class="runewrap" id="runewrap" onclick="document.getElementById('runewrap').classList.toggle('revealed')">
-      <div class="runebox">
-        <svg viewBox="0 0 120 160" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M60,18 L60,142" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
-          <path class="rune-h" d="M60,18 L94,48 L60,78 M60,78 L26,48" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          <path class="rune-b" d="M60,78 L94,108 L60,138 M60,78 L26,108" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-        </svg>
-        <div class="tap">Click to reveal</div>
-      </div>
-      <div class="runemeta">
-        <div class="before"><p>This bind-rune has been the Bluetooth logo since 1998. Every phone, speaker, and pair of earbuds you own is stamped with a 1,000-year-old Viking king's monogram.</p></div>
-        <div class="after">
-          <p>The symbol is two Younger Futhark runes, merged into one:</p>
-          <div class="rune-legend">
-            <span class="h">&#5820; Hagall (H)</span>
-            <span class="b">&#5842; Bjarkan (B)</span>
-          </div>
-          <p style="margin-top:12px;">H + B &mdash; <b>Harald Bluetooth</b>. The top half of the symbol is Hagall, the bottom half is Bjarkan, and the vertical stave down the middle is shared by both. Same idea as a monogram on a ring.</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="two">
-      <div class="box gold">
-        <h3>What Bluetooth CAN Do</h3>
-        <ul>
-          <li>Connect over short-to-medium range &mdash; up to ~30 feet (newer versions up to 300 feet)</li>
-          <li>Stream audio &mdash; wireless earbuds, headphones, car speakers</li>
-          <li>Stay paired &mdash; once connected, devices remember each other</li>
-          <li>Connect peripherals &mdash; keyboards, mice, controllers, fitness trackers</li>
-          <li>Run for hours on a small battery (especially Bluetooth Low Energy)</li>
-        </ul>
-      </div>
-      <div class="box bad">
-        <h3>What Bluetooth CAN'T Do</h3>
-        <ul>
-          <li>Connect to the internet by itself &mdash; it links devices to each other</li>
-          <li>Stream HD video &mdash; not enough bandwidth</li>
-          <li>Pass through walls and bodies well &mdash; they weaken the signal</li>
-          <li>Connect more than ~7&ndash;8 active devices at once</li>
-          <li>Transfer large files quickly &mdash; Wi-Fi is usually far faster (often 100x or more)</li>
-        </ul>
-      </div>
-    </div>
-
-    <h3 style="margin-top:26px;">Wait &mdash; Isn't Bluetooth Just Wi-Fi?</h3>
-    <p>Both are wireless, but built for completely different jobs &mdash; like confusing a walkie-talkie with a phone.</p>
-    <div class="tblwrap">
-      <div class="tblscroll">
-        <table class="cmp">
-          <thead><tr><th>Feature</th><th>Bluetooth</th><th>Wi-Fi</th></tr></thead>
-          <tbody>
-            <tr><td><b>Main purpose</b></td><td>Connect two nearby devices to each other</td><td>Connect devices to the internet</td></tr>
-            <tr><td><b>Range</b></td><td>~30 feet (typical)</td><td>~150 feet indoors, more outdoors</td></tr>
-            <tr><td><b>Speed</b></td><td>Slow (about 2&ndash;3 Mbps)</td><td>Fast (100+ Mbps is common, much more on newer Wi-Fi)</td></tr>
-            <tr><td><b>Power use</b></td><td>Very low &mdash; hours on tiny batteries</td><td>High &mdash; drains your phone battery</td></tr>
-            <tr><td><b>Needs a router?</b></td><td>No &mdash; devices talk directly</td><td>Yes &mdash; goes through a router/access point</td></tr>
-            <tr><td><b>Good for</b></td><td>Earbuds, mice, fitness trackers, car audio</td><td>Streaming, browsing, video calls</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <div class="readout" id="guessout">Pick the plug that matches "the modern reversible one."</div>
   </div>
-</section>
-
-<!-- PART 04: NFC -->
-<section class="part gold">
-  <div class="wrap">
-    <div class="part-head"><div class="part-tag">04</div><h2>NFC: Near Field Communication</h2></div>
-    <p class="story">You've done this a hundred times without thinking about it: pull out your phone, hold it near a little symbol on the checkout terminal, feel a buzz, walk away with lunch. That entire interaction &mdash; the one you already know better than almost anyone reading this page &mdash; is NFC.</p>
-    <p class="lede">NFC is the technology behind every "tap to pay" you've ever done. The name is literal &mdash; it's wireless communication that only works when devices are extremely close, usually within 4 inches (10 cm) or less.</p>
-
-    <div class="paybig">
-      <div class="paybig-gfx">
-        <svg viewBox="0 0 160 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="38" y="14" width="72" height="140" rx="14" stroke="currentColor" stroke-width="4"/>
-          <rect x="60" y="24" width="26" height="7" rx="7.5" fill="currentColor" opacity="0.6"/>
-          <path d="M118,58 Q132,74 118,90" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity="0.9"/>
-          <path d="M128,46 Q150,74 128,102" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
-          <path d="M138,34 Q168,74 138,114" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity="0.3"/>
-          <circle cx="74" cy="140" r="15" fill="currentColor" opacity="0.16"/>
-          <path d="M67,140 L72,146 L83,132" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-      <div class="paybig-body">
-        <div class="paybig-tag">THE ONE YOU ALREADY USE</div>
-        <h3>Apple Pay</h3>
-        <p>When Apple put NFC into the iPhone for payments in 2014, tap-to-pay went from a rare novelty to something basically every phone in this room can do. It's the single biggest reason NFC matters to you personally &mdash; here's exactly what happens in that half-second tap:</p>
-        <ul>
-          <li><b>Face ID, Touch ID, or your passcode first.</b> Your phone won't release payment info to the terminal until it confirms it's actually you holding it.</li>
-          <li><b>Your real card number is never sent.</b> Apple Pay swaps it for a one-time <b>token</b> &mdash; a throwaway stand-in number. Even the store never sees your actual card.</li>
-          <li><b>The short range is part of the security.</b> The terminal can only read that token if your phone is very close &mdash; nobody's skimming it from across the room.</li>
-          <li><b>It's the same NFC chip</b> doing this that reads a smart tag or unlocks a hotel room &mdash; payments are just one job it does.</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="alsorow">
-      <span class="alsolabel">Same idea, different phone:</span>
-      <span class="alsobadge"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="2" width="16" height="20" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M16,9 Q19,12 16,15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Google Pay</span>
-      <span class="alsobadge"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="2" width="16" height="20" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M16,9 Q19,12 16,15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Samsung Pay</span>
-    </div>
-
-    <div class="example gold"><b>Where NFC came from:</b> developed in 2002 by Sony and Philips, built on older RFID technology used for decades in security badges and library books. Sony/Philips launched the NFC Forum in 2004 with Nokia to set standards. First NFC phones arrived in 2006, but it didn't really take off until <b>Apple Pay launched in 2014</b> &mdash; the moment NFC became a household technology.</div>
-
-    <div class="two">
-      <div class="box gold">
-        <h3>What NFC CAN Do</h3>
-        <ul>
-          <li>Connect instantly &mdash; no pairing, no passwords, just tap</li>
-          <li>Run without batteries &mdash; passive tags get power from the tap itself</li>
-          <li>Handle payments securely &mdash; Apple Pay, Google Pay, Samsung Pay</li>
-          <li>Read smart tags &mdash; stickers that launch apps or websites</li>
-          <li>Work as ID/access cards &mdash; school IDs, hotel keys, transit passes</li>
-        </ul>
-      </div>
-      <div class="box bad">
-        <h3>What NFC CAN'T Do</h3>
-        <ul>
-          <li>Work at any real distance &mdash; both devices must be within ~4 inches</li>
-          <li>Transfer large files &mdash; ~0.4 Mbps, slower than Bluetooth</li>
-          <li>Stay connected &mdash; built for quick taps, not ongoing connections</li>
-          <li>Stream audio or video &mdash; far too slow</li>
-          <li>Connect through much &mdash; even a thick phone case can block it</li>
-        </ul>
-      </div>
-    </div>
-
-    <h3 style="margin-top:26px;">Why Is NFC So Popular Now?</h3>
-    <div class="tblwrap">
-      <div class="tblscroll">
-        <table class="cmp">
-          <thead><tr><th>Reason</th><th>Why It Matters</th></tr></thead>
-          <tbody>
-            <tr><td><b>Zero setup</b></td><td>No pairing, no password, no app &mdash; perfect for a checkout line or turnstile where every second counts.</td></tr>
-            <tr><td><b>Built into every modern phone</b></td><td>Every iPhone since the iPhone 6 (2014) has NFC, and so do most Android phones &mdash; built in, for free.</td></tr>
-            <tr><td><b>Apple Pay &amp; Google Pay</b></td><td>Once NFC went into the iPhone for payments, every retailer had a reason to install tap-to-pay terminals.</td></tr>
-            <tr><td><b>Built-in security</b></td><td>The short range is one layer of security &mdash; a pickpocket can't read your card from across a room.</td></tr>
-            <tr><td><b>Cheap and tiny</b></td><td>NFC chips cost pennies and fit in stickers, cards, even wristbands &mdash; passive tags need no battery at all.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="usba" data-why="The original USB plug is the flat rectangle that fits only one way. You are looking for USB-A." data-hint="Think of the flat rectangle on the side of most laptops."><p>Which plug is the flat rectangle that fits only one way?</p><div class="btns"><button data-v="usba">USB-A</button><button data-v="usbb">USB-B</button><button data-v="usbc">USB-C</button></div><div class="fb"></div></div>
   </div>
-</section>
-
-<!-- PART 05: HEAD TO HEAD -->
-<section class="part gold">
-  <div class="wrap">
-    <div class="part-head"><div class="part-tag">05</div><h2>Bluetooth vs. NFC: Head to Head</h2></div>
-    <p class="lede">They aren't actually competitors &mdash; they solve different problems, and often work together.</p>
-
-    <div class="tblwrap">
-      <div class="tblscroll">
-        <table class="cmp">
-          <thead><tr><th>Feature</th><th>Bluetooth</th><th>NFC</th></tr></thead>
-          <tbody>
-            <tr><td><b>Range</b></td><td>Up to 30 feet (newer versions further)</td><td>Less than 4 inches</td></tr>
-            <tr><td><b>Speed</b></td><td>~2&ndash;3 Mbps</td><td>~0.4 Mbps (much slower)</td></tr>
-            <tr><td><b>Setup time</b></td><td>Pair once (10&ndash;30 seconds)</td><td>Instant &mdash; just tap</td></tr>
-            <tr><td><b>Power source</b></td><td>Both devices need a battery</td><td>Passive tags need NO battery</td></tr>
-            <tr><td><b>Stays connected?</b></td><td>Yes &mdash; ongoing connection</td><td>No &mdash; one quick burst, then done</td></tr>
-            <tr><td><b>Security model</b></td><td>Encrypted pairing, but vulnerable if hacked from a distance</td><td>Short range is a big part of the security &mdash; can't be read from far away</td></tr>
-            <tr><td><b>Year invented</b></td><td>1990s (name chosen 1997; Bluetooth group formed 1998)</td><td>2002 (Sony, Philips)</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <h3 style="margin-top:26px;">Real-World Scenarios: Which One Is Being Used?</h3>
-    <div class="tblwrap">
-      <div class="tblscroll">
-        <table class="cmp">
-          <thead><tr><th>Scenario</th><th>Technology</th><th>Why</th></tr></thead>
-          <tbody>
-            <tr><td>Listening to music on AirPods</td><td>Bluetooth</td><td>Continuous audio streaming over a few feet</td></tr>
-            <tr><td>Tap-to-pay at the lunch line</td><td>NFC</td><td>Quick, secure, no setup &mdash; perfect for transactions</td></tr>
-            <tr><td>Connecting a Bluetooth speaker</td><td>Bluetooth (sometimes started via an NFC tap)</td><td>Audio streaming requires Bluetooth's bandwidth</td></tr>
-            <tr><td>Tapping your school ID at the door</td><td>NFC (or older RFID)</td><td>Single-tap identity check &mdash; no pairing needed</td></tr>
-            <tr><td>Wireless gaming controller</td><td>Bluetooth</td><td>Needs a continuous, low-latency connection</td></tr>
-            <tr><td>Apple Pay at a store</td><td>NFC</td><td>Ultra-short range adds security; instant tap = convenience</td></tr>
-            <tr><td>Fitness tracker syncing to phone</td><td>Bluetooth (Low Energy)</td><td>Ongoing data sync at low battery cost</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="callout">Bluetooth = farther, faster, longer connections. NFC = closer, simpler, more secure.<span>They're not rivals &mdash; they're teammates. Many wireless speakers even use an NFC tap just to start a Bluetooth connection, which then handles the actual audio streaming.</span></div>
+  <div class="n3-sort">
+    <div class="si" data-ans="usbb" data-why="USB-B is the thick, almost-square plug built for devices that do not move, like printers." data-hint="Think of the printer plug."><p>Which plug is the chunky, almost-square one built for printers?</p><div class="btns"><button data-v="usba">USB-A</button><button data-v="usbb">USB-B</button><button data-v="usbc">USB-C</button></div><div class="fb"></div></div>
   </div>
-</section>
 
-<footer class="final">
-  <div class="wrap">
-    <h2>Wired or wireless, every connection was built to solve one specific problem.</h2>
-    <p>USB-A made universal connections possible. USB-C fixed "which way is up" and added real power and speed. HDMI stripped video and audio down to one cable. Bluetooth unites devices for ongoing connections, named after a king who united tribes. NFC handles the one-tap moments. Knowing which is which means you'll never be stuck staring at a port, wondering what goes where.</p>
-    <a class="back" href="index.html">Unit 8 Overview</a>
-    <p class="sig">Computing Basics Notes &nbsp;/&nbsp; Ports, Bluetooth &amp; NFC &nbsp;/&nbsp; end of file</p>
+  <h3>The plug in each device</h3>
+  <div class="tblwrap"><table class="cmp">
+    <thead><tr><th>Device</th><th>Port it uses</th></tr></thead>
+    <tbody>
+      <tr><td>iPhone 15 and later</td><td>USB-C</td></tr>
+      <tr><td>Older iPhones (2012 to 2023)</td><td>Lightning (Apple's own port)</td></tr>
+      <tr><td>PS4 and Xbox One controllers</td><td>Micro-USB</td></tr>
+      <tr><td>PS5 and Xbox Series controllers</td><td>USB-C</td></tr>
+      <tr><td>Any console or laptop to a TV</td><td>HDMI</td></tr>
+    </tbody>
+  </table></div>
+  <div class="warn"><b>The catch with USB-C.</b> The shape is identical on every device, but not every USB-C port does every trick. One port may charge a laptop, send video to a 4K monitor, and move big files, while a cheaper one may only trickle-charge.</div>
+  <div class="n3-sort">
+    <div class="si" data-ans="same" data-why="Every USB-C plug has the same shape, but ports differ in what they can do." data-hint="The warning box about USB-C."><p>What is the catch with USB-C?</p><div class="btns"><button data-v="same">Same shape everywhere, but not every port does every trick</button><button data-v="way">It only works when it is plugged in one way up</button><button data-v="power">It cannot charge a phone or laptop</button></div><div class="fb"></div></div>
   </div>
-</footer>
+  <p>Common mistakes: forcing a plug in upside-down (flip it instead), assuming all USB-C ports are equal, trying to charge with HDMI, and mixing up USB-B (the chunky printer plug) with USB-C (the small oval).</p>
+</div></section>
 
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">02</div><h2>Bluetooth: The Story Behind the Name</h2></div>
+  <p class="story">It is 1996 or 1997. Three rival tech companies, Intel, Ericsson, and Nokia, cannot agree on one wireless standard. An Intel engineer named Jim Kardach needs a placeholder name for the project, and he has been reading a book about Vikings.</p>
+  <p>He suggests a temporary code name: <b>Bluetooth</b>. It was only ever supposed to be a placeholder. Thirty years later it is the only name anyone remembers.</p>
+  <p><b>Why "Bluetooth"?</b> The name comes from King Harald "Bluetooth" Gormsson, a 10th-century Viking king who united Denmark and Norway. Kardach saw the parallel: just as King Harald united rival tribes, this technology would unite rival communication standards.</p>
+  <div class="lab">
+    <p class="n3-lede">Lab: tap the runes to see the two letters hiding in the logo.</p>
+    <div class="partbtns" id="runebtns">
+      <button type="button" data-r="h">Hagall (H)</button>
+      <button type="button" data-r="b">Bjarkan (B)</button>
+      <button type="button" data-r="both" class="on">Both together</button>
+    </div>
+    <div class="readout" id="runeout">The Bluetooth logo is two Younger Futhark runes fused into one symbol: H (Hagall) and B (Bjarkan). H + B = Harald Bluetooth.</div>
+  </div>
+  <figure class="n3-fig" style="margin:14px 0">
+    <svg viewBox="0 0 720 150" role="img" aria-label="Two runes shown side by side: Hagall for H and Bjarkan for B, joined into one logo">
+      <g class="hot" data-title="Hagall (H)" data-cap="The top half of the logo. Hagall is the rune for H.">
+        <rect class="box" x="40" y="30" width="120" height="90" rx="12"/><text class="lbl" x="100" y="85" text-anchor="middle">H = Hagall</text>
+      </g>
+      <g class="hot" data-title="Bjarkan (B)" data-cap="The bottom half of the logo. Bjarkan is the rune for B.">
+        <rect class="box" x="300" y="30" width="120" height="90" rx="12"/><text class="lbl" x="360" y="85" text-anchor="middle">B = Bjarkan</text>
+      </g>
+      <g class="hot" data-title="The logo" data-cap="Both runes share one vertical stave, like a monogram on a ring.">
+        <rect x="520" y="30" width="160" height="90" rx="12" fill="#1E3A4A" stroke="#7DD3FC"/><text class="lbl" x="600" y="85" text-anchor="middle">H + B = Harald Bluetooth</text>
+      </g>
+      <line class="ar" x1="165" y1="75" x2="295" y2="75" marker-end="url(#n3arr)"/>
+      <line class="ar" x1="425" y1="75" x2="515" y2="75" marker-end="url(#n3arr)"/>
+      <text class="sm" x="20" y="142">The logo has been in use since 1998.</text>
+    </svg>
+    <figcaption><b>Figure 1.</b> A Viking king's initials, merged into one symbol on every phone and pair of earbuds.</figcaption>
+  </figure>
+  <div class="n3-sort">
+    <div class="si" data-ans="harald" data-why="The name comes from King Harald 'Bluetooth' Gormsson, a Viking king who united Denmark and Norway." data-hint="The Why Bluetooth box names a Viking king."><p>Who was Bluetooth named after?</p><div class="btns"><button data-v="tooth">A tooth-whitening company from the 1990s</button><button data-v="harald">King Harald "Bluetooth" Gormsson, a Viking king</button><button data-v="helmet">A Norse god who watched over the cables</button></div><div class="fb"></div></div>
+  </div>
+  <p class="warn" style="font-size:14px"><b>Fun fact:</b> real Viking-era helmets never had horns. The horned-helmet image came centuries later, from 19th-century opera costumes. The horns here are a symbol, not history.</p>
+
+  <h3>What Bluetooth can and cannot do</h3>
+  <div class="n3-two">
+    <div><b>Bluetooth CAN:</b> connect over about 30 feet (newer versions further), stream audio to earbuds and car speakers, stay paired once it knows a device, connect keyboards, mice, and controllers, and run for hours on a small battery.</div>
+    <div><b>Bluetooth CANNOT:</b> connect to the internet by itself, stream HD video, pass through walls and bodies well, handle more than about 7 or 8 active devices, or move large files quickly.</div>
+  </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="video" data-why="Bluetooth has too little bandwidth for HD video. It links devices, but it does not reach the internet itself." data-hint="The What Bluetooth CAN'T Do list."><p>Which can Bluetooth NOT do?</p><div class="btns"><button data-v="audio">Stream audio to a pair of earbuds</button><button data-v="keyboard">Connect a keyboard to a computer</button><button data-v="video">Stream HD video or reach the internet itself</button></div><div class="fb"></div></div>
+  </div>
+
+  <h3>Bluetooth or Wi-Fi?</h3>
+  <p>Both are wireless, but they are built for different jobs. Like a walkie-talkie and a phone.</p>
+  <div class="tblwrap"><table class="cmp">
+    <thead><tr><th>Feature</th><th>Bluetooth</th><th>Wi-Fi</th></tr></thead>
+    <tbody>
+      <tr><td>Main purpose</td><td>Connect two nearby devices to each other</td><td>Connect devices to the internet</td></tr>
+      <tr><td>Range</td><td>About 30 feet</td><td>About 150 feet indoors, more outdoors</td></tr>
+      <tr><td>Speed</td><td>Slow (about 2 to 3 Mbps)</td><td>Fast (100+ Mbps is common)</td></tr>
+      <tr><td>Power use</td><td>Very low, hours on tiny batteries</td><td>High, drains a phone battery</td></tr>
+      <tr><td>Needs a router?</td><td>No, devices talk directly</td><td>Yes, it goes through a router</td></tr>
+      <tr><td>Good for</td><td>Earbuds, mice, fitness trackers, car audio</td><td>Streaming, browsing, video calls</td></tr>
+    </tbody>
+  </table></div>
+  <div class="n3-sort">
+    <div class="si" data-ans="wifi" data-why="Wi-Fi needs a router and reaches the internet. Bluetooth links nearby devices directly." data-hint="Look at the table's Main purpose row."><p>Which one connects devices to the internet, and needs a router?</p><div class="btns"><button data-v="bt">Bluetooth</button><button data-v="wifi">Wi-Fi</button><button data-v="nfc">NFC</button></div><div class="fb"></div></div>
+  </div>
+</div></section>
+
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">03</div><h2>NFC: Near Field Communication</h2></div>
+  <p class="story">You have done this a hundred times. You hold your phone near a symbol on the checkout terminal, feel a buzz, and walk away with lunch. That whole moment is NFC.</p>
+  <p>NFC is the technology behind every "tap to pay." The name is literal: it is wireless communication that only works when the two devices are very close, usually within <b>4 inches</b> (10 cm) or less.</p>
+  <div class="lab">
+    <p class="n3-lede">Lab: compare the ranges. The bar shows how far each one reaches.</p>
+    <div class="partbtns" id="rangebtns">
+      <button type="button" data-r="bt" class="on">Bluetooth (about 30 feet)</button>
+      <button type="button" data-r="nfc">NFC (under 4 inches)</button>
+    </div>
+    <div class="rangebar"><div class="fill" id="rfill" style="width:100%"></div><span style="left:12px" id="rlab">Bluetooth: about 30 feet</span></div>
+    <div class="readout" id="rangeout">Bluetooth reaches your whole room. NFC only works if the phone is nearly touching the terminal.</div>
+  </div>
+
+  <h3>Apple Pay: the tap in five steps</h3>
+  <p>When Apple put NFC into the iPhone for payments in 2014, tap-to-pay went from a novelty to something almost every phone can do. Here is what happens in that half-second tap.</p>
+  <div class="lab">
+    <div class="partbtns" id="paybtns">
+      <button type="button" data-s="1" class="on">1. Face ID, Touch ID, or passcode</button>
+      <button type="button" data-s="2">2. Card number swapped</button>
+      <button type="button" data-s="3">3. Short range</button>
+      <button type="button" data-s="4">4. Same chip, other jobs</button>
+    </div>
+    <div class="readout" id="payout">Your phone will not release payment info until it confirms it is really you holding it.</div>
+  </div>
+  <ul>
+    <li><b>Face ID, Touch ID, or your passcode first.</b> The phone confirms it is you before it releases payment info.</li>
+    <li><b>Your real card number is never sent.</b> Apple Pay swaps it for a <b>one-time token</b>, a throwaway stand-in number. Even the store never sees your card.</li>
+    <li><b>The short range is part of the security.</b> The terminal can only read the token from a few inches away. Nobody can skim it from across the room.</li>
+  </ul>
+  <div class="n3-sort">
+    <div class="si" data-ans="token" data-why="Apple Pay sends a one-time token, a stand-in for the real card number." data-hint="The three bullets under Apple Pay."><p>What does Apple Pay send instead of your real card number?</p><div class="btns"><button data-v="phone">Your phone number</button><button data-v="token">A one-time token</button><button data-v="pass">Your passcode</button></div><div class="fb"></div></div>
+  </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="close" data-why="Because NFC only works within a few inches, nobody can read the token from across a room." data-hint="Third bullet: the short range."><p>Why is the short range part of NFC's security?</p><div class="btns"><button data-v="long">It uses a very long secret password that changes at every tap</button><button data-v="close">Nobody can read the token from across a room</button><button data-v="night">It only works at night</button></div><div class="fb"></div></div>
+  </div>
+
+  <h3>What NFC can and cannot do</h3>
+  <div class="n3-two">
+    <div><b>NFC CAN:</b> connect instantly with no pairing, run without a battery (passive tags get power from the tap), handle payments, read smart tags, and work as an ID, hotel key, or transit pass.</div>
+    <div><b>NFC CANNOT:</b> work at any real distance, transfer large files (it is slower than Bluetooth), stay connected for long, stream audio or video, or work through a thick case.</div>
+  </div>
+  <p>Google Pay and Samsung Pay use NFC the same way. NFC was developed in 2002 by Sony and Philips, built on older RFID technology used for security badges and library books. It took off after Apple Pay launched in 2014.</p>
+
+  <h3>Bluetooth vs. NFC, head to head</h3>
+  <div class="tblwrap"><table class="cmp">
+    <thead><tr><th>Feature</th><th>Bluetooth</th><th>NFC</th></tr></thead>
+    <tbody>
+      <tr><td>Range</td><td>About 30 feet (newer versions further)</td><td>Less than 4 inches</td></tr>
+      <tr><td>Speed</td><td>About 2 to 3 Mbps</td><td>About 0.4 Mbps, much slower</td></tr>
+      <tr><td>Setup</td><td>Pair once (10 to 30 seconds)</td><td>Instant, just tap</td></tr>
+      <tr><td>Stays connected?</td><td>Yes, an ongoing connection</td><td>No, one quick burst, then done</td></tr>
+      <tr><td>Security</td><td>Encrypted pairing</td><td>Short range is a big part of the security</td></tr>
+    </tbody>
+  </table></div>
+  <div class="n3-sort">
+    <div class="si" data-ans="nfc" data-why="NFC works only within about 4 inches, so it is the short-range one." data-hint="The head-to-head table, Range row."><p>Which one works only within about 4 inches?</p><div class="btns"><button data-v="bt">Bluetooth</button><button data-v="wifi">Wi-Fi</button><button data-v="nfc">NFC</button></div><div class="fb"></div></div>
+  </div>
+
+  <h3>Write it in your own words</h3>
+  <p>Explain why Bluetooth and NFC are not competitors. Use two or three sentences. Your answer should mention both technologies and say they solve different problems that often work together.</p>
+  <div class="textwrap">
+    <textarea id="writeAns" placeholder="Bluetooth and NFC are not competitors because..."></textarea>
+    <div class="partbtns"><button type="button" id="writeBtn">Check my answer</button></div>
+    <div class="readout" id="writeout">Write your answer, then check it.</div>
+  </div>
+  <div class="callout">They are not rivals. They are teammates. Bluetooth handles ongoing connections over farther distances. NFC handles the one-tap moments. <span>Next: <a href="hardware-vs-software-notes.html">Hardware vs. Software (8.3)</a> looks at what separates the parts you can touch from the programs you cannot.</span></div>
+</div></section>
+
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">Check yourself</div><h2>Quick Quiz</h2></div>
+  <script type="application/json" class="n3quiz">[
+    {"q":"What two jobs does every cable do?","choices":["Move power and move data","Cool the device and store files","Show video and play sound only"],"answer":0,"why":"Every cable moves power, data, or both. Some do both at once."},
+    {"q":"Which plug is the chunky, almost-square one built for printers?","choices":["USB-A","USB-B","USB-C"],"answer":1,"why":"USB-B is built thicker on purpose for devices that do not move around, like printers."},
+    {"q":"Who was Bluetooth named after?","choices":["King Harald Gormsson","A Norse god","An Intel engineer"],"answer":0,"why":"King Harald 'Bluetooth' Gormsson united rival tribes. The name was a placeholder that stuck."},
+    {"q":"Why is NFC's short range part of its security?","choices":["Nobody can read the token from across a room","It only works at night","It uses a password that never changes"],"answer":0,"why":"Because NFC works within about 4 inches, a token cannot be read from a distance."}
+  ]</script>
+</div></section>
+
+<footer class="final"><div class="wrap"><h2>Wired or wireless, every connection solves one problem.</h2><p>Knowing which is which means you will never stare at a port wondering what goes where.</p><a class="back" href="index.html">Unit 8</a><p class="sig">Computing Basics Notes / Lesson 8.2 / end of file</p></div></footer>
+
+<script src="../unit-4/notes.js"></script>
+<script src="../unit-6/notes3.js"></script>
 <script>
-function showPort(id){
-  document.querySelectorAll('.picker-panel').forEach(function(p){ p.classList.remove('active'); });
-  document.querySelectorAll('.picker-tabs button').forEach(function(b){ b.classList.remove('active'); });
-  document.getElementById('panel-' + id).classList.add('active');
-  document.getElementById('tab-' + id).classList.add('active');
-  if(id === 'h'){ document.getElementById('tab-h').classList.add('gold'); }
-}
-</script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function pick(container, sel, fn) {
+    Array.prototype.forEach.call(container.querySelectorAll(sel), function (b) {
+      b.addEventListener("click", function () {
+        Array.prototype.forEach.call(container.querySelectorAll(sel), function (x) { x.classList.remove("on"); });
+        b.classList.add("on"); fn(b);
+      });
+    });
+  }
 
+  /* plug picker */
+  var PLUG = {
+    usba: "USB-A: the flat rectangle, the classic USB plug from 1996. It fits only one way, so flip it if it does not go in.",
+    usbb: "USB-B: the chunky, almost-square plug. Built thicker and sturdier on purpose, mostly for printers and scanners.",
+    usbc: "USB-C: the small, reversible oval. It goes in any direction and can charge, carry video, and move data.",
+    hdmi: "HDMI: the flat six-sided trapezoid. It moves video and audio to a screen. It cannot charge anything."
+  };
+  pick($("plugs"), "button", function (b) { $("plugout").innerHTML = "<b>" + b.textContent + ".</b> " + PLUG[b.getAttribute("data-k")]; });
+
+  /* guess the port */
+  pick($("guessbtns"), "button", function (b) {
+    var right = b.getAttribute("data-v") === "usbc";
+    $("guessout").innerHTML = right ? '<span class="ok">Right.</span> The small, reversible oval is USB-C.' : '<span class="bad">Not quite.</span> Try again. Think about which plug is the modern, reversible one.';
+  });
+
+  /* rune reveal */
+  var RUNE = {
+    h: "H = Hagall, the top half of the logo.",
+    b: "B = Bjarkan, the bottom half of the logo.",
+    both: "The logo is two runes fused into one: H + B = Harald Bluetooth. The logo has been in use since 1998."
+  };
+  pick($("runebtns"), "button", function (b) { $("runeout").innerHTML = RUNE[b.getAttribute("data-r")]; });
+
+  /* range bar */
+  var RANGE = {
+    bt: { w: "100%", label: "Bluetooth: about 30 feet", text: "Bluetooth reaches your whole room. It can pair with a speaker across the room." },
+    nfc: { w: "6%", label: "NFC: under 4 inches", text: "NFC only works if the phone is nearly touching the terminal. That is why it is hard to snoop on." }
+  };
+  pick($("rangebtns"), "button", function (b) {
+    var r = RANGE[b.getAttribute("data-r")];
+    $("rfill").style.width = r.w; $("rlab").textContent = r.label; $("rangeout").textContent = r.text;
+  });
+
+  /* Apple Pay steps */
+  var PAY = {
+    "1": "Face ID, Touch ID, or your passcode comes first. Your phone will not release payment info until it confirms it is you.",
+    "2": "Your real card number is never sent. Apple Pay swaps it for a one-time token, a throwaway stand-in number. Even the store never sees your card.",
+    "3": "The short range is part of the security. The terminal can only read the token from a few inches away, so nobody can skim it across a room.",
+    "4": "The same NFC chip also reads smart tags, unlocks hotel rooms, and works as a transit pass. Payments are just one of its jobs."
+  };
+  pick($("paybtns"), "button", function (b) { $("payout").textContent = PAY[b.getAttribute("data-s")]; });
+
+  /* write-in check: looks for the key ideas, does not grade the wording */
+  $("writeBtn").addEventListener("click", function () {
+    var t = $("writeAns").value.toLowerCase();
+    var hasBT = /bluetooth/.test(t), hasNFC = /nfc/.test(t);
+    var idea = /different|problem|job|range|together|team|distance|close/.test(t);
+    if (!t.trim()) { $("writeout").innerHTML = "Write something first."; return; }
+    if (hasBT && hasNFC && idea) $("writeout").innerHTML = '<span class="ok">Looks complete.</span> You named both and explained how they differ or work together.';
+    else $("writeout").innerHTML = '<span class="mid">Almost.</span> Name both Bluetooth and NFC, and say how they solve different problems (distance, speed, or the one-tap moment).';
+  });
+})();
+</script>
 <script src="../../assets/ist-assign-data.js"></script>
 <script src="../../assets/ist-assign.js"></script>
-</body>
-</html>
+</body></html>

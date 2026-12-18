@@ -1,490 +1,313 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>File &amp; Folder Management | Computing Basics Notes</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="icon" href="../../assets/logo.png">
-<style>
-:root{
-  --bg:#0B0E14; --panel:#10141C; --card:#151A24; --ink:#EAEFF6; --ink-soft:#8B9AAE; --rule:#232B38;
-  --file:#2DD4BF; --file-tint:rgba(45,212,191,.13); --file-ink:#8DECDD;
-  --ghost:#FB7185; --ghost-tint:rgba(251,113,133,.14); --ghost-ink:#FDA4AF;
-  --bad:#F87171; --bad-tint:rgba(248,113,113,.13);
-  --wrap:1080px;
-}
-*{box-sizing:border-box}
-body{margin:0; background:var(--bg); color:var(--ink); font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif; font-size:16.5px; line-height:1.62; -webkit-font-smoothing:antialiased;}
-h1,h2,h3,h4{font-family:"Fraunces",Georgia,serif; line-height:1.14; margin:0; text-wrap:balance}
-p{margin:0 0 1em} p:last-child{margin-bottom:0}
-strong,b{font-weight:700}
-a{color:var(--file-ink)}
-code{font-family:"JetBrains Mono",monospace;background:rgba(255,255,255,.08);padding:1px 6px;border-radius:3px;font-size:.9em}
-.wrap{max-width:var(--wrap);margin:0 auto;padding:0 26px}
-
-.pillnav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 26px;background:var(--panel);border-bottom:1px solid var(--rule)}
-.pillnav a{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;text-decoration:none;color:var(--ink-soft);background:var(--card);border:1px solid var(--rule);border-radius:100px;padding:7px 14px;letter-spacing:.02em}
-.pillnav a:hover{color:var(--ink);border-color:#9aa5b4}
-.pillnav a.current{background:var(--file);color:#99f6e4;border-color:var(--file)}
-
-.hero{padding:58px 0 42px;border-bottom:1px solid var(--rule);position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 14% 20%, var(--file-tint), transparent 42%),radial-gradient(circle at 88% 10%, var(--ghost-tint), transparent 40%);}
-.hero .wrap{position:relative}
-.brief-no{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--ink-soft);letter-spacing:.08em;margin-bottom:16px;text-transform:uppercase}
-.hero h1{font-size:clamp(34px,6vw,54px);font-weight:600;max-width:22ch;color:var(--hd)}
-.hero .deck{color:var(--ink-soft);font-size:clamp(16px,2vw,18.5px);line-height:1.6;max-width:64ch;margin-top:18px}
-
-.part{padding:54px 0 8px}
-.part-head{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:26px}
-.part-tag{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--file-ink);letter-spacing:.05em;text-transform:uppercase;flex:none}
-.part.ghost .part-tag{color:var(--ghost-ink)}
-.part-head h2{font-size:clamp(22px,7.6vw,30px);font-weight:600;color:var(--hd)}
-.lede{font-size:17.5px;line-height:1.6;max-width:68ch;margin-bottom:26px;color:var(--tx)}
-.story{font-family:"Fraunces",Georgia,serif;font-style:italic;font-size:19px;line-height:1.55;max-width:62ch;color:var(--tx);margin-bottom:22px;padding-left:18px;border-left:3px solid rgba(45,212,191,.4)}
-.part.ghost .story{border-left-color:rgba(251,113,133,.4)}
-
-.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
-.box{background:var(--card);border:1px solid var(--rule);border-radius:5px;padding:24px;border-top:3px solid var(--rule)}
-.box.file{border-top-color:var(--file)}
-.box.ghost{border-top-color:var(--ghost)}
-.box h3{font-size:18px;font-weight:600;margin-bottom:12px;color:var(--hd);font-family:"Fraunces",serif}
-.box p{font-size:15px;line-height:1.55;color:var(--tx);margin:0 0 10px}
-.box p:last-child{margin-bottom:0}
-.box ul{margin:0;padding-left:20px}
-.box li{font-size:14.5px;line-height:1.6;color:var(--tx);margin-bottom:6px}
-.box li:last-child{margin-bottom:0}
-
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:8px}
-.cardx{background:var(--card);border:1px solid var(--rule);border-radius:5px;padding:18px 20px 20px;border-top:3px solid var(--file)}
-.cardx .num{font-family:"JetBrains Mono",monospace;font-size:11.5px;font-weight:600;color:var(--file-ink);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}
-.cardx h4{font-size:15.5px;font-weight:600;color:var(--hd);margin-bottom:8px;font-family:"Fraunces",serif}
-.cardx p{font-size:13px;color:var(--ink-soft);margin:0}
-
-.tblwrap{background:var(--card);border:1px solid var(--rule);border-radius:5px;overflow:hidden;margin-bottom:8px}
-.tblscroll{overflow-x:auto}
-table.cmp{width:100%;border-collapse:collapse;font-size:13.5px}
-table.cmp th,table.cmp td{text-align:left;padding:13px 18px;border-bottom:1px solid var(--rule);vertical-align:top}
-table.cmp tr:last-child td{border-bottom:0}
-table.cmp th{font-family:"JetBrains Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);font-weight:600}
-table.cmp td b{color:var(--hd)}
-table.cmp td code{white-space:nowrap}
-
-.hint-panel{background:rgba(255,255,255,.03);border:1px dashed var(--rule);border-radius:5px;padding:16px 20px;font-size:13.5px;color:var(--ink-soft);margin:18px 0}
-.hint-panel b{color:var(--ink)}
-.example{background:var(--file-tint);border-left:4px solid var(--file);border-radius:0 5px 5px 0;padding:14px 18px;margin:16px 0;font-size:13.5px;color:#DFFBF6}
-.example b{color:var(--hd)}
-.example.ghost{background:var(--ghost-tint);border-left-color:var(--ghost);color:#FEE4E7}
-
-.callout{background:var(--panel);border:1px solid var(--rule);color:var(--hd);padding:28px 30px;border-radius:5px;margin:10px 0 30px;font-size:19px;line-height:1.5;font-family:"Fraunces",serif;font-weight:500}
-.callout span{color:var(--ink-soft);font-weight:400;font-family:"Manrope",sans-serif;font-size:16px;display:block;margin-top:10px}
-
-/* --- pantry vs counter icons --- */
-.kitchenwrap{display:flex;gap:20px;align-items:stretch;flex-wrap:wrap;margin:18px 0}
-.kbox{flex:1;min-width:220px;background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:20px;text-align:center;border-top:3px solid var(--rule)}
-.kbox.pantry{border-top-color:var(--file)}
-.kbox.counter{border-top-color:var(--ghost)}
-.kbox svg{width:70px;height:auto;margin-bottom:10px}
-.kbox.pantry svg{color:var(--file-ink)}
-.kbox.counter svg{color:var(--ghost-ink)}
-.kbox h4{font-size:16px;color:var(--hd);font-family:"Fraunces",serif;margin-bottom:6px}
-.kbox p{font-size:13px;color:var(--ink-soft);margin:0}
-.karrow{flex:none;display:flex;align-items:center;font-size:24px;color:var(--ink-soft)}
-
-/* --- file tree (interactive path builder) --- */
-.treewrap{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:24px;margin:18px 0}
-.pathreadout{font-family:"JetBrains Mono",monospace;font-size:14px;background:var(--panel);border:1px solid var(--rule);border-radius:5px;padding:12px 16px;margin-bottom:18px;color:var(--file-ink);min-height:20px;word-break:break-all}
-.pathreadout .ph{color:var(--ink-soft)}
-.tree{font-size:14.5px}
-.tree ul{list-style:none;margin:0;padding-left:22px;border-left:1px dashed var(--rule)}
-.tree > ul{padding-left:0;border-left:0}
-.tree li{position:relative;padding:5px 0 5px 20px}
-.tree li::before{content:"";position:absolute;left:0;top:15px;width:16px;height:1px;background:var(--rule)}
-.tree .folder{color:var(--ink-soft);display:inline-flex;align-items:center;gap:6px}
-.tree .folder svg{width:16px;height:16px;color:var(--file-ink);flex:none}
-.tree .file{cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--tx);border-radius:4px;padding:2px 6px;margin-left:-6px;transition:.12s}
-.tree .file svg{width:15px;height:15px;color:var(--ink-soft);flex:none}
-.tree .file:hover{background:var(--file-tint);color:var(--hd)}
-.tree .file:hover svg{color:var(--file-ink)}
-.tree .file.active{background:var(--file);color:#99f6e4;font-weight:700}
-.tree .file.active svg{color:#99f6e4}
-
-/* --- name anatomy --- */
-.nameanatomy{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:32px 24px;margin:18px 0;text-align:center;overflow-x:auto}
-.nameanatomy .fname{font-family:"JetBrains Mono",monospace;font-size:clamp(18px,4vw,28px);white-space:nowrap;display:inline-block}
-.nameanatomy .base{color:var(--file-ink)}
-.nameanatomy .dot{color:var(--hd);font-weight:700}
-.nameanatomy .ext{color:var(--ghost-ink)}
-.namelabels{display:flex;justify-content:center;gap:40px;margin-top:18px;flex-wrap:wrap}
-.namelabels div{max-width:200px}
-.namelabels .lk{font-family:"JetBrains Mono",monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
-.namelabels .lk.b{color:var(--file-ink)} .namelabels .lk.e{color:var(--ghost-ink)}
-.namelabels p{font-size:12.5px;color:var(--ink-soft);margin:0}
-
-/* --- ghost file reveal --- */
-.ghostcard{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:26px;margin:18px 0;cursor:pointer;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
-.ghostcard .gicon{flex:none;width:64px}
-.ghostcard .gicon svg{width:100%;height:auto;color:var(--ink-soft);opacity:0.5;transition:.2s}
-.ghostcard.revealed .gicon svg{color:var(--ghost-ink);opacity:1}
-.ghostcard .gtext{flex:1;min-width:220px}
-.ghostcard .before{display:block}
-.ghostcard .after{display:none}
-.ghostcard.revealed .before{display:none}
-.ghostcard.revealed .after{display:block}
-.ghostcard .tap{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-soft);letter-spacing:.03em;text-transform:uppercase;margin-top:6px}
-
-/* --- extension picker (reused tab pattern) --- */
-.picker-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-.picker-tabs button{font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:700;letter-spacing:.03em;color:var(--ink-soft);background:var(--card);border:1px solid var(--rule);border-radius:100px;padding:9px 18px;cursor:pointer;transition:.15s}
-.picker-tabs button:hover{color:var(--ink);border-color:#9aa5b4}
-.picker-tabs button.active{background:var(--file);color:#99f6e4;border-color:var(--file)}
-.ext-panel{display:none}
-.ext-panel.active{display:block}
-
-.final{background:var(--panel);border-top:1px solid var(--rule);margin-top:56px;padding:52px 0 60px}
-.final h2{font-size:clamp(22px,7.2vw,30px);font-weight:600;max-width:30ch;line-height:1.25;color:var(--hd)}
-.final p{margin-top:16px;color:var(--ink-soft);font-size:16px;line-height:1.6;max-width:62ch}
-.final .back{display:inline-block;margin-top:20px;margin-right:8px;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:600;color:var(--file-ink);text-decoration:none;border:1px solid var(--file);border-radius:100px;padding:9px 18px}
-.final .back:hover{background:var(--file-tint)}
-.final .sig{margin-top:26px;font-family:"JetBrains Mono",monospace;font-size:12px;color:#9fb3c8;border-top:1px solid var(--rule);padding-top:14px}
-
-@media (max-width:820px){
-  .two,.cards{grid-template-columns:1fr}
-  table.cmp th,table.cmp td{padding:10px 12px}
-}
-
-/* t18-light */
-:root{--bg:#0d141c;--panel:#142030;--card:#142030;--ink:#e6edf5;--ink-soft:#9fb3c8;--rule:#2b3f57;--hd:#e6edf5;--tx:#c3cfdc;
- --acc:#9b1c2c;--acc-tint:rgba(155,28,44,.07);--acc-ink:#ff8fa0;
- --bad:#b91c1c;--bad-tint:rgba(185,28,28,.07);--good:#15803d;--good-tint:rgba(21,128,61,.08);
- --ard:#00747b;--ard-tint:rgba(0,116,123,.08);--ard-ink:#00747b;--red:#b91c1c;--red-tint:rgba(185,28,28,.07);--red-ink:#b91c1c;
- --hi:#b7791f;--hi-tint:rgba(183,121,31,.1);--hi-ink:#fcd34d;--lo:#2563eb;--lo-tint:rgba(37,99,235,.08);--lo-ink:#93c5fd;--ok:#15803d}
-body{font-family:'Plus Jakarta Sans',"Manrope",system-ui,sans-serif;background:#0d141c;color:var(--ink)}
-h1,h2,h3,h4{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
-.pillnav{background:#142030;border-bottom:1px solid var(--rule)}
-.pillnav a,.tabs button,.btnrow button,.stepnav button{background:#142030}
-.box,.cardx,.tblwrap,.tabpanel,.guesscard,.stepper,.callout{border-radius:16px;box-shadow:0 2px 10px #16202e0d}
-a{color:#ff8fa0}
-code{background:#16202e12;color:#e6edf5}
-.code,.codeblock,pre{background:#16202e;color:#e6ebf2}
-.code code,pre code{background:none;color:inherit}
-.hero{background:#142030;border-bottom:1px solid var(--rule)}
-.hero::before{background:radial-gradient(circle at 12% 15%,rgba(155,28,44,.08),transparent 45%)}
-.pillnav a.current{background:#9b1c2c;color:#fff;border-color:#9b1c2c}
-.btn.on,.tabs button.active,.stepnav button.active,.btnrow button.on{background:#9b1c2c;color:#fff;border-color:#9b1c2c}
-.stdchip{color:#ff8fa0;background:rgba(155,28,44,.07);border-color:rgba(155,28,44,.35)}
-.story,.lede{color:var(--tx)}.vb h4{color:#e6edf5}.vb p{color:var(--tx)}.vn{color:#ff8fa0}
-.asgw,.asg8,.asg{background:#142030!important;border:1px solid var(--rule)!important;border-top:4px solid #9b1c2c!important;border-radius:16px!important;box-shadow:0 2px 10px #16202e0d}
-.asgw .card,.asg8 .card{background:#17263a!important}.asgw a.go,.asg8 a.go{border-radius:99px;background:#9b1c2c;color:#fff}
-.hint-panel{background:#17263a}
-.final{background:#131c29}.final h2,.final p,.final .sig{color:#fff}.final p{color:#cbd5e1}.final .back{color:#fff;border-color:#e08b95}
+<link rel="icon" href="../../assets/logo.png"><link rel="stylesheet" href="../unit-4/notes.css"><link rel="stylesheet" href="../unit-6/notes3.css">
+<style>:root{--acc:#2DD4BF;--acc-tint:rgba(45,212,191,.14);--acc-ink:#99F6E4}
+.part{padding:56px 0 8px}
+.callout{background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.45);border-left:4px solid #2DD4BF;border-radius:8px;padding:12px 16px;margin:14px 0}
+.warn{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.45);border-left:4px solid #F87171;border-radius:8px;padding:12px 16px;margin:14px 0}
+.partbtns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.partbtns button{font:600 13px/1 Manrope,sans-serif;padding:9px 12px;border-radius:8px;border:1px solid #2A3345;background:#131a26;color:#E8ECF3;cursor:pointer}
+.partbtns button.on{background:var(--acc);color:#0B0E14;border-color:transparent}
+.readout{background:#0F1420;border:1px solid #2A3345;border-radius:10px;padding:14px 16px;margin:12px 0;font-size:15px;line-height:1.55;min-height:58px}
+.lab{margin:12px 0}
+.tree{font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.9}
+.tree .f{cursor:pointer;color:#E8ECF3;border:0;background:none;font:inherit;padding:2px 6px;border-radius:6px}
+.tree .f:hover{background:rgba(45,212,191,.14)}
+.tree .f.on{background:#2DD4BF;color:#0B0E14}
+.tree .d{color:#9FB0C4;padding-left:6px}
+.pathout{font-family:"JetBrains Mono",monospace;font-size:14px;background:#0F1420;border:1px solid #2A3345;border-radius:10px;padding:12px 16px;margin:12px 0;color:#99F6E4;word-break:break-all}
+.ghost{cursor:pointer;background:#131a26;border:1px dashed #2A3345;border-radius:10px;padding:16px;margin:12px 0}
+.ghost .tap{font:600 11px JetBrains Mono,monospace;text-transform:uppercase;color:#9FB0C4;letter-spacing:.04em}
+.ghost .after{display:none}
+.ghost.revealed .before{display:none}
+.ghost.revealed .after{display:block}
+.ghost.revealed{border-color:#FB7185}
+.tblwrap{overflow-x:auto;margin:12px 0}
+.nameline{font-family:"JetBrains Mono",monospace;font-size:clamp(18px,4vw,26px);background:#0F1420;border:1px solid #2A3345;border-radius:10px;padding:18px;margin:12px 0;text-align:center}
+.nameline .base{color:#99F6E4}.nameline .ext{color:#FDA4AF}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="n3arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7DD3FC"/></marker></defs></svg>
+<nav class="pillnav"><a href="index.html">&larr; Unit 8: Computing Basics</a><a href="file-folder-management-notes.html" class="current">Notes</a></nav>
 
-<nav class="pillnav">
-  <a href="index.html">&larr; Unit 8: Computing Basics</a>
-  <a href="file-folder-management-notes.html" class="current">File &amp; Folder Management</a>
-</nav>
+<header class="hero"><div class="wrap">
+  <div class="brief-no">Unit 8 Notes &nbsp;/&nbsp; Lesson 8.4 &nbsp;/&nbsp; Where your stuff actually lives</div>
+  <h1>File &amp; Folder Management</h1>
+  <p class="deck">Every photo, document, app, and song is a file, and every file has an exact address. Here is how your computer creates, finds, saves, and (not really) deletes them, and why the file you thought you erased is sometimes still there.</p>
+  <span class="stdchip">paths &middot; root &middot; create / use / store / delete &middot; ghost files &middot; file names &middot; extensions</span>
+</div></header>
+<div class="wrap"><div id="istassign" class="ist-assign-root" data-lesson="8.4"></div></div>
 
-<header class="hero">
-  <div class="wrap">
-    <div class="brief-no">COMPUTING BASICS NOTES &nbsp;/&nbsp; SUBJECT: WHERE YOUR STUFF ACTUALLY LIVES</div>
-    <h1>File &amp; Folder Management</h1>
-    <p class="deck">Every photo, document, app, and song on your computer is a file, and every file has an exact address. Here's how your computer actually creates, finds, saves, and (not really) deletes them &mdash; and why the file nobody wanted to keep is sometimes the one that gets someone caught.</p>
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">Your checklist</div><h2>What the Walkthrough and Assignment Check</h2></div>
+  <div class="n3-need">
+    <div class="head">Lesson 8.4: File and Folder Management</div>
+    <ul>
+      <li>The root of a drive, and how a file path gives directions to one exact file.</li>
+      <li>The four things a computer does with a file: create, use (open), store (save), and delete.</li>
+      <li>Why an HDD is slower than an SSD, and why "deleted" usually means the data is still there.</li>
+      <li>How a file name has two parts, and the rules for naming files well.</li>
+      <li>What file extensions mean, and why renaming .docx to .pdf does not convert the file.</li>
+    </ul>
+    <div class="sub">The walkthrough opens each section one step at a time. Read the headings it names, then answer the questions.</div>
   </div>
-</header>
+</div></section>
 
-<div class="wrap"><div class="ist-assign-root" data-lesson="8.4"></div></div>
-
-
-<!-- PART 00: EVERYTHING STARTS AT THE ROOT -->
-<section class="part">
-  <div class="wrap">
-    <div class="part-head"><div class="part-tag">00</div><h2>Everything Starts at the Root</h2></div>
-    <p class="story">Picture your computer's storage as a tree, flipped upside down. The trunk is at the top &mdash; one single starting point called the <b>root</b>. Every folder branches off it, every file hangs off a folder, and no matter how deep you go, you can always trace a path back to that one trunk.</p>
-    <p class="lede">Folders (also called <b>directories</b>) are just labeled buckets. A <b>file path</b> is the full set of directions from the root to one exact file &mdash; like a street address, except every step of the way is a folder name.</p>
-
-    <div class="tblwrap">
-      <div class="tblscroll">
-        <table class="cmp">
-          <thead><tr><th>Operating System</th><th>What "Root" Looks Like</th><th>Example Path</th></tr></thead>
-          <tbody>
-            <tr><td><b>Windows</b></td><td>Each drive has its own root: a letter + backslash (<code>C:\</code>, <code>D:\</code>). <code>C:\</code> is usually where Windows itself lives.</td><td><code>C:\Users\Randy\Documents\report.docx</code></td></tr>
-            <tr><td><b>macOS / Linux</b></td><td>Just one root for everything, written as a single forward slash: <code>/</code></td><td><code>/Users/randy/Documents/report.docx</code> (Linux uses <code>/home/randy/...</code>)</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <h3 style="margin-top:26px;">Click a File to Build Its Path</h3>
-    <p class="lede" style="font-size:15px;margin-bottom:16px;">This is a real Windows folder tree. Click any file (not a folder) and watch its exact path appear above.</p>
-
-    <div class="treewrap">
-      <div class="pathreadout" id="pathReadout"><span class="ph">Click a file below to see its path&hellip;</span></div>
-      <div class="tree">
-        <ul>
-          <li><span class="folder"><svg viewBox="0 0 24 24" fill="none"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z" stroke="currentColor" stroke-width="2"/></svg>C:\</span>
-            <ul>
-              <li><span class="folder"><svg viewBox="0 0 24 24" fill="none"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z" stroke="currentColor" stroke-width="2"/></svg>Users\</span>
-                <ul>
-                  <li><span class="folder"><svg viewBox="0 0 24 24" fill="none"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z" stroke="currentColor" stroke-width="2"/></svg>Randy\</span>
-                    <ul>
-                      <li><span class="folder"><svg viewBox="0 0 24 24" fill="none"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z" stroke="currentColor" stroke-width="2"/></svg>Documents\</span>
-                        <ul>
-                          <li><span class="file" data-path="C:\Users\Randy\Documents\essay_draft.docx" onclick="pickFile(this)"><svg viewBox="0 0 24 24" fill="none"><path d="M6 2h9l5 5v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="2"/><path d="M15 2v5h5" stroke="currentColor" stroke-width="2"/></svg>essay_draft.docx</span></li>
-                          <li><span class="file" data-path="C:\Users\Randy\Documents\budget_2026.xlsx" onclick="pickFile(this)"><svg viewBox="0 0 24 24" fill="none"><path d="M6 2h9l5 5v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="2"/><path d="M15 2v5h5" stroke="currentColor" stroke-width="2"/></svg>budget_2026.xlsx</span></li>
-                        </ul>
-                      </li>
-                      <li><span class="folder"><svg viewBox="0 0 24 24" fill="none"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z" stroke="currentColor" stroke-width="2"/></svg>Pictures\</span>
-                        <ul>
-                          <li><span class="file" data-path="C:\Users\Randy\Pictures\vacation_01.jpg" onclick="pickFile(this)"><svg viewBox="0 0 24 24" fill="none"><path d="M6 2h9l5 5v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="2"/><path d="M15 2v5h5" stroke="currentColor" stroke-width="2"/></svg>vacation_01.jpg</span></li>
-                        </ul>
-                      </li>
-                    </ul>
-                  </li>
-                </ul>
-              </li>
-              <li><span class="folder"><svg viewBox="0 0 24 24" fill="none"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z" stroke="currentColor" stroke-width="2"/></svg>Windows\ <span style="opacity:.6;font-size:12px;">(OS files live here)</span></span></li>
-            </ul>
-          </li>
-        </ul>
-      </div>
-    </div>
-    <div class="example"><b>The path is the address.</b> <code>C:\Users\Randy\Documents\essay_draft.docx</code> is giving directions from the root: "start at the C: drive, go into Users, then Randy, then Documents &mdash; there's the file." That whole string is the <b>file path</b>.</div>
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">00</div><h2>Everything Starts at the Root</h2></div>
+  <p class="story">Picture your storage as a tree, flipped upside down. The trunk is at the top, one single starting point called the <b>root</b>. Every folder branches off it, and every file hangs off a folder. No matter how deep you go, you can trace a path back up to the root.</p>
+  <div class="tblwrap"><table class="cmp">
+    <thead><tr><th>Operating system</th><th>What the root looks like</th><th>Example path</th></tr></thead>
+    <tbody>
+      <tr><td>Windows</td><td>Each drive has its own root: a letter and a backslash, like <code>C:\</code> or <code>D:\</code></td><td><code>C:\Users\Randy\Documents\report.docx</code></td></tr>
+      <tr><td>macOS and Linux</td><td>One root for everything, a single forward slash, <code>/</code></td><td><code>/Users/randy/Documents/report.docx</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="n3-sort">
+    <div class="si" data-ans="mac" data-why="macOS and Linux use one root, a single forward slash." data-hint="The table: which system has just one root written as a forward slash?"><p>Which system uses just one root, written as a single forward slash?</p><div class="btns"><button data-v="win">Windows</button><button data-v="mac">macOS and Linux</button><button data-v="drive">Each drive letter</button></div><div class="fb"></div></div>
   </div>
-</section>
 
-<!-- PART 01: THE FOUR THINGS COMPUTERS DO WITH FILES -->
-<section class="part">
-  <div class="wrap">
-    <div class="part-head"><div class="part-tag">01</div><h2>The Four Things Computers Do With Files</h2></div>
-    <p class="lede">Every single interaction you have with a file &mdash; ever &mdash; comes down to four core actions.</p>
-    <div class="tblwrap">
-      <div class="tblscroll">
-        <table class="cmp">
-          <thead><tr><th>Action</th><th>What Happens Behind the Scenes</th><th>How You Do It</th></tr></thead>
-          <tbody>
-            <tr><td><b>CREATE</b></td><td>The OS reserves a spot on the drive, writes the file's data, and adds an entry to the file system index (like adding a book to a library catalog).</td><td>Save a new doc, take a photo, download something</td></tr>
-            <tr><td><b>USE (Open)</b></td><td>The OS looks up the file in the index, finds where it lives on disk, and loads its contents into RAM so a program can read or edit it.</td><td>Double-click an icon, open a project</td></tr>
-            <tr><td><b>STORE (Save)</b></td><td>Changes held in RAM get written back to the disk. Until you save, your edits live only in temporary memory and vanish if power is lost.</td><td>Ctrl+S / Cmd+S</td></tr>
-            <tr><td><b>DELETE</b></td><td>Most systems just remove the index entry and mark the space "available." The actual data often stays until something new overwrites it.</td><td>Drag to Trash, then empty it</td></tr>
-          </tbody>
-        </table>
+  <h3>Click a file to build its path</h3>
+  <p>This is a real Windows folder tree. Click any file, not a folder, and watch its exact path appear below.</p>
+  <div class="lab">
+    <div class="tree">
+      <div class="d">C:\</div>
+      <div style="padding-left:22px"><div class="d">Users\</div>
+        <div style="padding-left:22px"><div class="d">Randy\</div>
+          <div style="padding-left:22px"><div class="d">Documents\</div>
+            <div style="padding-left:22px"><button class="f" data-path="C:\Users\Randy\Documents\essay_draft.docx">essay_draft.docx</button></div>
+            <div style="padding-left:22px"><button class="f" data-path="C:\Users\Randy\Documents\budget_2026.xlsx">budget_2026.xlsx</button></div>
+          </div>
+          <div style="padding-left:22px"><div class="d">Pictures\</div>
+            <div style="padding-left:22px"><button class="f" data-path="C:\Users\Randy\Pictures\vacation_01.jpg">vacation_01.jpg</button></div>
+          </div>
+        </div>
       </div>
+      <div style="padding-left:22px"><div class="d">Windows\ (OS files live here)</div></div>
     </div>
-
-    <h3 style="margin-top:26px;">Why "Save" Feels Instant: the Pantry &amp; the Counter</h3>
-    <p class="lede" style="font-size:15px;">You don't keep every can of food on your kitchen counter &mdash; you store it in the pantry, and only pull out what you're using right now.</p>
-    <div class="kitchenwrap">
-      <div class="kbox pantry">
-        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="18" y="12" width="64" height="76" rx="3" stroke="currentColor" stroke-width="4"/>
-          <line x1="18" y1="38" x2="82" y2="38" stroke="currentColor" stroke-width="3"/>
-          <line x1="18" y1="64" x2="82" y2="64" stroke="currentColor" stroke-width="3"/>
-          <circle cx="32" cy="25" r="6" fill="currentColor" opacity="0.3"/><circle cx="50" cy="25" r="6" fill="currentColor" opacity="0.3"/><circle cx="68" cy="25" r="6" fill="currentColor" opacity="0.3"/>
-          <circle cx="32" cy="51" r="6" fill="currentColor" opacity="0.3"/><circle cx="50" cy="51" r="6" fill="currentColor" opacity="0.3"/>
-        </svg>
-        <h4>Pantry &mdash; Storage (HDD/SSD)</h4>
-        <p>Permanent. Everything stays here, organized on shelves, until you actually need it.</p>
-      </div>
-      <div class="karrow">&harr;</div>
-      <div class="kbox counter">
-        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <line x1="10" y1="55" x2="90" y2="55" stroke="currentColor" stroke-width="4"/>
-          <line x1="18" y1="55" x2="18" y2="78" stroke="currentColor" stroke-width="4"/>
-          <line x1="82" y1="55" x2="82" y2="78" stroke="currentColor" stroke-width="4"/>
-          <rect x="30" y="34" width="16" height="21" rx="2" stroke="currentColor" stroke-width="3"/>
-          <circle cx="62" cy="46" r="9" stroke="currentColor" stroke-width="3"/>
-        </svg>
-        <h4>Counter &mdash; RAM</h4>
-        <p>Temporary workspace. Fast to use, but whatever's on it disappears when the power goes out.</p>
-      </div>
-    </div>
-    <div class="hint-panel"><b>Open</b> a file and it gets copied from the pantry onto the counter. <b>Edit</b> it and only the counter version changes. <b>Save</b> and the updated counter version gets copied back into the pantry, replacing the old one &mdash; that half-used box of noodles goes back on the shelf.</div>
-
-    <h3 style="margin-top:26px;">HDD vs. SSD &mdash; Why One Feels Faster</h3>
-    <div class="two">
-      <div class="box">
-        <h3>HDD (Hard Disk Drive)</h3>
-        <p>Takes longer, because a moving arm has to swing a read/write head across a spinning disk to the spot where the file was stored.</p>
-      </div>
-      <div class="box file">
-        <h3>SSD (Solid State Drive)</h3>
-        <p>All digital, no moving parts. The computer knows exactly where the file is instantly &mdash; which is why SSDs are so much faster.</p>
-      </div>
-    </div>
+    <div class="pathout" id="pathReadout">Click a file above to see its path.</div>
   </div>
-</section>
-
-<!-- PART 02: GHOST FILES -->
-<section class="part ghost">
-  <div class="wrap">
-    <div class="part-head"><div class="part-tag">02</div><h2>The Deletion Mystery: Ghost Files</h2></div>
-    <p class="story">A suspect deletes a search history, a photo, a document &mdash; confident it's gone. It isn't. Not yet, and maybe not for a long time. This exact mistake is how a lot of real criminals get caught.</p>
-    <p class="lede">When you delete a file, the drive doesn't actually erase the data. It just marks that space as "available for reuse." The old file is still physically sitting there &mdash; recoverable with the right software &mdash; until something new happens to get written into that exact spot.</p>
-
-    <div class="ghostcard" onclick="this.classList.toggle('revealed')">
-      <div class="gicon">
-        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M14 4h26l12 12v40a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" stroke="currentColor" stroke-width="3" stroke-dasharray="5 4"/>
-          <path d="M40 4v12h12" stroke="currentColor" stroke-width="3" stroke-dasharray="5 4"/>
-        </svg>
-      </div>
-      <div class="gtext">
-        <div class="before"><b>vacation_receipt.pdf &mdash; DELETED</b><p>Emptied from the Recycle Bin three weeks ago. Click to check if it's really gone.</p></div>
-        <div class="after"><b>Possibly still recoverable.</b><p>The index entry is gone, and the icon disappeared from view &mdash; but the actual 1s and 0s are still sitting on the drive, untouched, waiting for new data to overwrite that exact spot. Forensic software can read them directly off the disk, no icon required. (Modern SSDs often run a cleanup command called TRIM that erases freed space sooner, so recovery is less likely on an SSD than on an HDD.)</p></div>
-        <div class="tap">Click to check</div>
-      </div>
-    </div>
-
-    <div class="example ghost"><b>Forensic computing</b> has tools that find these "ghost" files even when regular people can't. Your digital trail is almost always longer than you think &mdash; you can't choose which new file overwrites the old one, so there's no way to know for sure if a deleted file can still be recovered.</div>
+  <p>A file path is the address. <code>C:\Users\Randy\Documents\essay_draft.docx</code> gives directions from the root: start at the C: drive, go into Users, then Randy, then Documents, and there is the file.</p>
+  <div class="n3-sort">
+    <div class="si" data-ans="docs" data-why="essay_draft.docx sits in the Documents folder, which is inside Randy inside Users inside C:." data-hint="Click essay_draft.docx and read the path."><p>In the tree, which folder holds essay_draft.docx?</p><div class="btns"><button data-v="pics">Pictures</button><button data-v="docs">Documents</button><button data-v="win">Windows</button></div><div class="fb"></div></div>
   </div>
-</section>
-
-<!-- PART 03: NAMING -->
-<section class="part">
-  <div class="wrap">
-    <div class="part-head"><div class="part-tag">03</div><h2>The Anatomy of a File Name</h2></div>
-    <p class="lede">Every file name has two parts, split by a dot &mdash; and each part is written for a completely different reader.</p>
-
-    <div class="nameanatomy">
-      <div class="fname"><span class="base">project_proposal_v2</span><span class="dot">.</span><span class="ext">docx</span></div>
-      <div class="namelabels">
-        <div><div class="lk b">Base name</div><p>The descriptive part <b>you</b> choose. Tells you what the file contains.</p></div>
-        <div><div class="lk e">Extension</div><p>Tells the <b>operating system</b> what type of file it is, so it knows which app should open it.</p></div>
-      </div>
-    </div>
-
-    <div class="two">
-      <div class="box file">
-        <h3>&#10003; Do</h3>
-        <ul>
-          <li>Be descriptive but short &mdash; a name should answer "what is this?" at a glance</li>
-          <li>Use underscores or hyphens instead of spaces (<code>my_essay.docx</code>)</li>
-          <li>Use dates as YYYY-MM-DD so files sort correctly (<code>2026-05-07_notes</code>)</li>
-          <li>Use version numbers for drafts: <code>_v1</code>, <code>_v2</code>, <code>_final</code></li>
-          <li>Stay consistent &mdash; one style, every file, every time</li>
-          <li>Group related files into clearly labeled folders</li>
-        </ul>
-      </div>
-      <div class="box ghost">
-        <h3>&#10005; Don't</h3>
-        <ul>
-          <li>Avoid spaces, and never use these symbols: <code>/ \ : * ? " &lt; &gt; |</code> &mdash; the OS reserves them</li>
-          <li>Don't use vague names like <code>doc1.docx</code> or <code>final_FINAL_v3.docx</code></li>
-          <li>Don't change the extension by hand &mdash; renaming <code>.docx</code> to <code>.pdf</code> doesn't convert it, just confuses the OS</li>
-          <li>Don't make names too long &mdash; most systems cap a single file name at 255 characters, and Windows paths at about 260</li>
-          <li>Don't dump everything on the desktop &mdash; build folders</li>
-        </ul>
-      </div>
-    </div>
-    <div class="hint-panel"><b>Build folders like a filing cabinet.</b> Group by subject (<code>School\CS_Principles\Unit4\</code>) or by file type (Photos, Videos, Documents) &mdash; whichever helps you find things faster later.</div>
+  <div class="n3-sort">
+    <div class="si" data-ans="route" data-why="A path is the full set of directions from the root to one exact file." data-hint="Second paragraph of part 00."><p>What is a file path?</p><div class="btns"><button data-v="size">The size of the file in bytes</button><button data-v="route">The full directions from the root to a file</button><button data-v="ext">The extension at the end of the file</button></div><div class="fb"></div></div>
   </div>
-</section>
+</div></section>
 
-<!-- PART 04: EXTENSIONS -->
-<section class="part">
-  <div class="wrap">
-    <div class="part-head"><div class="part-tag">04</div><h2>The Extensions You'll Actually See</h2></div>
-    <p class="lede">When you double-click a file, the OS reads its extension to decide which program should open it. That's the whole reason Windows sometimes asks "what app do you want to use?" &mdash; the extension was missing or unfamiliar. Pick a category:</p>
-
-    <div class="picker-tabs">
-      <button class="active" onclick="showExt('doc')" id="etab-doc">Documents</button>
-      <button onclick="showExt('img')" id="etab-img">Images</button>
-      <button onclick="showExt('av')" id="etab-av">Audio / Video</button>
-      <button onclick="showExt('code')" id="etab-code">Web / Code</button>
-      <button onclick="showExt('other')" id="etab-other">Other</button>
-    </div>
-
-    <div class="ext-panel active" id="epanel-doc">
-      <div class="tblwrap"><div class="tblscroll"><table class="cmp">
-        <thead><tr><th>Extension</th><th>What It Is</th></tr></thead>
-        <tbody>
-          <tr><td><code>.txt</code></td><td>Plain text, no formatting. Opens in Notepad or any text editor &mdash; the simplest file type that exists.</td></tr>
-          <tr><td><code>.docx</code></td><td>Microsoft Word document. Holds formatted text, images, tables.</td></tr>
-          <tr><td><code>.pdf</code></td><td>Portable Document Format &mdash; locks the layout so it looks identical on every screen.</td></tr>
-          <tr><td><code>.xlsx</code></td><td>Microsoft Excel spreadsheet. Rows, columns, formulas, charts.</td></tr>
-          <tr><td><code>.pptx</code></td><td>Microsoft PowerPoint slides.</td></tr>
-          <tr><td><code>.csv</code></td><td>Comma-separated values &mdash; a spreadsheet in its simplest plain-text form.</td></tr>
-        </tbody>
-      </table></div></div>
-    </div>
-
-    <div class="ext-panel" id="epanel-img">
-      <div class="tblwrap"><div class="tblscroll"><table class="cmp">
-        <thead><tr><th>Extension</th><th>What It Is</th></tr></thead>
-        <tbody>
-          <tr><td><code>.jpg</code> / <code>.jpeg</code></td><td>Compressed photo format. Small file size, slight quality loss &mdash; used for nearly every photo online.</td></tr>
-          <tr><td><code>.png</code></td><td>Lossless, with transparency support. Best for screenshots, logos, graphics.</td></tr>
-          <tr><td><code>.gif</code></td><td>Supports simple animation &mdash; the format behind every meme reaction.</td></tr>
-          <tr><td><code>.svg</code></td><td>Math-based, scalable vector image &mdash; stays sharp at any size. Common in web design and icons.</td></tr>
-        </tbody>
-      </table></div></div>
-    </div>
-
-    <div class="ext-panel" id="epanel-av">
-      <div class="tblwrap"><div class="tblscroll"><table class="cmp">
-        <thead><tr><th>Extension</th><th>What It Is</th></tr></thead>
-        <tbody>
-          <tr><td><code>.mp3</code></td><td>Compressed audio &mdash; the standard for music files for over 25 years.</td></tr>
-          <tr><td><code>.wav</code></td><td>Uncompressed, high-quality audio. Big file sizes &mdash; used by audio engineers and game developers.</td></tr>
-          <tr><td><code>.mp4</code></td><td>The most common video format &mdash; plays in browsers, phones, almost everywhere.</td></tr>
-          <tr><td><code>.mov</code></td><td>Apple's QuickTime format. iPhone videos save as <code>.mov</code> by default.</td></tr>
-        </tbody>
-      </table></div></div>
-    </div>
-
-    <div class="ext-panel" id="epanel-code">
-      <div class="tblwrap"><div class="tblscroll"><table class="cmp">
-        <thead><tr><th>Extension</th><th>What It Is</th></tr></thead>
-        <tbody>
-          <tr><td><code>.html</code></td><td>HyperText Markup Language &mdash; the structure of every web page.</td></tr>
-          <tr><td><code>.css</code></td><td>Cascading Style Sheets &mdash; tells HTML what to look like: colors, fonts, layout.</td></tr>
-          <tr><td><code>.js</code></td><td>JavaScript &mdash; the code that makes web pages interactive.</td></tr>
-          <tr><td><code>.py</code></td><td>Python source code, run by the Python interpreter.</td></tr>
-        </tbody>
-      </table></div></div>
-    </div>
-
-    <div class="ext-panel" id="epanel-other">
-      <div class="tblwrap"><div class="tblscroll"><table class="cmp">
-        <thead><tr><th>Extension</th><th>What It Is</th></tr></thead>
-        <tbody>
-          <tr><td><code>.zip</code></td><td>A compressed bundle of multiple files &mdash; saves space and lets you send many files as one.</td></tr>
-          <tr><td><code>.exe</code></td><td>Windows executable &mdash; an actual program. Only run <code>.exe</code> files from sources you trust.</td></tr>
-        </tbody>
-      </table></div></div>
-    </div>
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">01</div><h2>The Four Things Computers Do With Files</h2></div>
+  <p class="story">Every interaction you have with a file, ever, comes down to four core actions.</p>
+  <div class="tblwrap"><table class="cmp">
+    <thead><tr><th>Action</th><th>What happens behind the scenes</th><th>How you do it</th></tr></thead>
+    <tbody>
+      <tr><td><b>CREATE</b></td><td>The OS reserves a spot on the drive, writes the data, and adds an entry to the file index, like a book in a library catalog.</td><td>Save a new doc, take a photo, download something</td></tr>
+      <tr><td><b>USE (open)</b></td><td>The OS finds the file in the index, then loads its contents into RAM so a program can read or edit it.</td><td>Double-click an icon, open a project</td></tr>
+      <tr><td><b>STORE (save)</b></td><td>Changes in RAM are written back to the disk. Until you save, edits live only in RAM and vanish if power is lost.</td><td>Ctrl+S or Cmd+S</td></tr>
+      <tr><td><b>DELETE</b></td><td>Most systems remove the index entry and mark the space "available." The data often stays until something overwrites it.</td><td>Drag to the Trash, then empty it</td></tr>
+    </tbody>
+  </table></div>
+  <div class="n3-sort">
+    <div class="si" data-ans="arm" data-why="An HDD has a moving arm that must swing a head across a spinning disk. An SSD knows the spot instantly." data-hint="The HDD versus SSD paragraph."><p>Why is an HDD slower than an SSD?</p><div class="btns"><button data-v="mem">It has no memory</button><button data-v="arm">A moving arm has to swing a head across a spinning disk</button><button data-v="files">It has too many files</button></div><div class="fb"></div></div>
   </div>
-</section>
 
-<footer class="final">
-  <div class="wrap">
-    <h2>Every file has an address, a name with two jobs, and a past it doesn't fully let go of.</h2>
-    <p>The path traces it back to the root. The base name is for you; the extension is for the OS. And "deleted" almost never means gone &mdash; just marked as space somebody else can use eventually. Future-you (and possibly a forensic investigator) will thank present-you for naming things clearly.</p>
-    <a class="back" href="index.html">Unit 8 Overview</a>
-    <p class="sig">Computing Basics Notes &nbsp;/&nbsp; File &amp; Folder Management &nbsp;/&nbsp; end of file</p>
+  <h3>Why "save" feels instant: the pantry and the counter</h3>
+  <p>You do not keep every can of food on the kitchen counter. You store it in the pantry, and pull out only what you are using right now. Storage is the pantry: permanent, organized on shelves. RAM is the counter: fast to use, but whatever is on it disappears when the power goes out.</p>
+  <p>Open a file and it is copied from the pantry onto the counter. Edit it, and only the counter version changes. Save, and the updated counter version is copied back into the pantry, replacing the old one.</p>
+  <figure class="n3-fig" style="margin:14px 0">
+    <svg viewBox="0 0 720 170" role="img" aria-label="The pantry (storage) and the counter (RAM) with arrows: open copies down to the counter, save copies back to the pantry">
+      <g class="hot" data-title="The pantry: storage" data-cap="Permanent. The file lives here on the HDD or SSD, even with the power off.">
+        <rect class="box" x="30" y="40" width="200" height="90" rx="12"/><text class="lbl" x="130" y="90" text-anchor="middle">Pantry (storage)</text>
+      </g>
+      <g class="hot" data-title="The counter: RAM" data-cap="Temporary. The file is copied here so you can work on it. The counter empties when power goes out.">
+        <rect x="490" y="40" width="200" height="90" rx="12" fill="#3B1F26" stroke="#FB7185"/><text class="lbl" x="590" y="90" text-anchor="middle">Counter (RAM)</text>
+      </g>
+      <line class="ar" x1="235" y1="70" x2="485" y2="70" marker-end="url(#n3arr)"/>
+      <text class="sm" x="360" y="60" text-anchor="middle">USE: open copies down</text>
+      <line class="ar" x1="485" y1="110" x2="235" y2="110" marker-end="url(#n3arr)"/>
+      <text class="sm" x="360" y="130" text-anchor="middle">STORE: save copies back</text>
+      <text class="sm" x="20" y="160">Tap a box to see what it does.</text>
+    </svg>
+    <figcaption><b>Figure 1.</b> Open copies a file down to the counter. Save copies your changes back to the pantry.</figcaption>
+  </figure>
+  <div class="lab">
+    <p class="n3-lede">Lab: follow a file through the four actions. Tap each one.</p>
+    <div class="partbtns" id="actionbtns">
+      <button type="button" data-a="create" class="on">Create</button>
+      <button type="button" data-a="use">Use (open)</button>
+      <button type="button" data-a="store">Store (save)</button>
+      <button type="button" data-a="delete">Delete</button>
+    </div>
+    <div class="readout" id="actionout"></div>
   </div>
-</footer>
+</div></section>
 
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">02</div><h2>The Deletion Mystery: Ghost Files</h2></div>
+  <p class="story">A suspect deletes a search history, a photo, a document, confident it is gone. It isn't. Not yet, and maybe not for a long time. This exact mistake is how a lot of real people get caught.</p>
+  <p>When you delete a file, the drive does not erase the data. It marks that space as "available for reuse." The old file is still physically there, recoverable with the right software, until something new is written over that exact spot.</p>
+  <div class="ghost" id="ghostCard">
+    <div class="before"><b>vacation_receipt.pdf</b> was deleted and emptied from the Recycle Bin three weeks ago.</div>
+    <div class="after"><b>Possibly still recoverable.</b> The index entry is gone and the icon disappeared, but the 1s and 0s are still on the drive, waiting for new data to overwrite that exact spot. Forensic software can read them directly.</div>
+    <div class="tap">Tap to check if it is really gone</div>
+  </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="avail" data-why="Delete marks the space as available. The data itself stays until something overwrites it." data-hint="First paragraph of part 02."><p>When you delete a file, what happens to its data, according to the notes?</p><div class="btns"><button data-v="erase">It is erased instantly and forever</button><button data-v="avail">The space is marked available, and the data stays</button><button data-v="cloud">It is sent up to the cloud</button></div><div class="fb"></div></div>
+  </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="find" data-why="Forensic computing tools find these ghost files, even when regular people cannot." data-hint="The last paragraph of part 02."><p>What does forensic computing do about deleted files?</p><div class="btns"><button data-v="perm">Makes deleted files permanent for good</button><button data-v="find">Finds these ghost files with special tools</button><button data-v="desk">Moves them all to the desktop</button></div><div class="fb"></div></div>
+  </div>
+  <div class="warn"><b>Why this matters:</b> you cannot choose which new file overwrites the old one. So there is no way to know for sure a deleted file is gone. Your digital trail is almost always longer than you think.</div>
+
+  <h3>Write it in your own words</h3>
+  <p>Explain why deleting a file does not make it truly gone. Use two or three sentences, and mention the index, the space being marked available, and recovery.</p>
+  <div class="textwrap">
+    <textarea id="writeAns" style="width:100%;min-height:90px;background:#0F1420;color:#E8ECF3;border:1px solid #2A3345;border-radius:10px;padding:12px;font:15px/1.5 Manrope,sans-serif" placeholder="Deleting a file only..."></textarea>
+    <div class="partbtns"><button type="button" id="writeBtn">Check my answer</button></div>
+    <div class="readout" id="writeout">Write your answer, then check it.</div>
+  </div>
+</div></section>
+
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">03</div><h2>The Anatomy of a File Name</h2></div>
+  <p class="story">Every file name has two parts, split by a dot, and each part is written for a different reader.</p>
+  <div class="nameline"><span class="base">project_proposal_v2</span><b>.</b><span class="ext">docx</span></div>
+  <div class="tblwrap"><table class="cmp">
+    <thead><tr><th>Part</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><b>Base name</b></td><td>The descriptive part you choose. It tells you what the file contains.</td></tr>
+      <tr><td><b>Extension</b></td><td>Tells the operating system what type of file it is, so it knows which app should open it.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="two">
+    <div class="box file"><h3>Do</h3><ul>
+      <li>Be descriptive but short. A name should answer "what is this?" at a glance.</li>
+      <li>Use underscores or hyphens instead of spaces: <code>my_essay.docx</code></li>
+      <li>Use dates as YYYY-MM-DD so files sort correctly: <code>2026-05-07_notes</code></li>
+      <li>Use version numbers for drafts: <code>_v1</code>, <code>_v2</code>, <code>_final</code></li>
+      <li>Group related files into clearly labeled folders.</li>
+    </ul></div>
+    <div class="box ghost"><h3>Don't</h3><ul>
+      <li>Never use these symbols: <code>/ \ : * ? " &lt; &gt; |</code>. The OS reserves them.</li>
+      <li>Don't use vague names like <code>doc1.docx</code> or <code>final_FINAL_v3.docx</code>.</li>
+      <li>Don't change the extension by hand. Renaming <code>.docx</code> to <code>.pdf</code> does not convert it.</li>
+      <li>Don't dump everything on the desktop. Build folders.</li>
+    </ul></div>
+  </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="ext" data-why="The extension tells the OS what type of file it is and which app should open it." data-hint="The two cards above the Do and Don't lists."><p>In <code>project_proposal_v2.docx</code>, what is <code>.docx</code>?</p><div class="btns"><button data-v="base">The base name you choose yourself</button><button data-v="ext">The extension, which tells the OS the file type</button><button data-v="ver">The version number of the draft</button></div><div class="fb"></div></div>
+  </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="ymd" data-why="YYYY-MM-DD sorts correctly, because the biggest unit comes first." data-hint="The Do list: dates."><p>How should you write dates in file names so they sort correctly?</p><div class="btns"><button data-v="mdy">MM/DD/YYYY</button><button data-v="ymd">YYYY-MM-DD</button><button data-v="month">Month name first</button></div><div class="fb"></div></div>
+  </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="slash" data-why="The OS reserves the slash, so you can never use it in a file name. Underscores and hyphens are fine." data-hint="The Don't list: the reserved symbols."><p>Which of these is never allowed in a file name?</p><div class="btns"><button data-v="under">_</button><button data-v="slash">/</button><button data-v="hyph">-</button></div><div class="fb"></div></div>
+  </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="noconv" data-why="Renaming changes only the label. The file's contents are not converted, so the new name confuses the OS." data-hint="The Don't list: renaming to .pdf."><p>What does renaming a .docx file to .pdf do?</p><div class="btns"><button data-v="conv">It converts the whole file into a real PDF</button><button data-v="noconv">It does not convert it; it only confuses the OS</button><button data-v="small">It makes the file much smaller</button></div><div class="fb"></div></div>
+  </div>
+
+  <h3>The extensions you will see</h3>
+  <p>When you double-click a file, the OS reads its extension to decide which program opens it. Pick a category:</p>
+  <div class="partbtns" id="extbtns">
+    <button type="button" data-c="doc" class="on">Documents</button>
+    <button type="button" data-c="img">Images</button>
+    <button type="button" data-c="av">Audio and video</button>
+    <button type="button" data-c="code">Web and code</button>
+  </div>
+  <div class="readout" id="extout"></div>
+  <div class="tblwrap"><table class="cmp">
+    <thead><tr><th>Extension</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>.docx</code></td><td>Microsoft Word document, with formatted text, images, and tables</td></tr>
+      <tr><td><code>.pdf</code></td><td>Locks the layout so it looks the same on every screen</td></tr>
+      <tr><td><code>.jpg</code></td><td>Compressed photo format, used for nearly every photo online</td></tr>
+      <tr><td><code>.png</code></td><td>Lossless, with transparency. Best for screenshots and logos</td></tr>
+      <tr><td><code>.mp3</code></td><td>Compressed audio, the standard for music files</td></tr>
+      <tr><td><code>.mp4</code></td><td>The most common video format, plays almost everywhere</td></tr>
+      <tr><td><code>.html</code></td><td>The structure of every web page</td></tr>
+      <tr><td><code>.py</code></td><td>Python source code, run by the Python interpreter</td></tr>
+    </tbody>
+  </table></div>
+  <div class="n3-sort">
+    <div class="si" data-ans="png" data-why="PNG is the lossless format with transparency, best for screenshots and logos." data-hint="The images row in the table."><p>Which image format is lossless, with transparency, and best for screenshots?</p><div class="btns"><button data-v="jpg">.jpg</button><button data-v="png">.png</button><button data-v="mp3">.mp3</button></div><div class="fb"></div></div>
+  </div>
+  <div class="callout">Every file has an address, a name with two jobs, and a past it does not fully let go of. The path traces it back to the root. The base name is for you, and the extension is for the OS. And "deleted" almost never means gone. <span>Next: <a href="three-parts-of-the-internet-notes.html">The Internet (8.5)</a> looks at where your files and searches go once they leave your computer.</span></div>
+</div></section>
+
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">Check yourself</div><h2>Quick Quiz</h2></div>
+  <script type="application/json" class="n3quiz">[
+    {"q":"Where does Windows put the root of each drive?","choices":["One slash for everything","A letter and a backslash, such as C:\\","A folder named root"],"answer":1,"why":"Each Windows drive has its own root: a letter and a backslash."},
+    {"q":"What happens to a deleted file's data, according to the notes?","choices":["It is erased instantly and forever","The space is marked available, and the data often stays","It moves to the cloud"],"answer":1,"why":"Delete removes the index entry and frees the space. The data stays until something overwrites it."},
+    {"q":"Why is renaming report.docx to report.pdf a bad idea?","choices":["It converts the file automatically","It only changes the label, which confuses the OS","It makes the file much larger"],"answer":1,"why":"Renaming does not convert a file. Use Save As or Export to convert."},
+    {"q":"Which date format sorts correctly in a file name?","choices":["MM/DD/YYYY","YYYY-MM-DD","Month name first"],"answer":1,"why":"YYYY-MM-DD puts the largest unit first, so files sort in order."}
+  ]</script>
+</div></section>
+
+<footer class="final"><div class="wrap"><h2>The path traces it back to the root. "Deleted" almost never means gone.</h2><p>Name files for the reader who needs them, and build folders like a filing cabinet.</p><a class="back" href="index.html">Unit 8</a><p class="sig">Computing Basics Notes / Lesson 8.4 / end of file</p></div></footer>
+
+<script src="../unit-4/notes.js"></script>
+<script src="../unit-6/notes3.js"></script>
 <script>
-function pickFile(el){
-  document.querySelectorAll('.tree .file').forEach(function(f){ f.classList.remove('active'); });
-  el.classList.add('active');
-  document.getElementById('pathReadout').textContent = el.getAttribute('data-path');
-}
-function showExt(id){
-  document.querySelectorAll('.ext-panel').forEach(function(p){ p.classList.remove('active'); });
-  document.querySelectorAll('.picker-tabs button').forEach(function(b){ b.classList.remove('active'); });
-  document.getElementById('epanel-' + id).classList.add('active');
-  document.getElementById('etab-' + id).classList.add('active');
-}
-</script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function pick(container, sel, fn) {
+    Array.prototype.forEach.call(container.querySelectorAll(sel), function (b) {
+      b.addEventListener("click", function () {
+        Array.prototype.forEach.call(container.querySelectorAll(sel), function (x) { x.classList.remove("on"); });
+        b.classList.add("on"); fn(b);
+      });
+    });
+  }
 
+  /* file tree path builder */
+  Array.prototype.forEach.call(document.querySelectorAll(".tree .f"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".tree .f"), function (x) { x.classList.remove("on"); });
+      b.classList.add("on");
+      $("pathReadout").textContent = b.getAttribute("data-path");
+    });
+  });
+
+  /* four actions */
+  var ACT = {
+    create: "<b>CREATE.</b> The OS reserves a spot on the drive, writes the data, and adds an index entry. The file now exists on the pantry shelf.",
+    use: "<b>USE (open).</b> The OS looks the file up in the index, finds where it lives, and copies it onto the counter (RAM). Now you can work on it.",
+    store: "<b>STORE (save).</b> The counter version is written back into the pantry (storage). Only now does your work survive a power cut.",
+    delete: "<b>DELETE.</b> The index entry is removed and the space is marked available. The data often stays on the drive until something overwrites it."
+  };
+  pick($("actionbtns"), "button", function (b) { $("actionout").innerHTML = ACT[b.getAttribute("data-a")]; });
+  $("actionout").innerHTML = ACT.create;
+
+  /* ghost file */
+  $("ghostCard").addEventListener("click", function () { this.classList.add("revealed"); });
+
+  /* extension groups */
+  var EXT = {
+    doc: "<b>Documents.</b> .txt is plain text. .docx is a Word document. .pdf locks the layout. .xlsx and .csv are spreadsheets.",
+    img: "<b>Images.</b> .jpg is compressed and small. .png is lossless with transparency. .gif animates. .svg scales to any size.",
+    av: "<b>Audio and video.</b> .mp3 is compressed music. .wav is uncompressed and large. .mp4 plays almost everywhere. .mov is Apple's format.",
+    code: "<b>Web and code.</b> .html is the structure of a page, .css is its look, .js makes it interactive, and .py is Python source code."
+  };
+  pick($("extbtns"), "button", function (b) { $("extout").innerHTML = EXT[b.getAttribute("data-c")]; });
+  $("extout").innerHTML = EXT.doc;
+
+  /* write-in check: looks for the key ideas, does not grade the wording */
+  $("writeBtn").addEventListener("click", function () {
+    var t = $("writeAns").value.toLowerCase();
+    if (!t.trim()) { $("writeout").innerHTML = "Write something first."; return; }
+    var del = /delet/.test(t), idx = /index|marks|marked|available|space|overwrit/.test(t), rec = /recover|still|stays|remains|forensic|there/.test(t);
+    if (del && idx && rec) $("writeout").innerHTML = '<span class="ok">Looks complete.</span> You covered the delete, the index or free space, and recovery.';
+    else $("writeout").innerHTML = '<span class="mid">Almost.</span> Mention deleting, the index entry or space being marked available, and that the data can still be recovered until something overwrites it.';
+  });
+})();
+</script>
 <script src="../../assets/ist-assign-data.js"></script>
 <script src="../../assets/ist-assign.js"></script>
-</body>
-</html>
+</body></html>

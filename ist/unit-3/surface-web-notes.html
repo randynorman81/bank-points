@@ -1,193 +1,169 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Surface Web | Computing Basics Notes</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="icon" href="../../assets/logo.png">
-<style>
-:root{
-  --bg:#071915; --panel:#0C221C; --card:#0F2A23; --ink:#EAEFF6; --ink-soft:#8FB5AC; --rule:#1B3A32;
-  --acc:#2DD4BF; --acc-tint:rgba(45,212,191,.14); --acc-ink:#8DECDD;
-  --wrap:1080px;
-}
-*{box-sizing:border-box}
-body{margin:0; background:var(--bg); color:var(--ink); font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif; font-size:16.5px; line-height:1.62; -webkit-font-smoothing:antialiased;}
-h1,h2,h3,h4{font-family:"Fraunces",Georgia,serif; line-height:1.14; margin:0; text-wrap:balance}
-p{margin:0 0 1em} p:last-child{margin-bottom:0}
-strong,b{font-weight:700}
-a{color:var(--acc-ink)}
-code{font-family:"JetBrains Mono",monospace;background:rgba(255,255,255,.08);padding:1px 6px;border-radius:3px;font-size:.9em}
-.wrap{max-width:1080px;margin:0 auto;padding:0 26px}
-
-.pillnav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 26px;background:var(--panel);border-bottom:1px solid var(--rule)}
-.pillnav a{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;text-decoration:none;color:var(--ink-soft);background:var(--card);border:1px solid var(--rule);border-radius:100px;padding:7px 14px;letter-spacing:.02em}
-.pillnav a:hover{color:var(--ink);border-color:#2E5A4E}
-.pillnav a.current{background:var(--acc);color:#99f6e4;border-color:var(--acc)}
-
-.hero{padding:58px 0 42px;border-bottom:1px solid var(--rule);position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 14% 20%, var(--acc-tint), transparent 45%);}
-.hero .wrap{position:relative}
-.brief-no{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--ink-soft);letter-spacing:.08em;margin-bottom:16px;text-transform:uppercase}
-.hero h1{font-size:clamp(32px,5.6vw,50px);font-weight:600;max-width:20ch;color:var(--hd)}
-.hero .deck{color:var(--ink-soft);font-size:clamp(16px,2vw,18.5px);line-height:1.6;max-width:64ch;margin-top:18px}
-
-.part{padding:54px 0 8px}
-.part-head{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:26px}
-.part-tag{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--acc-ink);letter-spacing:.05em;text-transform:uppercase;flex:none}
-.part-head h2{font-size:clamp(22px,7.6vw,30px);font-weight:600;color:var(--hd)}
-.lede{font-size:17.5px;line-height:1.6;max-width:68ch;margin-bottom:26px;color:var(--tx)}
-.story{font-family:"Fraunces",Georgia,serif;font-style:italic;font-size:19px;line-height:1.55;max-width:62ch;color:var(--tx);margin-bottom:22px;padding-left:18px;border-left:3px solid rgba(45,212,191,.4)}
-
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:8px}
-.cardx{background:var(--card);border:1px solid var(--rule);border-radius:5px;padding:18px 20px 20px;border-top:3px solid var(--acc)}
-.cardx h4{font-size:15.5px;font-weight:600;color:var(--hd);margin-bottom:8px;font-family:"Fraunces",serif}
-.cardx p{font-size:13px;color:var(--ink-soft);margin:0}
-
-.example{background:var(--acc-tint);border-left:4px solid var(--acc);border-radius:0 5px 5px 0;padding:14px 18px;margin:16px 0;font-size:13.5px;color:#DFFBF6}
-.example b{color:var(--hd)}
-
-/* --- crawler diagram --- */
-.crawlwrap{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:32px 24px;margin:18px 0;overflow-x:auto}
-.crawlflow{display:flex;align-items:center;gap:10px;min-width:560px;justify-content:center}
-.cnode{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;text-align:center;flex:none;width:130px}
-.cnode svg{width:36px;height:36px;color:var(--acc-ink);margin-bottom:8px}
-.cnode .lbl{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;color:var(--hd);text-transform:uppercase;letter-spacing:.03em}
-.carrow{flex:none;font-size:22px;color:var(--acc-ink)}
-.crawlloop{text-align:center;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-soft);margin-top:14px}
-
-.final{background:var(--panel);border-top:1px solid var(--rule);margin-top:56px;padding:52px 0 60px}
-.final h2{font-size:clamp(22px,7.2vw,30px);font-weight:600;max-width:30ch;line-height:1.25;color:var(--hd)}
-.final p{margin-top:16px;color:var(--ink-soft);font-size:16px;line-height:1.6;max-width:62ch}
-.final .back{display:inline-block;margin-top:20px;margin-right:8px;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:600;color:var(--acc-ink);text-decoration:none;border:1px solid var(--acc);border-radius:100px;padding:9px 18px}
-.final .back:hover{background:var(--acc-tint)}
-.final .sig{margin-top:26px;font-family:"JetBrains Mono",monospace;font-size:12px;color:#5D8577;border-top:1px solid var(--rule);padding-top:14px}
-
-@media (max-width:820px){ .cards{grid-template-columns:1fr} }
-
-/* t18-light */
-:root{--bg:#0d141c;--panel:#142030;--card:#142030;--ink:#e6edf5;--ink-soft:#9fb3c8;--rule:#2b3f57;--hd:#e6edf5;--tx:#c3cfdc;
- --acc:#9b1c2c;--acc-tint:rgba(155,28,44,.07);--acc-ink:#ff8fa0;
- --bad:#b91c1c;--bad-tint:rgba(185,28,28,.07);--good:#15803d;--good-tint:rgba(21,128,61,.08);
- --ard:#00747b;--ard-tint:rgba(0,116,123,.08);--ard-ink:#00747b;--red:#b91c1c;--red-tint:rgba(185,28,28,.07);--red-ink:#b91c1c;
- --hi:#b7791f;--hi-tint:rgba(183,121,31,.1);--hi-ink:#fcd34d;--lo:#2563eb;--lo-tint:rgba(37,99,235,.08);--lo-ink:#93c5fd;--ok:#15803d}
-body{font-family:'Plus Jakarta Sans',"Manrope",system-ui,sans-serif;background:#0d141c;color:var(--ink)}
-h1,h2,h3,h4{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
-.pillnav{background:#142030;border-bottom:1px solid var(--rule)}
-.pillnav a,.tabs button,.btnrow button,.stepnav button{background:#142030}
-.box,.cardx,.tblwrap,.tabpanel,.guesscard,.stepper,.callout{border-radius:16px;box-shadow:0 2px 10px #16202e0d}
-a{color:#ff8fa0}
-code{background:#16202e12;color:#e6edf5}
-.code,.codeblock,pre{background:#16202e;color:#e6ebf2}
-.code code,pre code{background:none;color:inherit}
-.hero{background:#142030;border-bottom:1px solid var(--rule)}
-.hero::before{background:radial-gradient(circle at 12% 15%,rgba(155,28,44,.08),transparent 45%)}
-.pillnav a.current{background:#9b1c2c;color:#fff;border-color:#9b1c2c}
-.btn.on,.tabs button.active,.stepnav button.active,.btnrow button.on{background:#9b1c2c;color:#fff;border-color:#9b1c2c}
-.stdchip{color:#ff8fa0;background:rgba(155,28,44,.07);border-color:rgba(155,28,44,.35)}
-.story,.lede{color:var(--tx)}.vb h4{color:#e6edf5}.vb p{color:var(--tx)}.vn{color:#ff8fa0}
-.asgw,.asg8,.asg{background:#142030!important;border:1px solid var(--rule)!important;border-top:4px solid #9b1c2c!important;border-radius:16px!important;box-shadow:0 2px 10px #16202e0d}
-.asgw .card,.asg8 .card{background:#17263a!important}.asgw a.go,.asg8 a.go{border-radius:99px;background:#9b1c2c;color:#fff}
-.hint-panel{background:#17263a}
-.final{background:#131c29}.final h2,.final p,.final .sig{color:#fff}.final p{color:#cbd5e1}.final .back{color:#fff;border-color:#e08b95}
+<link rel="icon" href="../../assets/logo.png"><link rel="stylesheet" href="../unit-4/notes.css"><link rel="stylesheet" href="../unit-6/notes3.css">
+<style>:root{--acc:#2DD4BF;--acc-tint:rgba(45,212,191,.14);--acc-ink:#99F6E4}
+.part{padding:56px 0 8px}
+.callout{background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.45);border-left:4px solid #2DD4BF;border-radius:8px;padding:12px 16px;margin:14px 0}
+.warn{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.45);border-left:4px solid #F87171;border-radius:8px;padding:12px 16px;margin:14px 0}
+.partbtns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.partbtns button{font:600 13px/1 Manrope,sans-serif;padding:9px 12px;border-radius:8px;border:1px solid #2A3345;background:#131a26;color:#E8ECF3;cursor:pointer}
+.partbtns button.on{background:var(--acc);color:#0B0E14;border-color:transparent}
+.readout{background:#0F1420;border:1px solid #2A3345;border-radius:10px;padding:14px 16px;margin:12px 0;font-size:15px;line-height:1.55;min-height:58px}
+.lab{margin:12px 0}
+.tblwrap{overflow-x:auto;margin:12px 0}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="n3arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7DD3FC"/></marker></defs></svg>
+<nav class="pillnav"><a href="three-parts-of-the-internet-notes.html">&larr; 8.5: The 3 Parts</a><a href="tim-berners-lee-notes.html">Tim Berners-Lee</a><a href="surface-web-notes.html" class="current">Surface</a><a href="deep-web-notes.html">Deep</a><a href="dark-web-notes.html">Dark</a></nav>
 
-<nav class="pillnav">
-  <a href="index.html">&larr; Unit 8</a>
-  <a href="three-parts-of-the-internet-notes.html">3 Parts Overview</a>
-  <a href="surface-web-notes.html" class="current">Surface Web</a>
-  <a href="deep-web-notes.html">Deep Web</a>
-  <a href="dark-web-notes.html">Dark Web</a>
-</nav>
+<header class="hero"><div class="wrap">
+  <div class="brief-no">Unit 8 Notes &nbsp;/&nbsp; Lesson 8.5 &nbsp;/&nbsp; Layer 1 of 3</div>
+  <h1>The Surface Web</h1>
+  <p class="deck">The part of the internet you navigate every day, and a much smaller slice of the whole than it feels like. Search engines can see it, and they find it with crawlers.</p>
+  <span class="stdchip">crawlers &middot; index &middot; robots.txt &middot; under 10%</span>
+</div></header>
+<div class="wrap"><div id="istassign" class="ist-assign-root" data-lesson="8.5"></div></div>
 
-<header class="hero">
-  <div class="wrap">
-    <div class="brief-no">COMPUTING BASICS NOTES &nbsp;/&nbsp; LAYER 1 OF 3</div>
-    <h1>The Surface Web</h1>
-    <p class="deck">The internet you actually navigate every day &mdash; and a much smaller slice of the whole thing than it feels like.</p>
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">Your checklist</div><h2>What the Walkthrough and Assignment Check</h2></div>
+  <div class="n3-need">
+    <div class="head">Lesson 8.5: The Birth of the Internet (this page is one of five)</div>
+    <ul>
+      <li>What the surface web is, and why it is under 10% of online content.</li>
+      <li>The crawler loop: known URLs, follow links, search index.</li>
+      <li>What robots.txt is, and why it is a request, not a lock.</li>
+      <li>Why a bank's login page is surface web, but the account behind it is not.</li>
+      <li>Which kinds of sites live on the surface.</li>
+    </ul>
+    <div class="sub">The walkthrough opens each section one step at a time. Read the headings it names, then answer the questions.</div>
   </div>
-</header>
+</div></section>
 
-<div class="wrap"><div class="ist-assign-root" data-lesson="8.5"></div></div>
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">00</div><h2>What It Is</h2></div>
+  <p class="story">The surface web is the part you can reach with a standard browser and find with a standard search engine. Also called the visible web or the indexed web.</p>
+  <div class="tblwrap"><table class="cmp">
+    <thead><tr><th>Fact</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td><b>A small slice</b></td><td>Most estimates say under 10% of all online content. Some studies say far less. Nearly everything else is hidden from search engines.</td></tr>
+      <tr><td><b>Still enormous</b></td><td>In 2015, Google's index of the surface web alone was estimated at roughly 14.8 billion pages. It is far larger today.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="n3-sort">
+    <div class="si" data-ans="u10" data-why="Most estimates say the surface web is under 10% of all online content." data-hint="Part 00: a small slice."><p>Most estimates say the surface web is what share of all online content?</p><div class="btns"><button data-v="half">About half of it</button><button data-v="u10">Under 10%</button><button data-v="n90">Around 90%</button></div><div class="fb"></div></div>
+  </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="14.8" data-why="The 2015 estimate for Google's index was about 14.8 billion pages." data-hint="Part 00: still enormous."><p>In 2015, Google's index of the surface web was estimated at roughly how many billion pages?</p><div class="btns"><button data-v="1.48">1.48</button><button data-v="14.8">14.8</button><button data-v="148">148</button></div><div class="fb"></div></div>
+  </div>
+</div></section>
 
-
-<section class="part">
-  <div class="wrap">
-    <div class="part-head"><div class="part-tag">00</div><h2>What It Is</h2></div>
-    <p class="lede">The portion of the Web that's readily available to the public and searchable with a standard search engine. Also called the <b>Visible Web</b> or <b>Indexed Web</b>.</p>
-    <div class="cards">
-      <div class="cardx"><h4>A small slice</h4><p>Most estimates say under 10% of all online content (some studies say far less) &mdash; nearly everything else is hidden from search engines.</p></div>
-      <div class="cardx"><h4>Still enormous</h4><p>In 2015, Google's index of the Surface Web alone was estimated at roughly 14.8 billion pages (it is far larger today).</p></div>
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">01</div><h2>How It Works: The World of the Crawler</h2></div>
+  <p class="story">Search engines like Google and Bing use automated programs called <b>crawlers</b> or <b>spiders</b> to discover and index content. They are the reason you can search for something and find it.</p>
+  <div class="n3-fig">
+    <svg viewBox="0 0 720 190" role="img" aria-label="A crawler loop: spider bot, known URLs, follow links, search index, then back to the start">
+      <g class="hot" data-title="Spider bot" data-cap="The crawler program starts out and visits pages.">
+        <rect class="box" x="20" y="60" width="150" height="60" rx="12"/><text class="lbl" x="95" y="96" text-anchor="middle">Spider bot</text>
+      </g>
+      <g class="hot" data-title="Known URLs" data-cap="The list of pages it already knows about. Each one is a starting point.">
+        <rect x="200" y="60" width="150" height="60" rx="12" fill="#1E3A4A" stroke="#7DD3FC"/><text class="lbl" x="275" y="96" text-anchor="middle">Known URLs</text>
+      </g>
+      <g class="hot" data-title="Follow links" data-cap="It reads each page and follows the links on it to new pages.">
+        <rect x="380" y="60" width="150" height="60" rx="12" fill="#2E2A14" stroke="#F0B94A"/><text class="lbl" x="455" y="96" text-anchor="middle">Follow links</text>
+      </g>
+      <g class="hot" data-title="Search index" data-cap="What it found is stored so a search engine can look it up in a moment.">
+        <rect x="560" y="60" width="140" height="60" rx="12" fill="#14301F" stroke="#5FE0A6"/><text class="lbl" x="630" y="96" text-anchor="middle">Search index</text>
+      </g>
+      <line class="ar" x1="170" y1="90" x2="198" y2="90" marker-end="url(#n3arr)"/>
+      <line class="ar" x1="350" y1="90" x2="378" y2="90" marker-end="url(#n3arr)"/>
+      <line class="ar" x1="530" y1="90" x2="558" y2="90" marker-end="url(#n3arr)"/>
+      <path class="ar" d="M630 124 C 630 170, 95 170, 95 124" fill="none" marker-end="url(#n3arr)"/>
+      <text class="sm" x="360" y="180" text-anchor="middle">The loop repeats forever, finding new pages through links.</text>
+    </svg>
+    <figcaption><b>Figure 1.</b> The crawler loop. It finds new pages only by following links from pages it already knows.</figcaption>
+  </div>
+  <div class="lab">
+    <p class="n3-lede">Lab: tap the steps in the order a crawler does them.</p>
+    <div class="partbtns" id="loopbtns">
+      <button type="button" data-n="1">Spider bot</button>
+      <button type="button" data-n="2">Known URLs</button>
+      <button type="button" data-n="3">Follow links</button>
+      <button type="button" data-n="4">Search index</button>
     </div>
+    <div class="readout" id="loopout">Tap the first step.</div>
   </div>
-</section>
-
-<section class="part">
-  <div class="wrap">
-    <div class="part-head"><div class="part-tag">01</div><h2>How It Works: the World of the "Crawler"</h2></div>
-    <p class="lede">Search engines like Google and Bing use automated programs called <b>crawlers</b> or <b>spiders</b> to discover and index content.</p>
-
-    <div class="crawlwrap">
-      <div class="crawlflow">
-        <div class="cnode">
-          <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="24" r="10" stroke="currentColor" stroke-width="3"/><path d="M14 44l8-10M50 44l-8-10M10 30l12-2M54 30l-12-2M18 16l10 6M46 16l-10 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
-          <div class="lbl">Spider Bot</div>
-        </div>
-        <div class="carrow">&rarr;</div>
-        <div class="cnode">
-          <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="3"/><path d="M32 10c-6 6-6 38 0 44M32 10c6 6 6 38 0 44M10 32h44" stroke="currentColor" stroke-width="2"/></svg>
-          <div class="lbl">Known URLs</div>
-        </div>
-        <div class="carrow">&rarr;</div>
-        <div class="cnode">
-          <svg viewBox="0 0 64 64" fill="none"><circle cx="20" cy="20" r="6" stroke="currentColor" stroke-width="3"/><circle cx="44" cy="20" r="6" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="44" r="6" stroke="currentColor" stroke-width="3"/><path d="M24 24l14 14M40 24l-14 14M26 20h12" stroke="currentColor" stroke-width="2.5"/></svg>
-          <div class="lbl">Follow Links</div>
-        </div>
-        <div class="carrow">&rarr;</div>
-        <div class="cnode">
-          <svg viewBox="0 0 64 64" fill="none"><rect x="10" y="10" width="44" height="44" rx="4" stroke="currentColor" stroke-width="3"/><line x1="18" y1="22" x2="46" y2="22" stroke="currentColor" stroke-width="2.5"/><line x1="18" y1="32" x2="46" y2="32" stroke="currentColor" stroke-width="2.5"/><line x1="18" y1="42" x2="36" y2="42" stroke="currentColor" stroke-width="2.5"/></svg>
-          <div class="lbl">Search Index</div>
-        </div>
-      </div>
-      <div class="crawlloop">&#8635; The crawler repeats this loop constantly, discovering new pages by following links from pages it already knows.</div>
-    </div>
-
-    <div class="example"><b>Key term &mdash; robots.txt:</b> a website can use this file to ask crawlers which pages to stay away from. Well-behaved search engines follow it, but it is a request, not a lock.</div>
+  <div class="n3-sort">
+    <div class="si" data-ans="crawl" data-why="Search engines use crawlers, also called spiders, to discover and index content." data-hint="Part 01, the first paragraph."><p>What do search engines use to discover and index pages?</p><div class="btns"><button data-v="bm">Bookmarks saved by every person online</button><button data-v="crawl">Crawlers or spiders</button><button data-v="pw">Passwords chosen by each website owner</button></div><div class="fb"></div></div>
   </div>
-</section>
-
-<section class="part">
-  <div class="wrap">
-    <div class="part-head"><div class="part-tag">02</div><h2>What Lives on the Surface?</h2></div>
-    <p class="lede">Anything a search engine can add to its database. This is where most of your everyday online activity happens.</p>
-    <div class="cards">
-      <div class="cardx"><h4>Information &amp; News</h4><p>BBC News, The New York Times, and every other public news outlet.</p></div>
-      <div class="cardx"><h4>E-Commerce</h4><p>Amazon, eBay, Shopify stores &mdash; anywhere you can shop.</p></div>
-      <div class="cardx"><h4>Social Media</h4><p>Public profiles and posts &mdash; anything not locked behind a private account.</p></div>
-      <div class="cardx"><h4>Blogs &amp; Forums</h4><p>Public discussion boards and personal or professional blogs.</p></div>
-      <div class="cardx"><h4>Corporate &amp; Gov Sites</h4><p>Official company pages and public government resources.</p></div>
-    </div>
-
-    <div class="example"><b>Nuance point:</b> the login page for your email or bank is on the Surface Web &mdash; a crawler can find and index that page. But the content <em>inside</em> your account once you log in is not. That's the Deep Web's territory.</div>
+  <div class="n3-sort">
+    <div class="si" data-ans="follow" data-why="After it knows the URLs, the crawler follows the links on those pages." data-hint="The loop in the figure above."><p>In the crawler loop, what comes right after "Known URLs"?</p><div class="btns"><button data-v="index">Search index</button><button data-v="follow">Follow links</button><button data-v="bot">Spider bot</button></div><div class="fb"></div></div>
   </div>
-</section>
 
-<footer class="final">
-  <div class="wrap">
-    <h2>Public by design &mdash; and still less than 10% of everything out there.</h2>
-    <p>Everything you'd normally call "the internet" fits inside this thin, visible layer. The other 90%+ is next.</p>
-    <a class="back" href="deep-web-notes.html">Deep Web &rarr;</a>
-    <a class="back" href="three-parts-of-the-internet-notes.html">&larr; 3 Parts Overview</a>
-    <p class="sig">Computing Basics Notes &nbsp;/&nbsp; The Surface Web &nbsp;/&nbsp; end of file</p>
+  <h3>robots.txt: a request, not a lock</h3>
+  <p>A website can use a file called <b>robots.txt</b> to ask crawlers which pages to stay away from. Well-behaved search engines follow it. But it is a request, not a lock. Anyone can still open the page directly.</p>
+  <div class="warn"><b>Do not confuse them.</b> robots.txt asks crawlers to stay away. It does not protect anything. Real private content needs real access control, like a password.</div>
+  <div class="n3-sort">
+    <div class="si" data-ans="request" data-why="robots.txt is a polite request that well-behaved crawlers follow. It is not a lock." data-hint="The Key term box."><p>What is robots.txt?</p><div class="btns"><button data-v="lock">A strong lock that stops every crawler from getting in</button><button data-v="request">A file asking crawlers to stay away; a request, not a lock</button><button data-v="engine">A search engine</button></div><div class="fb"></div></div>
   </div>
-</footer>
+</div></section>
 
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">02</div><h2>What Lives on the Surface?</h2></div>
+  <p class="story">Anything a search engine can add to its database. This is where most of your everyday online activity happens.</p>
+  <div class="tblwrap"><table class="cmp">
+    <thead><tr><th>Type</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td>Information and news</td><td>BBC News, The New York Times, and other public news outlets</td></tr>
+      <tr><td>E-commerce</td><td>Amazon, eBay, Shopify stores</td></tr>
+      <tr><td>Social media</td><td>Public profiles and posts</td></tr>
+      <tr><td>Blogs and forums</td><td>Public discussion boards and personal or professional blogs</td></tr>
+      <tr><td>Corporate and government</td><td>Official company pages and public government resources</td></tr>
+    </tbody>
+  </table></div>
+  <div class="n3-sort">
+    <div class="si" data-ans="news" data-why="Public news sites are on the surface web. A private inbox or patient portal is not." data-hint="Part 02: the surface list."><p>Which of these lives on the surface web?</p><div class="btns"><button data-v="inbox">Your private email inbox</button><button data-v="news">BBC News</button><button data-v="portal">Your medical records in a patient portal</button></div><div class="fb"></div></div>
+  </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="login" data-why="The login page is public and crawlable. What you see after you log in is not indexed, so it is deep web." data-hint="The nuance point at the end of part 02."><p>Your bank's login page is on which part of the web?</p><div class="btns"><button data-v="dark">The dark web, which needs the Tor browser</button><button data-v="deep">The deep web, along with the account itself</button><button data-v="login">The surface web, but not the content inside</button></div><div class="fb"></div></div>
+  </div>
+  <div class="callout">Everything you would normally call "the internet" fits inside this thin, visible layer. The other 90%-plus is next. <span>Next: <a href="deep-web-notes.html">the Deep Web</a>, where your email and bank account live.</span></div>
+</div></section>
+
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">Check yourself</div><h2>Quick Quiz</h2></div>
+  <script type="application/json" class="n3quiz">[
+    {"q":"What do search engines use to find and index pages?","choices":["Crawlers or spiders","Passwords","Bookmarks"],"answer":0,"why":"Crawlers, also called spiders, discover content by following links."},
+    {"q":"What is robots.txt?","choices":["A strong lock on a page","A request that crawlers stay away; not a lock","A search engine"],"answer":1,"why":"Well-behaved crawlers follow it, but it does not lock anything."},
+    {"q":"A bank login page is which kind of page?","choices":["Dark web","Deep web, with the account","Surface web, but the content inside the account is not"],"answer":2,"why":"The login page can be crawled. The account behind it cannot."},
+    {"q":"About what share of all online content is the surface web?","choices":["About half","Under 10%","Over 99%"],"answer":1,"why":"Most estimates say under 10%."}
+  ]</script>
+</div></section>
+
+<footer class="final"><div class="wrap"><h2>The surface web is the part a crawler can see. It is also the smallest part.</h2><p>Crawlers find pages by following links. A page with no links to it has no path.</p><a class="back" href="deep-web-notes.html">The Deep Web</a><p class="sig">Computing Basics Notes / Lesson 8.5 / The Surface Web / end of file</p></div></footer>
+
+<script src="../unit-4/notes.js"></script>
+<script src="../unit-6/notes3.js"></script>
+<script>
+(function () {
+  var STEP = {
+    "1": "<b>Spider bot.</b> The crawler starts out and visits pages.",
+    "2": "<b>Known URLs.</b> It starts from the list of pages it already knows.",
+    "3": "<b>Follow links.</b> It reads each page and follows its links to new pages.",
+    "4": "<b>Search index.</b> What it found is stored, so a search can find it in a moment."
+  };
+  var box = document.getElementById("loopbtns"), out = document.getElementById("loopout");
+  Array.prototype.forEach.call(box.querySelectorAll("button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(box.querySelectorAll("button"), function (x) { x.classList.remove("on"); });
+      b.classList.add("on"); out.innerHTML = STEP[b.getAttribute("data-n")];
+    });
+  });
+})();
+</script>
 <script src="../../assets/ist-assign-data.js"></script>
 <script src="../../assets/ist-assign.js"></script>
-</body>
-</html>
+</body></html>

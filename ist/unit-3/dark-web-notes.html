@@ -1,240 +1,181 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Dark Web | Computing Basics Notes</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="icon" href="../../assets/logo.png">
-<style>
-:root{
-  --bg:#0A0611; --panel:#100A1C; --card:#160F26; --ink:#EDE9F6; --ink-soft:#9C8FB8; --rule:#2A2140;
-  --acc:#C084FC; --acc-tint:rgba(192,132,252,.15); --acc-ink:#DDB8FE;
-  --bad:#F87171; --bad-tint:rgba(248,113,113,.13);
-  --good:#5FD3A6; --good-tint:rgba(95,211,166,.13);
-  --wrap:1080px;
-}
-*{box-sizing:border-box}
-body{margin:0; background:var(--bg); color:var(--ink); font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif; font-size:16.5px; line-height:1.62; -webkit-font-smoothing:antialiased;}
-h1,h2,h3,h4{font-family:"Fraunces",Georgia,serif; line-height:1.14; margin:0; text-wrap:balance}
-p{margin:0 0 1em} p:last-child{margin-bottom:0}
-strong,b{font-weight:700}
-a{color:var(--acc-ink)}
-code{font-family:"JetBrains Mono",monospace;background:rgba(255,255,255,.08);padding:1px 6px;border-radius:3px;font-size:.9em}
-.wrap{max-width:1080px;margin:0 auto;padding:0 26px}
-
-.pillnav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 26px;background:var(--panel);border-bottom:1px solid var(--rule)}
-.pillnav a{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;text-decoration:none;color:var(--ink-soft);background:var(--card);border:1px solid var(--rule);border-radius:100px;padding:7px 14px;letter-spacing:.02em}
-.pillnav a:hover{color:var(--ink);border-color:#453769}
-.pillnav a.current{background:var(--acc);color:#e9d5ff;border-color:var(--acc)}
-
-.hero{padding:58px 0 42px;border-bottom:1px solid var(--rule);position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 85% 15%, var(--acc-tint), transparent 45%);}
-.hero .wrap{position:relative}
-.brief-no{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--ink-soft);letter-spacing:.08em;margin-bottom:16px;text-transform:uppercase}
-.hero h1{font-size:clamp(32px,5.6vw,50px);font-weight:600;max-width:20ch;color:var(--hd)}
-.hero .deck{color:var(--ink-soft);font-size:clamp(16px,2vw,18.5px);line-height:1.6;max-width:64ch;margin-top:18px}
-
-.part{padding:54px 0 8px}
-.part-head{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:26px}
-.part-tag{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--acc-ink);letter-spacing:.05em;text-transform:uppercase;flex:none}
-.part-head h2{font-size:clamp(22px,7.6vw,30px);font-weight:600;color:var(--hd)}
-.lede{font-size:17.5px;line-height:1.6;max-width:68ch;margin-bottom:26px;color:#C4B8DC}
-.story{font-family:"Fraunces",Georgia,serif;font-style:italic;font-size:19px;line-height:1.55;max-width:62ch;color:#E2D9F2;margin-bottom:22px;padding-left:18px;border-left:3px solid rgba(192,132,252,.4)}
-
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:8px}
-.cardx{background:var(--card);border:1px solid var(--rule);border-radius:5px;padding:18px 20px 20px;border-top:3px solid var(--acc)}
-.cardx h4{font-size:15.5px;font-weight:600;color:var(--hd);margin-bottom:8px;font-family:"Fraunces",serif}
-.cardx p{font-size:13px;color:var(--ink-soft);margin:0}
-
-.example{background:var(--acc-tint);border-left:4px solid var(--acc);border-radius:0 5px 5px 0;padding:14px 18px;margin:16px 0;font-size:13.5px;color:#EDE1FC}
-.example b{color:var(--hd)}
-
-.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
-.box{background:var(--card);border:1px solid var(--rule);border-radius:5px;padding:24px;border-top:3px solid var(--rule)}
-.box.good{border-top-color:var(--good)}
-.box.bad{border-top-color:var(--bad)}
-.box h3{font-size:18px;font-weight:600;margin-bottom:12px;color:var(--hd);font-family:"Fraunces",serif}
-.box ul{margin:0;padding-left:20px}
-.box li{font-size:14px;line-height:1.6;color:var(--ink-soft);margin-bottom:8px}
-.box li:last-child{margin-bottom:0}
-
-/* --- interactive tor relay diagram --- */
-.torwrap{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:28px 20px;margin:18px 0;overflow-x:auto}
-.torflow{display:flex;align-items:center;gap:6px;min-width:640px;justify-content:center;margin-bottom:8px}
-.tnode{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px 10px;text-align:center;flex:none;width:104px;cursor:pointer;transition:.15s}
-.tnode:hover{border-color:var(--acc)}
-.tnode.active{border-color:var(--acc);background:var(--acc-tint)}
-.tnode svg{width:30px;height:30px;color:var(--acc-ink);margin-bottom:6px}
-.tnode .lbl{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;color:var(--hd);text-transform:uppercase;letter-spacing:.02em}
-.tarrow{flex:none;font-size:18px;color:var(--ink-soft)}
-.torreadout{background:var(--panel);border:1px dashed var(--rule);border-radius:6px;padding:16px 20px;font-size:13.5px;color:var(--ink-soft);min-height:44px}
-.torreadout b{color:var(--hd)}
-.torreadout .ph{color:var(--ink-soft);font-style:italic}
-
-.final{background:var(--panel);border-top:1px solid var(--rule);margin-top:56px;padding:52px 0 60px}
-.final h2{font-size:clamp(22px,7.2vw,30px);font-weight:600;max-width:30ch;line-height:1.25;color:var(--hd)}
-.final p{margin-top:16px;color:var(--ink-soft);font-size:16px;line-height:1.6;max-width:62ch}
-.final .back{display:inline-block;margin-top:20px;margin-right:8px;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:600;color:var(--acc-ink);text-decoration:none;border:1px solid var(--acc);border-radius:100px;padding:9px 18px}
-.final .back:hover{background:var(--acc-tint)}
-.final .sig{margin-top:26px;font-family:"JetBrains Mono",monospace;font-size:12px;color:#5E5182;border-top:1px solid var(--rule);padding-top:14px}
-
-@media (max-width:820px){ .cards,.two{grid-template-columns:1fr} }
-
-/* t18-light */
-:root{--bg:#0d141c;--panel:#142030;--card:#142030;--ink:#e6edf5;--ink-soft:#9fb3c8;--rule:#2b3f57;--hd:#e6edf5;--tx:#c3cfdc;
- --acc:#9b1c2c;--acc-tint:rgba(155,28,44,.07);--acc-ink:#ff8fa0;
- --bad:#b91c1c;--bad-tint:rgba(185,28,28,.07);--good:#15803d;--good-tint:rgba(21,128,61,.08);
- --ard:#00747b;--ard-tint:rgba(0,116,123,.08);--ard-ink:#00747b;--red:#b91c1c;--red-tint:rgba(185,28,28,.07);--red-ink:#b91c1c;
- --hi:#b7791f;--hi-tint:rgba(183,121,31,.1);--hi-ink:#fcd34d;--lo:#2563eb;--lo-tint:rgba(37,99,235,.08);--lo-ink:#93c5fd;--ok:#15803d}
-body{font-family:'Plus Jakarta Sans',"Manrope",system-ui,sans-serif;background:#0d141c;color:var(--ink)}
-h1,h2,h3,h4{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
-.pillnav{background:#142030;border-bottom:1px solid var(--rule)}
-.pillnav a,.tabs button,.btnrow button,.stepnav button{background:#142030}
-.box,.cardx,.tblwrap,.tabpanel,.guesscard,.stepper,.callout{border-radius:16px;box-shadow:0 2px 10px #16202e0d}
-a{color:#ff8fa0}
-code{background:#16202e12;color:#e6edf5}
-.code,.codeblock,pre{background:#16202e;color:#e6ebf2}
-.code code,pre code{background:none;color:inherit}
-.hero{background:#142030;border-bottom:1px solid var(--rule)}
-.hero::before{background:radial-gradient(circle at 12% 15%,rgba(155,28,44,.08),transparent 45%)}
-.pillnav a.current{background:#9b1c2c;color:#fff;border-color:#9b1c2c}
-.btn.on,.tabs button.active,.stepnav button.active,.btnrow button.on{background:#9b1c2c;color:#fff;border-color:#9b1c2c}
-.stdchip{color:#ff8fa0;background:rgba(155,28,44,.07);border-color:rgba(155,28,44,.35)}
-.story,.lede{color:var(--tx)}.vb h4{color:#e6edf5}.vb p{color:var(--tx)}.vn{color:#ff8fa0}
-.asgw,.asg8,.asg{background:#142030!important;border:1px solid var(--rule)!important;border-top:4px solid #9b1c2c!important;border-radius:16px!important;box-shadow:0 2px 10px #16202e0d}
-.asgw .card,.asg8 .card{background:#17263a!important}.asgw a.go,.asg8 a.go{border-radius:99px;background:#9b1c2c;color:#fff}
-.hint-panel{background:#17263a}
-.final{background:#131c29}.final h2,.final p,.final .sig{color:#fff}.final p{color:#cbd5e1}.final .back{color:#fff;border-color:#e08b95}
+<link rel="icon" href="../../assets/logo.png"><link rel="stylesheet" href="../unit-4/notes.css"><link rel="stylesheet" href="../unit-6/notes3.css">
+<style>:root{--acc:#2DD4BF;--acc-tint:rgba(45,212,191,.14);--acc-ink:#99F6E4}
+.part{padding:56px 0 8px}
+.callout{background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.45);border-left:4px solid #2DD4BF;border-radius:8px;padding:12px 16px;margin:14px 0}
+.warn{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.45);border-left:4px solid #F87171;border-radius:8px;padding:12px 16px;margin:14px 0}
+.partbtns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.partbtns button{font:600 13px/1 Manrope,sans-serif;padding:9px 12px;border-radius:8px;border:1px solid #2A3345;background:#131a26;color:#E8ECF3;cursor:pointer}
+.partbtns button.on{background:var(--acc);color:#0B0E14;border-color:transparent}
+.readout{background:#0F1420;border:1px solid #2A3345;border-radius:10px;padding:14px 16px;margin:12px 0;font-size:15px;line-height:1.55;min-height:58px}
+.lab{margin:12px 0}
+.tblwrap{overflow-x:auto;margin:12px 0}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.twocol .side{background:#131a26;border:1px solid #2A3345;border-radius:10px;padding:14px;font-size:14.5px;line-height:1.55}
+.twocol .side h4{margin-bottom:6px}
+@media (max-width:720px){.twocol{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="n3arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7DD3FC"/></marker></defs></svg>
+<nav class="pillnav"><a href="three-parts-of-the-internet-notes.html">&larr; 8.5: The 3 Parts</a><a href="tim-berners-lee-notes.html">Tim Berners-Lee</a><a href="surface-web-notes.html">Surface</a><a href="deep-web-notes.html">Deep</a><a href="dark-web-notes.html" class="current">Dark</a></nav>
 
-<nav class="pillnav">
-  <a href="index.html">&larr; Unit 8</a>
-  <a href="three-parts-of-the-internet-notes.html">3 Parts Overview</a>
-  <a href="surface-web-notes.html">Surface Web</a>
-  <a href="deep-web-notes.html">Deep Web</a>
-  <a href="dark-web-notes.html" class="current">Dark Web</a>
-</nav>
+<header class="hero"><div class="wrap">
+  <div class="brief-no">Unit 8 Notes &nbsp;/&nbsp; Lesson 8.5 &nbsp;/&nbsp; Layer 3 of 3</div>
+  <h1>The Dark Web</h1>
+  <p class="deck">A small, intentionally hidden corner of the deep web, built for one purpose: anonymity. What people do with that anonymity is a separate question, and the tool itself is neutral.</p>
+  <span class="stdchip">Tor &middot; .onion &middot; relays &middot; anonymity &middot; neutral technology</span>
+</div></header>
+<div class="wrap"><div id="istassign" class="ist-assign-root" data-lesson="8.5"></div></div>
 
-<header class="hero">
-  <div class="wrap">
-    <div class="brief-no">COMPUTING BASICS NOTES &nbsp;/&nbsp; LAYER 3 OF 3</div>
-    <h1>The Dark Web</h1>
-    <p class="deck">A small, intentionally hidden corner of the Deep Web, built for one purpose: total anonymity. What you do with that anonymity is a completely separate question.</p>
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">Your checklist</div><h2>What the Walkthrough and Assignment Check</h2></div>
+  <div class="n3-need">
+    <div class="head">Lesson 8.5: The Birth of the Internet (this page is one of five)</div>
+    <ul>
+      <li>What the dark web is: a small, hidden part of the deep web, not a separate internet.</li>
+      <li>How Tor works: "The Onion Router," with at least three volunteer relays.</li>
+      <li>The .onion domain, which needs the Tor browser.</li>
+      <li>Why the same tool protects a journalist and a criminal, and why the notes call the tool neutral.</li>
+    </ul>
+    <div class="sub">The walkthrough opens each section one step at a time. Read the headings it names, then answer the questions.</div>
   </div>
-</header>
+</div></section>
 
-<div class="wrap"><div class="ist-assign-root" data-lesson="8.5"></div></div>
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">00</div><h2>What It Is</h2></div>
+  <p class="story">The dark web is not a separate internet. It is a specialized corner of the deep web that is intentionally hidden.</p>
+  <div class="tblwrap"><table class="cmp">
+    <thead><tr><th>Feature</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td><b>Intentional concealment</b></td><td>Built for maximum anonymity. This is not an accident of how it works.</td></tr>
+      <tr><td><b>Specialized software</b></td><td>You cannot reach it with a standard browser like Chrome or Firefox. You need a tool like the Tor Browser.</td></tr>
+      <tr><td><b>A tiny fraction</b></td><td>Only a very small part of the already-huge deep web.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="n3-sort">
+    <div class="si" data-ans="small" data-why="The dark web is a small, intentionally hidden part of the deep web. It is not a separate internet." data-hint="Part 00."><p>What is the dark web?</p><div class="btns"><button data-v="sep">A separate internet from the one we use</button><button data-v="small">A small, intentionally hidden part of the deep web</button><button data-v="google">A part of Google most people cannot see</button></div><div class="fb"></div></div>
+  </div>
+</div></section>
 
-
-<section class="part">
-  <div class="wrap">
-    <div class="part-head"><div class="part-tag">00</div><h2>What It Is</h2></div>
-    <p class="lede">The Dark Web is a small, intentionally hidden subset <em>of</em> the Deep Web &mdash; not a separate internet, just a specialized corner of it.</p>
-    <div class="cards">
-      <div class="cardx"><h4>Intentional Concealment</h4><p>Specifically designed for maximum anonymity &mdash; this isn't an accident of how it's built.</p></div>
-      <div class="cardx"><h4>Specialized Software Required</h4><p>Can't be accessed with a standard browser like Chrome or Firefox &mdash; you need tools like the Tor Browser.</p></div>
-      <div class="cardx"><h4>A Tiny Fraction</h4><p>Represents only a very small portion of the already-massive Deep Web.</p></div>
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">01</div><h2>How It Achieves Anonymity: the Tor Network</h2></div>
+  <p class="story">The most common tool is Tor, short for "The Onion Router." It routes your traffic through at least three volunteer-run relays around the world.</p>
+  <div class="n3-fig">
+    <svg viewBox="0 0 720 170" role="img" aria-label="Tor path: you, then Relay 1, Relay 2, Relay 3, then the .onion site">
+      <g class="hot" data-title="You" data-cap="Your device knows your real address and Relay 1's address, but nothing past that.">
+        <rect class="box" x="20" y="50" width="110" height="60" rx="12"/><text class="lbl" x="75" y="86" text-anchor="middle">You</text>
+      </g>
+      <g class="hot" data-title="Relay 1 (entry)" data-cap="Knows your real address, because it is the first stop. Has no idea what site you want.">
+        <rect x="175" y="50" width="110" height="60" rx="12" fill="#1E3A4A" stroke="#7DD3FC"/><text class="sm" x="230" y="86" text-anchor="middle">Relay 1</text>
+      </g>
+      <g class="hot" data-title="Relay 2 (middle)" data-cap="Knows only Relay 1 and Relay 3. Never sees your real address or the final .onion address.">
+        <rect x="330" y="50" width="110" height="60" rx="12" fill="#1E3A4A" stroke="#7DD3FC"/><text class="sm" x="385" y="86" text-anchor="middle">Relay 2</text>
+      </g>
+      <g class="hot" data-title="Relay 3 (last)" data-cap="Knows Relay 2 and the next stop. Has no idea who the original user was.">
+        <rect x="485" y="50" width="110" height="60" rx="12" fill="#1E3A4A" stroke="#7DD3FC"/><text class="sm" x="540" y="86" text-anchor="middle">Relay 3</text>
+      </g>
+      <g class="hot" data-title=".onion site" data-cap="Sees only Relay 3 connecting to it. Never learns your real address or location.">
+        <rect x="620" y="50" width="90" height="60" rx="12" fill="#3B1F26" stroke="#FB7185"/><text class="sm" x="665" y="86" text-anchor="middle" style="fill:#FDA4AF">.onion</text>
+      </g>
+      <line class="ar" x1="130" y1="80" x2="172" y2="80" marker-end="url(#n3arr)"/>
+      <line class="ar" x1="285" y1="80" x2="327" y2="80" marker-end="url(#n3arr)"/>
+      <line class="ar" x1="440" y1="80" x2="482" y2="80" marker-end="url(#n3arr)"/>
+      <line class="ar" x1="595" y1="80" x2="617" y2="80" marker-end="url(#n3arr)"/>
+      <text class="sm" x="20" y="150">Each relay is encrypted and knows only the stop next to it.</text>
+    </svg>
+    <figcaption><b>Figure 1.</b> Tor sends your traffic through at least three relays. Tap a stop to see what it knows.</figcaption>
+  </div>
+  <div class="lab">
+    <p class="n3-lede">Lab: tap each stop to see exactly what it knows and what it cannot know.</p>
+    <div class="partbtns" id="hopbtns">
+      <button type="button" data-h="user" class="on">You</button>
+      <button type="button" data-h="r1">Relay 1</button>
+      <button type="button" data-h="r2">Relay 2</button>
+      <button type="button" data-h="r3">Relay 3</button>
+      <button type="button" data-h="site">.onion site</button>
     </div>
+    <div class="readout" id="hopout"></div>
   </div>
-</section>
-
-<section class="part">
-  <div class="wrap">
-    <div class="part-head"><div class="part-tag">01</div><h2>How It Achieves Anonymity: the Tor Network</h2></div>
-    <p class="lede">The most common tool is <b>Tor</b> ("The Onion Router"). It routes your traffic through at least 3 volunteer-run relays around the world. Click each stop to see exactly what that stop is able to know &mdash; and what it can't.</p>
-
-    <div class="torwrap">
-      <div class="torflow">
-        <div class="tnode" onclick="showHop('user')" id="hop-user">
-          <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="22" r="12" stroke="currentColor" stroke-width="3"/><path d="M10 54c0-12 10-20 22-20s22 8 22 20" stroke="currentColor" stroke-width="3"/></svg>
-          <div class="lbl">You</div>
-        </div>
-        <div class="tarrow">&rarr;</div>
-        <div class="tnode" onclick="showHop('r1')" id="hop-r1">
-          <svg viewBox="0 0 64 64" fill="none"><rect x="14" y="14" width="36" height="36" rx="6" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="32" r="8" stroke="currentColor" stroke-width="2.5"/></svg>
-          <div class="lbl">Relay 1</div>
-        </div>
-        <div class="tarrow">&rarr;</div>
-        <div class="tnode" onclick="showHop('r2')" id="hop-r2">
-          <svg viewBox="0 0 64 64" fill="none"><rect x="14" y="14" width="36" height="36" rx="6" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="32" r="8" stroke="currentColor" stroke-width="2.5"/></svg>
-          <div class="lbl">Relay 2</div>
-        </div>
-        <div class="tarrow">&rarr;</div>
-        <div class="tnode" onclick="showHop('r3')" id="hop-r3">
-          <svg viewBox="0 0 64 64" fill="none"><rect x="14" y="14" width="36" height="36" rx="6" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="32" r="8" stroke="currentColor" stroke-width="2.5"/></svg>
-          <div class="lbl">Relay 3</div>
-        </div>
-        <div class="tarrow">&rarr;</div>
-        <div class="tnode" onclick="showHop('site')" id="hop-site">
-          <svg viewBox="0 0 64 64" fill="none"><path d="M32 8c-9 8-9 40 0 48M32 8c9 8 9 40 0 48M8 32h48M12 18h40M12 46h40" stroke="currentColor" stroke-width="2.5"/><circle cx="32" cy="32" r="24" stroke="currentColor" stroke-width="3"/></svg>
-          <div class="lbl">.onion Site</div>
-        </div>
-      </div>
-      <div class="torreadout" id="torReadout"><span class="ph">Click any stop above to see what it actually knows.</span></div>
-    </div>
-
-    <div class="example"><b>Why this works:</b> each relay is encrypted, and each one only knows the IP address of the relay right before it and right after it &mdash; never the full path from you to the destination. That's what makes tracing the original user extremely difficult. (This three-relay picture is simplified: connections to .onion sites add more relays on the website's side.)</div>
-
-    <div class="cardx" style="margin-top:16px;max-width:520px;"><h4>Specialized Domains</h4><p>Websites on the Tor network typically use the special top-level domain <code>.onion</code>, reachable only through the Tor browser.</p></div>
+  <div class="n3-sort">
+    <div class="si" data-ans="router" data-why="Tor stands for The Onion Router." data-hint="The name of the tool, in part 01."><p>What do the letters Tor stand for? Pick the last word.</p><div class="btns"><button data-v="relay">Relay</button><button data-v="router">Router</button><button data-v="network">Network</button></div><div class="fb"></div></div>
   </div>
-</section>
-
-<section class="part">
-  <div class="wrap">
-    <div class="part-head"><div class="part-tag">02</div><h2>The Two Sides of Anonymity</h2></div>
-    <p class="lede">The high level of privacy on the Dark Web serves both legitimate and illicit purposes. The technology itself is neutral &mdash; how it's used is what determines legality.</p>
-    <div class="two">
-      <div class="box good">
-        <h3>Legitimate &amp; Privacy-Focused</h3>
-        <ul>
-          <li>Journalists communicating with sources in dangerous situations</li>
-          <li>Activists and citizens in oppressive regimes organizing and accessing uncensored information (used during the Arab Spring)</li>
-          <li>Whistleblowers sharing sensitive information safely (WikiLeaks has a presence on the dark web)</li>
-          <li>Privacy-conscious individuals seeking protection from surveillance</li>
-        </ul>
-      </div>
-      <div class="box bad">
-        <h3>Illicit &amp; Criminal</h3>
-        <ul>
-          <li>Underground marketplaces selling illegal goods and services</li>
-          <li>Forums for selling stolen data, credentials, and malware</li>
-          <li>Hubs for ransomware-as-a-service operations</li>
-        </ul>
-      </div>
-    </div>
+  <div class="n3-sort">
+    <div class="si" data-ans="3" data-why="Tor routes your traffic through at least three volunteer-run relays." data-hint="Part 01."><p>Tor routes your traffic through at least how many volunteer-run relays?</p><div class="btns"><button data-v="1">1</button><button data-v="3">3</button><button data-v="10">10</button></div><div class="fb"></div></div>
   </div>
-</section>
-
-<footer class="final">
-  <div class="wrap">
-    <h2>Built for one purpose &mdash; anonymity &mdash; used for every purpose imaginable.</h2>
-    <p>The same three-relay hop that protects a journalist's source protects a criminal marketplace. The tool doesn't choose sides; the person using it does.</p>
-    <a class="back" href="three-parts-of-the-internet-notes.html">&larr; 3 Parts Overview</a>
-    <p class="sig">Computing Basics Notes &nbsp;/&nbsp; The Dark Web &nbsp;/&nbsp; end of file</p>
+  <div class="n3-sort">
+    <div class="si" data-ans="onion" data-why="Tor sites use the special .onion domain, reachable only through the Tor browser." data-hint="The Specialized Domains card."><p>Which special domain do Tor sites use?</p><div class="btns"><button data-v="com">.com</button><button data-v="onion">.onion</button><button data-v="tor">.tor</button></div><div class="fb"></div></div>
   </div>
-</footer>
+  <div class="warn"><b>Why it works.</b> Each relay only knows the address of the stop before it and the stop after it. None of them sees the full path from you to the destination. That is what makes tracing the original user so hard.</div>
 
+  <h3>Two sides of the same tool</h3>
+  <div class="twocol">
+    <div class="side"><h4>Legitimate and privacy-focused</h4>Journalists talking to sources in dangerous situations. Activists and citizens in oppressive regimes reaching uncensored information. Whistleblowers sharing sensitive information safely. People protecting themselves from surveillance.</div>
+    <div class="side"><h4>Illicit and criminal</h4>Underground marketplaces selling illegal goods. Forums for selling stolen data, passwords, and malware. Hubs for ransomware services.</div>
+  </div>
+  <div class="callout">Built for one purpose, anonymity, and used for every purpose imaginable. The same three-relay hop that protects a journalist's source protects a criminal marketplace. The tool doesn't choose sides; the person using it does. <span>Back to the overview: <a href="three-parts-of-the-internet-notes.html">The 3 Parts of the Internet (8.5)</a>.</span></div>
+  <div class="n3-sort">
+    <div class="si" data-ans="person" data-why="The tool is neutral. The person using it decides whether it is used legitimately or for crime." data-hint="The callout above: who decides?"><p>According to the notes, what decides whether the dark web is used for good or for bad?</p><div class="btns"><button data-v="tool">The tool itself</button><button data-v="person">The person using it</button><button data-v="gov">The government</button></div><div class="fb"></div></div>
+  </div>
+
+  <h3>Write it in your own words</h3>
+  <p>Explain why the notes say the technology behind the dark web is neutral. Use two or three sentences, and give one good use and one bad use.</p>
+  <div class="textwrap">
+    <textarea id="writeAns" style="width:100%;min-height:90px;background:#0F1420;color:#E8ECF3;border:1px solid #2A3345;border-radius:10px;padding:12px;font:15px/1.5 Manrope,sans-serif" placeholder="The technology is neutral because..."></textarea>
+    <div class="partbtns"><button type="button" id="writeBtn">Check my answer</button></div>
+    <div class="readout" id="writeout">Write your answer, then check it.</div>
+  </div>
+</div></section>
+
+<section class="part"><div class="wrap">
+  <div class="part-head"><div class="part-tag">Check yourself</div><h2>Quick Quiz</h2></div>
+  <script type="application/json" class="n3quiz">[
+    {"q":"What is the dark web?","choices":["A separate internet","A small, intentionally hidden part of the deep web","A part of Google"],"answer":1,"why":"It is a specialized, hidden corner of the deep web, not a separate internet."},
+    {"q":"What does Tor stand for?","choices":["The Onion Router","The Open Relay","The Offline Router"],"answer":0,"why":"Tor is short for The Onion Router."},
+    {"q":"What does Relay 2 know?","choices":["Your real address","Only Relay 1 and Relay 3","The final site's address"],"answer":1,"why":"Each middle relay knows only its neighbors, never the full path."},
+    {"q":"Why is the dark web's technology called neutral?","choices":["It is always illegal","The same tool serves journalists and criminals; the user decides","It only works for governments"],"answer":1,"why":"The same tool protects a journalist's source and a criminal marketplace alike."}
+  ]</script>
+</div></section>
+
+<footer class="final"><div class="wrap"><h2>The dark web is small, and the tool is neutral.</h2><p>The same hop that protects a journalist protects a criminal. The person decides.</p><a class="back" href="three-parts-of-the-internet-notes.html">The 3 Parts</a><p class="sig">Computing Basics Notes / Lesson 8.5 / The Dark Web / end of file</p></div></footer>
+
+<script src="../unit-4/notes.js"></script>
+<script src="../unit-6/notes3.js"></script>
 <script>
-const hopInfo = {
-  user: "<b>You (the starting point).</b> Your device knows your own real IP address, and it knows Relay 1's address — but nothing past that.",
-  r1: "<b>Relay 1 (Entry node).</b> Knows your real IP address (it's the first stop) — but has no idea what website you're actually trying to reach.",
-  r2: "<b>Relay 2 (Middle node).</b> Knows only Relay 1 and Relay 3's addresses. It never sees your real IP, and never sees the final .onion address.",
-  r3: "<b>Relay 3 (last relay).</b> Knows Relay 2's address and where to pass the traffic next — but has no idea who the original user actually was.",
-  site: "<b>The .onion website.</b> Only sees Relay 3 connecting to it. It never learns your real IP address or your location."
-};
-function showHop(id){
-  document.querySelectorAll('.tnode').forEach(function(n){ n.classList.remove('active'); });
-  document.getElementById('hop-' + id).classList.add('active');
-  document.getElementById('torReadout').innerHTML = hopInfo[id];
-}
-</script>
+(function () {
+  var HOP = {
+    user: "<b>You.</b> Your device knows your own real address and Relay 1's address, but nothing past that.",
+    r1: "<b>Relay 1 (entry).</b> Knows your real address, because it is the first stop. Has no idea what site you are trying to reach.",
+    r2: "<b>Relay 2 (middle).</b> Knows only Relay 1 and Relay 3. It never sees your real address, and never sees the final .onion address.",
+    r3: "<b>Relay 3 (last).</b> Knows Relay 2 and where to pass the traffic next, but has no idea who the original user was.",
+    site: "<b>The .onion site.</b> Only sees Relay 3 connecting to it. It never learns your real address or location."
+  };
+  var box = document.getElementById("hopbtns"), out = document.getElementById("hopout");
+  Array.prototype.forEach.call(box.querySelectorAll("button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(box.querySelectorAll("button"), function (x) { x.classList.remove("on"); });
+      b.classList.add("on"); out.innerHTML = HOP[b.getAttribute("data-h")];
+    });
+  });
+  out.innerHTML = HOP.user;
 
+  /* write-in check: looks for the key ideas, does not grade the wording */
+  document.getElementById("writeBtn").addEventListener("click", function () {
+    var t = document.getElementById("writeAns").value.toLowerCase();
+    var res = document.getElementById("writeout");
+    if (!t.trim()) { res.innerHTML = "Write something first."; return; }
+    var good = /journalist|activist|whistleblower|privacy|legitimate/.test(t);
+    var bad = /criminal|illegal|crime|illicit|marketplace/.test(t);
+    var neutral = /neutral|same|tool|person|user|decides|choose/.test(t);
+    if (good && bad && neutral) res.innerHTML = '<span class="ok">Looks complete.</span> You named a good use, a bad use, and the idea that the tool itself is neutral.';
+    else res.innerHTML = '<span class="mid">Almost.</span> Name one legitimate use, one criminal use, and say that the tool is neutral because the person decides.';
+  });
+})();
+</script>
 <script src="../../assets/ist-assign-data.js"></script>
 <script src="../../assets/ist-assign.js"></script>
-</body>
-</html>
+</body></html>
