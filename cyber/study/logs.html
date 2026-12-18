@@ -10,6 +10,28 @@
 <link rel="stylesheet" href="../../assets/style.css">
 <link rel="stylesheet" href="../assets/cyber.css">
 <link rel="stylesheet" href="assets/study.css">
+<style>
+.sim{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px;margin:14px 0}
+.sim .opts{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px}
+.sim .opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.sim .out{margin-top:12px;border-radius:10px;padding:12px 14px;background:var(--panel2);font:500 13px/1.6 var(--mono);color:#cfdbe8;white-space:pre-wrap;word-break:break-word}
+.sim .verdict{margin-top:10px;font-size:15px;line-height:1.5}
+.sim .ok{color:var(--green)} .sim .bad{color:#ff8a8a} .sim .mid{color:#ffc857}
+.sim textarea{width:100%;min-height:90px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:10px 12px;font:500 14px/1.5 var(--mono);box-sizing:border-box}
+.sim button{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:8px 14px;font:700 13px var(--mono);cursor:pointer;margin:4px 6px 4px 0}
+.sim button:hover{border-color:var(--green2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips button{margin:0}
+.tl{margin:10px 0;padding:0;list-style:none}
+.tl li{border-left:3px solid var(--green2);padding:6px 10px;margin:6px 0;background:var(--panel2);border-radius:0 8px 8px 0;font:500 13px/1.5 var(--mono);color:#cfdbe8}
+.sorter{display:grid;gap:10px;margin:14px 0}
+.sorter .si{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px;font-size:15px;line-height:1.5}
+.sorter .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sorter button{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:7px 12px;font:700 13px var(--mono);cursor:pointer}
+.sorter button:hover{border-color:var(--green2)}
+.sorter .fb{margin-top:8px;font-size:14px;color:var(--muted);min-height:1em}
+.sorter .fb.ok{color:var(--green)} .sorter .fb.no{color:#ff8a8a}
+</style>
 </head>
 <body class="cy study">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -23,17 +45,17 @@
   <header class="cy-hero">
     <span class="cy-kicker">Study guide 7 of 10</span>
     <h1>Log Analysis</h1>
-    <p>Logs are the diary of a computer. They record what happened, when, from where, and with what result. Attackers try to avoid leaving evidence, which is why defenders learn to read the diary closely. This guide teaches you to read a log line, find the pattern in a flood of them, and build a timeline that stands up to questions.</p>
-    <div class="meta"><span class="pill">About 55 minutes</span><span class="pill">Live log explorer</span><span class="pill">2 diagrams</span><span class="pill">Lab: <a href="../lab.html?m=logs">Log Analysis</a></span></div>
+    <p>Logs are the diary of a computer. They record what happened, when, from where, and with what result. Attackers try to avoid leaving evidence, which is why defenders learn to read the diary closely. This guide teaches you to read a log line, find the pattern in a flood of them, put events in the right order, and keep the evidence trustworthy.</p>
+    <div class="meta"><span class="pill">About 75 minutes</span><span class="pill">5 simulators</span><span class="pill">2 diagrams</span><span class="pill">Quiz: 12 questions</span><span class="pill">Lab: <a href="../lab.html?m=logs">Log Analysis</a></span></div>
   </header>
 
   <div class="callout note"><span class="ct">By the end of this guide you will be able to</span>
     <ul>
       <li>Read a log line and name each of its parts: time, host, program, user, source, and result.</li>
-      <li>Find failed logins, count them by source, and spot a brute-force pattern.</li>
-      <li>Explain why time zones and clock accuracy matter for an investigation.</li>
+      <li>Find failed logins, count them by source, and spot brute-force and password-spraying patterns.</li>
+      <li>Explain why time zones and clock accuracy matter, and put events from different clocks in order.</li>
       <li>Tell a true alarm from a false positive, and say what evidence would decide it.</li>
-      <li>Build a timeline of an incident and keep the evidence intact.</li>
+      <li>Build a timeline of an incident and keep the evidence intact with a hash and a chain of custody.</li>
     </ul>
   </div>
 
@@ -129,10 +151,10 @@
       <p class="figcap">The shape of a brute-force attack. Click the burst, the pause, and the success.</p>
     </div>
     <div class="flipgrid">
-      <button class="fc"><span class="k">Pattern</span><span class="term">Many failures, one address</span><span class="def">Classic brute force: one source tries many passwords, often against several usernames such as root, admin, test, and guest.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Pattern</span><span class="term">One password, many accounts</span><span class="def">Password spraying: a few failures on each of many accounts, from one or a few sources. Each account stays under the lockout threshold, so the pattern is only visible when you count across accounts.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Pattern</span><span class="term">Success after failures</span><span class="def">The most important pattern. A success from an address that just failed many times is a possible compromise, not a coincidence.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Pattern</span><span class="term">Odd hours and places</span><span class="def">A login at 3 a.m. from a country the user has never used. Baselines (what is normal for this user) make these stand out.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Pattern</span><span class="term">Many failures, one address</span><span class="def">Classic brute force: one source tries many passwords, often against several usernames such as root, admin, test, and guest.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Pattern</span><span class="term">One password, many accounts</span><span class="def">Password spraying: a few failures on each of many accounts, from one or a few sources. Each account stays under the lockout threshold, so the pattern is only visible when you count across accounts.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Pattern</span><span class="term">Success after failures</span><span class="def">The most important pattern. A success from an address that just failed many times is a possible compromise, not a coincidence.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Pattern</span><span class="term">Odd hours and places</span><span class="def">A login at 3 a.m. from a country the user has never used. Baselines (what is normal for this user) make these stand out.</span><span class="hint">click to flip</span></button>
     </div>
     <p>Try the explorer. The log below is fictional. Filter it, count it, and look for the brute-force pattern. The explorer marks any address with five or more failures, and it notices when that same address later succeeds.</p>
     <div class="tool" data-tool="logs" style="padding:0;border:0;background:none"></div>
@@ -149,6 +171,13 @@
       <li><strong>Note the time zone</strong> on every timeline you write. Daylight saving time has confused more investigations than any attacker.</li>
       <li><strong>Watch for out-of-order events.</strong> If a log says an event happened before the thing that caused it, suspect the clocks first.</li>
     </ul>
+    <h3>Try it: put the events in order</h3>
+    <p>Four events come from four systems, each written in its own local time. Choose Convert to UTC to put them on one clock. Notice which order changes.</p>
+    <div class="sim">
+      <div class="opts"><label><input type="checkbox" id="tzconv"> Convert every event to UTC</label></div>
+      <div class="out" id="tzout"></div>
+      <div class="verdict" id="tzverdict"></div>
+    </div>
     <div class="callout note"><span class="ct">Central logging</span><p>Sending logs to a central collector (a SIEM, or log management system) does three things at once: it keeps logs even if the attacker deletes them on the source machine, it lets you search across machines, and it gives you one clock to compare against.</p></div>
   </section>
 
@@ -158,6 +187,14 @@
     <p class="story">A teacher types her password wrong three times on Monday morning, then gets it right. The system emails an alert. Is she under attack? Almost certainly not. A good analyst does not conclude anything from one signal. They ask: what else happened around it, is this normal for her, and what would prove it either way?</p>
     <div class="reveal"><button class="cy-btn" data-reveal>Predict: an alert says a staff account had 40 failed logins from a hotel's Wi-Fi address in Asia, then a success. The staff member is traveling. Benign or not?</button>
       <div class="rv">It might be benign, but you cannot tell from the alert alone. Check: did the staff member report traveling? Is that address the hotel's? Did the success come with MFA? Did anything change after the login (new rules, forwarding, file downloads)? Verify with the person through a trusted channel. Treat it as suspicious until the evidence says otherwise.</div>
+    </div>
+    <h3>Try it: triage four alerts</h3>
+    <p>For each alert, decide whether it is a likely true alarm, needs more context, or is probably a false positive.</p>
+    <div class="sorter" id="triage">
+      <div class="si" data-ans="true"><p>An admin account logs in from a new country at 3 a.m., then creates a new user and disables the alerting service.</p><div class="btns"><button data-v="true">True alarm</button><button data-v="ctx">Needs context</button><button data-v="fp">False positive</button></div><div class="fb"></div></div>
+      <div class="si" data-ans="fp"><p>The same teacher types the wrong password three times, then the right one, during the same Monday-morning sign-in.</p><div class="btns"><button data-v="true">True alarm</button><button data-v="ctx">Needs context</button><button data-v="fp">False positive</button></div><div class="fb"></div></div>
+      <div class="si" data-ans="ctx"><p>A staff account has 40 failed logins from an unfamiliar hotel address, then one success. The staff member says they are traveling.</p><div class="btns"><button data-v="true">True alarm</button><button data-v="ctx">Needs context</button><button data-v="fp">False positive</button></div><div class="fb"></div></div>
+      <div class="si" data-ans="fp"><p>A vulnerability scanner that IT scheduled for Sunday night triggers a port-scan alert at 1 a.m.</p><div class="btns"><button data-v="true">True alarm</button><button data-v="ctx">Needs context</button><button data-v="fp">False positive</button></div><div class="fb"></div></div>
     </div>
     <div class="cheat">
       <div class="card"><h4>Signs of a true alarm</h4><ul><li>Activity that follows a clear pattern (burst, success, change).</li><li>Actions after the login that the user would never do.</li><li>Confirmation from the user that they did not act.</li></ul></div>
@@ -192,6 +229,14 @@
       <div class="figcap-live"></div>
       <p class="figcap">A timeline of the example incident. Each dot is one event with its time and its log line. Click each event.</p>
     </div>
+    <h3>Try it: build the timeline</h3>
+    <p>The five events below are shuffled. Click them in the order they really happened. The first failure and the start of the burst both fall at 08:03, the success comes at 08:04 while the burst is still going, and the last two events come later.</p>
+    <div class="sim" id="tlbuild">
+      <div class="chips" id="tlpool"></div>
+      <ol class="tl" id="tllist"></ol>
+      <button id="tlundo">Undo</button><button id="tlreset">Start over</button><button id="tlcheck">Check my timeline</button>
+      <div class="verdict" id="tlverdict"></div>
+    </div>
     <h3>Steps to build one</h3>
     <ol class="cy-steps">
       <li><strong>Pick a starting point</strong> (the alert) and a wide window before it.</li>
@@ -214,13 +259,21 @@
       <li><strong>Limit access.</strong> Logs are sensitive, and only the people who need them should read them. Logs can contain personal data and must be protected accordingly.</li>
       <li><strong>Retain logs long enough.</strong> Many attacks are discovered weeks or months after they start. Set a retention period with the legal and insurance team.</li>
     </ul>
+    <h3>Try it: see a hash catch a change</h3>
+    <p>Type or paste a few lines of evidence notes. The page computes a SHA-256 fingerprint in your browser; nothing is uploaded. Then change one character and watch the fingerprint change completely.</p>
+    <div class="sim">
+      <textarea id="hashin" spellcheck="false">08:03 failed login root from 203.0.113.50
+08:04 success admin from 203.0.113.50
+08:09 sudo cat /etc/shadow by admin</textarea>
+      <div class="out" id="hashout"></div>
+    </div>
     <div class="callout warn"><span class="ct">Do not edit logs</span><p>Never change a log line to make a story look better, and never delete entries to hide an error. A timeline with a visible gap is honest; a timeline with a hidden change will be found out.</p></div>
   </section>
 
   <!-- quiz -->
   <section id="quiz">
     <h2><span class="num">09</span>Check your understanding</h2>
-    <p>Ten questions. Pick one answer, then check.</p>
+    <p>Twelve questions. Pick one answer, then check.</p>
     <script type="application/json" data-quiz="Log analysis quiz">[
       {"q":"In a log line, which field tells you whether the event was a success or a failure?","choices":["The host name","The program name","The result, such as Accepted or Failed","The port"],"answer":2,"why":"The result is the outcome of the event, and it is the field you filter on most."},
       {"q":"Hundreds of failed logins from one address against root, admin, and guest, in a few minutes, most likely indicates:","choices":["A forgetful user","Brute force by an automated tool","A software update","A normal backup job"],"answer":1,"why":"Automated guessing across common account names in a short time is the signature of brute force."},
@@ -231,7 +284,9 @@
       {"q":"A sudo entry showing a command that reads /etc/shadow most suggests:","choices":["A routine system check that needs no action","That someone with admin rights accessed password hashes","That the firewall is disabled","That DNS is working correctly"],"answer":1,"why":"The shadow file holds password hashes. Reading it with admin rights is a serious event that needs investigation."},
       {"q":"Which step best protects the trustworthiness of evidence?","choices":["Editing the log to remove noise","Copying the logs first and recording a hash of each copy","Deleting old logs to save space","Sharing the only copy with a friend"],"answer":1,"why":"A hashed, documented copy shows later that the evidence was not changed."},
       {"q":"A timeline shows an event before its cause. What is the most likely first explanation to check?","choices":["The attacker is a time traveler","Clocks on the machines may be out of sync or in different time zones","The logs are always correct","The firewall created the event"],"answer":1,"why":"Clock skew is a very common explanation for out-of-order events. Check time sources first."},
-      {"q":"What does a SIEM or central log collector add?","choices":["Faster internet access","Logs that survive on the source machine, cross-machine search, and one clock to compare","Passwords for every account","Automatic deletion of suspicious logs"],"answer":1,"why":"Central collection protects logs from deletion on the source, lets you search across systems, and gives a single reference."}
+      {"q":"What does a SIEM or central log collector add?","choices":["Faster internet access","Logs that survive on the source machine, cross-machine search, and one clock to compare","Passwords for every account","Automatic deletion of suspicious logs"],"answer":1,"why":"Central collection protects logs from deletion on the source, lets you search across systems, and gives a single reference."},
+      {"q":"When you find a suspicious login, what should the first timeline entry be?","choices":["The alert that caught your attention","The earliest related event you can find, such as the first failure","The final report","The date the logs were printed"],"answer":1,"why":"The alert is where you started looking. The first related event shows when the activity really began."},
+      {"q":"Why is a hash of an exported log file useful later?","choices":["It makes the file smaller","It lets you show the copy was not changed since you recorded the hash","It encrypts the file for you","It replaces the need for a timeline"],"answer":1,"why":"If the hash still matches, the copy is identical to the one you recorded. Any change alters the hash."}
     ]</script>
   </section>
 
@@ -256,5 +311,93 @@
 <script src="../../assets/nav.js"></script>
 <script>if (window.renderHeader) renderHeader();</script>
 <script src="assets/study.js"></script>
+<script>
+(function () {
+  // 1. Time zone conversion
+  var events = [
+    { t: 'Server (Pacific time, UTC-8)', local: '07:00', off: -8, what: 'admin login accepted from 203.0.113.50' },
+    { t: 'Firewall (Eastern time, UTC-5)', local: '09:31', off: -5, what: 'connection opened to the admin server from 203.0.113.50' },
+    { t: 'VPN (UTC)', local: '14:20', off: 0, what: 'session started from 203.0.113.50' },
+    { t: 'Email (UTC)', local: '15:20', off: 0, what: 'forwarding rule added to the admin mailbox' }
+  ];
+  function toUtcMin(e) { var p = e.local.split(':'); return (+p[0]) * 60 + (+p[1]) - e.off * 60; }
+  function fmt(m) { m = ((m % 1440) + 1440) % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
+  var tzconv = document.getElementById('tzconv'), tzout = document.getElementById('tzout'), tzverdict = document.getElementById('tzverdict');
+  function runTz() {
+    if (!tzconv.checked) {
+      tzout.textContent = events.map(function (e) { return e.local + '  ' + e.t + ': ' + e.what; }).join('\n');
+      tzverdict.innerHTML = '<span class="mid">As written, the order looks wrong:</span> the admin login seems to come first, before the connection and the VPN session. Read each time zone before you trust the order.';
+      return;
+    }
+    var sorted = events.slice().sort(function (a, b) { return toUtcMin(a) - toUtcMin(b); });
+    tzout.textContent = sorted.map(function (e) { return fmt(toUtcMin(e)) + ' UTC  ' + e.t + ': ' + e.what; }).join('\n');
+    tzverdict.innerHTML = '<span class="ok">In UTC the order is clear.</span> The VPN session started first, then the firewall connection, then the admin login, then the forwarding rule. Reading the mixed zones as if they were one clock made the login look like the first event. Next step: confirm each server clock against a trusted time source.';
+  }
+  tzconv.addEventListener('change', runTz);
+  runTz();
+
+  // 2. Timeline builder
+  var correct = ['08:03 first failed login (root)', '08:03 burst: 8 failures in 15 seconds', '08:04 success for admin', '08:09 sudo reads /etc/shadow', '08:20 account disabled, address blocked'];
+  var pool = document.getElementById('tlpool'), list = document.getElementById('tllist'), tlverdict = document.getElementById('tlverdict');
+  var placed = [];
+  var remaining = correct.slice().sort(function () { return Math.random() - 0.5; });
+  function drawTl() {
+    pool.innerHTML = '';
+    remaining.forEach(function (label, i) {
+      var b = document.createElement('button');
+      b.textContent = label;
+      b.addEventListener('click', function () { placed.push(label); remaining.splice(i, 1); drawTl(); });
+      pool.appendChild(b);
+    });
+    list.innerHTML = '';
+    placed.forEach(function (label) { var li = document.createElement('li'); li.textContent = label; list.appendChild(li); });
+    tlverdict.textContent = '';
+  }
+  document.getElementById('tlundo').addEventListener('click', function () { if (placed.length) { remaining.push(placed.pop()); drawTl(); } });
+  document.getElementById('tlreset').addEventListener('click', function () { placed = []; remaining = correct.slice().sort(function () { return Math.random() - 0.5; }); drawTl(); });
+  document.getElementById('tlcheck').addEventListener('click', function () {
+    if (placed.length < correct.length) { tlverdict.innerHTML = '<span class="mid">Add all five events first.</span>'; return; }
+    var ok = placed.every(function (v, i) { return v === correct[i]; });
+    tlverdict.innerHTML = ok ? '<span class="ok">Correct order.</span> Notice that the first failure, not the success, is where the record starts.' : '<span class="bad">Not quite.</span> Undo and try again. Look at the times, and remember the first failure is the earliest event.';
+  });
+  drawTl();
+
+  // 3. Triage sorter
+  var notes = {
+    true: 'Pattern: unusual admin login, new account, and alerting disabled in one sequence. Treat as a true alarm and respond now.',
+    ctx: 'A possible explanation exists, but it needs confirmation. Check the travel report, MFA, and what happened after the login.',
+    fp: 'Normal explanation: a known password typo, or a scheduled scan. Check the schedule or the known behavior, and note it in tuning.'
+  };
+  var labels = { true: 'True alarm', ctx: 'Needs context', fp: 'False positive' };
+  document.querySelectorAll('#triage .si').forEach(function (row) {
+    var ans = row.getAttribute('data-ans'), fb = row.querySelector('.fb');
+    row.querySelectorAll('button[data-v]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-v');
+        if (v === ans) { fb.className = 'fb ok'; fb.textContent = 'Right: ' + labels[ans] + '. ' + notes[ans]; }
+        else { fb.className = 'fb no'; fb.textContent = 'Not quite. This is ' + labels[ans] + '. ' + notes[ans]; }
+      });
+    });
+  });
+
+  // 4. Evidence hash (computed in the browser with Web Crypto; nothing is uploaded)
+  var hashin = document.getElementById('hashin'), hashout = document.getElementById('hashout');
+  function hashText(s) {
+    if (!(window.crypto && crypto.subtle)) return Promise.resolve(null);
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    });
+  }
+  function runHash() {
+    var v = hashin.value;
+    hashText(v).then(function (h) {
+      if (!h) { hashout.textContent = 'Your browser cannot compute the hash here.'; return; }
+      hashout.textContent = 'SHA-256 of these notes:\n' + h + '\n\nChange one character, or add a space, and the fingerprint changes completely. Keep the hash with the copy, and recompute it later to prove nothing changed.';
+    });
+  }
+  hashin.addEventListener('input', runHash);
+  runHash();
+})();
+</script>
 </body>
 </html>
