@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Lab | Social Circle Computer Science</title>
+<meta name="description" content="A hands-on cybersecurity lab: learn the ideas, then practice on simulated systems in your browser.">
+<link rel="icon" href="../assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="assets/cyber.css">
+</head>
+<body class="cy">
+<div id="site-header-root"></div>
+<div class="cy-container">
+  <section class="cy-hero">
+    <span class="cy-kicker">Cybersecurity Lab</span>
+    <h1>Learn how attackers think. Then practice defending.</h1>
+    <p>Each lab teaches one idea, then gives you a hands-on exercise. Every target in this lab is <strong>simulated inside your browser</strong>. You are practicing on made-up systems, so you can break things safely and see why they break.</p>
+    <div class="cy-rules"><strong>Lab rules.</strong> Only practice on systems you own or that your teacher gives you. Never scan, log into, or test a real website, school network, or another person's account, even to "see if it works." Those actions are illegal without written permission, and they can get you in serious trouble.</div>
+  </section>
+
+  <div class="cy-grid" id="cy-cards"></div>
+
+  <div class="cy-foot">
+    <span id="cy-overall" class="cy-prog"></span>
+    <span style="flex:1"></span>
+    <button class="cy-btn" id="cy-reset" type="button">Reset my progress</button>
+  </div>
+</div>
+<script src="../assets/nav.js"></script>
+<script>if (window.renderHeader) renderHeader();</script>
+<script src="assets/cyber.js"></script>
+<script>
+(function () {
+  var box = document.getElementById("cy-cards");
+  var totalDone = 0, totalAll = 0;
+  CYBER.MODULES.forEach(function (m) {
+    var p = CYBER.progressOf(m);
+    totalDone += p.n; totalAll += p.total;
+    var pct = Math.round(100 * p.n / p.total);
+    var a = document.createElement("a");
+    a.className = "cy-card";
+    a.href = "lab.html?m=" + m.id;
+    a.innerHTML =
+      '<span class="ic">' + m.icon + '</span>' +
+      '<span class="cy-tag">' + CYBER_ESC(m.level) + '</span>' +
+      '<h3>' + CYBER_ESC(m.title) + '</h3>' +
+      '<p>' + CYBER_ESC(m.blurb) + '</p>' +
+      '<div class="cy-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<span class="cy-prog">' + p.n + ' of ' + p.total + ' checkpoints</span>';
+    box.appendChild(a);
+  });
+  document.getElementById("cy-overall").textContent = "Overall: " + totalDone + " of " + totalAll + " checkpoints complete (saved in this browser)";
+  document.getElementById("cy-reset").addEventListener("click", function () {
+    if (confirm("Reset all Cyber Lab progress in this browser?")) { CYBER.resetProgress(); location.reload(); }
+  });
+})();
+</script>
+</body>
+</html>
