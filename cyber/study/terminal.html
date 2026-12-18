@@ -10,6 +10,27 @@
 <link rel="stylesheet" href="../../assets/style.css">
 <link rel="stylesheet" href="../assets/cyber.css">
 <link rel="stylesheet" href="assets/study.css">
+<style>
+.sim{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px;margin:14px 0}
+.sim label.lb{display:block;font:700 12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 6px}
+.sim input[type=text]{width:100%;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:10px 12px;font:600 14px var(--mono);box-sizing:border-box}
+.sim .out{margin-top:12px;border-radius:10px;padding:12px 14px;background:var(--panel2);font:500 13px/1.6 var(--mono);color:#cfdbe8;white-space:pre-wrap;word-break:break-word}
+.sim .verdict{margin-top:10px;font-size:15px;line-height:1.5}
+.sim .ok{color:var(--green)} .sim .bad{color:#ff8a8a} .sim .mid{color:#ffc857}
+.term{background:#060b11;border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0;font:500 13px/1.6 var(--mono);color:#bfe9d6}
+.term .log{white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto;min-height:120px}
+.term .row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.term .prompt{color:var(--green);white-space:nowrap}
+.term input{flex:1;background:transparent;border:0;border-bottom:1px solid var(--line);color:#e6fff4;font:500 13px var(--mono);padding:6px 2px;outline:none}
+.term .hint{color:var(--muted);font-size:12px;margin-top:6px}
+.sorter{display:grid;gap:10px;margin:14px 0}
+.sorter .si{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px;font-size:15px;line-height:1.5}
+.sorter .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sorter button{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:7px 12px;font:700 13px var(--mono);cursor:pointer}
+.sorter button:hover{border-color:var(--green2)}
+.sorter .fb{margin-top:8px;font-size:14px;color:var(--muted);min-height:1em}
+.sorter .fb.ok{color:var(--green)} .sorter .fb.no{color:#ff8a8a}
+</style>
 </head>
 <body class="cy study">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -23,14 +44,14 @@
   <header class="cy-hero">
     <span class="cy-kicker">Study guide 8 of 10</span>
     <h1>Linux Terminal</h1>
-    <p>Most servers have no screen, and most security work happens in a text shell. This guide teaches the parts of Linux that matter for security: the file system, who can read and change what, how to search and filter text, and how to chain small tools together into an investigation.</p>
-    <div class="meta"><span class="pill">About 60 minutes</span><span class="pill">2 live tools</span><span class="pill">3 diagrams</span><span class="pill">Lab: <a href="../lab.html?m=terminal">Linux Terminal</a></span></div>
+    <p>Most servers have no screen, and most security work happens in a text shell. This guide teaches the parts of Linux that matter for security: the file system, who can read and change what, how to search and filter text, and how to chain small tools together into an investigation. Practice in the shell below first; it is a safe, made-up computer.</p>
+    <div class="meta"><span class="pill">About 75 minutes</span><span class="pill">Practice shell</span><span class="pill">4 simulators</span><span class="pill">Quiz: 12 questions</span><span class="pill">Lab: <a href="../lab.html?m=terminal">Linux Terminal</a></span></div>
   </header>
 
   <div class="callout note"><span class="ct">By the end of this guide you will be able to</span>
     <ul>
       <li>Move around the file system with absolute and relative paths.</li>
-      <li>Read the permission string of a file and change it with chmod.</li>
+      <li>Read the permission string of a file, and work out who can read, write, or run it.</li>
       <li>Find files and search text with find and grep.</li>
       <li>Use pipes and redirection to build a small, clear pipeline.</li>
       <li>Explain why you should not work as root for everyday tasks.</li>
@@ -40,7 +61,7 @@
   <ul class="toc">
     <li><a href="#s1"><b>01</b>A blinking cursor and a question</a></li>
     <li><a href="#s2"><b>02</b>The file system: a tree of folders</a></li>
-    <li><a href="#s3"><b>03</b>Moving around and listing files</a></li>
+    <li><a href="#s3"><b>03</b>Moving around: the practice shell</a></li>
     <li><a href="#s4"><b>04</b>Permissions: who may read, write, or run</a></li>
     <li><a href="#s5"><b>05</b>Hidden files and history</a></li>
     <li><a href="#s6"><b>06</b>Reading and searching: cat, head, grep, find</a></li>
@@ -67,7 +88,7 @@
         <g class="hot" data-title="/ (root)" data-cap="The top of the tree. Everything else is inside it. You can never go above root.">
           <rect x="290" y="14" width="140" height="40" rx="10" class="shape2"/><text x="360" y="40" text-anchor="middle" class="t" style="font-weight:700">/  (root)</text>
         </g>
-        <g class="hot" data-title="/etc" data-cap="System configuration: settings for services and the password files (/etc/passwd lists accounts; /etc/shadow holds password hashes and should be readable only by root).">
+        <g class="hot" data-title="/etc" data-cap="System configuration: settings for services and the account list (/etc/passwd). Password hashes are kept in /etc/shadow, which only root can read.">
           <rect x="40" y="110" width="140" height="44" rx="10" class="shape"/><text x="110" y="138" text-anchor="middle" class="t">/etc</text>
         </g>
         <g class="hot" data-title="/home" data-cap="Each user's personal folder: /home/alice, /home/bob. Your own files normally live here, and ~ is a shortcut for your home folder.">
@@ -97,15 +118,22 @@
 
   <!-- 03 -->
   <section id="s3">
-    <h2><span class="num">03</span>Moving around and listing files</h2>
+    <h2><span class="num">03</span>Moving around: the practice shell</h2>
     <p class="story">The three commands you will use in every session are the questions &ldquo;where am I?&rdquo;, &ldquo;what is here?&rdquo;, and &ldquo;take me there.&rdquo; Learn them until they are automatic.</p>
     <table class="cy-table"><tr><th>Question</th><th>Command</th><th>What you get</th></tr>
       <tr><td>Where am I?</td><td><code>pwd</code></td><td>The full path of the current folder.</td></tr>
       <tr><td>What is here?</td><td><code>ls</code></td><td>Names in this folder.</td></tr>
       <tr><td>Show everything, including hidden</td><td><code>ls -a</code></td><td>Also names starting with a dot.</td></tr>
-      <tr><td>Show details</td><td><code>ls -l</code></td><td>Permissions, owner, size, and name for each entry.</td></tr>
+      <tr><td>Show details</td><td><code>ls -l</code></td><td>Permissions, owner, size, and name for each entry (the practice shell shows names only).</td></tr>
       <tr><td>Take me there</td><td><code>cd folder</code></td><td>Changes the current folder.</td></tr>
     </table>
+    <h3>Try it: explore a made-up computer</h3>
+    <p>You are logged in as <code>student</code>. Find the answer to the colleague's question: which file is growing in the temp folder, and which account is in the log? Try <code>pwd</code>, <code>ls</code>, <code>ls -a</code>, <code>cd</code>, <code>cat</code>, <code>grep</code>, and <code>whoami</code>. Type <code>help</code> to see the list.</p>
+    <div class="term" id="shell">
+      <div class="log" id="shlog">Welcome to the practice server. Type help.</div>
+      <div class="row"><span class="prompt" id="shprompt">student@server:~$</span><input id="shin" type="text" spellcheck="false" autocomplete="off" aria-label="Type a command"></div>
+      <div class="hint">This shell is simulated in the page. It cannot reach any real computer.</div>
+    </div>
     <div class="callout note"><span class="ct">Spaces in names</span><p>Put quotes around a name with spaces: <code>cat "meeting notes.txt"</code>. Without the quotes, the shell treats each word as a separate file name.</p></div>
   </section>
 
@@ -132,7 +160,14 @@
         <text x="20" y="168" class="sm">For a folder, execute (x) means you may enter it, and read means you may list its contents.</text>
       </svg>
       <div class="figcap-live"></div>
-      <p class="figcap">Reading a permission string. Click each part. Try building a permission set below and check the result.</p>
+      <p class="figcap">Reading a permission string. Click each part, then decode your own string below.</p>
+    </div>
+    <h3>Try it: decode a permission string</h3>
+    <p>Type a ten-character string such as <code>-rwxr-x---</code>, or <code>drwxr-xr-x</code> for a folder. The decoder explains each set and gives the number.</p>
+    <div class="sim">
+      <label class="lb" for="permin">Permission string</label>
+      <input type="text" id="permin" value="-rw-r-----" spellcheck="false" maxlength="10">
+      <div class="out" id="permout"></div>
     </div>
     <div class="tool" data-tool="chmod" style="padding:0;border:0;background:none"></div>
     <div class="callout warn"><span class="ct">Private keys and secrets</span><p>Files that hold secrets, such as SSH private keys and password files, should be readable only by their owner (600 or 400). Many tools, including SSH, refuse to use a key that others can read, and that refusal is a security feature.</p></div>
@@ -156,12 +191,19 @@
     <h2><span class="num">06</span>Reading and searching: cat, head, grep, find</h2>
     <p class="story">You have found a file with 20,000 lines, and you need one line that mentions a particular host. You do not scroll. You search. Four commands cover most of the searching you will do: one to read, one to look at the ends, one to match text, and one to find files.</p>
     <div class="flipgrid">
-      <button class="fc"><span class="k">Read</span><span class="term">cat</span><span class="def">Prints a whole file. Good for small files. For big ones, use less (press q to quit) or head and tail.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Ends</span><span class="term">head and tail</span><span class="def">head shows the first lines (head -n 5 file). tail shows the last lines (tail -n 20 file). tail -f follows a log as new lines are added.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Match</span><span class="term">grep</span><span class="def">Prints only the lines that match a pattern: grep failed auth.log. Options change the behavior: -i ignores case, -n shows line numbers, -v shows lines that do not match.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Find</span><span class="term">find</span><span class="def">Searches the file system: find /home -name "*.txt" finds text files, find /tmp -size +10M finds big ones, find / -type f -newer file lists files changed after a point in time.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Type</span><span class="term">file and strings</span><span class="def">file guesses what a file is. strings prints readable text inside a binary file. Together they reveal secrets hidden inside files that look like pictures or programs.</span><span class="hint">click</span></button>
-      <button class="fc"><span class="k">Wild</span><span class="term">Wildcards</span><span class="def">The shell expands * to any text and ? to one character before the command runs: cat *.log reads every log in the folder. Quote a pattern to stop the shell from expanding it early.</span><span class="hint">click</span></button>
+      <button class="fc"><span class="k">Read</span><span class="term">cat</span><span class="def">Prints a whole file. Good for small files. For big ones, use less (press q to quit) or head and tail.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Ends</span><span class="term">head and tail</span><span class="def">head shows the first lines (head -n 5 file). tail shows the last lines (tail -n 20 file). tail -f follows a log as new lines are added.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Match</span><span class="term">grep</span><span class="def">Prints only the lines that match a pattern: grep failed auth.log. Options change the behavior: -i ignores case, -n shows line numbers, -v shows lines that do not match.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Find</span><span class="term">find</span><span class="def">Searches the file system: find /home -name "*.txt" finds text files, find /tmp -size +10M finds big ones, find / -type f -newer file lists files changed after a point in time.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Type</span><span class="term">file and strings</span><span class="def">file guesses what a file is. strings prints readable text inside a binary file. Together they reveal secrets hidden inside files that look like pictures or programs.</span><span class="hint">click to flip</span></button>
+      <button class="fc"><span class="k">Wild</span><span class="term">Wildcards</span><span class="def">The shell expands * to any text and ? to one character before the command runs: cat *.log reads every log in the folder. Quote a pattern to stop the shell from expanding it early.</span><span class="hint">click to flip</span></button>
+    </div>
+    <h3>Try it: which command answers this?</h3>
+    <div class="sorter" id="cmdsort">
+      <div class="si" data-ans="grep"><p>Show only the lines in a 20,000-line log that mention the host 203.0.113.50.</p><div class="btns"><button data-v="cat">cat</button><button data-v="grep">grep</button><button data-v="find">find</button></div><div class="fb"></div></div>
+      <div class="si" data-ans="find"><p>List every file under /home that is bigger than 10 megabytes.</p><div class="btns"><button data-v="grep">grep</button><button data-v="head">head</button><button data-v="find">find</button></div><div class="fb"></div></div>
+      <div class="si" data-ans="tail"><p>Watch the newest lines of the authentication log as they are written.</p><div class="btns"><button data-v="tail">tail -f</button><button data-v="head">head</button><button data-v="cat">cat</button></div><div class="fb"></div></div>
+      <div class="si" data-ans="strings"><p>See the readable words inside a file named picture.png that may be hiding text.</p><div class="btns"><button data-v="strings">strings</button><button data-v="ls">ls</button><button data-v="find">find</button></div><div class="fb"></div></div>
     </div>
     <div class="callout tip"><span class="ct">Read the man page</span><p>Every command has a manual. <code>man grep</code> lists every option. Learning to read the manual is the most important habit in the terminal, because the right option is almost always there.</p></div>
   </section>
@@ -210,7 +252,7 @@
   <!-- quiz -->
   <section id="quiz">
     <h2><span class="num">09</span>Check your understanding</h2>
-    <p>Ten questions. Pick one answer, then check.</p>
+    <p>Twelve questions. Pick one answer, then check.</p>
     <script type="application/json" data-quiz="Linux terminal quiz">[
       {"q":"Which command shows hidden files, including those whose names start with a dot?","choices":["ls","ls -a","pwd","cat -h"],"answer":1,"why":"ls -a lists every entry, including hidden ones that start with a dot."},
       {"q":"A file has permissions -rw-r----- and owner alice. Who can write it?","choices":["Anyone","The owner alice only","The group","Nobody"],"answer":1,"why":"Only the owner has the w (write) bit. The group has r and others have nothing."},
@@ -221,7 +263,9 @@
       {"q":"What does > do in a command such as sort data.txt > sorted.txt?","choices":["Compares two files","Writes the output to a file, replacing its contents","Adds output to the end of an existing file","Runs the command in the background"],"answer":1,"why":"> redirects output into a file, replacing the file. >> appends."},
       {"q":"Why should you avoid working as root for everyday tasks?","choices":["Root is slower","Any mistake or malicious program inherits full administrator rights","Root cannot read files","The shell disables root"],"answer":1,"why":"Processes inherit the rights of their account. Least privilege keeps mistakes and attacks small."},
       {"q":"Which command lists the listening network ports on a Linux server and the programs behind them?","choices":["ss -tulpn","cat /etc/passwd","chmod -R 777 /","grep -n port"],"answer":0,"why":"ss -tulpn lists listening TCP and UDP sockets with the owning program (newer tools replace netstat)."},
-      {"q":"What is the most useful first step when a file looks like a picture but may hide text?","choices":["Delete it","Run strings on it to see the readable text inside","Change its permissions to 777","Rename it to .txt and open it in a browser"],"answer":1,"why":"strings prints readable runs of text, which can reveal content hidden in binary files."}
+      {"q":"What is the most useful first step when a file looks like a picture but may hide text?","choices":["Delete it","Run strings on it to see the readable text inside","Change its permissions to 777","Rename it to .txt and open it in a browser"],"answer":1,"why":"strings prints readable runs of text, which can reveal content hidden in binary files."},
+      {"q":"In the permission string drwxr-x---, what can the group do with this folder?","choices":["Read and enter it, but not write to it","Write to it","Nothing at all","Run it as a program"],"answer":0,"why":"The group has r-x: read (list contents) and execute (enter), but no write. The others have nothing."},
+      {"q":"Which command would you use to see every command a user typed, if their history file is present?","choices":["cat ~/.bash_history","chmod ~/.bash_history","ps aux ~/.bash_history","sudo rm ~/.bash_history"],"answer":0,"why":"Reading the history file shows the typed commands. Deleting it would destroy evidence."}
     ]</script>
   </section>
 
@@ -246,5 +290,124 @@
 <script src="../../assets/nav.js"></script>
 <script>if (window.renderHeader) renderHeader();</script>
 <script src="assets/study.js"></script>
+<script>
+(function () {
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // 1. Practice shell over a made-up file system (all in memory)
+  function F(c) { return { type: 'file', content: c }; }
+  function D(children) { return { type: 'dir', children: children }; }
+  var fs = D({
+    home: D({
+      student: D({
+        'notes.txt': F('Meeting moved to Tuesday.\nBring the grades sheet.'),
+        '.bash_history': F('ls\ncd /var/log\ngrep Failed auth.log\nsudo cat /etc/shadow'),
+        projects: D({ 'readme.md': F('Project plan for the spring club.') })
+      })
+    }),
+    etc: D({ 'passwd': F('root:x:0:0:root\nstudent:x:1000:1000:student') }),
+    var: D({ log: D({ 'auth.log': F('Dec 18 08:03:40 web01 sshd: Failed password for root from 203.0.113.50\nDec 18 08:04:02 web01 sshd: Accepted password for admin from 203.0.113.50\nDec 18 08:09:11 web01 sudo: admin : COMMAND=/bin/cat /etc/shadow') }) }),
+    tmp: D({ '.cache.bin': F('(binary data, 4 MB)') })
+  });
+  var cwd = ['home', 'student'];
+  var shlog = document.getElementById('shlog'), shin = document.getElementById('shin'), shprompt = document.getElementById('shprompt');
+  function pathStr() { return cwd.length ? '/' + cwd.join('/') : '/'; }
+  function resolve(p) {
+    var parts = [];
+    var start = (p && p.charAt(0) === '/') ? [] : cwd.slice();
+    if (p === '~' || (p && p.indexOf('~/') === 0)) { start = ['home', 'student']; p = p === '~' ? '' : p.slice(2); }
+    String(p || '').split('/').forEach(function (seg) {
+      if (!seg || seg === '.') return;
+      if (seg === '..') { start.pop(); return; }
+      start.push(seg);
+    });
+    parts = start;
+    var node = fs;
+    for (var i = 0; i < parts.length; i++) {
+      if (!node || node.type !== 'dir' || !node.children[parts[i]]) return { err: true, parts: parts };
+      node = node.children[parts[i]];
+    }
+    return { node: node, parts: parts };
+  }
+  function line(s) { shlog.textContent += '\n' + s; shlog.scrollTop = shlog.scrollHeight; }
+  function run(cmd) {
+    var t = cmd.trim();
+    line('student@server:' + (pathStr() === '/home/student' ? '~' : pathStr()) + '$ ' + t);
+    if (!t) return;
+    var parts = t.split(/\s+/), name = parts[0], args = parts.slice(1), flags = args.filter(function (a) { return a.charAt(0) === '-'; }), rest = args.filter(function (a) { return a.charAt(0) !== '-'; });
+    if (name === 'help') return line('Commands: pwd, ls [-a] [folder], cd folder, cat file, grep pattern file, whoami, clear');
+    if (name === 'clear') { shlog.textContent = ''; return; }
+    if (name === 'pwd') return line(pathStr());
+    if (name === 'whoami') return line('student');
+    if (name === 'ls') {
+      var target = rest[0] ? resolve(rest[0]) : resolve('.');
+      if (!target || target.err || !target.node) return line('ls: cannot access \'' + (rest[0] || '.') + '\': No such file or directory');
+      if (target.node.type === 'file') return line(rest[0]);
+      var showAll = flags.join('').indexOf('a') !== -1;
+      var names = Object.keys(target.node.children).filter(function (n) { return showAll || n.charAt(0) !== '.'; }).sort();
+      return line(names.length ? names.join('   ') : '(empty)');
+    }
+    if (name === 'cd') {
+      var dest = rest[0] || '~';
+      var r = resolve(dest);
+      if (!r || r.err || !r.node) return line('cd: no such folder: ' + dest);
+      if (r.node.type !== 'dir') return line('cd: not a folder: ' + dest);
+      cwd = r.parts; shprompt.textContent = 'student@server:' + (pathStr() === '/home/student' ? '~' : pathStr()) + '$'; return;
+    }
+    if (name === 'cat') {
+      if (!rest[0]) return line('cat: missing file name');
+      var c = resolve(rest[0]);
+      if (!c || c.err || !c.node) return line('cat: ' + rest[0] + ': No such file or directory');
+      if (c.node.type === 'dir') return line('cat: ' + rest[0] + ': Is a directory');
+      return line(c.node.content);
+    }
+    if (name === 'grep') {
+      if (rest.length < 2) return line('grep: usage: grep pattern file');
+      var pat = rest[0], g = resolve(rest[1]);
+      if (!g || g.err || !g.node || g.node.type !== 'file') return line('grep: ' + rest[1] + ': No such file');
+      var hits = g.node.content.split('\n').filter(function (l) { return l.indexOf(pat) !== -1; });
+      return line(hits.length ? hits.join('\n') : '(no lines match)');
+    }
+    line(name + ': command not found. Type help.');
+  }
+  shin.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { run(shin.value); shin.value = ''; }
+  });
+  shlog.textContent = 'Welcome to the practice server. Type help.';
+  line('Try: ls -a, then cd /var/log, then ls, then grep Failed auth.log');
+
+  // 2. Permission string decoder
+  var permin = document.getElementById('permin'), permout = document.getElementById('permout');
+  var MEANS = { r: 'read', w: 'write', x: 'run or enter', '-': 'nothing' };
+  function triple(s) {
+    var bits = s.split(''), can = [];
+    if (bits[0] === 'r') can.push('read'); if (bits[1] === 'w') can.push('write'); if (bits[2] === 'x') can.push('run/enter');
+    var num = (bits[0] === 'r' ? 4 : 0) + (bits[1] === 'w' ? 2 : 0) + (bits[2] === 'x' ? 1 : 0);
+    return { text: can.length ? can.join(', ') : 'nothing', num: num };
+  }
+  function runPerm() {
+    var s = permin.value.trim();
+    if (!/^[-dlbcps][rwx-]{9}$/.test(s)) { permout.textContent = 'Type 10 characters: a type letter (- or d) and nine of r, w, x, or -.'; return; }
+    var o = triple(s.slice(1, 4)), g = triple(s.slice(4, 7)), w = triple(s.slice(7, 10));
+    var kind = s.charAt(0) === 'd' ? 'folder' : (s.charAt(0) === '-' ? 'normal file' : 'special entry');
+    permout.textContent = 'Type: ' + kind + '\nOwner can: ' + o.text + '\nGroup can: ' + g.text + '\nOthers can: ' + w.text + '\nNumber: ' + o.num + g.num + w.num;
+  }
+  permin.addEventListener('input', runPerm);
+  runPerm();
+
+  // 3. Sorter: which command
+  document.querySelectorAll('#cmdsort .si').forEach(function (row) {
+    var ans = row.getAttribute('data-ans'), fb = row.querySelector('.fb');
+    var names = { grep: 'grep', find: 'find', tail: 'tail -f', strings: 'strings', cat: 'cat', head: 'head', ls: 'ls' };
+    row.querySelectorAll('button[data-v]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-v');
+        if (v === ans) { fb.className = 'fb ok'; fb.textContent = 'Right: ' + names[ans] + '.'; }
+        else { fb.className = 'fb no'; fb.textContent = 'Not quite. The command you need is ' + names[ans] + '.'; }
+      });
+    });
+  });
+})();
+</script>
 </body>
 </html>
